@@ -1,0 +1,89 @@
+#![forbid(unsafe_code)]
+mod config;
+mod files;
+mod proxy;
+#[cfg(feature = "http3")]
+mod quic;
+mod route;
+mod server;
+mod tls;
+
+use bytes::Bytes;
+use http::Response;
+use http_body_util::{BodyExt, Full, combinators::UnsyncBoxBody};
+use std::{env, path::PathBuf, process::ExitCode};
+
+type BoxError = Box<dyn std::error::Error + Send + Sync>;
+type Body = UnsyncBoxBody<Bytes, BoxError>;
+
+fn full(bytes: impl Into<Bytes>) -> Body {
+    Full::new(bytes.into())
+        .map_err(|e| match e {})
+        .boxed_unsync()
+}
+fn reply(code: u16, body: impl Into<Bytes>) -> Response<Body> {
+    let data = body.into();
+    Response::builder()
+        .status(code)
+        .header("content-type", "text/plain; charset=utf-8")
+        .header("content-length", data.len())
+        .body(full(data))
+        .unwrap()
+}
+
+fn main() -> ExitCode {
+    let args: Vec<_> = env::args().skip(1).collect();
+    let usage = "kubio {check|run|reload|status|metrics|stop} -c kubio.toml";
+    let (command, file) = match args.as_slice() {
+        [version] if version == "--version" => {
+            println!("kubio {}", env!("CARGO_PKG_VERSION"));
+            return ExitCode::SUCCESS;
+        }
+        [help] if help == "--help" => {
+            println!("{usage}");
+            return ExitCode::SUCCESS;
+        }
+        [command, flag, path] if flag == "-c" => (command.as_str(), PathBuf::from(path)),
+        _ => {
+            eprintln!("{usage}");
+            return ExitCode::from(2);
+        }
+    };
+    let result = (|| {
+        let file = std::path::absolute(file).map_err(|e| e.to_string())?;
+        let mut builder = if command == "run" {
+            let mut rt = tokio::runtime::Builder::new_multi_thread();
+            rt.worker_threads(std::thread::available_parallelism().map_or(2, |n| n.get().min(8)));
+            rt
+        } else {
+            tokio::runtime::Builder::new_current_thread()
+        };
+        let rt = builder.enable_all().build().map_err(|e| e.to_string())?;
+        rt.block_on(async {
+            match command {
+                "check" => {
+                    config::load(&file)?;
+                    println!("{} OK", file.display());
+                    Ok(())
+                }
+                "run" => server::run(file).await,
+                "reload" | "status" | "metrics" | "stop" => server::command(&file, command).await,
+                _ => Err(usage.to_string()),
+            }
+        })
+    })();
+    match result {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("{e}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+#[derive(Clone)]
+pub(crate) struct TunnelLifetime {
+    pub tasks: tokio_util::task::TaskTracker,
+    pub retire: tokio_util::sync::CancellationToken,
+    pub grace: std::time::Duration,
+}

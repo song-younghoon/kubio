@@ -1,0 +1,525 @@
+{
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+  "cpu": "AMD Ryzen 5 7600 6-Core Processor",
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "fd_limit": [
+    4096,
+    524288
+  ],
+  "go": "go version go1.26.8 linux/amd64",
+  "rust": "rustc 1.98.0 (88d9e12ae 2026-08-18)",
+  "caddy": "v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=",
+  "protocol": "h1 keep-alive",
+  "warmup_s": 0.5,
+  "measurement_s": 1,
+  "repeats": 2,
+  "concurrency": 32,
+  "executable": {
+    "kubio": {
+      "bytes": 8131304,
+      "sha256": "44fb42619de14a6ee1ec4750a572e6530ef090652596190d7438c2871be1487d"
+    },
+    "caddy": {
+      "bytes": 50892960,
+      "sha256": "a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf"
+    }
+  },
+  "rows": [
+    {
+      "rps": 98245.9092589626,
+      "p50_ms": 0.319487,
+      "p95_ms": 0.598015,
+      "p99_ms": 0.724991,
+      "ok": 98280,
+      "errors": 0,
+      "timeouts": 0,
+      "missed": 0,
+      "mib_s": 95.94327076070566,
+      "seconds": 1.000346994,
+      "cpu_s": 1.7174099999999999,
+      "server_cpu_s": 1,
+      "rss_kib": 13020,
+      "peak_rss_kib": 13020,
+      "fds": 39,
+      "server": "direct",
+      "case": "proxy",
+      "rate": 0,
+      "repeat": 0,
+      "cpu_us_per_ok": 10.175010175010176,
+      "slo": false
+    },
+    {
+      "rps": 77093.76612768217,
+      "p50_ms": 0.393215,
+      "p95_ms": 0.684031,
+      "p99_ms": 0.905215,
+      "ok": 77128,
+      "errors": 0,
+      "timeouts": 0,
+      "missed": 0,
+      "mib_s": 75.28688098406462,
+      "seconds": 1.000444055,
+      "cpu_s": 1.4380159999999997,
+      "server_cpu_s": 1.81,
+      "rss_kib": 13424,
+      "peak_rss_kib": 13424,
+      "fds": 63,
+      "startup_ms": 2.876012003980577,
+      "idle_rss_kib": 8360,
+      "server": "kubio",
+      "case": "static",
+      "rate": 0,
+      "repeat": 0,
+      "cpu_us_per_ok": 23.46748262628358,
+      "slo": false
+    },
+    {
+      "rps": 43141.48648202672,
+      "p50_ms": 0.593919,
+      "p95_ms": 1.867775,
+      "p99_ms": 3.489791,
+      "ok": 43162,
+      "errors": 0,
+      "timeouts": 0,
+      "missed": 0,
+      "mib_s": 42.130357892604216,
+      "seconds": 1.000475494,
+      "cpu_s": 1.3636259999999998,
+      "server_cpu_s": 1.81,
+      "rss_kib": 54932,
+      "peak_rss_kib": 55784,
+      "fds": 42,
+      "startup_ms": 21.972157061100006,
+      "idle_rss_kib": 46252,
+      "server": "caddy",
+      "case": "static",
+      "rate": 0,
+      "repeat": 0,
+      "cpu_us_per_ok": 41.935035447847646,
+      "slo": false
+    },
+    {
+      "rps": 35812.20958211544,
+      "p50_ms": 0.643071,
+      "p95_ms": 2.473983,
+      "p99_ms": 5.275647,
+      "ok": 35840,
+      "errors": 0,
+      "timeouts": 0,
+      "missed": 0,
+      "mib_s": 34.97286092003461,
+      "seconds": 1.000776004,
+      "cpu_s": 1.0730209999999998,
+      "server_cpu_s": 1.59,
+      "rss_kib": 53232,
+      "peak_rss_kib": 55828,
+      "fds": 41,
+      "startup_ms": 22.179062943905592,
+      "idle_rss_kib": 45936,
+      "server": "caddy",
+      "case": "static",
+      "rate": 0,
+      "repeat": 1,
+      "cpu_us_per_ok": 44.363839285714285,
+      "slo": false
+    },
+    {
+      "rps": 75742.52731356562,
+      "p50_ms": 0.409599,
+      "p95_ms": 0.688127,
+      "p99_ms": 0.876543,
+      "ok": 75774,
+      "errors": 0,
+      "timeouts": 0,
+      "missed": 0,
+      "mib_s": 73.96731182965392,
+      "seconds": 1.000415522,
+      "cpu_s": 1.4349880000000002,
+      "server_cpu_s": 1.85,
+      "rss_kib": 13140,
+      "peak_rss_kib": 13140,
+      "fds": 66,
+      "startup_ms": 3.0181079637259245,
+      "idle_rss_kib": 8268,
+      "server": "kubio",
+      "case": "static",
+      "rate": 0,
+      "repeat": 1,
+      "cpu_us_per_ok": 24.41470689154591,
+      "slo": false
+    }
+  ],
+  "parity": {
+    "GET /healthz": [
+      200,
+      {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Content-Length": "2",
+        "Content-Encoding": null,
+        "Content-Range": null,
+        "Accept-Ranges": null
+      },
+      2,
+      "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df"
+    ],
+    "GET /file.txt": [
+      200,
+      {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Content-Length": "1024",
+        "Content-Encoding": null,
+        "Content-Range": null,
+        "Accept-Ranges": "bytes"
+      },
+      1024,
+      "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+    ],
+    "GET /api": [
+      200,
+      {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Content-Length": "1024",
+        "Content-Encoding": null,
+        "Content-Range": null,
+        "Accept-Ranges": null
+      },
+      1024,
+      "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+    ],
+    "GET /big.txt": [
+      200,
+      {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Content-Length": "1048576",
+        "Content-Encoding": null,
+        "Content-Range": null,
+        "Accept-Ranges": "bytes"
+      },
+      1048576,
+      "aca1cd027e979588d14b877b7b0cb8585ad9fec599eb45801992ee5382b3760f"
+    ],
+    "GET /api/big": [
+      200,
+      {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Content-Length": "1048576",
+        "Content-Encoding": null,
+        "Content-Range": null,
+        "Accept-Ranges": null
+      },
+      1048576,
+      "aca1cd027e979588d14b877b7b0cb8585ad9fec599eb45801992ee5382b3760f"
+    ],
+    "HEAD /file.txt": [
+      200,
+      {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Content-Length": "1024",
+        "Content-Encoding": null,
+        "Content-Range": null,
+        "Accept-Ranges": "bytes"
+      },
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "POST /api/echo?q=%2F": [
+      200,
+      {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Content-Length": "20",
+        "Content-Encoding": null,
+        "Content-Range": null,
+        "Accept-Ranges": null
+      },
+      20,
+      "81613f6a1e22f3f16eee4ffdf846d62df4f3b333844c6805e30091c498b94975"
+    ],
+    "GET /apix": [
+      404,
+      {},
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "GET /missing": [
+      404,
+      {},
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ]
+  },
+  "summary_min_median_max": {
+    "direct proxy 0": {
+      "rps": [
+        98245.9092589626,
+        98245.9092589626,
+        98245.9092589626
+      ],
+      "p50_ms": [
+        0.319487,
+        0.319487,
+        0.319487
+      ],
+      "p95_ms": [
+        0.598015,
+        0.598015,
+        0.598015
+      ],
+      "p99_ms": [
+        0.724991,
+        0.724991,
+        0.724991
+      ],
+      "ok": [
+        98280,
+        98280,
+        98280
+      ],
+      "errors": [
+        0,
+        0,
+        0
+      ],
+      "timeouts": [
+        0,
+        0,
+        0
+      ],
+      "missed": [
+        0,
+        0,
+        0
+      ],
+      "mib_s": [
+        95.94327076070566,
+        95.94327076070566,
+        95.94327076070566
+      ],
+      "seconds": [
+        1.000346994,
+        1.000346994,
+        1.000346994
+      ],
+      "cpu_s": [
+        1.7174099999999999,
+        1.7174099999999999,
+        1.7174099999999999
+      ],
+      "server_cpu_s": [
+        1,
+        1,
+        1
+      ],
+      "rss_kib": [
+        13020,
+        13020,
+        13020
+      ],
+      "peak_rss_kib": [
+        13020,
+        13020,
+        13020
+      ],
+      "fds": [
+        39,
+        39,
+        39
+      ],
+      "cpu_us_per_ok": [
+        10.175010175010176,
+        10.175010175010176,
+        10.175010175010176
+      ]
+    },
+    "kubio static 0": {
+      "rps": [
+        75742.52731356562,
+        76418.14672062389,
+        77093.76612768217
+      ],
+      "p50_ms": [
+        0.393215,
+        0.40140699999999996,
+        0.409599
+      ],
+      "p95_ms": [
+        0.684031,
+        0.686079,
+        0.688127
+      ],
+      "p99_ms": [
+        0.876543,
+        0.890879,
+        0.905215
+      ],
+      "ok": [
+        75774,
+        76451.0,
+        77128
+      ],
+      "errors": [
+        0,
+        0.0,
+        0
+      ],
+      "timeouts": [
+        0,
+        0.0,
+        0
+      ],
+      "missed": [
+        0,
+        0.0,
+        0
+      ],
+      "mib_s": [
+        73.96731182965392,
+        74.62709640685927,
+        75.28688098406462
+      ],
+      "seconds": [
+        1.000415522,
+        1.0004297885,
+        1.000444055
+      ],
+      "cpu_s": [
+        1.4349880000000002,
+        1.436502,
+        1.4380159999999997
+      ],
+      "server_cpu_s": [
+        1.81,
+        1.83,
+        1.85
+      ],
+      "rss_kib": [
+        13140,
+        13282.0,
+        13424
+      ],
+      "peak_rss_kib": [
+        13140,
+        13282.0,
+        13424
+      ],
+      "fds": [
+        63,
+        64.5,
+        66
+      ],
+      "startup_ms": [
+        2.876012003980577,
+        2.9470599838532507,
+        3.0181079637259245
+      ],
+      "idle_rss_kib": [
+        8268,
+        8314.0,
+        8360
+      ],
+      "cpu_us_per_ok": [
+        23.46748262628358,
+        23.941094758914744,
+        24.41470689154591
+      ]
+    },
+    "caddy static 0": {
+      "rps": [
+        35812.20958211544,
+        39476.84803207108,
+        43141.48648202672
+      ],
+      "p50_ms": [
+        0.593919,
+        0.618495,
+        0.643071
+      ],
+      "p95_ms": [
+        1.867775,
+        2.1708790000000002,
+        2.473983
+      ],
+      "p99_ms": [
+        3.489791,
+        4.382719,
+        5.275647
+      ],
+      "ok": [
+        35840,
+        39501.0,
+        43162
+      ],
+      "errors": [
+        0,
+        0.0,
+        0
+      ],
+      "timeouts": [
+        0,
+        0.0,
+        0
+      ],
+      "missed": [
+        0,
+        0.0,
+        0
+      ],
+      "mib_s": [
+        34.97286092003461,
+        38.551609406319415,
+        42.130357892604216
+      ],
+      "seconds": [
+        1.000475494,
+        1.0006257490000001,
+        1.000776004
+      ],
+      "cpu_s": [
+        1.0730209999999998,
+        1.2183235,
+        1.3636259999999998
+      ],
+      "server_cpu_s": [
+        1.59,
+        1.7000000000000002,
+        1.81
+      ],
+      "rss_kib": [
+        53232,
+        54082.0,
+        54932
+      ],
+      "peak_rss_kib": [
+        55784,
+        55806.0,
+        55828
+      ],
+      "fds": [
+        41,
+        41.5,
+        42
+      ],
+      "startup_ms": [
+        21.972157061100006,
+        22.0756100025028,
+        22.179062943905592
+      ],
+      "idle_rss_kib": [
+        45936,
+        46094.0,
+        46252
+      ],
+      "cpu_us_per_ok": [
+        41.935035447847646,
+        43.149437366780965,
+        44.363839285714285
+      ]
+    }
+  }
+}

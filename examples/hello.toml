@@ -1,0 +1,13 @@
+[server]
+http_listen = "127.0.0.1:18080"
+
+[[site]]
+host = "localhost"
+tls = "off"
+
+[[site.route]]
+path = "/healthz"
+respond = { status = 200, body = "ok" }
+
+[[site.route]]
+files = { root = "./public" }

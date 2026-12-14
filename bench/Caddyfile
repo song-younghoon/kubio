@@ -1,0 +1,15 @@
+{
+    admin off
+    auto_https off
+    persist_config off
+}
+http://localhost:PORT {
+    bind 127.0.0.1
+    route {
+        respond /healthz "ok" 200
+        @api path /api /api/*
+        reverse_proxy @api ORIGIN
+        root * ./public
+        file_server
+    }
+}

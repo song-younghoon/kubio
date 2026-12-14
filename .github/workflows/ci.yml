@@ -1,0 +1,21 @@
+name: Linux
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install test dependencies and run both builds
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy
+          export RUSTUP_TOOLCHAIN=stable TMPDIR="$RUNNER_TEMP"
+          source scripts/env.sh
+          python3 -m venv "$KUBIO_WORK/venv"
+          source "$KUBIO_WORK/venv/bin/activate"
+          python3 -m pip install -r tests/requirements.txt
+          scripts/check.sh

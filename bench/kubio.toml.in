@@ -1,0 +1,17 @@
+[server]
+http_listen = "127.0.0.1:PORT"
+
+[[site]]
+host = "localhost"
+tls = "off"
+
+[[site.route]]
+path = "/healthz"
+respond = { status = 200, body = "ok" }
+
+[[site.route]]
+path_prefix = "/api"
+proxy = "http://ORIGIN"
+
+[[site.route]]
+files = { root = "./public" }

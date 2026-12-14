@@ -1,0 +1,22 @@
+[server]
+http_listen = "127.0.0.1:8080"
+
+[upstream.api]
+targets = ["http://127.0.0.1:9001", "http://127.0.0.1:9002"]
+balance = "round_robin"
+health_path = "/healthz"
+
+[[site]]
+host = "localhost"
+tls = "off"
+
+[[site.route]]
+path = "/healthz"
+respond = { status = 200, body = "ok" }
+
+[[site.route]]
+path_prefix = "/api"
+upstream = "api"
+
+[[site.route]]
+files = { root = "./public", index = "index.html" }
