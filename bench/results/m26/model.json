@@ -1,0 +1,785 @@
+{
+  "acceptance": {
+    "K": "all M25 default serial decisions",
+    "X": "all C 2.11.9 serial eligibility sets, transitions, receipts",
+    "cli": "default denies thresholds >1, explicit selection checked by new server; no bypass; real HEAD 204 original",
+    "lifetime": "stale passes never restore, generation resets, cancellations ignored, resources return at rest",
+    "model": "policies x 2 initial states x 16 thresholds x 256 paths x 8 steps, compare state/progress/transitions",
+    "overlap": "50/500 ms, 3 cycles per arm, M25 stable window. Replay same outcomes by arrival and observed completion, no predicted wall time",
+    "regression": "34 automatic, 12 mapped, HTTP 33, variants 14, default negative 67, I/O 9 separately"
+  },
+  "baseline": "041fd6ba7eeb90146e8e1c421dfabbdcfa103e49",
+  "budget_s": {
+    "lifetime": 70,
+    "overlap": 90,
+    "reserve": 30,
+    "serial": 60,
+    "services": 80
+  },
+  "cases": {
+    "alone": {
+      "K": [
+        {
+          "progress": 1,
+          "transition": false,
+          "up": true
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": false
+        },
+        {
+          "progress": 1,
+          "transition": false,
+          "up": false
+        },
+        {
+          "progress": 2,
+          "transition": false,
+          "up": false
+        },
+        {
+          "progress": 0,
+          "transition": false,
+          "up": false
+        },
+        {
+          "progress": 1,
+          "transition": false,
+          "up": false
+        },
+        {
+          "progress": 2,
+          "transition": false,
+          "up": false
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": true
+        }
+      ],
+      "X": [
+        {
+          "progress": 1,
+          "transition": false,
+          "up": true
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": false
+        },
+        {
+          "progress": 1,
+          "transition": false,
+          "up": false
+        },
+        {
+          "progress": 2,
+          "transition": false,
+          "up": false
+        },
+        {
+          "progress": 2,
+          "transition": false,
+          "up": false
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": true
+        },
+        {
+          "progress": 0,
+          "transition": false,
+          "up": true
+        },
+        {
+          "progress": 0,
+          "transition": false,
+          "up": true
+        }
+      ],
+      "fails": 2,
+      "origins": 1,
+      "passes": 3,
+      "sequence": "FFSSFSSS",
+      "setup": 0
+    },
+    "both": {
+      "K": [
+        {
+          "progress": 1,
+          "transition": false,
+          "up": true
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": false
+        },
+        {
+          "progress": 1,
+          "transition": false,
+          "up": false
+        },
+        {
+          "progress": 2,
+          "transition": false,
+          "up": false
+        },
+        {
+          "progress": 0,
+          "transition": false,
+          "up": false
+        },
+        {
+          "progress": 1,
+          "transition": false,
+          "up": false
+        },
+        {
+          "progress": 2,
+          "transition": false,
+          "up": false
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": true
+        }
+      ],
+      "X": [
+        {
+          "progress": 1,
+          "transition": false,
+          "up": true
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": false
+        },
+        {
+          "progress": 1,
+          "transition": false,
+          "up": false
+        },
+        {
+          "progress": 2,
+          "transition": false,
+          "up": false
+        },
+        {
+          "progress": 2,
+          "transition": false,
+          "up": false
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": true
+        },
+        {
+          "progress": 0,
+          "transition": false,
+          "up": true
+        },
+        {
+          "progress": 0,
+          "transition": false,
+          "up": true
+        }
+      ],
+      "fails": 2,
+      "origins": 2,
+      "passes": 3,
+      "sequence": "FFSSFSSS",
+      "setup": 0
+    },
+    "fails1": {
+      "K": [
+        {
+          "progress": 0,
+          "transition": true,
+          "up": false
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": true
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": false
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": true
+        }
+      ],
+      "X": [
+        {
+          "progress": 0,
+          "transition": true,
+          "up": false
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": true
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": false
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": true
+        }
+      ],
+      "fails": 1,
+      "origins": 2,
+      "passes": 1,
+      "sequence": "FSFS",
+      "setup": 0
+    },
+    "fails2": {
+      "K": [
+        {
+          "progress": 1,
+          "transition": false,
+          "up": true
+        },
+        {
+          "progress": 0,
+          "transition": false,
+          "up": true
+        },
+        {
+          "progress": 1,
+          "transition": false,
+          "up": true
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": false
+        }
+      ],
+      "X": [
+        {
+          "progress": 1,
+          "transition": false,
+          "up": true
+        },
+        {
+          "progress": 1,
+          "transition": false,
+          "up": true
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": false
+        },
+        {
+          "progress": 0,
+          "transition": false,
+          "up": false
+        }
+      ],
+      "fails": 2,
+      "origins": 2,
+      "passes": 1,
+      "sequence": "FSFF",
+      "setup": 0
+    },
+    "fails3": {
+      "K": [
+        {
+          "progress": 1,
+          "transition": false,
+          "up": true
+        },
+        {
+          "progress": 2,
+          "transition": false,
+          "up": true
+        },
+        {
+          "progress": 0,
+          "transition": false,
+          "up": true
+        },
+        {
+          "progress": 1,
+          "transition": false,
+          "up": true
+        },
+        {
+          "progress": 2,
+          "transition": false,
+          "up": true
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": false
+        }
+      ],
+      "X": [
+        {
+          "progress": 1,
+          "transition": false,
+          "up": true
+        },
+        {
+          "progress": 2,
+          "transition": false,
+          "up": true
+        },
+        {
+          "progress": 2,
+          "transition": false,
+          "up": true
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": false
+        },
+        {
+          "progress": 0,
+          "transition": false,
+          "up": false
+        },
+        {
+          "progress": 0,
+          "transition": false,
+          "up": false
+        }
+      ],
+      "fails": 3,
+      "origins": 2,
+      "passes": 1,
+      "sequence": "FFSFFF",
+      "setup": 0
+    },
+    "implicit": {
+      "K": [
+        {
+          "progress": 0,
+          "transition": true,
+          "up": false
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": true
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": false
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": true
+        }
+      ],
+      "X": [
+        {
+          "progress": 0,
+          "transition": true,
+          "up": false
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": true
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": false
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": true
+        }
+      ],
+      "fails": 1,
+      "origins": 2,
+      "passes": 1,
+      "sequence": "FSFS",
+      "setup": 0
+    },
+    "ones": {
+      "K": [
+        {
+          "progress": 0,
+          "transition": true,
+          "up": false
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": true
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": false
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": true
+        }
+      ],
+      "X": [
+        {
+          "progress": 0,
+          "transition": true,
+          "up": false
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": true
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": false
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": true
+        }
+      ],
+      "fails": 1,
+      "origins": 2,
+      "passes": 1,
+      "sequence": "FSFS",
+      "setup": 0
+    },
+    "passes1": {
+      "K": [
+        {
+          "progress": 0,
+          "transition": true,
+          "up": false
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": true
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": false
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": true
+        }
+      ],
+      "X": [
+        {
+          "progress": 0,
+          "transition": true,
+          "up": false
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": true
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": false
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": true
+        }
+      ],
+      "fails": 1,
+      "origins": 2,
+      "passes": 1,
+      "sequence": "FSFS",
+      "setup": 0
+    },
+    "passes2": {
+      "K": [
+        {
+          "progress": 0,
+          "transition": true,
+          "up": false
+        },
+        {
+          "progress": 1,
+          "transition": false,
+          "up": false
+        },
+        {
+          "progress": 0,
+          "transition": false,
+          "up": false
+        },
+        {
+          "progress": 1,
+          "transition": false,
+          "up": false
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": true
+        }
+      ],
+      "X": [
+        {
+          "progress": 0,
+          "transition": true,
+          "up": false
+        },
+        {
+          "progress": 1,
+          "transition": false,
+          "up": false
+        },
+        {
+          "progress": 1,
+          "transition": false,
+          "up": false
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": true
+        },
+        {
+          "progress": 0,
+          "transition": false,
+          "up": true
+        }
+      ],
+      "fails": 1,
+      "origins": 2,
+      "passes": 2,
+      "sequence": "FSFSS",
+      "setup": 1
+    },
+    "passes3": {
+      "K": [
+        {
+          "progress": 0,
+          "transition": true,
+          "up": false
+        },
+        {
+          "progress": 1,
+          "transition": false,
+          "up": false
+        },
+        {
+          "progress": 2,
+          "transition": false,
+          "up": false
+        },
+        {
+          "progress": 0,
+          "transition": false,
+          "up": false
+        },
+        {
+          "progress": 1,
+          "transition": false,
+          "up": false
+        },
+        {
+          "progress": 2,
+          "transition": false,
+          "up": false
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": true
+        }
+      ],
+      "X": [
+        {
+          "progress": 0,
+          "transition": true,
+          "up": false
+        },
+        {
+          "progress": 1,
+          "transition": false,
+          "up": false
+        },
+        {
+          "progress": 2,
+          "transition": false,
+          "up": false
+        },
+        {
+          "progress": 2,
+          "transition": false,
+          "up": false
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": true
+        },
+        {
+          "progress": 0,
+          "transition": false,
+          "up": true
+        },
+        {
+          "progress": 0,
+          "transition": false,
+          "up": true
+        }
+      ],
+      "fails": 1,
+      "origins": 2,
+      "passes": 3,
+      "sequence": "FSSFSSS",
+      "setup": 1
+    },
+    "preloaded": {
+      "K": [
+        {
+          "progress": 0,
+          "transition": false,
+          "up": true
+        },
+        {
+          "progress": 0,
+          "transition": false,
+          "up": true
+        },
+        {
+          "progress": 0,
+          "transition": false,
+          "up": true
+        },
+        {
+          "progress": 0,
+          "transition": false,
+          "up": true
+        },
+        {
+          "progress": 1,
+          "transition": false,
+          "up": true
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": false
+        },
+        {
+          "progress": 1,
+          "transition": false,
+          "up": false
+        },
+        {
+          "progress": 2,
+          "transition": false,
+          "up": false
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": true
+        }
+      ],
+      "X": [
+        {
+          "progress": 0,
+          "transition": false,
+          "up": true
+        },
+        {
+          "progress": 0,
+          "transition": false,
+          "up": true
+        },
+        {
+          "progress": 0,
+          "transition": false,
+          "up": true
+        },
+        {
+          "progress": 0,
+          "transition": false,
+          "up": true
+        },
+        {
+          "progress": 1,
+          "transition": false,
+          "up": true
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": false
+        },
+        {
+          "progress": 1,
+          "transition": false,
+          "up": false
+        },
+        {
+          "progress": 2,
+          "transition": false,
+          "up": false
+        },
+        {
+          "progress": 0,
+          "transition": true,
+          "up": true
+        }
+      ],
+      "fails": 2,
+      "origins": 2,
+      "passes": 3,
+      "sequence": "SSSSFFSSS",
+      "setup": 0
+    }
+  },
+  "different": [
+    "fails2",
+    "passes2",
+    "fails3",
+    "passes3",
+    "both",
+    "alone"
+  ],
+  "model_sha256": "33305fc444ed71c4a7d25a31f5dd9fbc8f481b5c4d9f979346e89eb789ec45a6",
+  "source_sha256": {
+    "c": "b9af56d0a09eadaaace5b03f0b5f412d61fd0d37c9574d451caa752832b2e823",
+    "x": "1928c0661f43d1b2aa9d6978ff26a8e2b9fa5df93effd975b5c5f92b7879ad0a"
+  }
+}
