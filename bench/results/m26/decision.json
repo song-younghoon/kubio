@@ -1,0 +1,4387 @@
+{
+  "budget": {
+    "allowance_s": 2,
+    "cap_s": 330,
+    "phase_s": {
+      "contracts": 2.88,
+      "defaults": 10.34,
+      "generations": 3.47,
+      "http": 2.07,
+      "lifecycle": 2.12,
+      "negative": 16.16,
+      "overlap": 52.65,
+      "regression": 16.41,
+      "selection": 4.61,
+      "serial": 30.88,
+      "smoke": 5.95,
+      "variants": 6.82
+    },
+    "sum_s": 154.36
+  },
+  "contracts": {
+    "original": {
+      "blocked": 0,
+      "failed": 0,
+      "not_run": 0,
+      "passed": 34
+    },
+    "streams": {
+      "blocked": 0,
+      "failed": 0,
+      "not_run": 0,
+      "passed": 12
+    }
+  },
+  "decision": {
+    "cli": "opt_in_counts_only",
+    "production": "hold_independent_host",
+    "scheduling": "serial_per_target",
+    "server": "adopt_consecutive_default_and_explicit_caddy_2_11_9"
+  },
+  "defaults": {
+    "C": 5000.838,
+    "X": 5000.458
+  },
+  "generations": {
+    "bad_check_reload_pairs": 66,
+    "cancelled_at_stop": 2,
+    "cancelled_on_reload": 12,
+    "counters": {
+      "health_down_total": 11,
+      "health_inherited_total": 4,
+      "health_up_total": 6,
+      "probe_failures_total": 34,
+      "probe_timeouts_total": 2,
+      "probes_total": 98
+    },
+    "generations": 9,
+    "idle_fd": [
+      12,
+      12,
+      12
+    ],
+    "origin_receipts": 47,
+    "passive_503": 4,
+    "prior_rejections": 52,
+    "stale_successes_ignored": 4,
+    "stop_ms": 0.98,
+    "timeout_ms": [
+      501.512,
+      501.512
+    ],
+    "user_requests": 107
+  },
+  "http": {
+    "automatic": 33,
+    "blocked": 0,
+    "failed": 0,
+    "mapped": 0,
+    "not_run": 0,
+    "observed_per_server": {
+      "final/interim": [
+        200
+      ],
+      "held/combo": [
+        200,
+        200
+      ],
+      "held/interim": [
+        503
+      ],
+      "held/plain": [
+        200,
+        200
+      ],
+      "initial/combo": [
+        200
+      ],
+      "initial/default-200": [
+        200
+      ],
+      "initial/default-201": [
+        200
+      ],
+      "initial/default-204": [
+        200
+      ],
+      "initial/default-301": [
+        503
+      ],
+      "initial/default-503": [
+        503
+      ],
+      "initial/empty": [
+        503
+      ],
+      "initial/exact-200": [
+        200
+      ],
+      "initial/exact-201": [
+        503
+      ],
+      "initial/exact-204": [
+        503
+      ],
+      "initial/exact-301": [
+        503
+      ],
+      "initial/exact-503": [
+        503
+      ],
+      "initial/family-200": [
+        200
+      ],
+      "initial/family-201": [
+        200
+      ],
+      "initial/family-204": [
+        200
+      ],
+      "initial/family-301": [
+        503
+      ],
+      "initial/family-503": [
+        503
+      ],
+      "initial/head": [
+        200
+      ],
+      "initial/headers": [
+        200
+      ],
+      "initial/interim": [
+        503
+      ],
+      "initial/missing": [
+        200
+      ],
+      "initial/moved": [
+        200
+      ],
+      "initial/plain": [
+        200
+      ],
+      "initial/redirect": [
+        200
+      ],
+      "initial/redirect-miss": [
+        503
+      ],
+      "initial/server": [
+        200
+      ],
+      "initial/unavailable": [
+        200
+      ],
+      "reloaded/combo": [
+        200,
+        200
+      ],
+      "reloaded/plain": [
+        200,
+        200
+      ]
+    },
+    "status_matrix": 15
+  },
+  "lifecycle": {
+    "inverse": {
+      "normal_ms": 201.695,
+      "probe_ms": 400.327
+    },
+    "omitted-new": 200.706,
+    "omitted-old": 203.382,
+    "pools": {
+      "failures": 2,
+      "generations": 11,
+      "idle_fd": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "rejected": 8,
+      "stop_ms": 0.595,
+      "transitions": 1
+    },
+    "tls": 122.666
+  },
+  "negative": {
+    "blocked": 67,
+    "io_failures": 9,
+    "migrated": 5,
+    "new_blocked": 35,
+    "old_checker_rejected": 1,
+    "policy": 10,
+    "positive_runs": 2,
+    "prior_blocked": 32
+  },
+  "overlap": {
+    "C1": {
+      "observed": {
+        "all_down_status": 503,
+        "body": {
+          "header_to_peer_close_ms": 499.866,
+          "header_to_up_ms": 2.164,
+          "peak_pending_bodies": 11
+        },
+        "cycles": [
+          {
+            "deadline_closures": 18,
+            "down_events_after_first": 7,
+            "excluded_ms": 504.588,
+            "first_return_ms": 99.601,
+            "first_up_ms": 45.778,
+            "last_A_ms": 362.617,
+            "last_failure_ms": 495.889,
+            "last_up_ms": 496.289,
+            "late_write_ms": 780.171,
+            "ordinary_id": 6,
+            "ordinary_ms": 892.915,
+            "ordinary_status": 200,
+            "peak_pending_headers": 11,
+            "peer_close_ms": 500.075,
+            "re_exclusions_after_first_return": 6,
+            "receipts_A": 1,
+            "settled_ms": 1030.973,
+            "users": {
+              "back1": [
+                "A",
+                "B",
+                "A",
+                "B"
+              ],
+              "back1-first": [
+                "A",
+                "B",
+                "A",
+                "B"
+              ]
+            }
+          },
+          {
+            "deadline_closures": 18,
+            "down_events_after_first": 8,
+            "excluded_ms": 503.215,
+            "first_return_ms": 49.609,
+            "first_up_ms": 45.531,
+            "last_A_ms": 362.412,
+            "last_failure_ms": 495.365,
+            "last_up_ms": 546.014,
+            "late_write_ms": 780.733,
+            "ordinary_id": 27,
+            "ordinary_ms": 867.287,
+            "ordinary_status": 200,
+            "peak_pending_headers": 11,
+            "peer_close_ms": 499.812,
+            "re_exclusions_after_first_return": 8,
+            "receipts_A": 1,
+            "settled_ms": 1032.64,
+            "users": {
+              "back2": [
+                "A",
+                "B",
+                "A",
+                "B"
+              ],
+              "back2-first": [
+                "A",
+                "B",
+                "A",
+                "B"
+              ]
+            }
+          },
+          {
+            "deadline_closures": 18,
+            "down_events_after_first": 7,
+            "excluded_ms": 499.981,
+            "first_return_ms": 49.558,
+            "first_up_ms": 48.48,
+            "last_A_ms": 365.201,
+            "last_failure_ms": 499.109,
+            "last_up_ms": 548.541,
+            "late_write_ms": 781.035,
+            "ordinary_id": 48,
+            "ordinary_ms": 862.151,
+            "ordinary_status": 200,
+            "peak_pending_headers": 11,
+            "peer_close_ms": 499.893,
+            "re_exclusions_after_first_return": 7,
+            "receipts_A": 1,
+            "settled_ms": 1033.443,
+            "users": {
+              "back3": [
+                "A",
+                "B",
+                "A",
+                "B"
+              ],
+              "back3-first": [
+                "A",
+                "B",
+                "A",
+                "B"
+              ]
+            }
+          }
+        ],
+        "other_failure_ms": {
+          "eof": 49.878,
+          "error": 50.174,
+          "redirect": 16.506,
+          "refused": 49.679,
+          "silent": 549.996
+        }
+      },
+      "replays": [
+        {
+          "ambiguous": {
+            "both_policies_range": [
+              0,
+              10
+            ],
+            "fast": 15,
+            "slow": 10
+          },
+          "orders": {
+            "accept_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  19
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  19
+                ]
+              },
+              "ids": [
+                6,
+                8,
+                10,
+                12,
+                14,
+                16,
+                18,
+                19,
+                21,
+                24,
+                26,
+                28,
+                30,
+                31,
+                34,
+                36,
+                38,
+                39,
+                42,
+                44,
+                46,
+                47,
+                50,
+                52,
+                54,
+                55,
+                57,
+                59,
+                62,
+                64,
+                66,
+                67,
+                70,
+                71,
+                74,
+                75,
+                77,
+                79
+              ],
+              "outcomes": "FFFFFFFFFFFFFFFFFFSSSSSSSSSSSSSSSSSSSS"
+            },
+            "completion_us": {
+              "K": {
+                "re_exclusions": 6,
+                "transitions": [
+                  -1,
+                  9,
+                  -10,
+                  12,
+                  -14,
+                  16,
+                  -17,
+                  18,
+                  -19,
+                  20,
+                  -22,
+                  24,
+                  -26,
+                  28
+                ]
+              },
+              "X": {
+                "re_exclusions": 6,
+                "transitions": [
+                  -1,
+                  9,
+                  -10,
+                  12,
+                  -14,
+                  16,
+                  -17,
+                  18,
+                  -19,
+                  20,
+                  -22,
+                  24,
+                  -26,
+                  28
+                ]
+              },
+              "ids": [
+                6,
+                8,
+                10,
+                12,
+                14,
+                16,
+                18,
+                19,
+                42,
+                21,
+                24,
+                44,
+                46,
+                26,
+                28,
+                47,
+                30,
+                50,
+                31,
+                52,
+                54,
+                34,
+                36,
+                55,
+                57,
+                38,
+                39,
+                59,
+                62,
+                64,
+                66,
+                67,
+                70,
+                71,
+                74,
+                75,
+                77,
+                79
+              ],
+              "outcomes": "FFFFFFFFSFFSSFFSFSFSSFFSSFFSSSSSSSSSSS"
+            },
+            "rx_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  19
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  19
+                ]
+              },
+              "ids": [
+                6,
+                8,
+                10,
+                12,
+                14,
+                16,
+                18,
+                19,
+                21,
+                24,
+                26,
+                28,
+                30,
+                31,
+                34,
+                36,
+                38,
+                39,
+                42,
+                44,
+                46,
+                47,
+                50,
+                52,
+                54,
+                55,
+                57,
+                59,
+                62,
+                64,
+                66,
+                67,
+                70,
+                71,
+                74,
+                75,
+                77,
+                79
+              ],
+              "outcomes": "FFFFFFFFFFFFFFFFFFSSSSSSSSSSSSSSSSSSSS"
+            }
+          },
+          "users": {
+            "back1": {
+              "A_rx_ms": 1031.45,
+              "targets": "ABAB"
+            },
+            "back1-first": {
+              "A_rx_ms": 99.947,
+              "targets": "ABAB"
+            }
+          }
+        },
+        {
+          "ambiguous": {
+            "both_policies_range": [
+              0,
+              10
+            ],
+            "fast": 15,
+            "slow": 10
+          },
+          "orders": {
+            "accept_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  19
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  19
+                ]
+              },
+              "ids": [
+                82,
+                84,
+                85,
+                87,
+                90,
+                91,
+                94,
+                96,
+                98,
+                99,
+                102,
+                103,
+                105,
+                107,
+                110,
+                111,
+                113,
+                116,
+                117,
+                120,
+                121,
+                123,
+                125,
+                128,
+                130,
+                131,
+                134,
+                136,
+                138,
+                140,
+                142,
+                143,
+                145,
+                147,
+                150,
+                152,
+                154,
+                156
+              ],
+              "outcomes": "FFFFFFFFFFFFFFFFFFSSSSSSSSSSSSSSSSSSSS"
+            },
+            "completion_us": {
+              "K": {
+                "re_exclusions": 7,
+                "transitions": [
+                  -1,
+                  10,
+                  -12,
+                  14,
+                  -15,
+                  16,
+                  -18,
+                  20,
+                  -21,
+                  22,
+                  -23,
+                  24,
+                  -26,
+                  27,
+                  -28,
+                  29
+                ]
+              },
+              "X": {
+                "re_exclusions": 7,
+                "transitions": [
+                  -1,
+                  10,
+                  -12,
+                  14,
+                  -15,
+                  16,
+                  -18,
+                  20,
+                  -21,
+                  22,
+                  -23,
+                  24,
+                  -26,
+                  27,
+                  -28,
+                  29
+                ]
+              },
+              "ids": [
+                82,
+                84,
+                85,
+                87,
+                90,
+                91,
+                94,
+                96,
+                98,
+                117,
+                120,
+                99,
+                102,
+                121,
+                103,
+                123,
+                125,
+                105,
+                107,
+                128,
+                110,
+                130,
+                111,
+                131,
+                134,
+                113,
+                136,
+                116,
+                138,
+                140,
+                142,
+                143,
+                145,
+                147,
+                150,
+                152,
+                154,
+                156
+              ],
+              "outcomes": "FFFFFFFFFSSFFSFSSFFSFSFSSFSFSSSSSSSSSS"
+            },
+            "rx_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  19
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  19
+                ]
+              },
+              "ids": [
+                82,
+                84,
+                85,
+                87,
+                90,
+                91,
+                94,
+                96,
+                98,
+                99,
+                102,
+                103,
+                105,
+                107,
+                110,
+                111,
+                113,
+                116,
+                117,
+                120,
+                121,
+                123,
+                125,
+                128,
+                130,
+                131,
+                134,
+                136,
+                138,
+                140,
+                142,
+                143,
+                145,
+                147,
+                150,
+                152,
+                154,
+                156
+              ],
+              "outcomes": "FFFFFFFFFFFFFFFFFFSSSSSSSSSSSSSSSSSSSS"
+            }
+          },
+          "users": {
+            "back2": {
+              "A_rx_ms": 1033.351,
+              "targets": "ABAB"
+            },
+            "back2-first": {
+              "A_rx_ms": 49.972,
+              "targets": "ABAB"
+            }
+          }
+        },
+        {
+          "ambiguous": {
+            "both_policies_range": [
+              0,
+              10
+            ],
+            "fast": 15,
+            "slow": 10
+          },
+          "orders": {
+            "accept_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  19
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  19
+                ]
+              },
+              "ids": [
+                157,
+                160,
+                162,
+                164,
+                165,
+                168,
+                170,
+                171,
+                174,
+                176,
+                177,
+                179,
+                182,
+                184,
+                186,
+                187,
+                189,
+                191,
+                194,
+                196,
+                197,
+                200,
+                202,
+                204,
+                205,
+                207,
+                209,
+                211,
+                214,
+                216,
+                218,
+                219,
+                222,
+                224,
+                225,
+                227,
+                230,
+                232
+              ],
+              "outcomes": "FFFFFFFFFFFFFFFFFFSSSSSSSSSSSSSSSSSSSS"
+            },
+            "completion_us": {
+              "K": {
+                "re_exclusions": 7,
+                "transitions": [
+                  -1,
+                  10,
+                  -12,
+                  13,
+                  -14,
+                  15,
+                  -16,
+                  18,
+                  -19,
+                  20,
+                  -21,
+                  22,
+                  -24,
+                  26,
+                  -28,
+                  29
+                ]
+              },
+              "X": {
+                "re_exclusions": 7,
+                "transitions": [
+                  -1,
+                  10,
+                  -12,
+                  13,
+                  -14,
+                  15,
+                  -16,
+                  18,
+                  -19,
+                  20,
+                  -21,
+                  22,
+                  -24,
+                  26,
+                  -28,
+                  29
+                ]
+              },
+              "ids": [
+                157,
+                160,
+                162,
+                164,
+                165,
+                168,
+                170,
+                171,
+                174,
+                194,
+                196,
+                176,
+                197,
+                177,
+                200,
+                179,
+                182,
+                202,
+                184,
+                204,
+                186,
+                205,
+                207,
+                187,
+                189,
+                209,
+                211,
+                191,
+                214,
+                216,
+                218,
+                219,
+                222,
+                224,
+                225,
+                227,
+                230,
+                232
+              ],
+              "outcomes": "FFFFFFFFFSSFSFSFFSFSFSSFFSSFSSSSSSSSSS"
+            },
+            "rx_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  19
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  19
+                ]
+              },
+              "ids": [
+                157,
+                160,
+                162,
+                164,
+                165,
+                168,
+                170,
+                171,
+                174,
+                176,
+                177,
+                179,
+                182,
+                184,
+                186,
+                187,
+                189,
+                191,
+                194,
+                196,
+                197,
+                200,
+                202,
+                204,
+                205,
+                207,
+                209,
+                211,
+                214,
+                216,
+                218,
+                219,
+                222,
+                224,
+                225,
+                227,
+                230,
+                232
+              ],
+              "outcomes": "FFFFFFFFFFFFFFFFFFSSSSSSSSSSSSSSSSSSSS"
+            }
+          },
+          "users": {
+            "back3": {
+              "A_rx_ms": 1033.954,
+              "targets": "ABAB"
+            },
+            "back3-first": {
+              "A_rx_ms": 49.921,
+              "targets": "ABAB"
+            }
+          }
+        }
+      ]
+    },
+    "C3": {
+      "observed": {
+        "all_down_status": 503,
+        "body": {
+          "header_to_peer_close_ms": 499.922,
+          "header_to_up_ms": 101.776,
+          "peak_pending_bodies": 11
+        },
+        "cycles": [
+          {
+            "deadline_closures": 18,
+            "down_events_after_first": 3,
+            "excluded_ms": 503.789,
+            "first_return_ms": 155.133,
+            "first_up_ms": 149.058,
+            "last_A_ms": 362.232,
+            "last_failure_ms": 499.148,
+            "last_up_ms": 647.98,
+            "late_write_ms": 780.326,
+            "ordinary_id": 6,
+            "ordinary_ms": 891.028,
+            "ordinary_status": 200,
+            "peak_pending_headers": 11,
+            "peer_close_ms": 500.631,
+            "re_exclusions_after_first_return": 3,
+            "receipts_A": 1,
+            "settled_ms": 1033.011,
+            "users": {
+              "back1": [
+                "A",
+                "B",
+                "A",
+                "B"
+              ],
+              "back1-first": [
+                "A",
+                "B",
+                "A",
+                "B"
+              ]
+            }
+          },
+          {
+            "deadline_closures": 18,
+            "down_events_after_first": 3,
+            "excluded_ms": 505.997,
+            "first_return_ms": 298.169,
+            "first_up_ms": 146.747,
+            "last_A_ms": 363.358,
+            "last_failure_ms": 496.341,
+            "last_up_ms": 596.811,
+            "late_write_ms": 781.037,
+            "ordinary_id": 27,
+            "ordinary_ms": 866.456,
+            "ordinary_status": 200,
+            "peak_pending_headers": 11,
+            "peer_close_ms": 500.574,
+            "re_exclusions_after_first_return": 2,
+            "receipts_A": 1,
+            "settled_ms": 1030.752,
+            "users": {
+              "back2": [
+                "A",
+                "B",
+                "A",
+                "B"
+              ],
+              "back2-first": [
+                "A",
+                "B",
+                "A",
+                "B"
+              ]
+            }
+          },
+          {
+            "deadline_closures": 18,
+            "down_events_after_first": 2,
+            "excluded_ms": 503.105,
+            "first_return_ms": 150.12,
+            "first_up_ms": 149.034,
+            "last_A_ms": 362.286,
+            "last_failure_ms": 498.424,
+            "last_up_ms": 547.839,
+            "late_write_ms": 780.838,
+            "ordinary_id": 48,
+            "ordinary_ms": 864.068,
+            "ordinary_status": 200,
+            "peak_pending_headers": 11,
+            "peer_close_ms": 499.949,
+            "re_exclusions_after_first_return": 2,
+            "receipts_A": 1,
+            "settled_ms": 1033.075,
+            "users": {
+              "back3": [
+                "A",
+                "B",
+                "A",
+                "B"
+              ],
+              "back3-first": [
+                "A",
+                "B",
+                "A",
+                "B"
+              ]
+            }
+          }
+        ],
+        "other_failure_ms": {
+          "eof": 45.787,
+          "error": 45.655,
+          "redirect": 16.691,
+          "refused": 49.384,
+          "silent": 538.591
+        }
+      },
+      "replays": [
+        {
+          "ambiguous": {
+            "both_policies_range": [
+              0,
+              5
+            ],
+            "fast": 15,
+            "slow": 10
+          },
+          "orders": {
+            "accept_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  21
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  21
+                ]
+              },
+              "ids": [
+                6,
+                8,
+                10,
+                12,
+                13,
+                16,
+                17,
+                19,
+                22,
+                24,
+                25,
+                28,
+                30,
+                32,
+                34,
+                36,
+                38,
+                40,
+                42,
+                44,
+                45,
+                48,
+                50,
+                52,
+                53,
+                55,
+                57,
+                60,
+                61,
+                63,
+                66,
+                67,
+                70,
+                71,
+                74,
+                76,
+                78,
+                80
+              ],
+              "outcomes": "FFFFFFFFFFFFFFFFFFSSSSSSSSSSSSSSSSSSSS"
+            },
+            "completion_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  31
+                ]
+              },
+              "X": {
+                "re_exclusions": 3,
+                "transitions": [
+                  -1,
+                  14,
+                  -15,
+                  19,
+                  -20,
+                  26,
+                  -28,
+                  31
+                ]
+              },
+              "ids": [
+                6,
+                8,
+                10,
+                12,
+                13,
+                16,
+                17,
+                19,
+                22,
+                42,
+                24,
+                44,
+                25,
+                45,
+                28,
+                48,
+                50,
+                30,
+                52,
+                32,
+                53,
+                34,
+                55,
+                36,
+                38,
+                57,
+                60,
+                40,
+                61,
+                63,
+                66,
+                67,
+                70,
+                71,
+                74,
+                76,
+                78,
+                80
+              ],
+              "outcomes": "FFFFFFFFFSFSFSFSSFSFSFSFFSSFSSSSSSSSSS"
+            },
+            "rx_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  21
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  21
+                ]
+              },
+              "ids": [
+                6,
+                8,
+                10,
+                12,
+                13,
+                16,
+                17,
+                19,
+                22,
+                24,
+                25,
+                28,
+                30,
+                32,
+                34,
+                36,
+                38,
+                40,
+                42,
+                44,
+                45,
+                48,
+                50,
+                52,
+                53,
+                55,
+                57,
+                60,
+                61,
+                63,
+                66,
+                67,
+                70,
+                71,
+                74,
+                76,
+                78,
+                80
+              ],
+              "outcomes": "FFFFFFFFFFFFFFFFFFSSSSSSSSSSSSSSSSSSSS"
+            }
+          },
+          "users": {
+            "back1": {
+              "A_rx_ms": 1033.697,
+              "targets": "ABAB"
+            },
+            "back1-first": {
+              "A_rx_ms": 155.562,
+              "targets": "ABAB"
+            }
+          }
+        },
+        {
+          "ambiguous": {
+            "both_policies_range": [
+              0,
+              5
+            ],
+            "fast": 15,
+            "slow": 10
+          },
+          "orders": {
+            "accept_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  21
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  21
+                ]
+              },
+              "ids": [
+                82,
+                84,
+                85,
+                88,
+                90,
+                92,
+                94,
+                95,
+                98,
+                100,
+                102,
+                103,
+                106,
+                108,
+                110,
+                112,
+                113,
+                116,
+                117,
+                119,
+                121,
+                124,
+                126,
+                128,
+                130,
+                132,
+                134,
+                136,
+                138,
+                139,
+                141,
+                143,
+                146,
+                147,
+                150,
+                152,
+                154,
+                155
+              ],
+              "outcomes": "FFFFFFFFFFFFFFFFFFSSSSSSSSSSSSSSSSSSSS"
+            },
+            "completion_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  30
+                ]
+              },
+              "X": {
+                "re_exclusions": 3,
+                "transitions": [
+                  -1,
+                  13,
+                  -14,
+                  20,
+                  -21,
+                  26,
+                  -27,
+                  30
+                ]
+              },
+              "ids": [
+                82,
+                84,
+                85,
+                88,
+                90,
+                92,
+                94,
+                95,
+                117,
+                98,
+                119,
+                100,
+                121,
+                102,
+                124,
+                103,
+                106,
+                126,
+                108,
+                128,
+                110,
+                130,
+                132,
+                112,
+                113,
+                134,
+                116,
+                136,
+                138,
+                139,
+                141,
+                143,
+                146,
+                147,
+                150,
+                152,
+                154,
+                155
+              ],
+              "outcomes": "FFFFFFFFSFSFSFSFFSFSFSSFFSFSSSSSSSSSSS"
+            },
+            "rx_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  21
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  21
+                ]
+              },
+              "ids": [
+                82,
+                84,
+                85,
+                88,
+                90,
+                92,
+                94,
+                95,
+                98,
+                100,
+                102,
+                103,
+                106,
+                108,
+                110,
+                112,
+                113,
+                116,
+                117,
+                119,
+                121,
+                124,
+                126,
+                128,
+                130,
+                132,
+                134,
+                136,
+                138,
+                139,
+                141,
+                143,
+                146,
+                147,
+                150,
+                152,
+                154,
+                155
+              ],
+              "outcomes": "FFFFFFFFFFFFFFFFFFSSSSSSSSSSSSSSSSSSSS"
+            }
+          },
+          "users": {
+            "back2": {
+              "A_rx_ms": 1031.512,
+              "targets": "ABAB"
+            },
+            "back2-first": {
+              "A_rx_ms": 298.591,
+              "targets": "ABAB"
+            }
+          }
+        },
+        {
+          "ambiguous": {
+            "both_policies_range": [
+              0,
+              5
+            ],
+            "fast": 15,
+            "slow": 10
+          },
+          "orders": {
+            "accept_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  21
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  21
+                ]
+              },
+              "ids": [
+                157,
+                159,
+                162,
+                164,
+                165,
+                168,
+                169,
+                172,
+                173,
+                175,
+                177,
+                180,
+                182,
+                184,
+                185,
+                188,
+                190,
+                192,
+                194,
+                195,
+                197,
+                200,
+                202,
+                204,
+                206,
+                208,
+                210,
+                212,
+                214,
+                216,
+                218,
+                219,
+                221,
+                224,
+                226,
+                228,
+                230,
+                231
+              ],
+              "outcomes": "FFFFFFFFFFFFFFFFFFSSSSSSSSSSSSSSSSSSSS"
+            },
+            "completion_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  31
+                ]
+              },
+              "X": {
+                "re_exclusions": 2,
+                "transitions": [
+                  -1,
+                  14,
+                  -16,
+                  22,
+                  -24,
+                  29
+                ]
+              },
+              "ids": [
+                157,
+                159,
+                162,
+                164,
+                165,
+                168,
+                169,
+                172,
+                173,
+                194,
+                175,
+                195,
+                177,
+                197,
+                200,
+                180,
+                202,
+                182,
+                204,
+                184,
+                185,
+                206,
+                208,
+                188,
+                210,
+                190,
+                212,
+                192,
+                214,
+                216,
+                218,
+                219,
+                221,
+                224,
+                226,
+                228,
+                230,
+                231
+              ],
+              "outcomes": "FFFFFFFFFSFSFSSFSFSFFSSFSFSFSSSSSSSSSS"
+            },
+            "rx_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  21
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  21
+                ]
+              },
+              "ids": [
+                157,
+                159,
+                162,
+                164,
+                165,
+                168,
+                169,
+                172,
+                173,
+                175,
+                177,
+                180,
+                182,
+                184,
+                185,
+                188,
+                190,
+                192,
+                194,
+                195,
+                197,
+                200,
+                202,
+                204,
+                206,
+                208,
+                210,
+                212,
+                214,
+                216,
+                218,
+                219,
+                221,
+                224,
+                226,
+                228,
+                230,
+                231
+              ],
+              "outcomes": "FFFFFFFFFFFFFFFFFFSSSSSSSSSSSSSSSSSSSS"
+            }
+          },
+          "users": {
+            "back3": {
+              "A_rx_ms": 1033.775,
+              "targets": "ABAB"
+            },
+            "back3-first": {
+              "A_rx_ms": 150.547,
+              "targets": "ABAB"
+            }
+          }
+        }
+      ]
+    },
+    "K1": {
+      "observed": {
+        "all_down_status": 503,
+        "body": {
+          "header_to_peer_close_ms": 0.058,
+          "header_to_up_ms": 1.335,
+          "peak_pending_bodies": 1
+        },
+        "counters": {
+          "health_down_total": 10,
+          "health_up_total": 9,
+          "probe_failures_total": 14,
+          "probe_timeouts_total": 7,
+          "probes_total": 248
+        },
+        "cycles": [
+          {
+            "deadline_closures": 2,
+            "down_events_after_first": 0,
+            "excluded_ms": 502.256,
+            "first_return_ms": 50.78,
+            "first_up_ms": 50.78,
+            "last_A_ms": 364.843,
+            "last_failure_ms": -3.414,
+            "last_up_ms": 50.78,
+            "late_write_ms": 780.666,
+            "ordinary_id": 5,
+            "ordinary_ms": 897.001,
+            "ordinary_status": 200,
+            "peak_pending_headers": 1,
+            "peer_close_ms": 501.073,
+            "re_exclusions_after_first_return": 0,
+            "receipts_A": 1,
+            "settled_ms": 532.294,
+            "users": {
+              "back1": [
+                "B",
+                "A",
+                "B",
+                "A"
+              ],
+              "back1-first": [
+                "B",
+                "A",
+                "B",
+                "A"
+              ]
+            }
+          },
+          {
+            "deadline_closures": 2,
+            "down_events_after_first": 0,
+            "excluded_ms": 502.477,
+            "first_return_ms": 50.209,
+            "first_up_ms": 50.209,
+            "last_A_ms": 364.981,
+            "last_failure_ms": -4.573,
+            "last_up_ms": 50.209,
+            "late_write_ms": 780.894,
+            "ordinary_id": 27,
+            "ordinary_ms": 873.381,
+            "ordinary_status": 200,
+            "peak_pending_headers": 1,
+            "peer_close_ms": 500.213,
+            "re_exclusions_after_first_return": 0,
+            "receipts_A": 1,
+            "settled_ms": 527.818,
+            "users": {
+              "back2": [
+                "B",
+                "A",
+                "B",
+                "A"
+              ],
+              "back2-first": [
+                "B",
+                "A",
+                "B",
+                "A"
+              ]
+            }
+          },
+          {
+            "deadline_closures": 2,
+            "down_events_after_first": 0,
+            "excluded_ms": 500.876,
+            "first_return_ms": 50.971,
+            "first_up_ms": 50.971,
+            "last_A_ms": 363.426,
+            "last_failure_ms": -2.567,
+            "last_up_ms": 50.971,
+            "late_write_ms": 780.465,
+            "ordinary_id": 49,
+            "ordinary_ms": 878.876,
+            "ordinary_status": 200,
+            "peak_pending_headers": 1,
+            "peer_close_ms": 500.669,
+            "re_exclusions_after_first_return": 0,
+            "receipts_A": 1,
+            "settled_ms": 531.57,
+            "users": {
+              "back3": [
+                "B",
+                "A",
+                "B",
+                "A"
+              ],
+              "back3-first": [
+                "B",
+                "A",
+                "B",
+                "A"
+              ]
+            }
+          }
+        ],
+        "other_failure_ms": {
+          "eof": 49.773,
+          "error": 50.968,
+          "redirect": 28.974,
+          "refused": 50.37,
+          "silent": 550.667
+        }
+      },
+      "replays": [
+        {
+          "ambiguous": {
+            "both_policies_range": [
+              0,
+              0
+            ],
+            "fast": 5,
+            "slow": 0
+          },
+          "orders": {
+            "accept_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  3
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  3
+                ]
+              },
+              "ids": [
+                5,
+                17,
+                29,
+                31,
+                33,
+                35,
+                37,
+                39,
+                41,
+                43,
+                45,
+                47
+              ],
+              "outcomes": "FFSSSSSSSSSS"
+            },
+            "completion_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  3
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  3
+                ]
+              },
+              "ids": [
+                5,
+                17,
+                29,
+                31,
+                33,
+                35,
+                37,
+                39,
+                41,
+                43,
+                45,
+                47
+              ],
+              "outcomes": "FFSSSSSSSSSS"
+            },
+            "rx_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  3
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  3
+                ]
+              },
+              "ids": [
+                5,
+                17,
+                29,
+                31,
+                33,
+                35,
+                37,
+                39,
+                41,
+                43,
+                45,
+                47
+              ],
+              "outcomes": "FFSSSSSSSSSS"
+            }
+          },
+          "users": {
+            "back1": {
+              "A_rx_ms": 533.018,
+              "targets": "BABA"
+            },
+            "back1-first": {
+              "A_rx_ms": 51.402,
+              "targets": "BABA"
+            }
+          }
+        },
+        {
+          "ambiguous": {
+            "both_policies_range": [
+              0,
+              0
+            ],
+            "fast": 5,
+            "slow": 0
+          },
+          "orders": {
+            "accept_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  3
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  3
+                ]
+              },
+              "ids": [
+                49,
+                61,
+                72,
+                74,
+                76,
+                78,
+                80,
+                82,
+                84,
+                86,
+                88,
+                90
+              ],
+              "outcomes": "FFSSSSSSSSSS"
+            },
+            "completion_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  3
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  3
+                ]
+              },
+              "ids": [
+                49,
+                61,
+                72,
+                74,
+                76,
+                78,
+                80,
+                82,
+                84,
+                86,
+                88,
+                90
+              ],
+              "outcomes": "FFSSSSSSSSSS"
+            },
+            "rx_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  3
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  3
+                ]
+              },
+              "ids": [
+                49,
+                61,
+                72,
+                74,
+                76,
+                78,
+                80,
+                82,
+                84,
+                86,
+                88,
+                90
+              ],
+              "outcomes": "FFSSSSSSSSSS"
+            }
+          },
+          "users": {
+            "back2": {
+              "A_rx_ms": 528.577,
+              "targets": "BABA"
+            },
+            "back2-first": {
+              "A_rx_ms": 51.091,
+              "targets": "BABA"
+            }
+          }
+        },
+        {
+          "ambiguous": {
+            "both_policies_range": [
+              0,
+              0
+            ],
+            "fast": 5,
+            "slow": 0
+          },
+          "orders": {
+            "accept_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  3
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  3
+                ]
+              },
+              "ids": [
+                92,
+                104,
+                116,
+                118,
+                120,
+                122,
+                124,
+                126,
+                128,
+                130,
+                132,
+                134
+              ],
+              "outcomes": "FFSSSSSSSSSS"
+            },
+            "completion_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  3
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  3
+                ]
+              },
+              "ids": [
+                92,
+                104,
+                116,
+                118,
+                120,
+                122,
+                124,
+                126,
+                128,
+                130,
+                132,
+                134
+              ],
+              "outcomes": "FFSSSSSSSSSS"
+            },
+            "rx_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  3
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  3
+                ]
+              },
+              "ids": [
+                92,
+                104,
+                116,
+                118,
+                120,
+                122,
+                124,
+                126,
+                128,
+                130,
+                132,
+                134
+              ],
+              "outcomes": "FFSSSSSSSSSS"
+            }
+          },
+          "users": {
+            "back3": {
+              "A_rx_ms": 532.455,
+              "targets": "BABA"
+            },
+            "back3-first": {
+              "A_rx_ms": 51.738,
+              "targets": "BABA"
+            }
+          }
+        }
+      ]
+    },
+    "K3": {
+      "observed": {
+        "all_down_status": 503,
+        "body": {
+          "header_to_peer_close_ms": 0.062,
+          "header_to_up_ms": 103.6,
+          "peak_pending_bodies": 1
+        },
+        "counters": {
+          "health_down_total": 10,
+          "health_up_total": 9,
+          "probe_failures_total": 16,
+          "probe_timeouts_total": 7,
+          "probes_total": 268
+        },
+        "cycles": [
+          {
+            "deadline_closures": 2,
+            "down_events_after_first": 0,
+            "excluded_ms": 504.245,
+            "first_return_ms": 155.307,
+            "first_up_ms": 155.307,
+            "last_A_ms": 366.002,
+            "last_failure_ms": -1.311,
+            "last_up_ms": 155.307,
+            "late_write_ms": 780.789,
+            "ordinary_id": 5,
+            "ordinary_ms": 898.874,
+            "ordinary_status": 200,
+            "peak_pending_headers": 1,
+            "peer_close_ms": 500.948,
+            "re_exclusions_after_first_return": 0,
+            "receipts_A": 1,
+            "settled_ms": 531.038,
+            "users": {
+              "back1": [
+                "B",
+                "A",
+                "B",
+                "A"
+              ],
+              "back1-first": [
+                "B",
+                "A",
+                "B",
+                "A"
+              ]
+            }
+          },
+          {
+            "deadline_closures": 2,
+            "down_events_after_first": 0,
+            "excluded_ms": 504.568,
+            "first_return_ms": 154.688,
+            "first_up_ms": 154.688,
+            "last_A_ms": 366.074,
+            "last_failure_ms": -0.275,
+            "last_up_ms": 154.688,
+            "late_write_ms": 780.358,
+            "ordinary_id": 27,
+            "ordinary_ms": 879.48,
+            "ordinary_status": 200,
+            "peak_pending_headers": 1,
+            "peer_close_ms": 500.312,
+            "re_exclusions_after_first_return": 0,
+            "receipts_A": 1,
+            "settled_ms": 533.281,
+            "users": {
+              "back2": [
+                "B",
+                "A",
+                "B",
+                "A"
+              ],
+              "back2-first": [
+                "B",
+                "A",
+                "B",
+                "A"
+              ]
+            }
+          },
+          {
+            "deadline_closures": 2,
+            "down_events_after_first": 0,
+            "excluded_ms": 501.705,
+            "first_return_ms": 157.438,
+            "first_up_ms": 157.438,
+            "last_A_ms": 363.817,
+            "last_failure_ms": -2.363,
+            "last_up_ms": 157.438,
+            "late_write_ms": 780.124,
+            "ordinary_id": 49,
+            "ordinary_ms": 879.085,
+            "ordinary_status": 200,
+            "peak_pending_headers": 1,
+            "peer_close_ms": 500.497,
+            "re_exclusions_after_first_return": 0,
+            "receipts_A": 1,
+            "settled_ms": 532.372,
+            "users": {
+              "back3": [
+                "B",
+                "A",
+                "B",
+                "A"
+              ],
+              "back3-first": [
+                "B",
+                "A",
+                "B",
+                "A"
+              ]
+            }
+          }
+        ],
+        "other_failure_ms": {
+          "eof": 45.949,
+          "error": 34.629,
+          "redirect": 29.765,
+          "refused": 50.167,
+          "silent": 549.07
+        }
+      },
+      "replays": [
+        {
+          "ambiguous": {
+            "both_policies_range": [
+              0,
+              0
+            ],
+            "fast": 5,
+            "slow": 0
+          },
+          "orders": {
+            "accept_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  5
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  5
+                ]
+              },
+              "ids": [
+                5,
+                17,
+                29,
+                31,
+                33,
+                35,
+                37,
+                39,
+                41,
+                43,
+                45,
+                47
+              ],
+              "outcomes": "FFSSSSSSSSSS"
+            },
+            "completion_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  5
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  5
+                ]
+              },
+              "ids": [
+                5,
+                17,
+                29,
+                31,
+                33,
+                35,
+                37,
+                39,
+                41,
+                43,
+                45,
+                47
+              ],
+              "outcomes": "FFSSSSSSSSSS"
+            },
+            "rx_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  5
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  5
+                ]
+              },
+              "ids": [
+                5,
+                17,
+                29,
+                31,
+                33,
+                35,
+                37,
+                39,
+                41,
+                43,
+                45,
+                47
+              ],
+              "outcomes": "FFSSSSSSSSSS"
+            }
+          },
+          "users": {
+            "back1": {
+              "A_rx_ms": 531.898,
+              "targets": "BABA"
+            },
+            "back1-first": {
+              "A_rx_ms": 156.009,
+              "targets": "BABA"
+            }
+          }
+        },
+        {
+          "ambiguous": {
+            "both_policies_range": [
+              0,
+              0
+            ],
+            "fast": 5,
+            "slow": 0
+          },
+          "orders": {
+            "accept_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  5
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  5
+                ]
+              },
+              "ids": [
+                49,
+                61,
+                73,
+                75,
+                77,
+                79,
+                81,
+                83,
+                84,
+                87,
+                88,
+                91
+              ],
+              "outcomes": "FFSSSSSSSSSS"
+            },
+            "completion_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  5
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  5
+                ]
+              },
+              "ids": [
+                49,
+                61,
+                73,
+                75,
+                77,
+                79,
+                81,
+                83,
+                84,
+                87,
+                88,
+                91
+              ],
+              "outcomes": "FFSSSSSSSSSS"
+            },
+            "rx_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  5
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  5
+                ]
+              },
+              "ids": [
+                49,
+                61,
+                73,
+                75,
+                77,
+                79,
+                81,
+                83,
+                84,
+                87,
+                88,
+                91
+              ],
+              "outcomes": "FFSSSSSSSSSS"
+            }
+          },
+          "users": {
+            "back2": {
+              "A_rx_ms": 534.239,
+              "targets": "BABA"
+            },
+            "back2-first": {
+              "A_rx_ms": 155.39,
+              "targets": "BABA"
+            }
+          }
+        },
+        {
+          "ambiguous": {
+            "both_policies_range": [
+              0,
+              0
+            ],
+            "fast": 5,
+            "slow": 0
+          },
+          "orders": {
+            "accept_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  5
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  5
+                ]
+              },
+              "ids": [
+                93,
+                104,
+                116,
+                118,
+                120,
+                122,
+                124,
+                126,
+                128,
+                130,
+                132,
+                134
+              ],
+              "outcomes": "FFSSSSSSSSSS"
+            },
+            "completion_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  5
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  5
+                ]
+              },
+              "ids": [
+                93,
+                104,
+                116,
+                118,
+                120,
+                122,
+                124,
+                126,
+                128,
+                130,
+                132,
+                134
+              ],
+              "outcomes": "FFSSSSSSSSSS"
+            },
+            "rx_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  5
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  5
+                ]
+              },
+              "ids": [
+                93,
+                104,
+                116,
+                118,
+                120,
+                122,
+                124,
+                126,
+                128,
+                130,
+                132,
+                134
+              ],
+              "outcomes": "FFSSSSSSSSSS"
+            }
+          },
+          "users": {
+            "back3": {
+              "A_rx_ms": 533.322,
+              "targets": "BABA"
+            },
+            "back3-first": {
+              "A_rx_ms": 158.184,
+              "targets": "BABA"
+            }
+          }
+        }
+      ]
+    },
+    "X1": {
+      "observed": {
+        "all_down_status": 503,
+        "body": {
+          "header_to_peer_close_ms": 0.064,
+          "header_to_up_ms": 4.376,
+          "peak_pending_bodies": 1
+        },
+        "counters": {
+          "health_down_total": 10,
+          "health_up_total": 9,
+          "probe_failures_total": 13,
+          "probe_timeouts_total": 7,
+          "probes_total": 246
+        },
+        "cycles": [
+          {
+            "deadline_closures": 2,
+            "down_events_after_first": 0,
+            "excluded_ms": 503.16,
+            "first_return_ms": 49.986,
+            "first_up_ms": 49.986,
+            "last_A_ms": 365.978,
+            "last_failure_ms": -2.572,
+            "last_up_ms": 49.986,
+            "late_write_ms": 780.349,
+            "ordinary_id": 5,
+            "ordinary_ms": 902.49,
+            "ordinary_status": 200,
+            "peak_pending_headers": 1,
+            "peer_close_ms": 500.835,
+            "re_exclusions_after_first_return": 0,
+            "receipts_A": 1,
+            "settled_ms": 534.331,
+            "users": {
+              "back1": [
+                "B",
+                "A",
+                "B",
+                "A"
+              ],
+              "back1-first": [
+                "B",
+                "A",
+                "B",
+                "A"
+              ]
+            }
+          },
+          {
+            "deadline_closures": 2,
+            "down_events_after_first": 0,
+            "excluded_ms": 504.142,
+            "first_return_ms": 49.794,
+            "first_up_ms": 49.794,
+            "last_A_ms": 365.896,
+            "last_failure_ms": -4.603,
+            "last_up_ms": 49.794,
+            "late_write_ms": 780.43,
+            "ordinary_id": 27,
+            "ordinary_ms": 874.493,
+            "ordinary_status": 200,
+            "peak_pending_headers": 1,
+            "peer_close_ms": 500.874,
+            "re_exclusions_after_first_return": 0,
+            "receipts_A": 1,
+            "settled_ms": 532.412,
+            "users": {
+              "back2": [
+                "B",
+                "A",
+                "B",
+                "A"
+              ],
+              "back2-first": [
+                "B",
+                "A",
+                "B",
+                "A"
+              ]
+            }
+          },
+          {
+            "deadline_closures": 2,
+            "down_events_after_first": 0,
+            "excluded_ms": 501.218,
+            "first_return_ms": 50.832,
+            "first_up_ms": 50.832,
+            "last_A_ms": 363.508,
+            "last_failure_ms": -1.481,
+            "last_up_ms": 50.832,
+            "late_write_ms": 780.763,
+            "ordinary_id": 49,
+            "ordinary_ms": 874.802,
+            "ordinary_status": 200,
+            "peak_pending_headers": 1,
+            "peer_close_ms": 501.129,
+            "re_exclusions_after_first_return": 0,
+            "receipts_A": 1,
+            "settled_ms": 530.011,
+            "users": {
+              "back3": [
+                "B",
+                "A",
+                "B",
+                "A"
+              ],
+              "back3-first": [
+                "B",
+                "A",
+                "B",
+                "A"
+              ]
+            }
+          }
+        ],
+        "other_failure_ms": {
+          "eof": 51.058,
+          "error": 50.883,
+          "redirect": 33.87,
+          "refused": 50.826,
+          "silent": 549.175
+        }
+      },
+      "replays": [
+        {
+          "ambiguous": {
+            "both_policies_range": [
+              0,
+              0
+            ],
+            "fast": 5,
+            "slow": 0
+          },
+          "orders": {
+            "accept_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  3
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  3
+                ]
+              },
+              "ids": [
+                6,
+                17,
+                29,
+                31,
+                33,
+                35,
+                37,
+                39,
+                41,
+                43,
+                45,
+                47
+              ],
+              "outcomes": "FFSSSSSSSSSS"
+            },
+            "completion_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  3
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  3
+                ]
+              },
+              "ids": [
+                6,
+                17,
+                29,
+                31,
+                33,
+                35,
+                37,
+                39,
+                41,
+                43,
+                45,
+                47
+              ],
+              "outcomes": "FFSSSSSSSSSS"
+            },
+            "rx_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  3
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  3
+                ]
+              },
+              "ids": [
+                6,
+                17,
+                29,
+                31,
+                33,
+                35,
+                37,
+                39,
+                41,
+                43,
+                45,
+                47
+              ],
+              "outcomes": "FFSSSSSSSSSS"
+            }
+          },
+          "users": {
+            "back1": {
+              "A_rx_ms": 535.279,
+              "targets": "BABA"
+            },
+            "back1-first": {
+              "A_rx_ms": 50.745,
+              "targets": "BABA"
+            }
+          }
+        },
+        {
+          "ambiguous": {
+            "both_policies_range": [
+              0,
+              0
+            ],
+            "fast": 5,
+            "slow": 0
+          },
+          "orders": {
+            "accept_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  3
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  3
+                ]
+              },
+              "ids": [
+                49,
+                61,
+                72,
+                75,
+                76,
+                78,
+                81,
+                83,
+                84,
+                87,
+                88,
+                91
+              ],
+              "outcomes": "FFSSSSSSSSSS"
+            },
+            "completion_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  3
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  3
+                ]
+              },
+              "ids": [
+                49,
+                61,
+                72,
+                75,
+                76,
+                78,
+                81,
+                83,
+                84,
+                87,
+                88,
+                91
+              ],
+              "outcomes": "FFSSSSSSSSSS"
+            },
+            "rx_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  3
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  3
+                ]
+              },
+              "ids": [
+                49,
+                61,
+                72,
+                75,
+                76,
+                78,
+                81,
+                83,
+                84,
+                87,
+                88,
+                91
+              ],
+              "outcomes": "FFSSSSSSSSSS"
+            }
+          },
+          "users": {
+            "back2": {
+              "A_rx_ms": 533.389,
+              "targets": "BABA"
+            },
+            "back2-first": {
+              "A_rx_ms": 50.514,
+              "targets": "BABA"
+            }
+          }
+        },
+        {
+          "ambiguous": {
+            "both_policies_range": [
+              0,
+              0
+            ],
+            "fast": 5,
+            "slow": 0
+          },
+          "orders": {
+            "accept_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  3
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  3
+                ]
+              },
+              "ids": [
+                92,
+                104,
+                116,
+                118,
+                120,
+                122,
+                124,
+                126,
+                128,
+                130,
+                132,
+                134
+              ],
+              "outcomes": "FFSSSSSSSSSS"
+            },
+            "completion_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  3
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  3
+                ]
+              },
+              "ids": [
+                92,
+                104,
+                116,
+                118,
+                120,
+                122,
+                124,
+                126,
+                128,
+                130,
+                132,
+                134
+              ],
+              "outcomes": "FFSSSSSSSSSS"
+            },
+            "rx_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  3
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  3
+                ]
+              },
+              "ids": [
+                92,
+                104,
+                116,
+                118,
+                120,
+                122,
+                124,
+                126,
+                128,
+                130,
+                132,
+                134
+              ],
+              "outcomes": "FFSSSSSSSSSS"
+            }
+          },
+          "users": {
+            "back3": {
+              "A_rx_ms": 530.828,
+              "targets": "BABA"
+            },
+            "back3-first": {
+              "A_rx_ms": 51.519,
+              "targets": "BABA"
+            }
+          }
+        }
+      ]
+    },
+    "X3": {
+      "observed": {
+        "all_down_status": 503,
+        "body": {
+          "header_to_peer_close_ms": 0.099,
+          "header_to_up_ms": 108.742,
+          "peak_pending_bodies": 1
+        },
+        "counters": {
+          "health_down_total": 10,
+          "health_up_total": 9,
+          "probe_failures_total": 15,
+          "probe_timeouts_total": 7,
+          "probes_total": 266
+        },
+        "cycles": [
+          {
+            "deadline_closures": 2,
+            "down_events_after_first": 0,
+            "excluded_ms": 501.33,
+            "first_return_ms": 158.043,
+            "first_up_ms": 158.043,
+            "last_A_ms": 363.637,
+            "last_failure_ms": -1.384,
+            "last_up_ms": 158.043,
+            "late_write_ms": 780.321,
+            "ordinary_id": 5,
+            "ordinary_ms": 899.711,
+            "ordinary_status": 200,
+            "peak_pending_headers": 1,
+            "peer_close_ms": 501.149,
+            "re_exclusions_after_first_return": 0,
+            "receipts_A": 1,
+            "settled_ms": 535.252,
+            "users": {
+              "back1": [
+                "B",
+                "A",
+                "B",
+                "A"
+              ],
+              "back1-first": [
+                "B",
+                "A",
+                "B",
+                "A"
+              ]
+            }
+          },
+          {
+            "deadline_closures": 2,
+            "down_events_after_first": 0,
+            "excluded_ms": 504.297,
+            "first_return_ms": 150.922,
+            "first_up_ms": 150.922,
+            "last_A_ms": 365.65,
+            "last_failure_ms": -4.539,
+            "last_up_ms": 150.922,
+            "late_write_ms": 780.155,
+            "ordinary_id": 27,
+            "ordinary_ms": 876.022,
+            "ordinary_status": 200,
+            "peak_pending_headers": 1,
+            "peer_close_ms": 501.091,
+            "re_exclusions_after_first_return": 0,
+            "receipts_A": 1,
+            "settled_ms": 529.003,
+            "users": {
+              "back2": [
+                "B",
+                "A",
+                "B",
+                "A"
+              ],
+              "back2-first": [
+                "B",
+                "A",
+                "B",
+                "A"
+              ]
+            }
+          },
+          {
+            "deadline_closures": 2,
+            "down_events_after_first": 0,
+            "excluded_ms": 504.026,
+            "first_return_ms": 156.795,
+            "first_up_ms": 156.795,
+            "last_A_ms": 365.927,
+            "last_failure_ms": -2.604,
+            "last_up_ms": 156.795,
+            "late_write_ms": 780.93,
+            "ordinary_id": 49,
+            "ordinary_ms": 877.153,
+            "ordinary_status": 200,
+            "peak_pending_headers": 1,
+            "peer_close_ms": 501.741,
+            "re_exclusions_after_first_return": 0,
+            "receipts_A": 1,
+            "settled_ms": 526.853,
+            "users": {
+              "back3": [
+                "B",
+                "A",
+                "B",
+                "A"
+              ],
+              "back3-first": [
+                "B",
+                "A",
+                "B",
+                "A"
+              ]
+            }
+          }
+        ],
+        "other_failure_ms": {
+          "eof": 51.088,
+          "error": 49.335,
+          "redirect": 37.873,
+          "refused": 50.437,
+          "silent": 550.137
+        }
+      },
+      "replays": [
+        {
+          "ambiguous": {
+            "both_policies_range": [
+              0,
+              0
+            ],
+            "fast": 5,
+            "slow": 0
+          },
+          "orders": {
+            "accept_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  5
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  5
+                ]
+              },
+              "ids": [
+                6,
+                17,
+                29,
+                31,
+                33,
+                35,
+                37,
+                39,
+                41,
+                43,
+                45,
+                47
+              ],
+              "outcomes": "FFSSSSSSSSSS"
+            },
+            "completion_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  5
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  5
+                ]
+              },
+              "ids": [
+                6,
+                17,
+                29,
+                31,
+                33,
+                35,
+                37,
+                39,
+                41,
+                43,
+                45,
+                47
+              ],
+              "outcomes": "FFSSSSSSSSSS"
+            },
+            "rx_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  5
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  5
+                ]
+              },
+              "ids": [
+                6,
+                17,
+                29,
+                31,
+                33,
+                35,
+                37,
+                39,
+                41,
+                43,
+                45,
+                47
+              ],
+              "outcomes": "FFSSSSSSSSSS"
+            }
+          },
+          "users": {
+            "back1": {
+              "A_rx_ms": 536.157,
+              "targets": "BABA"
+            },
+            "back1-first": {
+              "A_rx_ms": 158.872,
+              "targets": "BABA"
+            }
+          }
+        },
+        {
+          "ambiguous": {
+            "both_policies_range": [
+              0,
+              0
+            ],
+            "fast": 5,
+            "slow": 0
+          },
+          "orders": {
+            "accept_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  5
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  5
+                ]
+              },
+              "ids": [
+                49,
+                61,
+                72,
+                74,
+                76,
+                78,
+                80,
+                82,
+                84,
+                86,
+                88,
+                90
+              ],
+              "outcomes": "FFSSSSSSSSSS"
+            },
+            "completion_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  5
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  5
+                ]
+              },
+              "ids": [
+                49,
+                61,
+                72,
+                74,
+                76,
+                78,
+                80,
+                82,
+                84,
+                86,
+                88,
+                90
+              ],
+              "outcomes": "FFSSSSSSSSSS"
+            },
+            "rx_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  5
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  5
+                ]
+              },
+              "ids": [
+                49,
+                61,
+                72,
+                74,
+                76,
+                78,
+                80,
+                82,
+                84,
+                86,
+                88,
+                90
+              ],
+              "outcomes": "FFSSSSSSSSSS"
+            }
+          },
+          "users": {
+            "back2": {
+              "A_rx_ms": 529.798,
+              "targets": "BABA"
+            },
+            "back2-first": {
+              "A_rx_ms": 151.75,
+              "targets": "BABA"
+            }
+          }
+        },
+        {
+          "ambiguous": {
+            "both_policies_range": [
+              0,
+              0
+            ],
+            "fast": 5,
+            "slow": 0
+          },
+          "orders": {
+            "accept_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  5
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  5
+                ]
+              },
+              "ids": [
+                92,
+                104,
+                116,
+                118,
+                120,
+                122,
+                124,
+                126,
+                128,
+                130,
+                132,
+                134
+              ],
+              "outcomes": "FFSSSSSSSSSS"
+            },
+            "completion_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  5
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  5
+                ]
+              },
+              "ids": [
+                92,
+                104,
+                116,
+                118,
+                120,
+                122,
+                124,
+                126,
+                128,
+                130,
+                132,
+                134
+              ],
+              "outcomes": "FFSSSSSSSSSS"
+            },
+            "rx_us": {
+              "K": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  5
+                ]
+              },
+              "X": {
+                "re_exclusions": 0,
+                "transitions": [
+                  -1,
+                  5
+                ]
+              },
+              "ids": [
+                92,
+                104,
+                116,
+                118,
+                120,
+                122,
+                124,
+                126,
+                128,
+                130,
+                132,
+                134
+              ],
+              "outcomes": "FFSSSSSSSSSS"
+            }
+          },
+          "users": {
+            "back3": {
+              "A_rx_ms": 527.709,
+              "targets": "BABA"
+            },
+            "back3-first": {
+              "A_rx_ms": 157.681,
+              "targets": "BABA"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "selection": {
+    "M25_rejected": true,
+    "blocked": 61,
+    "selected": 6,
+    "unsafe_publications": 0
+  },
+  "serial": {
+    "cases": {
+      "alone": {
+        "C": {
+          "observed": "+----+++",
+          "received": 16,
+          "transitions": [
+            2,
+            6
+          ],
+          "users": [
+            "AAAA",
+            "503x4",
+            "503x4",
+            "503x4",
+            "503x4",
+            "AAAA",
+            "AAAA",
+            "AAAA"
+          ]
+        },
+        "K": {
+          "observed": "+------+",
+          "received": 8,
+          "transitions": [
+            2,
+            8
+          ],
+          "users": [
+            "AAAA",
+            "503x4",
+            "503x4",
+            "503x4",
+            "503x4",
+            "503x4",
+            "503x4",
+            "AAAA"
+          ]
+        },
+        "X": {
+          "observed": "+----+++",
+          "received": 16,
+          "transitions": [
+            2,
+            6
+          ],
+          "users": [
+            "AAAA",
+            "503x4",
+            "503x4",
+            "503x4",
+            "503x4",
+            "AAAA",
+            "AAAA",
+            "AAAA"
+          ]
+        },
+        "different": [
+          6,
+          7
+        ],
+        "sequence": "FFSSFSSS"
+      },
+      "both": {
+        "C": {
+          "observed": "+----+++",
+          "received": 32,
+          "transitions": [
+            2,
+            6
+          ],
+          "users": [
+            "BABA",
+            "BBBB",
+            "BBBB",
+            "BBBB",
+            "BBBB",
+            "ABAB",
+            "ABAB",
+            "ABAB"
+          ]
+        },
+        "K": {
+          "observed": "+------+",
+          "received": 32,
+          "transitions": [
+            2,
+            8
+          ],
+          "users": [
+            "ABAB",
+            "BBBB",
+            "BBBB",
+            "BBBB",
+            "BBBB",
+            "BBBB",
+            "BBBB",
+            "ABAB"
+          ]
+        },
+        "X": {
+          "observed": "+----+++",
+          "received": 32,
+          "transitions": [
+            2,
+            6
+          ],
+          "users": [
+            "ABAB",
+            "BBBB",
+            "BBBB",
+            "BBBB",
+            "BBBB",
+            "ABAB",
+            "ABAB",
+            "ABAB"
+          ]
+        },
+        "different": [
+          6,
+          7
+        ],
+        "sequence": "FFSSFSSS"
+      },
+      "fails1": {
+        "C": {
+          "observed": "-+-+",
+          "received": 16,
+          "transitions": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "users": [
+            "BBBB",
+            "ABAB",
+            "BBBB",
+            "ABAB"
+          ]
+        },
+        "K": {
+          "observed": "-+-+",
+          "received": 16,
+          "transitions": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "users": [
+            "BBBB",
+            "ABAB",
+            "BBBB",
+            "ABAB"
+          ]
+        },
+        "X": {
+          "observed": "-+-+",
+          "received": 16,
+          "transitions": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "users": [
+            "BBBB",
+            "ABAB",
+            "BBBB",
+            "ABAB"
+          ]
+        },
+        "different": [],
+        "sequence": "FSFS"
+      },
+      "fails2": {
+        "C": {
+          "observed": "++--",
+          "received": 16,
+          "transitions": [
+            3
+          ],
+          "users": [
+            "BABA",
+            "BABA",
+            "BBBB",
+            "BBBB"
+          ]
+        },
+        "K": {
+          "observed": "+++-",
+          "received": 16,
+          "transitions": [
+            4
+          ],
+          "users": [
+            "ABAB",
+            "ABAB",
+            "ABAB",
+            "BBBB"
+          ]
+        },
+        "X": {
+          "observed": "++--",
+          "received": 16,
+          "transitions": [
+            3
+          ],
+          "users": [
+            "ABAB",
+            "ABAB",
+            "BBBB",
+            "BBBB"
+          ]
+        },
+        "different": [
+          3
+        ],
+        "sequence": "FSFF"
+      },
+      "fails3": {
+        "C": {
+          "observed": "+++---",
+          "received": 24,
+          "transitions": [
+            4
+          ],
+          "users": [
+            "BABA",
+            "BABA",
+            "BABA",
+            "BBBB",
+            "BBBB",
+            "BBBB"
+          ]
+        },
+        "K": {
+          "observed": "+++++-",
+          "received": 24,
+          "transitions": [
+            6
+          ],
+          "users": [
+            "ABAB",
+            "ABAB",
+            "ABAB",
+            "ABAB",
+            "ABAB",
+            "BBBB"
+          ]
+        },
+        "X": {
+          "observed": "+++---",
+          "received": 24,
+          "transitions": [
+            4
+          ],
+          "users": [
+            "ABAB",
+            "ABAB",
+            "ABAB",
+            "BBBB",
+            "BBBB",
+            "BBBB"
+          ]
+        },
+        "different": [
+          4,
+          5
+        ],
+        "sequence": "FFSFFF"
+      },
+      "implicit": {
+        "C": {
+          "observed": "-+-+",
+          "received": 16,
+          "transitions": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "users": [
+            "BBBB",
+            "ABAB",
+            "BBBB",
+            "ABAB"
+          ]
+        },
+        "K": {
+          "observed": "-+-+",
+          "received": 16,
+          "transitions": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "users": [
+            "BBBB",
+            "ABAB",
+            "BBBB",
+            "ABAB"
+          ]
+        },
+        "X": {
+          "observed": "-+-+",
+          "received": 16,
+          "transitions": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "users": [
+            "BBBB",
+            "ABAB",
+            "BBBB",
+            "ABAB"
+          ]
+        },
+        "different": [],
+        "sequence": "FSFS"
+      },
+      "ones": {
+        "C": {
+          "observed": "-+-+",
+          "received": 16,
+          "transitions": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "users": [
+            "BBBB",
+            "ABAB",
+            "BBBB",
+            "ABAB"
+          ]
+        },
+        "K": {
+          "observed": "-+-+",
+          "received": 16,
+          "transitions": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "users": [
+            "BBBB",
+            "ABAB",
+            "BBBB",
+            "ABAB"
+          ]
+        },
+        "X": {
+          "observed": "-+-+",
+          "received": 16,
+          "transitions": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "users": [
+            "BBBB",
+            "ABAB",
+            "BBBB",
+            "ABAB"
+          ]
+        },
+        "different": [],
+        "sequence": "FSFS"
+      },
+      "passes1": {
+        "C": {
+          "observed": "-+-+",
+          "received": 16,
+          "transitions": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "users": [
+            "BBBB",
+            "ABAB",
+            "BBBB",
+            "ABAB"
+          ]
+        },
+        "K": {
+          "observed": "-+-+",
+          "received": 16,
+          "transitions": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "users": [
+            "BBBB",
+            "ABAB",
+            "BBBB",
+            "ABAB"
+          ]
+        },
+        "X": {
+          "observed": "-+-+",
+          "received": 16,
+          "transitions": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "users": [
+            "BBBB",
+            "ABAB",
+            "BBBB",
+            "ABAB"
+          ]
+        },
+        "different": [],
+        "sequence": "FSFS"
+      },
+      "passes2": {
+        "C": {
+          "observed": "--++",
+          "received": 20,
+          "transitions": [
+            3
+          ],
+          "users": [
+            "BBBB",
+            "BBBB",
+            "ABAB",
+            "ABAB"
+          ]
+        },
+        "K": {
+          "observed": "---+",
+          "received": 20,
+          "transitions": [
+            4
+          ],
+          "users": [
+            "BBBB",
+            "BBBB",
+            "BBBB",
+            "ABAB"
+          ]
+        },
+        "X": {
+          "observed": "--++",
+          "received": 20,
+          "transitions": [
+            3
+          ],
+          "users": [
+            "BBBB",
+            "BBBB",
+            "ABAB",
+            "ABAB"
+          ]
+        },
+        "different": [
+          3
+        ],
+        "sequence": "SFSS"
+      },
+      "passes3": {
+        "C": {
+          "observed": "---+++",
+          "received": 28,
+          "transitions": [
+            4
+          ],
+          "users": [
+            "BBBB",
+            "BBBB",
+            "BBBB",
+            "ABAB",
+            "ABAB",
+            "ABAB"
+          ]
+        },
+        "K": {
+          "observed": "-----+",
+          "received": 28,
+          "transitions": [
+            6
+          ],
+          "users": [
+            "BBBB",
+            "BBBB",
+            "BBBB",
+            "BBBB",
+            "BBBB",
+            "ABAB"
+          ]
+        },
+        "X": {
+          "observed": "---+++",
+          "received": 28,
+          "transitions": [
+            4
+          ],
+          "users": [
+            "BBBB",
+            "BBBB",
+            "BBBB",
+            "ABAB",
+            "ABAB",
+            "ABAB"
+          ]
+        },
+        "different": [
+          4,
+          5
+        ],
+        "sequence": "SSFSSS"
+      },
+      "preloaded": {
+        "C": {
+          "observed": "+++++---+",
+          "received": 36,
+          "transitions": [
+            6,
+            9
+          ],
+          "users": [
+            "BABA",
+            "BABA",
+            "BABA",
+            "BABA",
+            "BABA",
+            "BBBB",
+            "BBBB",
+            "BBBB",
+            "ABAB"
+          ]
+        },
+        "K": {
+          "observed": "+++++---+",
+          "received": 36,
+          "transitions": [
+            6,
+            9
+          ],
+          "users": [
+            "ABAB",
+            "ABAB",
+            "ABAB",
+            "ABAB",
+            "ABAB",
+            "BBBB",
+            "BBBB",
+            "BBBB",
+            "ABAB"
+          ]
+        },
+        "X": {
+          "observed": "+++++---+",
+          "received": 36,
+          "transitions": [
+            6,
+            9
+          ],
+          "users": [
+            "ABAB",
+            "ABAB",
+            "ABAB",
+            "ABAB",
+            "ABAB",
+            "BBBB",
+            "BBBB",
+            "BBBB",
+            "ABAB"
+          ]
+        },
+        "different": [],
+        "sequence": "SSSSFFSSS"
+      }
+    },
+    "example": {
+      "C": {
+        "observed": "+----+++",
+        "received": 32,
+        "transitions": [
+          2,
+          6
+        ],
+        "users": [
+          "BABA",
+          "BBBB",
+          "BBBB",
+          "BBBB",
+          "BBBB",
+          "ABAB",
+          "ABAB",
+          "ABAB"
+        ]
+      },
+      "K": {
+        "observed": "+------+",
+        "received": 32,
+        "transitions": [
+          2,
+          8
+        ],
+        "users": [
+          "ABAB",
+          "BBBB",
+          "BBBB",
+          "BBBB",
+          "BBBB",
+          "BBBB",
+          "BBBB",
+          "ABAB"
+        ]
+      },
+      "X": {
+        "observed": "+----+++",
+        "received": 32,
+        "transitions": [
+          2,
+          6
+        ],
+        "users": [
+          "ABAB",
+          "BBBB",
+          "BBBB",
+          "BBBB",
+          "BBBB",
+          "ABAB",
+          "ABAB",
+          "ABAB"
+        ]
+      },
+      "different": [
+        6,
+        7
+      ],
+      "original_ports": true,
+      "sequence": "FFSSFSSS"
+    },
+    "received": {
+      "C": 236,
+      "K": 228,
+      "X": 236
+    },
+    "requests_per_server": 252,
+    "resolved": [
+      "alone",
+      "both",
+      "fails2",
+      "fails3",
+      "passes2",
+      "passes3"
+    ],
+    "steps": 63
+  },
+  "services": {
+    "multi": {
+      "automatic": 14,
+      "blocked": 0,
+      "failed": 0,
+      "mapping": 0,
+      "not_run": 0,
+      "policy": 0
+    },
+    "spa": {
+      "automatic": 20,
+      "blocked": 0,
+      "failed": 0,
+      "mapping": 0,
+      "not_run": 0,
+      "policy": 0
+    },
+    "streams": {
+      "automatic": 0,
+      "blocked": 0,
+      "failed": 0,
+      "mapping": 12,
+      "not_run": 0,
+      "policy": 0
+    }
+  },
+  "variants": {
+    "explicit-order": {
+      "blocked": 0,
+      "failed": 0,
+      "not_run": 0,
+      "passed": 1
+    },
+    "header": {
+      "blocked": 0,
+      "failed": 0,
+      "not_run": 0,
+      "passed": 1
+    },
+    "host": {
+      "blocked": 0,
+      "failed": 0,
+      "not_run": 0,
+      "passed": 1
+    },
+    "matcher": {
+      "blocked": 0,
+      "failed": 0,
+      "not_run": 0,
+      "passed": 1
+    },
+    "method": {
+      "blocked": 0,
+      "failed": 0,
+      "not_run": 0,
+      "passed": 1
+    },
+    "normal-order": {
+      "blocked": 0,
+      "failed": 0,
+      "not_run": 0,
+      "passed": 1
+    },
+    "origin": {
+      "blocked": 0,
+      "failed": 0,
+      "not_run": 0,
+      "passed": 1
+    },
+    "path": {
+      "blocked": 0,
+      "failed": 0,
+      "not_run": 0,
+      "passed": 1
+    },
+    "port": {
+      "blocked": 0,
+      "failed": 0,
+      "not_run": 0,
+      "passed": 1
+    },
+    "prefix": {
+      "blocked": 0,
+      "failed": 0,
+      "not_run": 0,
+      "passed": 1
+    },
+    "redirect": {
+      "blocked": 0,
+      "failed": 0,
+      "not_run": 0,
+      "passed": 1
+    },
+    "rewrite": {
+      "blocked": 0,
+      "failed": 0,
+      "not_run": 0,
+      "passed": 1
+    },
+    "root": {
+      "blocked": 0,
+      "failed": 0,
+      "not_run": 0,
+      "passed": 1
+    },
+    "whitespace": {
+      "blocked": 0,
+      "failed": 0,
+      "not_run": 0,
+      "passed": 1
+    }
+  }
+}

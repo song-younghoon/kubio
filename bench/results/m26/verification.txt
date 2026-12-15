@@ -1,0 +1,22 @@
+2026-12-16 KST · Linux x86_64 · 시작 main = origin/main 041fd6ba7eeb90146e8e1c421dfabbdcfa103e49
+작업 트리와 인덱스 변경 없음. 앞섬 0, 뒤처짐 0. 실행 경로와 입력 해시는 build.json, 각 시험의 plan과 원장을 참조한다.
+변경 전 M25 SHA256SUMS와 m25_verify.py | cmp 일치. 변경 후 같은 검사는 git archive 041fd6b에서 일치.
+서버 수정 전 bench/m26_model.py로 M25 두 원장을 재생해 model.json 고정. 11개 63단계 중 차이가 있는 사례 6개.
+Rust 1.100.1 기본 http3 및 --no-default-features 각각 통과. 잠금 파일 변경 없음.
+cargo fmt --all -- --check
+cargo clippy --locked --workspace --all-targets [기능 옵션] -- -D warnings
+cargo test --locked --offline --workspace [기능 옵션] --no-run
+cargo test --locked --offline --workspace [기능 옵션] --bin kubio proxy::probe::tests (각 7개)
+cargo build --release --locked [기능 옵션]
+빌드별 경과 초 (병행 작업과 캐시가 있어 성능 비교에 사용하지 않는다)
+대조 일반판 M24 56.30, M25 31.65, 시험 원점 4.82
+M26 일반판 최초 41.61, Clippy 27.02, 테스트 빌드 21.85, 최종 release 5.93
+기능 제외 최초 49.09, Clippy 11.73, 테스트 빌드 16.13, 최종 release 0.07
+ruff check 및 ruff format --check 통과 22 파일. bash -n bench/m26_run.sh 통과.
+python3 -B scripts/migrate_rules.py (169개 기능, 범위 규칙 43개, 참조 통과)
+python3 -B -m unittest discover -s tests -p 'test_migrate_*.py' (70개, 재검 4.458초)
+python3 -B tests/docs.py (TOML 10개, Caddyfile 5개)
+zipapp 재생성 해시 일치. 선택 및 기본 보호, 0600·출력 충돌·중단·가림과 JSON 스키마 통과.
+실서버 시험 전에 각 계획 확인. dry-run, 준비, 정리, smoke의 Rust 전체 테스트, 오프라인 negative와 selection까지 decision.json budget에 포함.
+12구간 154.36초 + 준비 여유 2초. 실서버 실패·재시도 없음. 빌드·정적·개별 단위 검사와 오프라인 원장 검산 별도.
+bench/m26_verify.py로 결과 재구성 후 decision.json과 바이트 비교. 운영 전환은 보류.

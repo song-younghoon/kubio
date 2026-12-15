@@ -1,0 +1,1174 @@
+{
+  "runs": {
+    "omitted-old": {
+      "origin": [
+        {
+          "id": 0,
+          "path": "/probe/a",
+          "generation": 1,
+          "rx_us": 4464,
+          "eof_us": 205509
+        }
+      ],
+      "samples": {
+        "down": {
+          "generation": 1,
+          "targets": [
+            [
+              false
+            ]
+          ],
+          "active_probes": 0,
+          "probes_total": 1,
+          "probe_failures_total": 1,
+          "probe_timeouts_total": 0,
+          "health_inherited_total": 0,
+          "health_down_total": 1,
+          "health_up_total": 0,
+          "upstream_header_timeout_total": 0,
+          "upstream_in_use": 0,
+          "upstream_waiting": 0,
+          "active_requests": 0,
+          "retired_generations": 0,
+          "upstream_open_connections": 0,
+          "reload_failure_total": 0,
+          "us": 207846,
+          "fd": 12
+        }
+      },
+      "requests": [
+        {
+          "path": "/a",
+          "start_us": 207880,
+          "generation": 1,
+          "status": 503,
+          "end_us": 208157
+        }
+      ],
+      "commands": [
+        {
+          "verb": "check",
+          "exit": 0,
+          "at_us": 2417,
+          "config": "9cd6a833c33d3507616227ad9619ab49041705667f75de39c351c63c4340ac62",
+          "field_error": false
+        }
+      ],
+      "configs": {
+        "9cd6a833c33d3507616227ad9619ab49041705667f75de39c351c63c4340ac62": "[server]\nhttp_listen=\"127.0.0.1:45927\"\n[upstream.a]\ntargets=[\"http://127.0.0.1:33649\"]\nhealth_path=\"/probe/a\"\nhealth_interval_ms=5000\nconnect_timeout_ms=1500\nheader_timeout_ms=200\nmax_in_flight=1\n[[site]]\nhost=\"isolate.test\"\ntls=\"off\"\n[[site.route]]\npath=\"/a\"\nupstream=\"a\"\n"
+      },
+      "errors": [],
+      "front": 45927,
+      "origin_port": 33649,
+      "stop_us": 208189,
+      "exit": 0,
+      "stop_end_us": 208913,
+      "socket_removed": true
+    },
+    "omitted-new": {
+      "origin": [
+        {
+          "id": 0,
+          "path": "/probe/a",
+          "generation": 1,
+          "rx_us": 3851,
+          "eof_us": 204316
+        }
+      ],
+      "samples": {
+        "down": {
+          "generation": 1,
+          "targets": [
+            [
+              false
+            ]
+          ],
+          "active_probes": 0,
+          "probes_total": 1,
+          "probe_failures_total": 1,
+          "probe_timeouts_total": 0,
+          "health_inherited_total": 0,
+          "health_down_total": 1,
+          "health_up_total": 0,
+          "upstream_header_timeout_total": 0,
+          "upstream_in_use": 0,
+          "upstream_waiting": 0,
+          "active_requests": 0,
+          "retired_generations": 0,
+          "upstream_open_connections": 0,
+          "reload_failure_total": 0,
+          "us": 204557,
+          "fd": 12
+        }
+      },
+      "requests": [
+        {
+          "path": "/a",
+          "start_us": 204587,
+          "generation": 1,
+          "status": 503,
+          "end_us": 204859
+        }
+      ],
+      "commands": [
+        {
+          "verb": "check",
+          "exit": 0,
+          "at_us": 1955,
+          "config": "c88e02e407d15ee91849fe9f2fa536363656a0326a47614dc6a359c41712014f",
+          "field_error": false
+        }
+      ],
+      "configs": {
+        "c88e02e407d15ee91849fe9f2fa536363656a0326a47614dc6a359c41712014f": "[server]\nhttp_listen=\"127.0.0.1:59575\"\n[upstream.a]\ntargets=[\"http://127.0.0.1:33483\"]\nhealth_path=\"/probe/a\"\nhealth_interval_ms=5000\nconnect_timeout_ms=1500\nheader_timeout_ms=200\nmax_in_flight=1\n[[site]]\nhost=\"isolate.test\"\ntls=\"off\"\n[[site.route]]\npath=\"/a\"\nupstream=\"a\"\n"
+      },
+      "errors": [],
+      "front": 59575,
+      "origin_port": 33483,
+      "stop_us": 204893,
+      "exit": 0,
+      "stop_end_us": 205765,
+      "socket_removed": true
+    },
+    "tls": {
+      "origin": [
+        {
+          "id": 0,
+          "path": "ClientHello",
+          "generation": 1,
+          "rx_us": 4047,
+          "eof_us": 124433
+        }
+      ],
+      "samples": {
+        "down": {
+          "generation": 1,
+          "targets": [
+            [
+              false
+            ]
+          ],
+          "active_probes": 0,
+          "probes_total": 1,
+          "probe_failures_total": 1,
+          "probe_timeouts_total": 0,
+          "health_inherited_total": 0,
+          "health_down_total": 1,
+          "health_up_total": 0,
+          "upstream_header_timeout_total": 0,
+          "upstream_in_use": 0,
+          "upstream_waiting": 0,
+          "active_requests": 0,
+          "retired_generations": 0,
+          "upstream_open_connections": 0,
+          "reload_failure_total": 0,
+          "us": 126713,
+          "fd": 12
+        }
+      },
+      "requests": [
+        {
+          "path": "/a",
+          "start_us": 126741,
+          "generation": 1,
+          "status": 503,
+          "end_us": 126973
+        }
+      ],
+      "commands": [
+        {
+          "verb": "check",
+          "exit": 0,
+          "at_us": 1832,
+          "config": "4cfdf269973e61bccfa825886836ca823f5e5c50a73c3f5d13df91f59ad5ef59",
+          "field_error": false
+        }
+      ],
+      "configs": {
+        "4cfdf269973e61bccfa825886836ca823f5e5c50a73c3f5d13df91f59ad5ef59": "[server]\nhttp_listen=\"127.0.0.1:42057\"\n[upstream.a]\ntargets=[\"https://127.0.0.1:41655\"]\nhealth_path=\"/probe/a\"\nhealth_interval_ms=5000\nconnect_timeout_ms=120\nheader_timeout_ms=200\nmax_in_flight=1\nhealth_timeout_ms=800\n[[site]]\nhost=\"isolate.test\"\ntls=\"off\"\n[[site.route]]\npath=\"/a\"\nupstream=\"a\"\n"
+      },
+      "errors": [],
+      "front": 42057,
+      "origin_port": 41655,
+      "stop_us": 127003,
+      "exit": 0,
+      "stop_end_us": 127798,
+      "socket_removed": true
+    },
+    "inverse": {
+      "origin": [
+        {
+          "id": 0,
+          "path": "/probe/a",
+          "generation": 1,
+          "rx_us": 3668,
+          "release_us": 403846,
+          "sent_us": 403995
+        },
+        {
+          "id": 1,
+          "path": "/probe/a",
+          "generation": 1,
+          "rx_us": 455870,
+          "release_us": 856155,
+          "sent_us": 858256
+        },
+        {
+          "id": 2,
+          "path": "/a",
+          "generation": 1,
+          "rx_us": 458296,
+          "eof_us": 659725,
+          "release_us": 858370
+        },
+        {
+          "id": 3,
+          "path": "/probe/a",
+          "generation": 1,
+          "rx_us": 909776,
+          "release_us": 911123,
+          "sent_us": 914360
+        }
+      ],
+      "samples": {
+        "probe-success": {
+          "generation": 1,
+          "targets": [
+            [
+              true
+            ]
+          ],
+          "active_probes": 0,
+          "probes_total": 1,
+          "probe_failures_total": 0,
+          "probe_timeouts_total": 0,
+          "health_inherited_total": 0,
+          "health_down_total": 0,
+          "health_up_total": 0,
+          "upstream_header_timeout_total": 0,
+          "upstream_in_use": 0,
+          "upstream_waiting": 0,
+          "active_requests": 0,
+          "retired_generations": 0,
+          "upstream_open_connections": 0,
+          "reload_failure_total": 0,
+          "us": 404473,
+          "fd": 12
+        },
+        "passive-down": {
+          "generation": 1,
+          "targets": [
+            [
+              false
+            ]
+          ],
+          "active_probes": 1,
+          "probes_total": 2,
+          "probe_failures_total": 0,
+          "probe_timeouts_total": 0,
+          "health_inherited_total": 0,
+          "health_down_total": 1,
+          "health_up_total": 0,
+          "upstream_header_timeout_total": 1,
+          "upstream_in_use": 0,
+          "upstream_waiting": 0,
+          "active_requests": 0,
+          "retired_generations": 0,
+          "upstream_open_connections": 1,
+          "reload_failure_total": 0,
+          "us": 660032,
+          "fd": 13
+        },
+        "stale-success": {
+          "generation": 1,
+          "targets": [
+            [
+              false
+            ]
+          ],
+          "active_probes": 1,
+          "probes_total": 3,
+          "probe_failures_total": 0,
+          "probe_timeouts_total": 0,
+          "health_inherited_total": 0,
+          "health_down_total": 1,
+          "health_up_total": 0,
+          "upstream_header_timeout_total": 1,
+          "upstream_in_use": 0,
+          "upstream_waiting": 0,
+          "active_requests": 0,
+          "retired_generations": 0,
+          "upstream_open_connections": 1,
+          "reload_failure_total": 0,
+          "us": 911094,
+          "fd": 13
+        },
+        "recovered": {
+          "generation": 1,
+          "targets": [
+            [
+              true
+            ]
+          ],
+          "active_probes": 0,
+          "probes_total": 3,
+          "probe_failures_total": 0,
+          "probe_timeouts_total": 0,
+          "health_inherited_total": 0,
+          "health_down_total": 1,
+          "health_up_total": 1,
+          "upstream_header_timeout_total": 1,
+          "upstream_in_use": 0,
+          "upstream_waiting": 0,
+          "active_requests": 0,
+          "retired_generations": 0,
+          "upstream_open_connections": 0,
+          "reload_failure_total": 0,
+          "us": 915654,
+          "fd": 12
+        }
+      },
+      "requests": [
+        {
+          "path": "/a",
+          "start_us": 457974,
+          "generation": 1,
+          "status": 504,
+          "end_us": 659669
+        }
+      ],
+      "commands": [
+        {
+          "verb": "check",
+          "exit": 0,
+          "at_us": 1825,
+          "config": "729ab6dae2d341a47da12f787b445e5c87528ecd343edc5b131bb21276dbf7ba",
+          "field_error": false
+        }
+      ],
+      "configs": {
+        "729ab6dae2d341a47da12f787b445e5c87528ecd343edc5b131bb21276dbf7ba": "[server]\nhttp_listen=\"127.0.0.1:34623\"\n[upstream.a]\ntargets=[\"http://127.0.0.1:37925\"]\nhealth_path=\"/probe/a\"\nhealth_interval_ms=50\nconnect_timeout_ms=1500\nheader_timeout_ms=200\nmax_in_flight=1\nhealth_timeout_ms=800\n[[site]]\nhost=\"isolate.test\"\ntls=\"off\"\n[[site.route]]\npath=\"/a\"\nupstream=\"a\"\n"
+      },
+      "errors": [],
+      "front": 34623,
+      "origin_port": 37925,
+      "stop_us": 915675,
+      "exit": 0,
+      "stop_end_us": 916552,
+      "socket_removed": true
+    },
+    "pools": {
+      "origin": [
+        {
+          "id": 0,
+          "path": "/probe/b",
+          "generation": 1,
+          "rx_us": 3957,
+          "release_us": 403974,
+          "sent_us": 408169
+        },
+        {
+          "id": 1,
+          "path": "/probe/a",
+          "generation": 1,
+          "rx_us": 3968,
+          "eof_us": 164257
+        },
+        {
+          "id": 2,
+          "path": "/b",
+          "generation": 1,
+          "rx_us": 166086,
+          "sent_us": 166088
+        },
+        {
+          "id": 3,
+          "path": "/probe/a",
+          "generation": 1,
+          "rx_us": 215833,
+          "eof_us": 377120
+        },
+        {
+          "id": 4,
+          "path": "/probe/a",
+          "generation": 1,
+          "rx_us": 427722,
+          "eof_us": 464378
+        },
+        {
+          "id": 5,
+          "path": "/probe/b",
+          "generation": 1,
+          "rx_us": 460036,
+          "eof_us": 464335
+        },
+        {
+          "id": 6,
+          "path": "/probe/b",
+          "generation": 2,
+          "rx_us": 464560,
+          "eof_us": 467124
+        },
+        {
+          "id": 7,
+          "path": "/probe/a",
+          "generation": 2,
+          "rx_us": 464568,
+          "eof_us": 467116
+        },
+        {
+          "id": 8,
+          "path": "/probe/a",
+          "generation": 3,
+          "rx_us": 467323,
+          "eof_us": 469690
+        },
+        {
+          "id": 9,
+          "path": "/probe/b",
+          "generation": 3,
+          "rx_us": 467332,
+          "eof_us": 469731
+        },
+        {
+          "id": 10,
+          "path": "/probe/a",
+          "generation": 5,
+          "rx_us": 491578,
+          "eof_us": 493899
+        },
+        {
+          "id": 11,
+          "path": "/probe/b",
+          "generation": 5,
+          "rx_us": 491586,
+          "eof_us": 493942
+        },
+        {
+          "id": 12,
+          "path": "/probe/a",
+          "generation": 7,
+          "rx_us": 496492,
+          "eof_us": 498942
+        },
+        {
+          "id": 13,
+          "path": "/probe/b",
+          "generation": 7,
+          "rx_us": 496500,
+          "eof_us": 498983
+        },
+        {
+          "id": 14,
+          "path": "/probe/a",
+          "generation": 9,
+          "rx_us": 501593,
+          "eof_us": 504044
+        },
+        {
+          "id": 15,
+          "path": "/probe/b",
+          "generation": 9,
+          "rx_us": 501602,
+          "eof_us": 504050
+        },
+        {
+          "id": 16,
+          "path": "/probe/b",
+          "generation": 11,
+          "rx_us": 506791,
+          "eof_us": 507169
+        },
+        {
+          "id": 17,
+          "path": "/probe/a",
+          "generation": 11,
+          "rx_us": 506799,
+          "eof_us": 507131
+        }
+      ],
+      "samples": {
+        "busy": {
+          "generation": 1,
+          "targets": [
+            [
+              true
+            ],
+            [
+              true
+            ]
+          ],
+          "active_probes": 2,
+          "probes_total": 2,
+          "probe_failures_total": 0,
+          "probe_timeouts_total": 0,
+          "health_inherited_total": 0,
+          "health_down_total": 0,
+          "health_up_total": 0,
+          "upstream_header_timeout_total": 0,
+          "upstream_in_use": 0,
+          "upstream_waiting": 0,
+          "active_requests": 0,
+          "retired_generations": 0,
+          "upstream_open_connections": 2,
+          "reload_failure_total": 0,
+          "us": 6261,
+          "fd": 14
+        },
+        "a-down": {
+          "generation": 1,
+          "targets": [
+            [
+              false
+            ],
+            [
+              true
+            ]
+          ],
+          "active_probes": 1,
+          "probes_total": 2,
+          "probe_failures_total": 1,
+          "probe_timeouts_total": 1,
+          "health_inherited_total": 0,
+          "health_down_total": 1,
+          "health_up_total": 0,
+          "upstream_header_timeout_total": 0,
+          "upstream_in_use": 0,
+          "upstream_waiting": 0,
+          "active_requests": 0,
+          "retired_generations": 0,
+          "upstream_open_connections": 1,
+          "reload_failure_total": 0,
+          "us": 165527,
+          "fd": 13
+        },
+        "repeated": {
+          "generation": 1,
+          "targets": [
+            [
+              false
+            ],
+            [
+              true
+            ]
+          ],
+          "active_probes": 1,
+          "probes_total": 3,
+          "probe_failures_total": 2,
+          "probe_timeouts_total": 2,
+          "health_inherited_total": 0,
+          "health_down_total": 1,
+          "health_up_total": 0,
+          "upstream_header_timeout_total": 0,
+          "upstream_in_use": 0,
+          "upstream_waiting": 0,
+          "active_requests": 0,
+          "retired_generations": 0,
+          "upstream_open_connections": 1,
+          "reload_failure_total": 0,
+          "us": 378345,
+          "fd": 13
+        },
+        "b-success": {
+          "generation": 1,
+          "targets": [
+            [
+              false
+            ],
+            [
+              true
+            ]
+          ],
+          "active_probes": 2,
+          "probes_total": 5,
+          "probe_failures_total": 2,
+          "probe_timeouts_total": 2,
+          "health_inherited_total": 0,
+          "health_down_total": 1,
+          "health_up_total": 0,
+          "upstream_header_timeout_total": 0,
+          "upstream_in_use": 0,
+          "upstream_waiting": 0,
+          "active_requests": 0,
+          "retired_generations": 0,
+          "upstream_open_connections": 2,
+          "reload_failure_total": 0,
+          "us": 461282,
+          "fd": 14
+        },
+        "inherited": {
+          "generation": 2,
+          "targets": [
+            [
+              false
+            ],
+            [
+              true
+            ]
+          ],
+          "active_probes": 2,
+          "probes_total": 7,
+          "probe_failures_total": 2,
+          "probe_timeouts_total": 2,
+          "health_inherited_total": 1,
+          "health_down_total": 1,
+          "health_up_total": 0,
+          "upstream_header_timeout_total": 0,
+          "upstream_in_use": 0,
+          "upstream_waiting": 0,
+          "active_requests": 0,
+          "retired_generations": 0,
+          "upstream_open_connections": 2,
+          "reload_failure_total": 0,
+          "us": 464745,
+          "fd": 14
+        },
+        "changed": {
+          "generation": 3,
+          "targets": [
+            [
+              true
+            ],
+            [
+              true
+            ]
+          ],
+          "active_probes": 2,
+          "probes_total": 9,
+          "probe_failures_total": 2,
+          "probe_timeouts_total": 2,
+          "health_inherited_total": 1,
+          "health_down_total": 1,
+          "health_up_total": 0,
+          "upstream_header_timeout_total": 0,
+          "upstream_in_use": 0,
+          "upstream_waiting": 0,
+          "active_requests": 0,
+          "retired_generations": 0,
+          "upstream_open_connections": 2,
+          "reload_failure_total": 0,
+          "us": 467525,
+          "fd": 14
+        },
+        "idle0": {
+          "generation": 4,
+          "targets": [],
+          "active_probes": 0,
+          "probes_total": 9,
+          "probe_failures_total": 2,
+          "probe_timeouts_total": 2,
+          "health_inherited_total": 1,
+          "health_down_total": 1,
+          "health_up_total": 0,
+          "upstream_header_timeout_total": 0,
+          "upstream_in_use": 0,
+          "upstream_waiting": 0,
+          "active_requests": 0,
+          "retired_generations": 0,
+          "upstream_open_connections": 0,
+          "reload_failure_total": 0,
+          "us": 470051,
+          "fd": 12
+        },
+        "rejected": {
+          "generation": 4,
+          "targets": [],
+          "active_probes": 0,
+          "probes_total": 9,
+          "probe_failures_total": 2,
+          "probe_timeouts_total": 2,
+          "health_inherited_total": 1,
+          "health_down_total": 1,
+          "health_up_total": 0,
+          "upstream_header_timeout_total": 0,
+          "upstream_in_use": 0,
+          "upstream_waiting": 0,
+          "active_requests": 0,
+          "retired_generations": 0,
+          "upstream_open_connections": 0,
+          "reload_failure_total": 8,
+          "us": 489140,
+          "fd": 12
+        },
+        "pending1": {
+          "generation": 5,
+          "targets": [
+            [
+              true
+            ],
+            [
+              true
+            ]
+          ],
+          "active_probes": 2,
+          "probes_total": 11,
+          "probe_failures_total": 2,
+          "probe_timeouts_total": 2,
+          "health_inherited_total": 1,
+          "health_down_total": 1,
+          "health_up_total": 0,
+          "upstream_header_timeout_total": 0,
+          "upstream_in_use": 0,
+          "upstream_waiting": 0,
+          "active_requests": 0,
+          "retired_generations": 0,
+          "upstream_open_connections": 2,
+          "reload_failure_total": 8,
+          "us": 491820,
+          "fd": 14
+        },
+        "idle1": {
+          "generation": 6,
+          "targets": [],
+          "active_probes": 0,
+          "probes_total": 11,
+          "probe_failures_total": 2,
+          "probe_timeouts_total": 2,
+          "health_inherited_total": 1,
+          "health_down_total": 1,
+          "health_up_total": 0,
+          "upstream_header_timeout_total": 0,
+          "upstream_in_use": 0,
+          "upstream_waiting": 0,
+          "active_requests": 0,
+          "retired_generations": 0,
+          "upstream_open_connections": 0,
+          "reload_failure_total": 8,
+          "us": 494252,
+          "fd": 12
+        },
+        "pending2": {
+          "generation": 7,
+          "targets": [
+            [
+              true
+            ],
+            [
+              true
+            ]
+          ],
+          "active_probes": 2,
+          "probes_total": 13,
+          "probe_failures_total": 2,
+          "probe_timeouts_total": 2,
+          "health_inherited_total": 1,
+          "health_down_total": 1,
+          "health_up_total": 0,
+          "upstream_header_timeout_total": 0,
+          "upstream_in_use": 0,
+          "upstream_waiting": 0,
+          "active_requests": 0,
+          "retired_generations": 0,
+          "upstream_open_connections": 2,
+          "reload_failure_total": 8,
+          "us": 496799,
+          "fd": 14
+        },
+        "idle2": {
+          "generation": 8,
+          "targets": [],
+          "active_probes": 0,
+          "probes_total": 13,
+          "probe_failures_total": 2,
+          "probe_timeouts_total": 2,
+          "health_inherited_total": 1,
+          "health_down_total": 1,
+          "health_up_total": 0,
+          "upstream_header_timeout_total": 0,
+          "upstream_in_use": 0,
+          "upstream_waiting": 0,
+          "active_requests": 0,
+          "retired_generations": 0,
+          "upstream_open_connections": 0,
+          "reload_failure_total": 8,
+          "us": 499279,
+          "fd": 12
+        },
+        "pending3": {
+          "generation": 9,
+          "targets": [
+            [
+              true
+            ],
+            [
+              true
+            ]
+          ],
+          "active_probes": 2,
+          "probes_total": 15,
+          "probe_failures_total": 2,
+          "probe_timeouts_total": 2,
+          "health_inherited_total": 1,
+          "health_down_total": 1,
+          "health_up_total": 0,
+          "upstream_header_timeout_total": 0,
+          "upstream_in_use": 0,
+          "upstream_waiting": 0,
+          "active_requests": 0,
+          "retired_generations": 0,
+          "upstream_open_connections": 2,
+          "reload_failure_total": 8,
+          "us": 501880,
+          "fd": 14
+        },
+        "idle3": {
+          "generation": 10,
+          "targets": [],
+          "active_probes": 0,
+          "probes_total": 15,
+          "probe_failures_total": 2,
+          "probe_timeouts_total": 2,
+          "health_inherited_total": 1,
+          "health_down_total": 1,
+          "health_up_total": 0,
+          "upstream_header_timeout_total": 0,
+          "upstream_in_use": 0,
+          "upstream_waiting": 0,
+          "active_requests": 0,
+          "retired_generations": 0,
+          "upstream_open_connections": 0,
+          "reload_failure_total": 8,
+          "us": 504374,
+          "fd": 12
+        },
+        "pending4": {
+          "generation": 11,
+          "targets": [
+            [
+              true
+            ],
+            [
+              true
+            ]
+          ],
+          "active_probes": 2,
+          "probes_total": 17,
+          "probe_failures_total": 2,
+          "probe_timeouts_total": 2,
+          "health_inherited_total": 1,
+          "health_down_total": 1,
+          "health_up_total": 0,
+          "upstream_header_timeout_total": 0,
+          "upstream_in_use": 0,
+          "upstream_waiting": 0,
+          "active_requests": 0,
+          "retired_generations": 0,
+          "upstream_open_connections": 2,
+          "reload_failure_total": 8,
+          "us": 507052,
+          "fd": 14
+        }
+      },
+      "requests": [
+        {
+          "path": "/a",
+          "start_us": 165556,
+          "generation": 1,
+          "status": 503,
+          "end_us": 165783
+        },
+        {
+          "path": "/b",
+          "start_us": 165816,
+          "generation": 1,
+          "status": 200,
+          "end_us": 166184
+        },
+        {
+          "path": "/a",
+          "start_us": 488792,
+          "generation": 4,
+          "status": 200,
+          "end_us": 488972
+        }
+      ],
+      "commands": [
+        {
+          "verb": "check",
+          "exit": 0,
+          "at_us": 1902,
+          "config": "ae836aea694b184ac4dfad7e16080c2ce26cf2423b39fb3999c3dae8ef61e199",
+          "field_error": false
+        },
+        {
+          "verb": "check",
+          "exit": 0,
+          "at_us": 463124,
+          "config": "ae836aea694b184ac4dfad7e16080c2ce26cf2423b39fb3999c3dae8ef61e199",
+          "field_error": false
+        },
+        {
+          "verb": "reload",
+          "exit": 0,
+          "at_us": 464585,
+          "config": "ae836aea694b184ac4dfad7e16080c2ce26cf2423b39fb3999c3dae8ef61e199",
+          "field_error": false
+        },
+        {
+          "verb": "check",
+          "exit": 0,
+          "at_us": 466049,
+          "config": "03b9d1e9a386015271afdbba8d7270f47b24fd0dea64f9a5bbe0247f5b664b76",
+          "field_error": false
+        },
+        {
+          "verb": "reload",
+          "exit": 0,
+          "at_us": 467346,
+          "config": "03b9d1e9a386015271afdbba8d7270f47b24fd0dea64f9a5bbe0247f5b664b76",
+          "field_error": false
+        },
+        {
+          "verb": "check",
+          "exit": 0,
+          "at_us": 468710,
+          "config": "00d006c1091a554800a1f4937023df4d913247018428ffeaab5f41a2adf19c12",
+          "field_error": false
+        },
+        {
+          "verb": "reload",
+          "exit": 0,
+          "at_us": 469888,
+          "config": "00d006c1091a554800a1f4937023df4d913247018428ffeaab5f41a2adf19c12",
+          "field_error": false
+        },
+        {
+          "verb": "check",
+          "exit": 1,
+          "at_us": 471367,
+          "config": "4bd679bbfeab77c8a98b505f65ea2e28a605b2af447b6d47c50a2e2886f350b2",
+          "field_error": true
+        },
+        {
+          "verb": "reload",
+          "exit": 1,
+          "at_us": 472501,
+          "config": "4bd679bbfeab77c8a98b505f65ea2e28a605b2af447b6d47c50a2e2886f350b2",
+          "field_error": true
+        },
+        {
+          "verb": "check",
+          "exit": 1,
+          "at_us": 473663,
+          "config": "7996565950513fe1a116e71ccfa3bbdb9b8f11d784b545e671441977b6cf8d14",
+          "field_error": true
+        },
+        {
+          "verb": "reload",
+          "exit": 1,
+          "at_us": 474756,
+          "config": "7996565950513fe1a116e71ccfa3bbdb9b8f11d784b545e671441977b6cf8d14",
+          "field_error": true
+        },
+        {
+          "verb": "check",
+          "exit": 1,
+          "at_us": 475914,
+          "config": "4429631eff8a2bc89ccebf358afdd057ba009535c3ab23c47b3fdd0189d2d37c",
+          "field_error": true
+        },
+        {
+          "verb": "reload",
+          "exit": 1,
+          "at_us": 477002,
+          "config": "4429631eff8a2bc89ccebf358afdd057ba009535c3ab23c47b3fdd0189d2d37c",
+          "field_error": true
+        },
+        {
+          "verb": "check",
+          "exit": 1,
+          "at_us": 478361,
+          "config": "9793b894045b12c0f19def7fc3e66dca3b01ff9cc0fc59932f0759f0e07f6e75",
+          "field_error": true
+        },
+        {
+          "verb": "reload",
+          "exit": 1,
+          "at_us": 479565,
+          "config": "9793b894045b12c0f19def7fc3e66dca3b01ff9cc0fc59932f0759f0e07f6e75",
+          "field_error": true
+        },
+        {
+          "verb": "check",
+          "exit": 1,
+          "at_us": 480767,
+          "config": "3fe84708ef3460be804aa87adbfab7e48ff2ca04f537930d9e15950600e719ea",
+          "field_error": true
+        },
+        {
+          "verb": "reload",
+          "exit": 1,
+          "at_us": 481899,
+          "config": "3fe84708ef3460be804aa87adbfab7e48ff2ca04f537930d9e15950600e719ea",
+          "field_error": true
+        },
+        {
+          "verb": "check",
+          "exit": 1,
+          "at_us": 483213,
+          "config": "1255c833e2f44a9343a7d9ee25040936e725c9f63f0fb72beb6e660a1b8a99de",
+          "field_error": true
+        },
+        {
+          "verb": "reload",
+          "exit": 1,
+          "at_us": 484366,
+          "config": "1255c833e2f44a9343a7d9ee25040936e725c9f63f0fb72beb6e660a1b8a99de",
+          "field_error": true
+        },
+        {
+          "verb": "check",
+          "exit": 1,
+          "at_us": 485489,
+          "config": "0b4c5d9cc39e9b3c13ef0535ea7257c0cc12cbd1500180ebace594ca8e9e9a26",
+          "field_error": true
+        },
+        {
+          "verb": "reload",
+          "exit": 1,
+          "at_us": 486559,
+          "config": "0b4c5d9cc39e9b3c13ef0535ea7257c0cc12cbd1500180ebace594ca8e9e9a26",
+          "field_error": true
+        },
+        {
+          "verb": "check",
+          "exit": 1,
+          "at_us": 487718,
+          "config": "2fc011c330ea1614bc0edbc99b8ebcd145c6ad5ef77cca5391d72aa13d3354f6",
+          "field_error": true
+        },
+        {
+          "verb": "reload",
+          "exit": 1,
+          "at_us": 488772,
+          "config": "2fc011c330ea1614bc0edbc99b8ebcd145c6ad5ef77cca5391d72aa13d3354f6",
+          "field_error": true
+        },
+        {
+          "verb": "check",
+          "exit": 0,
+          "at_us": 490529,
+          "config": "03b9d1e9a386015271afdbba8d7270f47b24fd0dea64f9a5bbe0247f5b664b76",
+          "field_error": false
+        },
+        {
+          "verb": "reload",
+          "exit": 0,
+          "at_us": 491654,
+          "config": "03b9d1e9a386015271afdbba8d7270f47b24fd0dea64f9a5bbe0247f5b664b76",
+          "field_error": false
+        },
+        {
+          "verb": "check",
+          "exit": 0,
+          "at_us": 492977,
+          "config": "00d006c1091a554800a1f4937023df4d913247018428ffeaab5f41a2adf19c12",
+          "field_error": false
+        },
+        {
+          "verb": "reload",
+          "exit": 0,
+          "at_us": 494089,
+          "config": "00d006c1091a554800a1f4937023df4d913247018428ffeaab5f41a2adf19c12",
+          "field_error": false
+        },
+        {
+          "verb": "check",
+          "exit": 0,
+          "at_us": 495449,
+          "config": "03b9d1e9a386015271afdbba8d7270f47b24fd0dea64f9a5bbe0247f5b664b76",
+          "field_error": false
+        },
+        {
+          "verb": "reload",
+          "exit": 0,
+          "at_us": 496614,
+          "config": "03b9d1e9a386015271afdbba8d7270f47b24fd0dea64f9a5bbe0247f5b664b76",
+          "field_error": false
+        },
+        {
+          "verb": "check",
+          "exit": 0,
+          "at_us": 497972,
+          "config": "00d006c1091a554800a1f4937023df4d913247018428ffeaab5f41a2adf19c12",
+          "field_error": false
+        },
+        {
+          "verb": "reload",
+          "exit": 0,
+          "at_us": 499124,
+          "config": "00d006c1091a554800a1f4937023df4d913247018428ffeaab5f41a2adf19c12",
+          "field_error": false
+        },
+        {
+          "verb": "check",
+          "exit": 0,
+          "at_us": 500475,
+          "config": "03b9d1e9a386015271afdbba8d7270f47b24fd0dea64f9a5bbe0247f5b664b76",
+          "field_error": false
+        },
+        {
+          "verb": "reload",
+          "exit": 0,
+          "at_us": 501691,
+          "config": "03b9d1e9a386015271afdbba8d7270f47b24fd0dea64f9a5bbe0247f5b664b76",
+          "field_error": false
+        },
+        {
+          "verb": "check",
+          "exit": 0,
+          "at_us": 503106,
+          "config": "00d006c1091a554800a1f4937023df4d913247018428ffeaab5f41a2adf19c12",
+          "field_error": false
+        },
+        {
+          "verb": "reload",
+          "exit": 0,
+          "at_us": 504222,
+          "config": "00d006c1091a554800a1f4937023df4d913247018428ffeaab5f41a2adf19c12",
+          "field_error": false
+        },
+        {
+          "verb": "check",
+          "exit": 0,
+          "at_us": 505593,
+          "config": "03b9d1e9a386015271afdbba8d7270f47b24fd0dea64f9a5bbe0247f5b664b76",
+          "field_error": false
+        },
+        {
+          "verb": "reload",
+          "exit": 0,
+          "at_us": 506882,
+          "config": "03b9d1e9a386015271afdbba8d7270f47b24fd0dea64f9a5bbe0247f5b664b76",
+          "field_error": false
+        }
+      ],
+      "configs": {
+        "ae836aea694b184ac4dfad7e16080c2ce26cf2423b39fb3999c3dae8ef61e199": "[server]\nhttp_listen=\"127.0.0.1:40187\"\n[upstream.a]\ntargets=[\"http://127.0.0.1:40549\"]\nhealth_path=\"/probe/a\"\nhealth_interval_ms=50\nconnect_timeout_ms=1500\nheader_timeout_ms=1200\nmax_in_flight=1\nhealth_timeout_ms=160\n[upstream.b]\ntargets=[\"http://127.0.0.1:40549\"]\nhealth_path=\"/probe/b\"\nhealth_interval_ms=50\nconnect_timeout_ms=1500\nheader_timeout_ms=1200\nmax_in_flight=1\nhealth_timeout_ms=800\n[[site]]\nhost=\"isolate.test\"\ntls=\"off\"\n[[site.route]]\npath=\"/a\"\nupstream=\"a\"\n[[site.route]]\npath=\"/b\"\nupstream=\"b\"\n",
+        "03b9d1e9a386015271afdbba8d7270f47b24fd0dea64f9a5bbe0247f5b664b76": "[server]\nhttp_listen=\"127.0.0.1:40187\"\n[upstream.a]\ntargets=[\"http://127.0.0.1:40549\"]\nhealth_path=\"/probe/a\"\nhealth_interval_ms=50\nconnect_timeout_ms=1500\nheader_timeout_ms=1200\nmax_in_flight=1\nhealth_timeout_ms=600\n[upstream.b]\ntargets=[\"http://127.0.0.1:40549\"]\nhealth_path=\"/probe/b\"\nhealth_interval_ms=50\nconnect_timeout_ms=1500\nheader_timeout_ms=1200\nmax_in_flight=1\nhealth_timeout_ms=800\n[[site]]\nhost=\"isolate.test\"\ntls=\"off\"\n[[site.route]]\npath=\"/a\"\nupstream=\"a\"\n[[site.route]]\npath=\"/b\"\nupstream=\"b\"\n",
+        "00d006c1091a554800a1f4937023df4d913247018428ffeaab5f41a2adf19c12": "[server]\nhttp_listen=\"127.0.0.1:40187\"\n[[site]]\nhost=\"isolate.test\"\ntls=\"off\"\n[[site.route]]\nrespond={status=200, body=\"live\"}\n",
+        "4bd679bbfeab77c8a98b505f65ea2e28a605b2af447b6d47c50a2e2886f350b2": "[server]\nhttp_listen=\"127.0.0.1:40187\"\n[upstream.a]\ntargets=[\"http://127.0.0.1:40549\"]\nhealth_path=\"/probe/a\"\nhealth_interval_ms=50\nconnect_timeout_ms=1500\nheader_timeout_ms=1200\nmax_in_flight=1\nhealth_timeout_ms=0\n[upstream.b]\ntargets=[\"http://127.0.0.1:40549\"]\nhealth_path=\"/probe/b\"\nhealth_interval_ms=50\nconnect_timeout_ms=1500\nheader_timeout_ms=1200\nmax_in_flight=1\nhealth_timeout_ms=800\n[[site]]\nhost=\"isolate.test\"\ntls=\"off\"\n[[site.route]]\npath=\"/a\"\nupstream=\"a\"\n[[site.route]]\npath=\"/b\"\nupstream=\"b\"\n",
+        "7996565950513fe1a116e71ccfa3bbdb9b8f11d784b545e671441977b6cf8d14": "[server]\nhttp_listen=\"127.0.0.1:40187\"\n[upstream.a]\ntargets=[\"http://127.0.0.1:40549\"]\nhealth_path=\"/probe/a\"\nhealth_interval_ms=50\nconnect_timeout_ms=1500\nheader_timeout_ms=1200\nmax_in_flight=1\nhealth_timeout_ms=-1\n[upstream.b]\ntargets=[\"http://127.0.0.1:40549\"]\nhealth_path=\"/probe/b\"\nhealth_interval_ms=50\nconnect_timeout_ms=1500\nheader_timeout_ms=1200\nmax_in_flight=1\nhealth_timeout_ms=800\n[[site]]\nhost=\"isolate.test\"\ntls=\"off\"\n[[site.route]]\npath=\"/a\"\nupstream=\"a\"\n[[site.route]]\npath=\"/b\"\nupstream=\"b\"\n",
+        "4429631eff8a2bc89ccebf358afdd057ba009535c3ab23c47b3fdd0189d2d37c": "[server]\nhttp_listen=\"127.0.0.1:40187\"\n[upstream.a]\ntargets=[\"http://127.0.0.1:40549\"]\nhealth_path=\"/probe/a\"\nhealth_interval_ms=50\nconnect_timeout_ms=1500\nheader_timeout_ms=1200\nmax_in_flight=1\nhealth_timeout_ms=3600001\n[upstream.b]\ntargets=[\"http://127.0.0.1:40549\"]\nhealth_path=\"/probe/b\"\nhealth_interval_ms=50\nconnect_timeout_ms=1500\nheader_timeout_ms=1200\nmax_in_flight=1\nhealth_timeout_ms=800\n[[site]]\nhost=\"isolate.test\"\ntls=\"off\"\n[[site.route]]\npath=\"/a\"\nupstream=\"a\"\n[[site.route]]\npath=\"/b\"\nupstream=\"b\"\n",
+        "9793b894045b12c0f19def7fc3e66dca3b01ff9cc0fc59932f0759f0e07f6e75": "[server]\nhttp_listen=\"127.0.0.1:40187\"\n[upstream.a]\ntargets=[\"http://127.0.0.1:40549\"]\nhealth_path=\"/probe/a\"\nhealth_interval_ms=50\nconnect_timeout_ms=1500\nheader_timeout_ms=1200\nmax_in_flight=1\nhealth_timeout_ms=18446744073709551616\n[upstream.b]\ntargets=[\"http://127.0.0.1:40549\"]\nhealth_path=\"/probe/b\"\nhealth_interval_ms=50\nconnect_timeout_ms=1500\nheader_timeout_ms=1200\nmax_in_flight=1\nhealth_timeout_ms=800\n[[site]]\nhost=\"isolate.test\"\ntls=\"off\"\n[[site.route]]\npath=\"/a\"\nupstream=\"a\"\n[[site.route]]\npath=\"/b\"\nupstream=\"b\"\n",
+        "3fe84708ef3460be804aa87adbfab7e48ff2ca04f537930d9e15950600e719ea": "[server]\nhttp_listen=\"127.0.0.1:40187\"\n[upstream.a]\ntargets=[\"http://127.0.0.1:40549\"]\nhealth_path=\"/probe/a\"\nhealth_interval_ms=50\nconnect_timeout_ms=1500\nheader_timeout_ms=1200\nmax_in_flight=1\nhealth_timeout_ms=\"500\"\n[upstream.b]\ntargets=[\"http://127.0.0.1:40549\"]\nhealth_path=\"/probe/b\"\nhealth_interval_ms=50\nconnect_timeout_ms=1500\nheader_timeout_ms=1200\nmax_in_flight=1\nhealth_timeout_ms=800\n[[site]]\nhost=\"isolate.test\"\ntls=\"off\"\n[[site.route]]\npath=\"/a\"\nupstream=\"a\"\n[[site.route]]\npath=\"/b\"\nupstream=\"b\"\n",
+        "1255c833e2f44a9343a7d9ee25040936e725c9f63f0fb72beb6e660a1b8a99de": "[server]\nhttp_listen=\"127.0.0.1:40187\"\n[upstream.a]\ntargets=[\"http://127.0.0.1:40549\"]\nhealth_path=\"/probe/a\"\nhealth_interval_ms=50\nconnect_timeout_ms=1500\nheader_timeout_ms=1200\nmax_in_flight=1\nhealth_timeout_ms=500.0\n[upstream.b]\ntargets=[\"http://127.0.0.1:40549\"]\nhealth_path=\"/probe/b\"\nhealth_interval_ms=50\nconnect_timeout_ms=1500\nheader_timeout_ms=1200\nmax_in_flight=1\nhealth_timeout_ms=800\n[[site]]\nhost=\"isolate.test\"\ntls=\"off\"\n[[site.route]]\npath=\"/a\"\nupstream=\"a\"\n[[site.route]]\npath=\"/b\"\nupstream=\"b\"\n",
+        "0b4c5d9cc39e9b3c13ef0535ea7257c0cc12cbd1500180ebace594ca8e9e9a26": "[server]\nhttp_listen=\"127.0.0.1:40187\"\n[upstream.a]\ntargets=[\"http://127.0.0.1:40549\"]\nhealth_path=\"/probe/a\"\nhealth_interval_ms=50\nconnect_timeout_ms=1500\nheader_timeout_ms=1200\nmax_in_flight=1\nhealth_timeout_ms=true\n[upstream.b]\ntargets=[\"http://127.0.0.1:40549\"]\nhealth_path=\"/probe/b\"\nhealth_interval_ms=50\nconnect_timeout_ms=1500\nheader_timeout_ms=1200\nmax_in_flight=1\nhealth_timeout_ms=800\n[[site]]\nhost=\"isolate.test\"\ntls=\"off\"\n[[site.route]]\npath=\"/a\"\nupstream=\"a\"\n[[site.route]]\npath=\"/b\"\nupstream=\"b\"\n",
+        "2fc011c330ea1614bc0edbc99b8ebcd145c6ad5ef77cca5391d72aa13d3354f6": "[server]\nhttp_listen=\"127.0.0.1:40187\"\n[upstream.a]\ntargets=[\"http://127.0.0.1:40549\"]\nhealth_interval_ms=50\nconnect_timeout_ms=1500\nheader_timeout_ms=1200\nmax_in_flight=1\nhealth_timeout_ms=500\n[upstream.b]\ntargets=[\"http://127.0.0.1:40549\"]\nhealth_path=\"/probe/b\"\nhealth_interval_ms=50\nconnect_timeout_ms=1500\nheader_timeout_ms=1200\nmax_in_flight=1\nhealth_timeout_ms=800\n[[site]]\nhost=\"isolate.test\"\ntls=\"off\"\n[[site.route]]\npath=\"/a\"\nupstream=\"a\"\n[[site.route]]\npath=\"/b\"\nupstream=\"b\"\n"
+      },
+      "errors": [],
+      "front": 40187,
+      "origin_port": 40549,
+      "streak": [
+        "kubio_target_consecutive_probe_failures{pool=\"0\",target=\"0\"} 2",
+        "kubio_target_consecutive_probe_failures{pool=\"1\",target=\"0\"} 0"
+      ],
+      "stop_us": 507070,
+      "exit": 0,
+      "stop_end_us": 507665,
+      "socket_removed": true
+    }
+  },
+  "plan_sha256": "165c3c6761ea8ef620fa6ae2e49d5608e62c4d07776e56ca174a7faa565df841",
+  "elapsed_s": 1.991321959067136
+}
