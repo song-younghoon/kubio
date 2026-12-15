@@ -1,0 +1,226 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "status",
+        "pool",
+        "site",
+        "path",
+        "line",
+        "column",
+        "targets",
+        "passes",
+        "fails",
+        "initial",
+        "sequence",
+        "steps",
+        "first_difference",
+        "first_progress_difference",
+        "intervals",
+        "routing",
+        "limits"
+      ],
+      "properties": {
+        "schema": {
+          "const": "kubio.probe-compare.v1"
+        },
+        "status": {
+          "const": "compared"
+        },
+        "pool": {
+          "type": "string",
+          "pattern": "^pool_[1-9][0-9]*$"
+        },
+        "site": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "column": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "targets": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        },
+        "passes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "fails": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "initial": {
+          "enum": [
+            "up",
+            "down"
+          ]
+        },
+        "sequence": {
+          "type": "string",
+          "pattern": "^[SF]{1,1024}$"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "step",
+              "result",
+              "K",
+              "X"
+            ],
+            "properties": {
+              "step": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1024
+              },
+              "result": {
+                "enum": [
+                  "S",
+                  "F"
+                ]
+              },
+              "K": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "up",
+                  "progress"
+                ],
+                "properties": {
+                  "up": {
+                    "type": "boolean"
+                  },
+                  "progress": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 65534
+                  }
+                }
+              },
+              "X": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "up",
+                  "progress"
+                ],
+                "properties": {
+                  "up": {
+                    "type": "boolean"
+                  },
+                  "progress": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 65534
+                  }
+                }
+              }
+            }
+          },
+          "minItems": 1,
+          "maxItems": 1024
+        },
+        "first_difference": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1024
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "intervals": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1024
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "maxItems": 512
+        },
+        "routing": {
+          "type": "string",
+          "minLength": 1
+        },
+        "limits": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maxItems": 4
+        },
+        "first_progress_difference": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1024
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "status",
+        "pools",
+        "reason"
+      ],
+      "properties": {
+        "schema": {
+          "const": "kubio.probe-compare.v1"
+        },
+        "status": {
+          "const": "blocked"
+        },
+        "pools": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^pool_[1-9][0-9]*$"
+          },
+          "uniqueItems": true
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  ]
+}

@@ -6,6 +6,7 @@ import re
 import tomllib
 from pathlib import Path
 
+from .counting import CHOICE, POLICY, incompatible
 from .parser import walk
 from .report import label
 
@@ -248,7 +249,7 @@ def probe_headers(trace, node, pool, target):
     )
 
 
-def probe_scalar(trace, op, item, pool, target):
+def probe_scalar(trace, op, item, pool, target, choice):
     token = item.single_value
     value = token.value if token else ""
     problem = None
@@ -260,16 +261,20 @@ def probe_scalar(trace, op, item, pool, target):
             problem = "probe_status"
     elif not re.fullmatch("[1-9][0-9]{0,4}", value) or int(value) > 65535:
         problem = "probe_threshold"
-    elif value != "1":
-        # 2.11.9 counts opposite outcomes until the next transition.
-        # Kubio requires consecutive completions. Never drop or lower this option.
-        problem = (
-            "probe_passes_semantics"
-            if op == "health_passes"
-            else "probe_fails_semantics"
-        )
     else:
-        value = 1
+        value = int(value)
+        if value > 1:
+            if choice == CHOICE:
+                pool["health_counting"] = POLICY
+            else:
+                # Preserve the threshold for preview only. The blocking
+                # diagnostic prevents the whole file from being serialized.
+                pool[op] = value
+                problem = (
+                    "probe_passes_semantics"
+                    if op == "health_passes"
+                    else "probe_fails_semantics"
+                )
     if problem:
         trace.fail(item, problem, ["P16"], at=token, probe_option=op)
         return
@@ -278,13 +283,14 @@ def probe_scalar(trace, op, item, pool, target):
         item,
         ["P16"],
         code="probe_" + op.removeprefix("health_"),
+        decision="policy" if isinstance(value, int) and value > 1 else "automatic",
         probe_option=op,
         settings=[{"target": target, "value": value, "source": "explicit"}],
         verify=PROBE_VERIFY,
     )
 
 
-def probes(trace, options, pool, pool_key):
+def probes(trace, options, pool, pool_key, choice):
     """Resolve just the current reverse_proxy's options after collecting the block."""
     defaults = {}
     uri = options.get("health_uri")
@@ -363,7 +369,17 @@ def probes(trace, options, pool, pool_key):
         elif name == "health_headers":
             probe_headers(trace, item, pool, target)
         else:
-            probe_scalar(trace, name, item, pool, target)
+            probe_scalar(trace, name, item, pool, target, choice)
+    if "health_counting" in pool:
+        if "P16" not in path_ids:
+            path_ids.append("P16")
+        settings.append(
+            {
+                "target": pool_key + "health_counting",
+                "source": "policy",
+                "value": POLICY,
+            }
+        )
     trace.note(
         uri, path_ids, code="probe_path", decision="environment", settings=settings
     )
@@ -539,7 +555,11 @@ def proxy(site, node, args, route, table):
             trace.fail(opt, "upstream", [ids[a[0]]] if a and a[0] in ids else [])
         else:
             reject(trace, opt)
-    defaults = probes(trace, checks, pool, pool_key) if checks else {}
+    defaults = (
+        probes(trace, checks, pool, pool_key, site.compiler.probe_counting)
+        if checks
+        else {}
+    )
     if (
         h2c
         and (not set_host or len(targets) != 1 or len(pool) > 1)
@@ -553,6 +573,24 @@ def proxy(site, node, args, route, table):
         route["upstream"] = pool_name
         site.compiler.pools[pool_name] = pool, defaults
         trace.note(node, ids, targets=[table + ".upstream", pool_key + "targets"])
+        # Never advertise inferred 1/1 defaults from a malformed block.
+        if "health_path" in pool and not any(
+            n.start not in trace.entries or incompatible(trace.entries[n.start])
+            for n in walk([node])
+        ):
+            item = trace.entries[node.start]
+            trace.report["probe_pools"].append(
+                {
+                    "pool": pool_name,
+                    "site": item["site"],
+                    "path": item["path"],
+                    "line": item["location"]["line"],
+                    "column": item["location"]["column"],
+                    "targets": len(targets),
+                    "passes": pool.get("health_passes", 1),
+                    "fails": pool.get("health_fails", 1),
+                }
+            )
     else:
         route["proxy"] = targets[0]
         trace.note(node, ids, targets=[table + ".proxy"])

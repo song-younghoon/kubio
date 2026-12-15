@@ -11,6 +11,8 @@ FILES = (
     "__init__.py",
     "actions.py",
     "cli.py",
+    "counting.py",
+    "compare.schema.json",
     "core.py",
     "parser.py",
     "report.py",

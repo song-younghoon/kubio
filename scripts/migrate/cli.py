@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import re
 import secrets
 import shutil
 import signal
@@ -15,6 +16,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .core import analyze
+from .counting import CHOICE, compare, render_preview, selection
 from .parser import MAX_BYTES
 from .report import input_error, render_text
 
@@ -28,14 +30,22 @@ class Arguments(argparse.ArgumentParser):
         self.exit(64, "kubio-migrate: invalid arguments. See --help.\n")
 
 
+class Once(argparse.Action):
+    def __call__(self, parser, namespace, values, option_string=None):
+        if getattr(namespace, self.dest) is not None:
+            parser.error("option repeated")
+        setattr(namespace, self.dest, values)
+
+
 def arguments(argv):
     parser = Arguments(prog="kubio-migrate", allow_abbrev=False, description=__doc__)
     parser.add_argument(
-        "--version", action="version", version="%(prog)s M25 (kubio.migrate.v1)"
+        "--version", action="version", version="%(prog)s M26 (kubio.migrate.v1)"
     )
     commands = parser.add_subparsers(dest="command", required=True)
     for name, help_text in (
         ("inspect", "analyse a local Caddyfile without writing files"),
+        ("compare", "preview consecutive and Caddy 2.11.9 active probe counts offline"),
         ("convert", "validate with kubio check and publish a new TOML file"),
     ):
         p = commands.add_parser(name, help=help_text, allow_abbrev=False)
@@ -49,11 +59,40 @@ def arguments(argv):
             "--cert", type=Path, help="local manual certificate (with --key)"
         )
         p.add_argument("--key", type=Path, help="local private key (with --cert)")
+        if name == "compare":
+            p.add_argument(
+                "--pool",
+                action=Once,
+                help="select one active probe pool from inspect, e.g. pool_1",
+            )
+            p.add_argument(
+                "--initial",
+                action=Once,
+                choices=("up", "down"),
+                required=True,
+                help="initial state of one target with zero progress",
+            )
+            p.add_argument(
+                "--sequence",
+                action=Once,
+                required=True,
+                help="1..1024 completed active probes, S=success F=failure",
+            )
+        else:
+            p.add_argument(
+                "--probe-counting",
+                action=Once,
+                choices=(CHOICE,),
+                help="opt into Caddy 2.11.9 active probe counts only for thresholds above 1, without overlapping checks",
+            )
         if name == "convert":
             p.add_argument("--kubio", default="kubio", help="trusted Kubio executable")
             p.add_argument("--out", type=Path, required=True, help="new TOML file")
             p.add_argument("--report", type=Path, help="new JSON report file")
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if args.command == "compare" and not re.fullmatch("[SF]{1,1024}", args.sequence):
+        parser.error("invalid sequence")
+    return args
 
 
 @contextmanager
@@ -90,18 +129,22 @@ def read_source(path):
             return source.read(MAX_BYTES + 1)
 
 
-def analyse_file(path, mappings):
+def analyse_file(path, mappings, probe_counting):
     raw = read_source(path)
     if len(raw) > MAX_BYTES:
-        return input_error(path, "input_too_large", 1, 1), None
+        report = input_error(path, "input_too_large", 1, 1)
+        selection(report, mappings, probe_counting)
+        return report, None
     try:
         source = raw.decode("utf-8")
     except UnicodeDecodeError as error:
         prefix = raw[: error.start].decode("utf-8")
         line = 1 + prefix.count("\n")
         col = 1 + len(prefix.rsplit("\n", 1)[-1])
-        return input_error(path, "invalid_utf8", line, col), None
-    return analyze(source, path, mappings)
+        report = input_error(path, "invalid_utf8", line, col)
+        selection(report, mappings, probe_counting)
+        return report, None
+    return analyze(source, path, mappings, probe_counting=probe_counting)
 
 
 @dataclass(frozen=True)
@@ -261,13 +304,11 @@ def validated(args, candidate):
     return True
 
 
-def emit(report, fmt):
+def emit(report, fmt, render=render_text):
     encoded = (
         json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
     ).encode()
-    output = (
-        encoded if fmt == "json" else (render_text(report).rstrip() + "\n").encode()
-    )
+    output = encoded if fmt == "json" else (render(report).rstrip() + "\n").encode()
     sys.stdout.buffer.write(output)
     sys.stdout.buffer.flush()
     return encoded
@@ -301,6 +342,7 @@ def convert(args, report, toml, mappings):
                         validation_error="check_rejected",
                     )
         if report["validation"] == "failed":
+            report["selection"]["mode"] = "blocked"
             print(
                 "kubio-migrate: verify local files and Kubio settings, then retry.",
                 file=sys.stderr,
@@ -335,7 +377,15 @@ def main(argv=None):
         with ExitStack() as stack:
             for sig in INTERRUPTS:
                 stack.callback(signal.signal, sig, signal.signal(sig, interrupt))
-            report, toml = analyse_file(args.caddyfile.absolute(), mappings)
+            report, toml = analyse_file(
+                args.caddyfile.absolute(),
+                mappings,
+                getattr(args, "probe_counting", None),
+            )
+            if args.command == "compare":
+                result = compare(report, args.pool, args.initial, args.sequence)
+                emit(result, args.format, render_preview)
+                return 0 if result["status"] == "compared" else 2
             report["validation"] = "not_run"
             if (report["status"] == "ready") != (toml is not None):
                 raise ValueError("inconsistent conversion")

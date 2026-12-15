@@ -260,6 +260,53 @@ if "health_timeout_ms" in p.read_text():
         self.assertEqual(row["validation"], "failed")
         self.assertFalse(self.toml.exists())
 
+    def test_selected_counting_requires_matching_checker(self):
+        self.source.write_text(
+            CADDY.replace(
+                'respond "hello" 200',
+                "reverse_proxy 127.0.0.1:8124 {\n health_uri /ready\n"
+                " health_passes 3\n health_fails 2\n health_headers {\n X-Probe "
+                + self.secret
+                + "\n }\n}",
+            )
+        )
+        self.program("""import tomllib
+pool=tomllib.loads(p.read_text())["upstream"]["pool_1"]
+with Path("calls").open("a") as log:
+    print(pool["health_counting"],pool["health_passes"],pool["health_fails"],file=log)
+sys.exit(1)""")
+        option = ["--probe-counting", "caddy-2.11.9"]
+        for extra in (option * 2, ["--probe-counting", self.secret]):
+            self.call(64, *self.command(), *extra)
+        self.call(2, CLI, "inspect", self.source)
+        self.call(0, CLI, "inspect", self.source, *option)
+        self.call(
+            0, CLI, "compare", self.source, "--initial", "up", "--sequence", "FSFS"
+        )
+        self.call(1, *self.command(), *option, preexec_fn=no_writes)
+        self.assertEqual(list(self.result.iterdir()), [])
+        run = self.call(2, *self.command(), *option)
+        self.assertEqual((self.root / "calls").read_text(), "caddy_2_11_9 3 2\n")
+        row = json.loads(run.stdout)
+        self.assertEqual(row["selection"]["mode"], "blocked")
+        self.assertEqual(row["validation_error"], "check_rejected")
+        self.assertFalse(self.toml.exists())
+        self.assertEqual(run.stdout, self.report.read_bytes())
+        self.call(1, *self.command(), *option)
+        self.report.unlink()
+        self.toml.symlink_to(self.source)
+        self.call(1, *self.command(), *option)
+        self.assertTrue(self.toml.is_symlink())
+        self.toml.unlink()
+        self.program("")
+        self.call(0, *self.command(), *option, umask=0)
+        self.assertIn(self.secret, self.toml.read_text())
+        for dest in (self.toml, self.report):
+            self.assertEqual(stat.S_IMODE(dest.stat().st_mode), 0o600)
+        self.assertEqual(
+            json.loads(self.report.read_bytes())["selection"]["mode"], "policy"
+        )
+
     def test_probe_values_only_in_protected_toml(self):
         self.source.write_text(
             CADDY.replace(
@@ -341,7 +388,7 @@ if "health_timeout_ms" in p.read_text():
             self.call(0, sys.executable, SCRIPTS / "build_migrate.py", "--out", path)
         self.assertEqual(first.read_bytes(), second.read_bytes())
         self.assertTrue(os.access(first, os.X_OK))
-        self.assertIn(b"kubio-migrate M25", self.call(0, first, "--version").stdout)
+        self.assertIn(b"kubio-migrate M26", self.call(0, first, "--version").stdout)
         args = ("inspect", self.source, "--format", "json")
         expected = self.call(0, CLI, *args).stdout
         self.assertEqual(self.call(0, first, *args).stdout, expected)

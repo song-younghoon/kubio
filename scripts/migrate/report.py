@@ -4,6 +4,7 @@ import json
 import re
 from importlib.resources import files
 
+from .counting import POLICY
 from .parser import walk
 
 INDEX = json.loads(files(__package__).joinpath("rules.json").read_text("utf-8"))
@@ -36,15 +37,15 @@ PROBLEMS = {
     ),
     "probe_threshold": (
         "점검 횟수가 올바른 양의 정수가 아닙니다.",
-        "서버는 1~65535 범위입니다. 이식은 기본 1회와 명시한 1회만 지원합니다.",
+        "1~65535 범위의 양의 정수 하나를 확인하세요. 2회 이상은 집계 정책을 명시해야 합니다.",
     ),
     "probe_passes_semantics": (
         "2회 이상이면 복귀 시점이 달라질 수 있습니다. 예를 들어 2회 설정에서 제외 후 성공·실패·성공이면 Caddy 2.11.9는 세 번째에 복귀하고 Kubio는 제외를 유지합니다.",
-        "기존 정책을 유지하세요. 연속 성공만 인정하는 별도 Kubio 설정을 검토하고 원점에 요청이 다시 도달하는 단계를 대조하세요.",
+        "compare로 복귀 단계를 대조하세요. 전환 사이 누적을 선택하려면 --probe-counting caddy-2.11.9로 다시 검사하세요.",
     ),
     "probe_fails_semantics": (
         "2회 이상이면 제외 시점이 달라질 수 있습니다. 예를 들어 2회 설정에서 실패·성공·실패이면 Caddy 2.11.9는 세 번째에 제외하고 Kubio는 가용 상태를 유지합니다.",
-        "기존 정책을 유지하세요. 연속 실패만 인정하는 별도 Kubio 설정을 검토하고 원점에 요청이 중단되는 단계를 대조하세요.",
+        "compare로 제외 단계를 대조하세요. 전환 사이 누적을 선택하려면 --probe-counting caddy-2.11.9로 다시 검사하세요.",
     ),
     "probe_method": (
         "점검 메서드 또는 인자 수가 달라 같은 경로도 다른 결과를 낼 수 있습니다.",
@@ -154,6 +155,7 @@ def new_report(path):
         "validation": "not_run",
         "items": [],
         "sites": [],
+        "probe_pools": [],
         "coverage": {"nodes": 0, "accounted": 0, "tokens": 0, "accounted_tokens": 0},
     }
 
@@ -322,6 +324,16 @@ class Trace:
 
 def render_text(report):
     lines = [f"{report['file']}  {report['status']}  check={report['validation']}"]
+    selected = report["selection"]
+    lines.append(f"이식 판정 {selected['mode']}")
+    for pool in report["probe_pools"]:
+        policy = (
+            f"  health_counting={POLICY}" if pool["pool"] in selected["pools"] else ""
+        )
+        lines.append(
+            f"{pool['line']}:{pool['column']}  {pool['site']} {pool['path']}  {pool['pool']}  원점 {pool['targets']}개  제외 {pool['fails']}회  복귀 {pool['passes']}회{policy}"
+        )
+    lines.extend(selected["limits"])
     if report.get("validation_error"):
         lines.append(
             report["validation_error"]
@@ -339,11 +351,11 @@ def render_text(report):
             lines.append(f"  {i['probe_option']} (명시값)")
         if "settings" in i:
             for setting in i["settings"]:
-                source = (
-                    "Caddy 2.11.9 기본값"
-                    if setting["source"] == "caddy_default"
-                    else "명시값"
-                )
+                source = {
+                    "caddy_default": "Caddy 2.11.9 기본값",
+                    "explicit": "명시값",
+                    "policy": "사용자가 선택한 집계 정책",
+                }[setting["source"]]
                 if setting.get("emitted") is False:
                     source += ", Kubio 기본값과 같아 키 생략"
                 lines.append(f"  → {setting['target']} = {setting['value']} ({source})")

@@ -14,6 +14,7 @@ from .actions import (
     valid_port,
     words,
 )
+from .counting import CHOICE, selection
 from .parser import ParseError, parse, walk
 from .report import Trace, diagnostic, new_report
 from .routes import dispatch, matcher
@@ -202,7 +203,8 @@ class Site:
 
 
 class Compiler:
-    def __init__(self, path, maps, nodes):
+    def __init__(self, path, maps, nodes, probe_counting):
+        self.probe_counting = probe_counting
         self.trace = Trace(path, nodes)
         self.base = path.parent
         self.maps = maps
@@ -378,7 +380,15 @@ class Compiler:
         return report, serialize(self.server, self.pools, self.sites)
 
 
-def analyze(source, path, mappings):
+def analyze(source, path, mappings, *, probe_counting=None):
+    if probe_counting not in (None, CHOICE):
+        raise ValueError("unknown probe counting policy")
+    report, text = _compile(source, path, mappings, probe_counting)
+    selection(report, mappings, probe_counting)
+    return report, text
+
+
+def _compile(source, path, mappings, probe_counting):
     """No expansion, implicit paths, Caddy subprocesses or environment reads."""
     path = Path(path)
     try:
@@ -407,7 +417,7 @@ def analyze(source, path, mappings):
             )
         )
         return report, None
-    report, text = Compiler(path, mappings, nodes).convert(nodes)
+    report, text = Compiler(path, mappings, nodes, probe_counting).convert(nodes)
     # Substitution happens before tokenization in Caddy, even in comments.
     start = source.find("{$")
     if start >= 0:
