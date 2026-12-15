@@ -7,6 +7,15 @@ import tomllib
 from pathlib import Path
 
 from .parser import walk
+from .report import label
+
+# v2.11.9 modules/caddyhttp/reverseproxy/healthchecks.go, on active checks
+# only. Kubio's native TOML defaults are intentionally different.
+PROBE_TIMERS = {
+    "health_interval": ("health_interval_ms", "P15", 30_000),
+    "health_timeout": ("health_timeout_ms", "P16", 5_000),
+}
+PROBE_OPTIONS = {"health_uri": "P15", "health_interval": "P15", "health_timeout": "P16"}
 
 BLOCKED = {
     "import": ("expansion", "S06"),
@@ -35,7 +44,22 @@ BLOCKED = {
     "pass_thru": ("unknown", "F14"),
     "stream_timeout": ("stream_deadline", "T12"),
     "flush_interval": ("stream_deadline", "T12"),
-    "health_timeout": ("probe_deadline", "P16"),
+    **{key: ("probe_context", fid) for key, fid in PROBE_OPTIONS.items()},
+    **{
+        key: ("probe_policy", "P16")
+        for key in (
+            "health_headers",
+            "health_body",
+            "health_status",
+            "health_passes",
+            "health_fails",
+            "health_method",
+            "health_request_body",
+            "health_port",
+            "health_upstream",
+            "health_follow_redirects",
+        )
+    },
     "log": ("unknown", "O01"),
     "abort": ("unknown", "H07"),
 }
@@ -108,6 +132,83 @@ def milliseconds(value):
         t = int(match[1]) * {"ms": 1, "s": 1000, "m": 60000}[match[2]]
         return t if t <= 86400000 else None
     return None
+
+
+def probe_duration(value):
+    """Single-unit durations only. Reject fractions of a millisecond without rounding."""
+    match = re.fullmatch(r"([0-9]{1,7})(?:\.([0-9]{1,9}))?(ms|s|m|h)", value)
+    if not match:
+        return None
+    whole, fraction, unit = match.groups(default="")
+    scale = {"ms": 1, "s": 1000, "m": 60_000, "h": 3_600_000}[unit]
+    value_ms, remainder = divmod(int(whole + fraction) * scale, 10 ** len(fraction))
+    return value_ms if not remainder and 1 <= value_ms <= 3_600_000 else None
+
+
+def probes(trace, options, pool, pool_key):
+    """Resolve just the current reverse_proxy's options after collecting the block."""
+    defaults = {}
+    uri = options.get("health_uri")
+    if not uri or len(uri.tokens) != 2 or not safe_path(uri.tokens[1].value):
+        if uri:
+            trace.fail(uri, "probe_path", ["P15"], code="invalid_probe_path")
+        for key, item in options.items():
+            if item is not uri:
+                trace.fail(item, "probe_path_required", [PROBE_OPTIONS[key]])
+        return defaults
+
+    # Kubio omits the default HTTP port from Host. Caddy constructs its
+    # active probe URL with JoinHostPort, even for port 80.
+    if any(target.endswith(":80") for target in pool["targets"]):
+        for key, item in options.items():
+            trace.fail(item, "probe_host_port", [PROBE_OPTIONS[key]])
+        return defaults
+
+    pool["health_path"] = uri.tokens[1].value
+    settings = [
+        {
+            "target": pool_key + "health_path",
+            "value": label(pool["health_path"]),
+            "source": "explicit",
+        }
+    ]
+    path_ids = ["P15"]
+    for name, (key, fid, default) in PROBE_TIMERS.items():
+        item = options.get(name)
+        if item is None:
+            pool[key] = default
+            defaults[key] = name
+            settings.append(
+                {"target": pool_key + key, "value": default, "source": "caddy_default"}
+            )
+            if fid not in path_ids:
+                path_ids.append(fid)
+            continue
+        if (
+            len(item.tokens) != 2
+            or (duration := probe_duration(item.tokens[1].value)) is None
+        ):
+            trace.fail(
+                item,
+                "probe_duration",
+                [fid],
+                at=item.tokens[1] if len(item.tokens) == 2 else None,
+            )
+            continue
+        pool[key] = duration
+        trace.note(
+            item,
+            [fid],
+            code="probe_timeout" if name == "health_timeout" else "probe_interval",
+            settings=[
+                {"target": pool_key + key, "value": duration, "source": "explicit"}
+            ],
+            verify="느린 점검에서 해당 원점만 제외되는지 확인하고 같은 풀의 긴 일반 요청과 원점 복귀를 대조하세요.",
+        )
+    trace.note(
+        uri, path_ids, code="probe_path", decision="environment", settings=settings
+    )
+    return defaults
 
 
 def fixed(value):
@@ -219,10 +320,19 @@ def proxy(site, node, args, route, table):
     pool_key = "upstream." + pool_name + "."
     set_host = False
     seen = set()
+    checks = {}
     for opt in node.children or []:
         op, *a = words(opt)
         if opt.children is not None:
             reject(trace, opt)
+            continue
+        if op in PROBE_OPTIONS:
+            if h2c:
+                trace.fail(opt, "probe_context", [PROBE_OPTIONS[op]])
+            elif op in checks:
+                trace.fail(opt, "duplicate_probe_option", [PROBE_OPTIONS[op]])
+            else:
+                checks[op] = opt
             continue
         if op not in ("header_up", "header_down") and op in seen:
             trace.fail(opt, "scope", code="duplicate_option")
@@ -246,19 +356,6 @@ def proxy(site, node, args, route, table):
         elif op == "lb_policy" and a == ["round_robin"]:
             pool["balance"] = "round_robin"
             trace.note(opt, ["P06"], targets=[pool_key + "balance"])
-        elif op == "health_uri" and len(a) == 1 and safe_path(a[0]):
-            pool["health_path"] = a[0]
-            trace.note(
-                opt, ["P15"], targets=[pool_key + "health_path"], decision="environment"
-            )
-        elif (
-            op == "health_interval"
-            and len(a) == 1
-            and (interval := milliseconds(a[0]))
-            and interval <= 3600000
-        ):
-            pool["health_interval_ms"] = interval
-            trace.note(opt, ["P15"], targets=[pool_key + "health_interval_ms"])
         elif op == "stream_close_delay":
             delay = milliseconds(a[0]) if len(a) == 1 else None
             if not delay or delay != site.compiler.grace or h2c:
@@ -271,8 +368,6 @@ def proxy(site, node, args, route, table):
                     decision="environment",
                     verify="다음 세대에서 새 연결을 열고 이전 WebSocket의 완료와 기한 종료를 대조하세요.",
                 )
-        elif op == "health_timeout":
-            trace.fail(opt, "probe_deadline", ["P16"])
         elif op == "lb_policy":
             ids = {
                 "least_conn": "P07",
@@ -285,11 +380,11 @@ def proxy(site, node, args, route, table):
             trace.fail(opt, "upstream", [ids[a[0]]] if a and a[0] in ids else [])
         else:
             reject(trace, opt)
+    defaults = probes(trace, checks, pool, pool_key) if checks else {}
     if (
         h2c
         and (not set_host or len(targets) != 1 or len(pool) > 1)
         or (len(targets) > 1 and "balance" not in pool)
-        or ("health_interval_ms" in pool and "health_path" not in pool)
     ):
         trace.fail(node, "upstream", ["T11"] if h2c else ["P01"])
         return
@@ -297,7 +392,7 @@ def proxy(site, node, args, route, table):
     ids = ["T11" if h2c else "P01", "P02" if set_host else "P03"]
     if len(pool) > 1 or len(targets) > 1:
         route["upstream"] = pool_name
-        site.compiler.pools[pool_name] = pool
+        site.compiler.pools[pool_name] = pool, defaults
         trace.note(node, ids, targets=[table + ".upstream", pool_key + "targets"])
     else:
         route["proxy"] = targets[0]
@@ -317,14 +412,18 @@ def literal(value):
 def serialize(server, pools, sites):
     lines = []
 
-    def table(name, fields):
+    def table(name, fields, defaults=None):
         lines.append(name)
-        lines.extend(f"{k} = {literal(v)}" for k, v in fields.items())
+        for key, value in fields.items():
+            line = f"{key} = {literal(value)}"
+            if defaults and key in defaults:
+                line += f"  # Caddy 2.11.9 default ({defaults[key]})"
+            lines.append(line)
         lines.append("")
 
     table("[server]", server)
-    for name, pool in pools.items():
-        table(f"[upstream.{name}]", pool)
+    for name, (pool, defaults) in pools.items():
+        table(f"[upstream.{name}]", pool, defaults)
     for site, routes in sites:
         table("[[site]]", site)
         for route in routes:

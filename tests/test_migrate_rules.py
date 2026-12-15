@@ -37,6 +37,10 @@ def site(body):
     return BASE + body + "\n}\n"
 
 
+def single_proxy(options):
+    return site("reverse_proxy 127.0.0.1:9175 {\n" + options + "\n}")
+
+
 class Rules(unittest.TestCase):
     def compile(self, source, state="ready", **options):
         report, text = analyze(source, SOURCE, options)
@@ -57,7 +61,7 @@ class Rules(unittest.TestCase):
         VALIDATOR.check_schema(SCHEMA)
 
     def test_both_templates_coverage(self):
-        for name, stage in (("sites", "unsupported"), ("streams", "mapping_required")):
+        for name, stage in (("sites", "ready"), ("streams", "mapping_required")):
             source = fixture(name)
             report, _ = self.compile(source, stage)
             nodes = list(walk(parse(source)))
@@ -70,30 +74,194 @@ class Rules(unittest.TestCase):
             self.assertTrue(all(i["feature_ids"] for i in report["items"]))
             self.assertEqual(
                 [i["code"] for i in report["items"] if i["decision"] == stage],
-                ["probe_deadline" if name == "sites" else "http_listener"],
+                [] if name == "sites" else ["http_listener"],
             )
             self.assertEqual(report, analyze(source, SOURCE, {})[0])
 
     def test_probe_deadline_not_general_timeout(self):
         source = fixture("sites")
-        report, _ = self.compile(source, "unsupported", root="/srv/static")
-        blocks = [i for i in report["items"] if i["decision"] == "unsupported"]
-        self.assertEqual(len(blocks), 1)
-        b = blocks[0]
-        self.assertEqual((b["path"], b["feature_ids"]), ("/pool", ["P16"]))
-        self.assertEqual(
-            source[b["location"]["start"] : b["location"]["end"]],
-            "health_timeout 500ms",
+        report, out = self.compile(source, root="/srv/static")
+        self.assertEqual(report["file"], "Caddyfile")
+        self.assertEqual([s["status"] for s in report["sites"]], ["ready"] * 3)
+        pool = out["upstream"]["pool_1"]
+        for line, directive, field, value, fid in (
+            (87, "health_uri /health", "health_path", "/health", "P15"),
+            (88, "health_interval 50ms", "health_interval_ms", 50, "P15"),
+            (89, "health_timeout 500ms", "health_timeout_ms", 500, "P16"),
+        ):
+            key = "upstream.pool_1." + field
+            (item,) = [i for i in report["items"] if key in i["targets"]]
+            loc = item["location"]
+            self.assertEqual((loc["line"], loc["column"]), (line, 4))
+            self.assertEqual(source[loc["start"] : loc["end"]], directive)
+            self.assertEqual((item["site"], item["path"]), ("rules.test", "/pool"))
+            self.assertEqual(item["feature_ids"], [fid])
+            self.assertEqual(
+                item["settings"],
+                [{"target": key, "value": value, "source": "explicit"}],
+            )
+            self.assertEqual(pool[field], value)
+            self.assertIn(f"{key} = {value} (명시값)", render_text(report))
+        self.assertNotIn("header_timeout_ms", pool)
+        self.assertEqual(out["site"][0]["route"][-1]["files"]["root"], "/srv/static")
+
+    def test_active_check_defaults_are_explicit_and_local(self):
+        source = single_proxy("health_uri /alive")
+        report, config = self.compile(source)
+        route = config["site"][0]["route"][0]
+        pool = config["upstream"][route["upstream"]]
+        (item,) = [i for i in report["items"] if i["code"] == "probe_path"]
+        self.assertEqual(item["feature_ids"], ["P15", "P16"])
+        _, toml = analyze(source, SOURCE, {})
+        for name, value in (("health_timeout", 5000), ("health_interval", 30000)):
+            target = "upstream.pool_1." + name + "_ms"
+            self.assertEqual(pool[name + "_ms"], value)
+            self.assertIn(
+                {"target": target, "value": value, "source": "caddy_default"},
+                item["settings"],
+            )
+            self.assertIn(
+                f"{target} = {value} (Caddy 2.11.9 기본값)", render_text(report)
+            )
+            self.assertIn(f"{name}_ms = {value}  # Caddy 2.11.9 default ({name})", toml)
+        report, config = self.compile(site("reverse_proxy 127.0.0.1:9175"))
+        self.assertNotIn("upstream", config)
+        self.assertFalse(any("settings" in i for i in report["items"]))
+
+    def test_probe_timeout_units_range_and_directive_order(self):
+        for duration, value in (
+            ("1ms", 1),
+            ("0.001s", 1),
+            ("0.50s", 500),
+            ("1.25s", 1250),
+            ("5000ms", 5000),
+            ("1m", 60000),
+            ("1h", 3600000),
+            ("3600000ms", 3600000),
+        ):
+            with self.subTest(duration=duration):
+                opts = [
+                    "health_uri /ready",
+                    "health_interval 0.05s",
+                    f"health_timeout {duration}",
+                ]
+                source = single_proxy("\n".join(opts))
+                report, config = self.compile(source)
+                self.assertEqual(
+                    config["upstream"]["pool_1"]["health_timeout_ms"], value
+                )
+                (timer,) = [i for i in report["items"] if i["code"] == "probe_timeout"]
+                self.assertEqual(timer["settings"][0]["source"], "explicit")
+                self.assertNotIn("Caddy 2.11.9 default", analyze(source, SOURCE, {})[1])
+                reversed_opts = single_proxy("\n".join(reversed(opts)))
+                _, other = self.compile(reversed_opts)
+                self.assertEqual(other, config)
+                self.assertEqual(
+                    analyze(source, SOURCE, {})[1],
+                    analyze(reversed_opts, SOURCE, {})[1],
+                )
+
+    def test_probe_invalid_duration_never_rounded(self):
+        for bad in (
+            "0",
+            "0ms",
+            "-1ms",
+            "3600001ms",
+            "1.000001h",
+            "2h",
+            "18446744073709551616ms",
+            "0.1ms",
+            "0.000999s",
+            "1e2ms",
+            "1.5",
+            "500",
+            "1m2s",
+            "1us",
+            "500MS",
+            "5s 1m",
+            "",
+        ):
+            with self.subTest(duration=bad):
+                source = single_proxy(f"health_timeout {bad}\nhealth_uri /ready")
+                report, _ = self.compile(source, "unsupported")
+                (item,) = [i for i in report["items"] if i["code"] == "probe_duration"]
+                self.assertEqual(item["feature_ids"], ["P16"])
+                self.assertEqual(item["location"]["line"], 4)
+                self.assertIn("ms", item["remedy"])
+                self.assertNotIn(
+                    "caddy_default",
+                    str([i for i in report["items"] if "P16" in i["feature_ids"]]),
+                )
+
+    def test_probe_context_and_unsupported_policies(self):
+        for source, code in (
+            (SOURCE.with_name("Caddyfile.blocked").read_text(), "probe_path_required"),
+            (site("health_timeout 500ms\nrespond ok"), "probe_context"),
+            (
+                single_proxy("health_uri /ready\nhealth_timeout 500ms {\n extra\n}"),
+                "probe_context",
+            ),
+            (
+                single_proxy("health_timeout 1s\nhealth_uri /h\nhealth_timeout 2s"),
+                "duplicate_probe_option",
+            ),
+            (single_proxy("health_uri /h").replace(":9175", ":80"), "probe_host_port"),
+            (single_proxy("health_uri /h\nhealth_body ping"), "probe_policy"),
+            (single_proxy("health_uri /h\nhealth_follow_redirects"), "probe_policy"),
+            (
+                single_proxy("health_uri /h\nhealth_headers {\n X-Auth test\n}"),
+                "probe_policy",
+            ),
+            (
+                single_proxy("health_uri /h\nhealth_timeout 500ms\nunknown_plugin"),
+                "unknown_directive",
+            ),
+            (
+                single_proxy("health_uri /h\nhealth_timeout 500ms").replace(
+                    "reverse_proxy ", "reverse_proxy h2c://"
+                ),
+                "probe_context",
+            ),
+            (
+                single_proxy("health_uri /h?token=abc\nhealth_timeout 500ms"),
+                "invalid_probe_path",
+            ),
+        ):
+            with self.subTest(code=code):
+                report, _ = self.compile(source, "unsupported")
+                self.assertIn(code, [i["code"] for i in report["items"]])
+                self.assertNotIn("token=abc", json.dumps(report))
+        report, _ = self.compile(
+            fixture("sites").replace("health_uri /health", ""), "unsupported"
         )
         self.assertEqual(
             [s["status"] for s in report["sites"]], ["ready", "unsupported", "ready"]
         )
-        source = "\n".join(x for x in source.splitlines() if "health_timeout" not in x)
-        _, out = self.compile(source, root="/srv/static")
-        pool = next(iter(out["upstream"].values()))
-        self.assertEqual(pool["health_interval_ms"], 50)
-        self.assertNotIn("header_timeout_ms", pool)
-        self.assertEqual(out["site"][0]["route"][-1]["files"]["root"], "/srv/static")
+        self.assertTrue(
+            any(
+                i["code"] == "probe_path_required" and i["feature_ids"] == ["P16"]
+                for i in report["items"]
+            )
+        )
+
+    def test_pools_with_shared_origin_have_independent_timers(self):
+        report, out = self.compile(
+            site("""reverse_proxy /fast 127.0.0.1:9175 {
+ health_timeout 500ms
+ health_uri /ready
+}
+reverse_proxy 127.0.0.1:9175 {
+ health_uri /ready
+}""")
+        )
+        first, second = out["site"][0]["route"]
+        self.assertNotEqual(first["upstream"], second["upstream"])
+        for route, expected in ((first, 500), (second, 5000)):
+            pool = out["upstream"][route["upstream"]]
+            self.assertEqual(pool["health_timeout_ms"], expected)
+            key = f"upstream.{route['upstream']}.health_timeout_ms"
+            (row,) = [i for i in report["items"] if key in i["targets"]]
+            self.assertEqual(row["path"], route.get("path", "*"))
 
     def test_auth_and_redaction(self):
         source = fixture("streams")

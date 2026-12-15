@@ -14,9 +14,33 @@ PROBLEMS = {
         "상속 규칙과 보고서 확장 한도를 초과했습니다.",
         "독립적인 사이트로 분리하고 입력 크기와 중첩 수준을 확인하세요.",
     ),
-    "probe_deadline": (
-        "점검 전용 health_timeout이 없습니다. 공통 시한을 바꾸면 정상 원점 요청도 조기 종료됩니다.",
-        "전용 시한 지원까지 기존 풀을 유지하세요. 기본 정책을 별도로 채택할 때만 원본을 변경하고 느린 점검과 복귀를 시험하세요.",
+    "probe_path_required": (
+        "같은 reverse_proxy에 유효한 health_uri가 없어 점검 대상과 시한을 연결할 수 없습니다.",
+        "능동 점검을 의도했다면 해당 원점에서 제공하는 health_uri를 지정하세요. 경로를 추정해 점검을 켜지 않습니다.",
+    ),
+    "probe_path": (
+        "점검 경로가 모호하거나 쿼리·치환을 포함해 다른 원점을 제외할 수 있습니다.",
+        "health_uri에는 쿼리 없는 고정 절대 경로 하나를 사용하고 원점의 2xx 응답을 확인하세요.",
+    ),
+    "probe_context": (
+        "이 위치나 전송 방식에서 해당 원점의 능동 점검을 보존할 수 없습니다.",
+        "고정 HTTP 원점의 reverse_proxy 블록 안에서 health_uri와 함께 사용하세요.",
+    ),
+    "probe_host_port": (
+        "HTTP 80번 원점의 점검 Host에서 포트가 생략되어 다른 가상 호스트가 응답할 수 있습니다.",
+        "기존 서비스를 유지하세요. 점검 Host를 보존할 수 있는 원점 구성을 확인한 후 다시 분석하세요.",
+    ),
+    "probe_policy": (
+        "점검 요청이나 성공 기준이 바뀌어 장애 판정이 달라집니다.",
+        "기존 정책을 유지하세요. 고정 HTTP 경로의 GET 및 2xx 판정과 간격·시한만 지원합니다.",
+    ),
+    "probe_duration": (
+        "단위나 정밀도가 지원 범위를 벗어나 점검 주기나 시한을 보존할 수 없습니다.",
+        "ms, s, m, h 중 한 단위로 1~3,600,000ms 범위의 정수 밀리초가 되는 값 하나를 지정하세요.",
+    ),
+    "duplicate_probe_option": (
+        "같은 원점 풀에 중복된 점검 설정이 있어 적용할 값을 확정할 수 없습니다.",
+        "해당 reverse_proxy에서 각 점검 옵션을 한 번만 명시하고 점검 경로와 시한을 확인하세요.",
     ),
     "stream_deadline": (
         "전역 유예와 스트림별 교체 지연이 달라 기존 연결의 종료 시점이 바뀝니다.",
@@ -167,6 +191,7 @@ class Trace:
         ids=(),
         *,
         targets=(),
+        settings=(),
         decision="automatic",
         code="translated",
         reason=None,
@@ -188,7 +213,7 @@ class Trace:
             "code": code,
             "reason": reason or " / ".join(r["scope"] for r in rules),
             "remedy": "",
-            "targets": list(targets),
+            "targets": [*targets, *(setting["target"] for setting in settings)],
             "verify": verify
             or (
                 "관련 요청 대조 " + ", ".join(cases)
@@ -196,6 +221,8 @@ class Trace:
                 else "선택한 경로와 기본 분기, 설정 교체 전후를 확인하세요."
             ),
         }
+        if settings:
+            self.entries[node.start]["settings"] = settings
 
     def fail(
         self,
@@ -261,7 +288,15 @@ def render_text(report):
         lines.append(
             f"{loc['line']}:{loc['column']}  {i['site']} {i['path']}  {ids}  {i['decision']} [{i['code']}] {i['reason']}"
         )
-        if i["targets"]:
+        if "settings" in i:
+            for setting in i["settings"]:
+                source = (
+                    "Caddy 2.11.9 기본값"
+                    if setting["source"] == "caddy_default"
+                    else "명시값"
+                )
+                lines.append(f"  → {setting['target']} = {setting['value']} ({source})")
+        elif i["targets"]:
             lines.append("  → " + ", ".join(i["targets"]))
         if i["remedy"]:
             lines.append("  " + i["remedy"])

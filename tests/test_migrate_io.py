@@ -241,6 +241,25 @@ print(p, "OK")
         self.assertEqual(json.loads(run.stdout)["validation"], "not_run")
         self.assertFalse(self.toml.exists())
 
+    def test_older_checker_cannot_trigger_option_removal(self):
+        self.source.write_text(
+            CADDY.replace(
+                'respond "hello" 200',
+                "reverse_proxy 127.0.0.1:8124 {\n health_uri /ready\n health_timeout 500ms\n}",
+            )
+        )
+        self.program("""with Path("calls").open("a") as log:
+    print("health_timeout_ms = 500" in p.read_text(), file=log)
+if "health_timeout_ms" in p.read_text():
+    sys.exit(1)""")
+        run = self.call(2, *self.command())
+        self.assertEqual((self.root / "calls").read_text(), "True\n")
+        self.assertEqual(self.report.read_bytes(), run.stdout)
+        row = json.loads(run.stdout)
+        self.assertEqual(row["validation_error"], "check_rejected")
+        self.assertEqual(row["validation"], "failed")
+        self.assertFalse(self.toml.exists())
+
     def test_convert_without_report(self):
         run = self.call(
             0, CLI, "convert", self.source, "--out", self.toml, "--kubio", self.checker
@@ -294,6 +313,7 @@ print(p, "OK")
             self.call(0, sys.executable, SCRIPTS / "build_migrate.py", "--out", path)
         self.assertEqual(first.read_bytes(), second.read_bytes())
         self.assertTrue(os.access(first, os.X_OK))
+        self.assertIn(b"kubio-migrate M24", self.call(0, first, "--version").stdout)
         args = ("inspect", self.source, "--format", "json")
         expected = self.call(0, CLI, *args).stdout
         self.assertEqual(self.call(0, first, *args).stdout, expected)
