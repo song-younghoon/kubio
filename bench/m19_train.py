@@ -231,6 +231,17 @@ def admin(folder, operation):
         os.close(fd)
 
 
+def training_ready(folder):
+    # The control socket exists while a new process is still preparing TLS.
+    if not (folder / '.kubio/kubio.toml.sock').is_socket():
+        return False
+    try:
+        status = json.loads(admin(folder, 'status'))
+    except (FileNotFoundError, ConnectionRefusedError):
+        return False
+    return status.get('ready') == 1 and status.get('generation') == 1
+
+
 def validate(result):
     schedule = plan()
     require(result['exit_code'] == 0 and result['requests'] == schedule['requests'],
@@ -324,7 +335,7 @@ def train(binary: Path, directory: Path, origin: Path, env: dict):
             (folder / 'kubio.toml').write_text(text)
             control = folder / '.kubio/kubio.toml.sock'
             with child([binary.resolve(), 'run', '-c', 'kubio.toml'], folder, env) as server:
-                while not control.is_socket():
+                while not training_ready(folder):
                     if server.poll() is not None or time.monotonic()-start > 3:
                         raise RuntimeError((folder / 'stderr.log').read_text()[-1200:])
                     time.sleep(.005)

@@ -21,6 +21,17 @@ def recorded():
 
 
 class TrainingTests(unittest.TestCase):
+    def test_control_socket_precedes_ready(self):
+        with patch.object(Path, "is_socket", return_value=True), patch("m19_train.admin") as read:
+            read.side_effect = [
+                ConnectionRefusedError(),
+                '{"ready":0,"generation":0}',
+                '{"ready":1,"generation":1}',
+                '{"ready":1,"generation":2}',
+            ]
+            self.assertEqual([t.training_ready(Path(".")) for _ in range(4)],
+                             [False, False, True, False])
+
     def test_holdouts_and_weights(self):
         plan = t.plan()
         self.assertEqual(plan, json.loads(json.dumps(t.plan())))

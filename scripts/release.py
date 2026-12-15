@@ -33,6 +33,7 @@ sys.path.insert(0, str(ROOT / "bench"))
 from experiment import exclusive
 from m8 import expire
 
+TRAIN_LIMIT_S = 30
 STAGES = ("prepare", "instrument", "train", "merge", "build", "verify")
 ARMS = {"baseline": "A", "lto": "L", "instrument": "I", "build": "P"}
 
@@ -62,7 +63,15 @@ def training_inputs():
         ROOT / "bench" / p
         for p in ("m19_train.py", "m18_mux.py", "m17_wire.py", "m8_server.py", "run.py")
     ]
-    sources.append(ROOT / "tests/requirements.txt")
+    sources.extend(
+        ROOT / p
+        for p in (
+            "tests/requirements.txt",
+            "tests/tls.py",
+            "bench/m8_report.py",
+            "bench/experiment.py",
+        )
+    )
     return {
         "plan": m19_train.plan(),
         "origin": files(ROOT / "bench/rust-origin"),
@@ -208,7 +217,7 @@ def train(work, cfg):
     with (work / "attempt").open("x") as f:
         print(time.time(), file=f)
     old = signal.signal(signal.SIGALRM, expire)
-    signal.setitimer(signal.ITIMER_REAL, 30)
+    signal.setitimer(signal.ITIMER_REAL, TRAIN_LIMIT_S)
     run = None
     try:
         run = Path(tempfile.mkdtemp(prefix="train-", dir=work))
@@ -432,7 +441,7 @@ def main():
                     arm = ARMS[stage]
                     print(command(w, arm, arm + ("-rebuild" if args.arm else "")))
                 if stage == "train":
-                    print(training_inputs()["plan"])
+                    print(training_inputs()["plan"], "outer deadline (s)", TRAIN_LIMIT_S)
             else:
                 one(w, stage, args.profile_dir, args.arm)
 

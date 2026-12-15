@@ -35,9 +35,11 @@ class Pipeline(unittest.TestCase):
             "CFLAGS",
             "LLVM_PROFILE_FILE",
         ):
-            with patch.dict(os.environ, {key: "unexpected"}):
-                with self.assertRaisesRegex(ValueError, key):
-                    private_env(self.work)
+            with (
+                patch.dict(os.environ, {key: "unexpected"}),
+                self.assertRaisesRegex(ValueError, key),
+            ):
+                private_env(self.work)
         (self.work / "cargo").mkdir()
         (self.work / "cargo/config.toml").touch()
         with self.assertRaisesRegex(ValueError, "Cargo settings"):
@@ -174,31 +176,33 @@ class Pipeline(unittest.TestCase):
         def validate(r):
             release.validate_manifest(r, rec["inputs"], self.profile, rec["llvm"])
 
-        with patch.object(release, "sha", return_value=rec["profile_sha256"]):
-            # Patch only the historical training inputs. This test needs no matching host toolchain.
-            with patch.object(release, "training_inputs", return_value=rec["training"]):
-                validate(rec)
-                for field in ("version", "sha256"):
-                    bad = copy.deepcopy(rec)
-                    bad["llvm"][field] = "modified"
-                    with self.assertRaises(ValueError):
-                        validate(bad)
-                for field in ("target", "features", "profile", "rust", "linker"):
-                    bad = copy.deepcopy(rec)
-                    bad["inputs"]["toolchain"][field] = "different"
-                    with self.assertRaises(ValueError):
-                        validate(bad)
-                for field in ("inputs", "arm", "command"):
-                    bad = copy.deepcopy(rec)
-                    bad["instrument"][field] = "modified"
-                    with self.assertRaises(ValueError):
-                        validate(bad)
-                for key in ("training", "profile_sha256", "inputs"):
-                    with self.assertRaises(ValueError):
-                        validate(dict(rec, **{key: "modified"}))
-                for key, value in [("exit_code", 1), ("requests", 0), ("sha256", "different")]:
-                    with self.assertRaises(ValueError):
-                        validate(dict(rec, run=dict(rec["run"], **{key: value})))
+        # These historical inputs need no matching host toolchain.
+        with (
+            patch.object(release, "sha", return_value=rec["profile_sha256"]),
+            patch.object(release, "training_inputs", return_value=rec["training"]),
+        ):
+            validate(rec)
+            for field in ("version", "sha256"):
+                bad = copy.deepcopy(rec)
+                bad["llvm"][field] = "modified"
+                with self.assertRaises(ValueError):
+                    validate(bad)
+            for field in ("target", "features", "profile", "rust", "linker"):
+                bad = copy.deepcopy(rec)
+                bad["inputs"]["toolchain"][field] = "different"
+                with self.assertRaises(ValueError):
+                    validate(bad)
+            for field in ("inputs", "arm", "command"):
+                bad = copy.deepcopy(rec)
+                bad["instrument"][field] = "modified"
+                with self.assertRaises(ValueError):
+                    validate(bad)
+            for key in ("training", "profile_sha256", "inputs"):
+                with self.assertRaises(ValueError):
+                    validate(dict(rec, **{key: "modified"}))
+            for key, value in [("exit_code", 1), ("requests", 0), ("sha256", "different")]:
+                with self.assertRaises(ValueError):
+                    validate(dict(rec, run=dict(rec["run"], **{key: value})))
 
     def test_reject_kubio_warnings(self):
         record = {"arm": "P", "inputs": {}, "sha256": "expected", "kubio_warnings": 1}
@@ -206,9 +210,9 @@ class Pipeline(unittest.TestCase):
         with (
             patch.object(release, "inputs", return_value={}),
             patch.object(release, "sha", return_value="expected"),
+            self.assertRaisesRegex(ValueError, "counters"),
         ):
-            with self.assertRaisesRegex(ValueError, "counters"):
-                release.artifact(self.work, "P")
+            release.artifact(self.work, "P")
 
     def test_resume_skips_no_verification(self):
         self.assertFalse(release.resume(self.work, "verify"))
