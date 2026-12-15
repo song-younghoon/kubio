@@ -61,7 +61,7 @@ macro_rules! metrics {
 }
 
 metrics! {
-    attempts_total, retries_total, probes_total, probe_failures_total, active_probes,
+    attempts_total, retries_total, probes_total, probe_failures_total, probe_timeouts_total, active_probes,
     health_down_total, health_up_total, health_inherited_total, health_log_suppressed_total,
     upstream_queued_total, upstream_no_healthy_total, upstream_limit_total,
     upstream_queue_timeout_total, upstream_retry_budget_total,

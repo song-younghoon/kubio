@@ -30,7 +30,7 @@ use rustls::{
 use tokio::{
     io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, split},
     sync::Notify,
-    time::{Sleep, sleep, timeout},
+    time::{Instant, Sleep, sleep, timeout, timeout_at},
 };
 use tower_service::Service;
 
@@ -169,6 +169,7 @@ impl Clients {
         request: Request<Body>,
         h2c: bool,
         ws: bool,
+        probe_deadline: Option<Instant>,
     ) -> Result<Response<Incoming>, Failure> {
         let client = if h2c {
             self.h2c.as_ref().expect("configured h2c origin")
@@ -181,10 +182,13 @@ impl Clients {
         // The existing header deadline includes uploads. An unfinished
         // downstream body must not evict an otherwise healthy origin.
         let upload = (!request.body().is_end_stream()).then(|| Arc::new(AtomicU8::new(PENDING)));
-        let response = timeout(
-            self.header_timeout,
-            client.request(request.map(|body| Upload(body, upload.clone()))),
-        );
+        let pending = client.request(request.map(|body| Upload(body, upload.clone())));
+        // A configured probe has a single absolute deadline including
+        // checkout and connect. The connector's own upper bound still applies.
+        let response = match probe_deadline {
+            Some(deadline) => timeout_at(deadline, pending),
+            None => timeout(self.header_timeout, pending),
+        };
         let result = if pooled_http {
             CHECKOUT.scope((), response).await
         } else {
@@ -226,7 +230,20 @@ impl Clients {
             }
         };
         Wire::received(response.extensions_mut());
+        if let Some(end) = probe_deadline {
+            check_probe_deadline(end, Instant::now())?;
+        }
         Ok(response)
+    }
+}
+
+// Tokio polls the inner future first. Count received headers on the wire,
+// but reject a probe if the timer was also ready in the same scheduler turn.
+fn check_probe_deadline(end: Instant, received: Instant) -> Result<(), Failure> {
+    if received >= end {
+        Err(Failure::HeaderTimeout)
+    } else {
+        Ok(())
     }
 }
 
@@ -421,6 +438,19 @@ async fn copy(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn probe_header_boundary_is_exclusive() {
+        let end = Instant::now();
+        let tick = Duration::from_nanos(1);
+        assert!(check_probe_deadline(end, end - tick).is_ok());
+        for received in [end, end + tick] {
+            assert!(matches!(
+                check_probe_deadline(end, received),
+                Err(Failure::HeaderTimeout)
+            ));
+        }
+    }
 
     #[tokio::test]
     async fn foreground_keeps_checkout_scope_but_detached_dial_loses_it() {

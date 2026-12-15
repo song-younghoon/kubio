@@ -48,6 +48,7 @@ pub struct Config {
     balance: Balance,
     health_path: Option<String>,
     health_interval_ms: u64,
+    health_timeout_ms: Option<u64>,
     fail_timeout_ms: u64,
     connect_timeout_ms: u64,
     header_timeout_ms: u64,
@@ -68,6 +69,7 @@ impl Default for Config {
             balance: Balance::RoundRobin,
             health_path: None,
             health_interval_ms: 5_000,
+            health_timeout_ms: None,
             fail_timeout_ms: 5_000,
             connect_timeout_ms: 3_000,
             header_timeout_ms: 30_000,
@@ -97,6 +99,9 @@ impl Config {
                 "targets: expected 1..=256 origins, e.g. [\"http://127.0.0.1:9001\"]".into(),
             );
         }
+        if self.health_timeout_ms.is_some() && self.health_path.is_none() {
+            return Err("health_timeout_ms: requires health_path, e.g. /healthz".into());
+        }
         for (value, name) in [
             (self.health_interval_ms, "health_interval_ms"),
             (self.fail_timeout_ms, "fail_timeout_ms"),
@@ -105,7 +110,10 @@ impl Config {
             (self.idle_timeout_ms, "idle_timeout_ms"),
             (self.queue_timeout_ms, "queue_timeout_ms"),
             (self.retry_budget_ms, "retry_budget_ms"),
-        ] {
+        ]
+        .into_iter()
+        .chain(self.health_timeout_ms.map(|ms| (ms, "health_timeout_ms")))
+        {
             if !(1..=3_600_000).contains(&value) {
                 return Err(format!("{name}: expected 1..=3600000, e.g. 5000"));
             }
@@ -181,6 +189,7 @@ struct Target {
     plain_host: Option<HeaderValue>,
     started: Instant,
     retry_at: AtomicU64,
+    consecutive_probe_failures: AtomicU64,
 }
 
 impl Target {
@@ -227,6 +236,7 @@ impl Target {
             plain_host,
             started: Instant::now(),
             retry_at: AtomicU64::new(0),
+            consecutive_probe_failures: AtomicU64::new(0),
         })
     }
 
@@ -282,6 +292,26 @@ impl Target {
         {
             pool.transition(self, ok, if ok { "probe_success" } else { "probe_failure" });
         }
+    }
+
+    // One writer per target. Only a completed probe affects the streak.
+    // The transition itself still competes with passive failures via retry_at.
+    fn probe_finished(&self, pool: &Pool, before: u64, outcome: Result<bool, Failure>) {
+        if pool.stop.is_cancelled() {
+            return;
+        }
+        let ok = outcome == Ok(true);
+        if ok {
+            self.consecutive_probe_failures.store(0, Relaxed);
+        } else {
+            let counters = &pool.observation().counters;
+            self.consecutive_probe_failures.fetch_add(1, Relaxed);
+            counters.probe_failures_total.fetch_add(1, Relaxed);
+            if pool.config.health_timeout_ms.is_some() && outcome == Err(Failure::HeaderTimeout) {
+                counters.probe_timeouts_total.fetch_add(1, Relaxed);
+            }
+        }
+        self.checked(pool, before, ok);
     }
 
     fn route(&self, req: &mut Request<Body>) {
@@ -383,6 +413,7 @@ impl Pool {
         );
         let Some(health) = &self.health else { return };
         let interval = Duration::from_millis(self.config.health_interval_ms);
+        let budget = self.config.health_timeout_ms.map(Duration::from_millis);
         for target in &self.targets {
             let target = target.clone();
             let stop = self.stop.clone();
@@ -393,25 +424,23 @@ impl Pool {
             tokio::spawn(async move {
                 let probe = async {
                     loop {
+                        let guard = Probe::start(&counters);
+                        let deadline = budget.map(|d| Instant::now() + d);
+                        let before = target.retry_at.load(Relaxed);
                         let mut req = Request::new(empty());
                         *req.uri_mut() =
                             Uri::builder().path_and_query(path.clone()).build().unwrap();
                         target.route(&mut req);
-                        let before = target.retry_at.load(Relaxed);
-                        let guard = Probe::start(&counters);
-                        let ok = clients
-                            .request(req, target.h2c, false)
+                        // Drop Incoming after classifying the final headers. A slow
+                        // body never holds the loop open or changes the decision.
+                        let outcome = clients
+                            .request(req, target.h2c, false, deadline)
                             .await
-                            .is_ok_and(|r| r.status().is_success());
+                            .map(|r| r.status().is_success());
+                        if let Some(pool) = owner.upgrade() {
+                            target.probe_finished(&pool, before, outcome);
+                        }
                         drop(guard);
-                        if !ok {
-                            counters.probe_failures_total.fetch_add(1, Relaxed);
-                        }
-                        if let Some(pool) = owner.upgrade()
-                            && !stop.is_cancelled()
-                        {
-                            target.checked(&pool, before, ok);
-                        }
                         sleep(interval).await;
                     }
                 };
@@ -469,6 +498,12 @@ impl Pool {
 
     pub fn health(&self) -> impl Iterator<Item = bool> + '_ {
         self.targets.iter().map(|target| target.healthy(self))
+    }
+
+    pub fn probe_failure_streaks(&self) -> impl Iterator<Item = u64> + '_ {
+        self.targets
+            .iter()
+            .map(|t| t.consecutive_probe_failures.load(Relaxed))
     }
 
     pub fn healthy(&self) -> usize {
@@ -639,7 +674,7 @@ impl Pool {
                     let host = request.headers()["x-forwarded-host"].clone();
                     request.headers_mut().insert(HOST, host);
                 }
-                let response = self.clients.request(request, target.h2c, ws).await?;
+                let response = self.clients.request(request, target.h2c, ws, None).await?;
                 if response.status().is_server_error() {
                     target.failed(self, Failure::ServerError.record(counters));
                 }
@@ -1025,6 +1060,69 @@ mod tests {
         drop(permit1);
         assert_eq!(pending.await.unwrap().0.origin, first.origin);
         drop((permit2, permit3, permit4));
+    }
+
+    fn monitored(timeout: Option<u64>) -> Config {
+        Config {
+            health_path: Some("/health".into()),
+            health_interval_ms: 50,
+            health_timeout_ms: timeout,
+            ..Config::single("http://a".into())
+        }
+    }
+
+    #[test]
+    fn probe_budget_validation_and_inheritance() {
+        let base = Path::new(".");
+        let make = |timeout| monitored(timeout).prepare(base).unwrap();
+        for value in [1, 500, 3_600_000] {
+            let pool = make(Some(value));
+            assert_eq!(pool.config.header_timeout_ms, 30_000);
+        }
+        for value in [0, 3_600_001, u64::MAX] {
+            assert!(monitored(Some(value)).prepare(base).is_err());
+        }
+        let mut missing = monitored(Some(1));
+        missing.health_path = None;
+        assert!(missing.prepare(base).is_err());
+        let old = make(Some(500));
+        old.targets[0].probe_finished(&old, 0, Err(Failure::HeaderTimeout));
+        for next in [None, Some(500), Some(501)] {
+            let fresh = make(next);
+            fresh.inherit_exclusions(&old);
+            assert_eq!(fresh.healthy(), usize::from(next != Some(500)));
+            assert_eq!(fresh.probe_failure_streaks().next(), Some(0));
+        }
+    }
+
+    #[test]
+    fn probe_outcomes_count_failures_without_duplicate_transitions() {
+        let pool = monitored(Some(500)).prepare(Path::new(".")).unwrap();
+        let c = &pool.observation().counters;
+        let t = &pool.targets[0];
+        for failure in [
+            Err(Failure::HeaderTimeout),
+            Ok(false),
+            Err(Failure::Connect),
+        ] {
+            t.probe_finished(&pool, t.retry_at.load(Relaxed), failure);
+        }
+        assert_eq!(c.probe_timeouts_total.load(Relaxed), 1);
+        assert_eq!(c.probe_failures_total.load(Relaxed), 3);
+        assert_eq!(c.health_down_total.load(Relaxed), 1);
+        assert_eq!(t.consecutive_probe_failures.load(Relaxed), 3);
+        let before = t.retry_at.load(Relaxed);
+        t.failed(&pool, "upstream_transport");
+        t.probe_finished(&pool, before, Ok(true));
+        assert_eq!(pool.healthy(), 0);
+        t.probe_finished(&pool, t.retry_at.load(Relaxed), Ok(true));
+        assert_eq!(c.health_up_total.load(Relaxed), 1);
+        assert_eq!(t.consecutive_probe_failures.load(Relaxed), 0);
+        pool.stop();
+        t.probe_finished(&pool, 0, Err(Failure::HeaderTimeout));
+        assert_eq!(pool.healthy(), 1);
+        assert_eq!(c.probe_failures_total.load(Relaxed), 3);
+        assert_eq!(c.probe_timeouts_total.load(Relaxed), 1);
     }
 
     #[test]

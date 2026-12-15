@@ -86,14 +86,28 @@ impl Drop for Control {
     }
 }
 
+async fn read_reply(
+    reader: impl tokio::io::AsyncRead + Unpin,
+    metrics: bool,
+) -> std::io::Result<String> {
+    let limit = if metrics { 4 } else { 1 } * 1024 * 1024;
+    let mut text = String::new();
+    reader.take(limit + 1).read_to_string(&mut text).await?;
+    if text.len() as u64 > limit {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            "control response exceeds size limit",
+        ));
+    }
+    Ok(text)
+}
+
 pub async fn command(file: &Path, command: &str) -> Result<(), String> {
     let reply = timeout(Duration::from_secs(30), async {
         let (alias, _directory) = socket_alias(&socket(file))?;
         let mut conn = UnixStream::connect(alias).await?;
         conn.write_all(format!("{command}\n").as_bytes()).await?;
-        let mut text = String::new();
-        conn.take(1024 * 1024).read_to_string(&mut text).await?;
-        Ok::<_, std::io::Error>(text)
+        read_reply(conn, command == "metrics").await
     })
     .await
     .map_err(|_| "control timed out")?
@@ -351,6 +365,15 @@ impl State {
                     );
                 }
             }
+            let _ = writeln!(out, "# TYPE kubio_target_consecutive_probe_failures gauge");
+            for (pool, p) in g.config.pools.iter().enumerate() {
+                for (target, count) in p.probe_failure_streaks().enumerate() {
+                    let _ = writeln!(
+                        out,
+                        r#"kubio_target_consecutive_probe_failures{{pool="{pool}",target="{target}"}} {count}"#
+                    );
+                }
+            }
             out
         } else {
             let mut map: std::collections::BTreeMap<_, _> = fields
@@ -604,4 +627,22 @@ pub async fn run(file: PathBuf) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn large_metrics_are_complete_or_rejected() {
+        let data = vec![b'x'; 4 * 1024 * 1024 + 1];
+        let large = &data[..1024 * 1024 + 1];
+        assert_eq!(read_reply(large, true).await.unwrap().len(), large.len());
+        for (input, metrics) in [(large, false), (data.as_slice(), true)] {
+            assert_eq!(
+                read_reply(input, metrics).await.unwrap_err().kind(),
+                std::io::ErrorKind::InvalidData
+            );
+        }
+    }
 }
