@@ -384,10 +384,24 @@ impl State {
             for (name, successes) in [("pool_health_passes", true), ("pool_health_fails", false)] {
                 let _ = writeln!(out, "# TYPE kubio_{name} gauge");
                 for (pool, records) in probes.iter().enumerate() {
-                    if let Some(((passes, fails), _)) = records {
-                        let value = if successes { passes } else { fails };
+                    if let Some((limits, _)) = records {
+                        let value = if successes {
+                            limits.passes
+                        } else {
+                            limits.fails
+                        };
                         let _ = writeln!(out, r#"kubio_{name}{{pool="{pool}"}} {value}"#);
                     }
+                }
+            }
+            let _ = writeln!(out, "# TYPE kubio_pool_health_counting_caddy_2_11_9 gauge");
+            for (pool, records) in probes.iter().enumerate() {
+                if let Some((limits, _)) = records {
+                    let _ = writeln!(
+                        out,
+                        r#"kubio_pool_health_counting_caddy_2_11_9{{pool="{pool}"}} {}"#,
+                        u8::from(limits.caddy_counting())
+                    );
                 }
             }
             for name in [
@@ -423,7 +437,7 @@ impl State {
             let policies = probes
                 .into_iter()
                 .map(|records| {
-                    let Some(((passes, fails), rows)) = records else {
+                    let Some((limits, rows)) = records else {
                         return serde_json::Value::Null;
                     };
                     let reports = rows
@@ -435,7 +449,10 @@ impl State {
                             })
                         })
                         .collect::<Vec<_>>();
-                    serde_json::json!({"passes": passes, "fails": fails, "targets": reports})
+                    serde_json::json!({
+                        "passes": limits.passes, "fails": limits.fails,
+                        "health_counting": limits.counting, "targets": reports
+                    })
                 })
                 .collect();
             map.insert("probe_policies".into(), serde_json::Value::Array(policies));

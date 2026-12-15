@@ -8,8 +8,45 @@ pub(super) struct Policy {
     method: Method,
     status: u16,
     headers: HeaderMap,
+    limits: Limits,
+}
+
+#[derive(Clone, Copy, PartialEq, serde::Serialize)]
+pub enum Counting {
+    #[serde(rename = "consecutive")]
+    Consecutive,
+    #[serde(rename = "caddy_2_11_9")]
+    Caddy2119,
+}
+
+#[derive(Clone, Copy)]
+pub struct Limits {
+    pub counting: Counting,
     pub passes: u16,
     pub fails: u16,
+}
+
+impl Limits {
+    pub fn caddy_counting(self) -> bool {
+        self.counting == Counting::Caddy2119
+    }
+
+    // Only evidence against the current state can advance its counter.
+    // Consume it before the CAS, including when a passive failure wins.
+    fn advance(self, progress: &mut u16, healthy: bool, success: bool) -> bool {
+        if healthy == success {
+            if !self.caddy_counting() {
+                *progress = 0;
+            }
+            return false;
+        }
+        *progress = progress.saturating_add(1);
+        if *progress < if healthy { self.fails } else { self.passes } {
+            return false;
+        }
+        *progress = 0;
+        true
+    }
 }
 
 const HEADER_NAMES: &[&str] = &[
@@ -30,6 +67,7 @@ impl Policy {
                 (cfg.health_timeout_ms.is_some(), "health_timeout_ms"),
                 (cfg.health_passes.is_some(), "health_passes"),
                 (cfg.health_fails.is_some(), "health_fails"),
+                (cfg.health_counting.is_some(), "health_counting"),
                 (cfg.health_method.is_some(), "health_method"),
                 (cfg.health_status.is_some(), "health_status"),
                 (cfg.health_headers.is_some(), "health_headers"),
@@ -96,8 +134,15 @@ impl Policy {
             method,
             status,
             headers,
-            passes: count(cfg.health_passes, "health_passes")?,
-            fails: count(cfg.health_fails, "health_fails")?,
+            limits: Limits {
+                counting: match cfg.health_counting.as_deref() {
+                    None | Some("consecutive") => Counting::Consecutive,
+                    Some("caddy_2_11_9") => Counting::Caddy2119,
+                    _ => return Err("health_counting: expected consecutive or caddy_2_11_9".into()),
+                },
+                passes: count(cfg.health_passes, "health_passes")?,
+                fails: count(cfg.health_fails, "health_fails")?,
+            },
         })))
     }
 
@@ -171,16 +216,12 @@ impl Target {
         }
         // A stale result is still an observed completion but cannot be used
         // for recovery, including the first pass of a later run.
-        if (before == 0) == ok || self.retry_at.load(Relaxed) != before {
+        if self.retry_at.load(Relaxed) != before {
             h.progress = 0;
             return;
         }
-        h.progress = h.progress.saturating_add(1);
-        if h.progress < if ok { policy.passes } else { policy.fails } {
-            return;
-        }
-        h.progress = 0;
-        if self.checked(pool, before, ok) {
+        if policy.limits.advance(&mut h.progress, before == 0, ok) && self.checked(pool, before, ok)
+        {
             h.last = Some(if ok { "probe_success" } else { "probe_failure" });
         }
     }
@@ -208,8 +249,8 @@ impl Pool {
         self.targets.iter().map(|t| t.snapshot())
     }
 
-    pub fn probe_limits(&self) -> Option<(u16, u16)> {
-        self.health.as_ref().map(|p| (p.passes, p.fails))
+    pub fn probe_limits(&self) -> Option<Limits> {
+        self.health.as_ref().map(|p| p.limits)
     }
 }
 
@@ -260,20 +301,139 @@ mod tests {
     }
 
     #[test]
-    fn maximum_threshold_and_long_streaks_do_not_wrap() {
-        let pool = config(u16::MAX, u16::MAX).prepare(Path::new(".")).unwrap();
-        let t = &pool.targets[0];
-        for ok in [false, true] {
-            for _ in 1..u16::MAX {
-                result(t, &pool, ok);
-                assert_ne!(t.healthy(&pool), ok);
+    fn both_modes_match_history_after_every_completion() {
+        for cumulative in [false, true] {
+            for passes in 1..=4 {
+                for fails in 1..=4 {
+                    let mut cfg = config(passes, fails);
+                    if cumulative {
+                        cfg.health_counting = Some("caddy_2_11_9".into());
+                    }
+                    let pool = cfg.prepare(Path::new(".")).unwrap();
+                    let counters = &pool.observation().counters;
+                    let total = || {
+                        counters.health_down_total.load(Relaxed)
+                            + counters.health_up_total.load(Relaxed)
+                    };
+                    for initial in [false, true] {
+                        for bits in 0..256 {
+                            let target = Target::parse("http://a", 1).unwrap();
+                            if !initial {
+                                target.retry_at.store(ACTIVE_DOWN, Relaxed);
+                            }
+                            let mut up = initial;
+                            let mut history = Vec::new();
+                            let mut transitions = total();
+                            for bit in 0..8 {
+                                let success = bits & (1 << bit) != 0;
+                                result(&target, &pool, success);
+                                history.push(success);
+                                // Oracle uses a subsequence or suffix of the entire
+                                // history since transition. No running score.
+                                let mut expected = if cumulative {
+                                    history.iter().filter(|&&v| v != up).count()
+                                } else {
+                                    history.iter().rev().take_while(|&&v| v != up).count()
+                                };
+                                if expected == usize::from(if up { fails } else { passes }) {
+                                    transitions += 1;
+                                    up = !up;
+                                    expected = 0;
+                                    history.clear();
+                                }
+                                let s = target.snapshot();
+                                assert_eq!(
+                                    (s.healthy, usize::from(s.progress), total()),
+                                    (up, expected, transitions),
+                                    "X={cumulative}, initial={initial}, {passes}/{fails}, {bits:08b}, {bit}"
+                                );
+                            }
+                        }
+                    }
+                }
             }
+        }
+    }
+
+    #[test]
+    fn counting_is_opt_in_and_explicit_policy_is_part_of_pool_identity() {
+        for mode in ["caddy_2_11_9", "consecutive"] {
+            let configured = || Config {
+                health_counting: Some(mode.into()),
+                ..config(3, 2)
+            };
+            let pool = configured().prepare(Path::new(".")).unwrap();
+            let t = &pool.targets[0];
+            t.failed(&pool, "upstream_5xx");
+            for ok in [true, false, true] {
+                result(t, &pool, ok);
+            }
+            let s = t.snapshot();
+            assert_eq!(s.successes, 1);
+            assert_eq!(s.progress, if mode == "consecutive" { 1 } else { 2 });
+            let new = configured().prepare(Path::new(".")).unwrap();
+            new.inherit_exclusions(&pool);
+            let inherited = new.targets[0].snapshot();
+            assert!(!inherited.healthy);
+            assert_eq!((inherited.progress, inherited.successes), (0, 0));
+            let implicit = config(3, 2).prepare(Path::new(".")).unwrap();
+            implicit.inherit_exclusions(&pool);
+            assert_eq!(implicit.healthy(), 1);
+        }
+    }
+
+    #[test]
+    fn passive_failure_and_cancellation_end_cumulative_credit() {
+        let mut cfg = config(3, 2);
+        cfg.health_counting = Some("caddy_2_11_9".into());
+        let pool = cfg.prepare(Path::new(".")).unwrap();
+        let t = &pool.targets[0];
+        result(t, &pool, false);
+        t.failed(&pool, "upstream_5xx");
+        assert_eq!(t.snapshot().progress, 0);
+        for ok in [true, false, true] {
             result(t, &pool, ok);
+        }
+        let stale = t.retry_at.load(Relaxed);
+        t.failed(&pool, "upstream_transport");
+        t.probe_finished(&pool, stale, Ok(true));
+        assert_eq!(t.snapshot().progress, 0);
+        assert!(!t.checked(&pool, stale, true));
+        for ok in [true, false, true] {
             result(t, &pool, ok);
-            let row = t.snapshot();
-            assert_eq!(t.healthy(&pool), ok);
-            assert_eq!(row.progress, 0);
-            assert_eq!(row.successes + row.failures, 65536);
+        }
+        let counters = &pool.observation().counters;
+        let failures = counters.probe_failures_total.load(Relaxed);
+        pool.stop();
+        result(t, &pool, true);
+        result(t, &pool, false);
+        assert_eq!(counters.probe_failures_total.load(Relaxed), failures);
+        assert_eq!(counters.health_up_total.load(Relaxed), 0);
+        assert_eq!(t.snapshot().progress, 2);
+    }
+
+    #[test]
+    fn maximum_threshold_and_long_streaks_do_not_wrap() {
+        for mode in ["consecutive", "caddy_2_11_9"] {
+            let pool = Config {
+                health_counting: Some(mode.into()),
+                ..config(u16::MAX, u16::MAX)
+            }
+            .prepare(Path::new("."))
+            .unwrap();
+            let t = &pool.targets[0];
+            for ok in [false, true] {
+                for _ in 1..u16::MAX {
+                    result(t, &pool, ok);
+                    assert_ne!(t.healthy(&pool), ok);
+                }
+                result(t, &pool, ok);
+                result(t, &pool, ok);
+                let row = t.snapshot();
+                assert_eq!(t.healthy(&pool), ok);
+                assert_eq!(row.progress, 0);
+                assert_eq!(row.successes + row.failures, 65536);
+            }
         }
     }
 
