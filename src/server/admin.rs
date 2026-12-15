@@ -88,9 +88,9 @@ impl Drop for Control {
 
 async fn read_reply(
     reader: impl tokio::io::AsyncRead + Unpin,
-    metrics: bool,
+    report: bool,
 ) -> std::io::Result<String> {
-    let limit = if metrics { 4 } else { 1 } * 1024 * 1024;
+    let limit = if report { 4 } else { 1 } * 1024 * 1024;
     let mut text = String::new();
     reader.take(limit + 1).read_to_string(&mut text).await?;
     if text.len() as u64 > limit {
@@ -107,7 +107,7 @@ pub async fn command(file: &Path, command: &str) -> Result<(), String> {
         let (alias, _directory) = socket_alias(&socket(file))?;
         let mut conn = UnixStream::connect(alias).await?;
         conn.write_all(format!("{command}\n").as_bytes()).await?;
-        read_reply(conn, command == "metrics").await
+        read_reply(conn, matches!(command, "metrics" | "status")).await
     })
     .await
     .map_err(|_| "control timed out")?
@@ -238,11 +238,26 @@ impl State {
         let active = self.limits.requests - self.requests.available_permits();
         let busy = stats.busy.load(Relaxed);
         let connections = (self.limits.connections - self.connections.available_permits()) as u64;
+        // Use the same active target snapshot for eligibility, progress and
+        // reason. Passive-only exclusions still expire on a health read.
+        let probes: Vec<_> = g
+            .config
+            .pools
+            .iter()
+            .map(|pool| {
+                pool.probe_limits()
+                    .map(|limits| (limits, pool.probe_snapshots().collect::<Vec<_>>()))
+            })
+            .collect();
         let targets: Vec<Vec<bool>> = g
             .config
             .pools
             .iter()
-            .map(|pool| pool.health().collect())
+            .zip(&probes)
+            .map(|(pool, records)| match records {
+                Some((_, rows)) => rows.iter().map(|r| r.healthy).collect(),
+                None => pool.health().collect(),
+            })
             .collect();
         let total = targets.iter().map(Vec::len).sum::<usize>();
         let healthy = targets.iter().flatten().filter(|t| **t).count();
@@ -365,13 +380,36 @@ impl State {
                     );
                 }
             }
-            let _ = writeln!(out, "# TYPE kubio_target_consecutive_probe_failures gauge");
-            for (pool, p) in g.config.pools.iter().enumerate() {
-                for (target, count) in p.probe_failure_streaks().enumerate() {
-                    let _ = writeln!(
-                        out,
-                        r#"kubio_target_consecutive_probe_failures{{pool="{pool}",target="{target}"}} {count}"#
-                    );
+            // Each Prometheus family must stay together, from TYPE to its last sample.
+            for (name, successes) in [("pool_health_passes", true), ("pool_health_fails", false)] {
+                let _ = writeln!(out, "# TYPE kubio_{name} gauge");
+                for (pool, records) in probes.iter().enumerate() {
+                    if let Some(((passes, fails), _)) = records {
+                        let value = if successes { passes } else { fails };
+                        let _ = writeln!(out, r#"kubio_{name}{{pool="{pool}"}} {value}"#);
+                    }
+                }
+            }
+            for name in [
+                "target_consecutive_probe_failures",
+                "target_consecutive_probe_successes",
+                "target_probe_progress",
+            ] {
+                let _ = writeln!(out, "# TYPE kubio_{name} gauge");
+                for (pool, records) in probes.iter().enumerate() {
+                    for target in 0..targets[pool].len() {
+                        let row = records.as_ref().map(|(_, rows)| &rows[target]);
+                        let value = match (name, row) {
+                            ("target_consecutive_probe_failures", r) => r.map_or(0, |r| r.failures),
+                            ("target_consecutive_probe_successes", Some(r)) => r.successes,
+                            ("target_probe_progress", Some(r)) => u64::from(r.progress),
+                            _ => continue,
+                        };
+                        let _ = writeln!(
+                            out,
+                            r#"kubio_{name}{{pool="{pool}",target="{target}"}} {value}"#
+                        );
+                    }
                 }
             }
             out
@@ -382,6 +420,25 @@ impl State {
                 .collect();
             map.insert("state".into(), serde_json::json!(state));
             map.insert("targets".into(), serde_json::json!(targets));
+            let policies = probes
+                .into_iter()
+                .map(|records| {
+                    let Some(((passes, fails), rows)) = records else {
+                        return serde_json::Value::Null;
+                    };
+                    let reports = rows
+                        .into_iter()
+                        .map(|r| {
+                            serde_json::json!({
+                                "successes": r.successes, "failures": r.failures,
+                                "progress": r.progress, "transition": r.transition
+                            })
+                        })
+                        .collect::<Vec<_>>();
+                    serde_json::json!({"passes": passes, "fails": fails, "targets": reports})
+                })
+                .collect();
+            map.insert("probe_policies".into(), serde_json::Value::Array(policies));
             format!("{}\n", serde_json::to_string(&map).unwrap())
         }
     }

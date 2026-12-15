@@ -1,5 +1,6 @@
 //! Immutable upstream configuration. No network activity until start() or send().
 mod observe;
+mod probe;
 mod transport;
 mod wire;
 
@@ -49,6 +50,11 @@ pub struct Config {
     health_path: Option<String>,
     health_interval_ms: u64,
     health_timeout_ms: Option<u64>,
+    health_passes: Option<u16>,
+    health_fails: Option<u16>,
+    health_method: Option<String>,
+    health_status: Option<String>,
+    health_headers: Option<std::collections::BTreeMap<String, String>>,
     fail_timeout_ms: u64,
     connect_timeout_ms: u64,
     header_timeout_ms: u64,
@@ -70,6 +76,11 @@ impl Default for Config {
             health_path: None,
             health_interval_ms: 5_000,
             health_timeout_ms: None,
+            health_passes: None,
+            health_fails: None,
+            health_method: None,
+            health_status: None,
+            health_headers: None,
             fail_timeout_ms: 5_000,
             connect_timeout_ms: 3_000,
             header_timeout_ms: 30_000,
@@ -99,9 +110,7 @@ impl Config {
                 "targets: expected 1..=256 origins, e.g. [\"http://127.0.0.1:9001\"]".into(),
             );
         }
-        if self.health_timeout_ms.is_some() && self.health_path.is_none() {
-            return Err("health_timeout_ms: requires health_path, e.g. /healthz".into());
-        }
+        let health = probe::Policy::prepare(&self)?;
         for (value, name) in [
             (self.health_interval_ms, "health_interval_ms"),
             (self.fail_timeout_ms, "fail_timeout_ms"),
@@ -127,16 +136,6 @@ impl Config {
                 "max_in_flight: 1..=65536, max_idle / max_queue: 0..=65536, retries: 0..=8".into(),
             );
         }
-        let health = self
-            .health_path
-            .as_ref()
-            .map(|p| {
-                p.parse::<PathAndQuery>()
-                    .ok()
-                    .filter(|u| p.starts_with('/') && u.as_str() == p)
-                    .ok_or("health_path: expected an absolute path, e.g. /healthz")
-            })
-            .transpose()?;
         let mut targets = Vec::new();
         for (i, url) in self.targets.iter().enumerate() {
             let mut target = Target::parse(url, self.max_in_flight).ok_or_else(|| {
@@ -189,7 +188,7 @@ struct Target {
     plain_host: Option<HeaderValue>,
     started: Instant,
     retry_at: AtomicU64,
-    consecutive_probe_failures: AtomicU64,
+    probes: probe::Tracker,
 }
 
 impl Target {
@@ -236,7 +235,7 @@ impl Target {
             plain_host,
             started: Instant::now(),
             retry_at: AtomicU64::new(0),
-            consecutive_probe_failures: AtomicU64::new(0),
+            probes: probe::Tracker::default(),
         })
     }
 
@@ -282,7 +281,7 @@ impl Target {
         }
     }
 
-    fn checked(&self, pool: &Pool, before: u64, ok: bool) {
+    fn checked(&self, pool: &Pool, before: u64, ok: bool) -> bool {
         let next = if ok { 0 } else { ACTIVE_DOWN };
         if (before == 0) != ok
             && self
@@ -291,27 +290,10 @@ impl Target {
                 .is_ok()
         {
             pool.transition(self, ok, if ok { "probe_success" } else { "probe_failure" });
-        }
-    }
-
-    // One writer per target. Only a completed probe affects the streak.
-    // The transition itself still competes with passive failures via retry_at.
-    fn probe_finished(&self, pool: &Pool, before: u64, outcome: Result<bool, Failure>) {
-        if pool.stop.is_cancelled() {
-            return;
-        }
-        let ok = outcome == Ok(true);
-        if ok {
-            self.consecutive_probe_failures.store(0, Relaxed);
+            true
         } else {
-            let counters = &pool.observation().counters;
-            self.consecutive_probe_failures.fetch_add(1, Relaxed);
-            counters.probe_failures_total.fetch_add(1, Relaxed);
-            if pool.config.health_timeout_ms.is_some() && outcome == Err(Failure::HeaderTimeout) {
-                counters.probe_timeouts_total.fetch_add(1, Relaxed);
-            }
+            false
         }
-        self.checked(pool, before, ok);
     }
 
     fn route(&self, req: &mut Request<Body>) {
@@ -339,7 +321,7 @@ pub struct Pool {
     config: Config,
     clients: Clients,
     targets: Vec<Arc<Target>>,
-    health: Option<PathAndQuery>,
+    health: Option<Arc<probe::Policy>>,
     cursor: AtomicUsize,
     queue: Semaphore,
     available: Arc<Notify>,
@@ -384,6 +366,7 @@ impl Pool {
             let stamp = previous.retry_at.load(Relaxed);
             if stamp >= ACTIVE_DOWN {
                 new.retry_at.store(ACTIVE_DOWN, Relaxed);
+                new.probes.inherited();
             } else if let Some(left) = stamp.checked_sub(previous.elapsed_ms())
                 && left > 0
             {
@@ -418,7 +401,7 @@ impl Pool {
             let target = target.clone();
             let stop = self.stop.clone();
             let clients = self.clients.clone();
-            let path = health.clone();
+            let policy = health.clone();
             let owner = Arc::downgrade(self);
             let counters = counters.clone();
             tokio::spawn(async move {
@@ -427,16 +410,14 @@ impl Pool {
                         let guard = Probe::start(&counters);
                         let deadline = budget.map(|d| Instant::now() + d);
                         let before = target.retry_at.load(Relaxed);
-                        let mut req = Request::new(empty());
-                        *req.uri_mut() =
-                            Uri::builder().path_and_query(path.clone()).build().unwrap();
+                        let mut req = policy.request();
                         target.route(&mut req);
                         // Drop Incoming after classifying the final headers. A slow
                         // body never holds the loop open or changes the decision.
                         let outcome = clients
                             .request(req, target.h2c, false, deadline)
                             .await
-                            .map(|r| r.status().is_success());
+                            .map(|r| policy.matches(r.status()));
                         if let Some(pool) = owner.upgrade() {
                             target.probe_finished(&pool, before, outcome);
                         }
@@ -498,12 +479,6 @@ impl Pool {
 
     pub fn health(&self) -> impl Iterator<Item = bool> + '_ {
         self.targets.iter().map(|target| target.healthy(self))
-    }
-
-    pub fn probe_failure_streaks(&self) -> impl Iterator<Item = u64> + '_ {
-        self.targets
-            .iter()
-            .map(|t| t.consecutive_probe_failures.load(Relaxed))
     }
 
     pub fn healthy(&self) -> usize {
@@ -1091,7 +1066,7 @@ mod tests {
             let fresh = make(next);
             fresh.inherit_exclusions(&old);
             assert_eq!(fresh.healthy(), usize::from(next != Some(500)));
-            assert_eq!(fresh.probe_failure_streaks().next(), Some(0));
+            assert_eq!(fresh.probe_snapshots().next().unwrap().failures, 0);
         }
     }
 
@@ -1110,14 +1085,14 @@ mod tests {
         assert_eq!(c.probe_timeouts_total.load(Relaxed), 1);
         assert_eq!(c.probe_failures_total.load(Relaxed), 3);
         assert_eq!(c.health_down_total.load(Relaxed), 1);
-        assert_eq!(t.consecutive_probe_failures.load(Relaxed), 3);
+        assert_eq!(pool.probe_snapshots().next().unwrap().failures, 3);
         let before = t.retry_at.load(Relaxed);
         t.failed(&pool, "upstream_transport");
         t.probe_finished(&pool, before, Ok(true));
         assert_eq!(pool.healthy(), 0);
         t.probe_finished(&pool, t.retry_at.load(Relaxed), Ok(true));
         assert_eq!(c.health_up_total.load(Relaxed), 1);
-        assert_eq!(t.consecutive_probe_failures.load(Relaxed), 0);
+        assert_eq!(pool.probe_snapshots().next().unwrap().failures, 0);
         pool.stop();
         t.probe_finished(&pool, 0, Err(Failure::HeaderTimeout));
         assert_eq!(pool.healthy(), 1);
