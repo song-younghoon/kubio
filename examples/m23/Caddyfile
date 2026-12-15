@@ -1,0 +1,11 @@
+http://demo.test:9080 {
+	bind 127.0.0.1
+	handle_path /api/* {
+		reverse_proxy 127.0.0.1:9001 {
+			header_up Host {upstream_hostport}
+		}
+	}
+	handle {
+		respond "ok" 200
+	}
+}

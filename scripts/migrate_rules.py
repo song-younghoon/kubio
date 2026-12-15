@@ -1,0 +1,98 @@
+"""Build and check the reference index bundled with kubio-migrate."""
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+MATRIX = ROOT / "docs/m22-matrix.json"
+ADAPTER = ROOT / "bench/results/m22/adapter.json"
+DEST = ROOT / "scripts/migrate/rules.json"
+
+# This is an explicit allowlist, not a derivation from the M22 test result.
+SCOPES = {
+    "S01": "명시적 HTTP 또는 HTTPS 호스트 한 개와 포트. 같은 스킴과 리스너 공유",
+    "S04": "사이트마다 IPv4 bind 한 개, 주소와 포트를 그대로 유지",
+    "R01": "기본 정렬에서 redir 우선, 이후 무조건 응답은 실행되지 않음",
+    "R02": "route 내부 작성 순서. 모든 경로에 최종 동작 필요",
+    "R03": "handle 하나만 실행. 구체 경로와 마지막 fallback",
+    "R04": "handle_path /prefix/* 하위 경로만 선택 후 접두사 제거",
+    "M02": "안전한 ASCII 절대 경로 정확 일치",
+    "M03": "완전한 세그먼트 뒤 /*, 루트 이외",
+    "M04": "경로의 ASCII 대소문자만 무시",
+    "M06": "단일 대문자 메서드 일치",
+    "M07": "헤더 이름 하나와 고정값 일치",
+    "M08": "쿼리 키 하나와 고정값 일치",
+    "M09": "이름 붙인 블록의 AND 조건, 중복과 중첩 없음",
+    "M22": "조건 없는 마지막 분기",
+    "U01": "로컬 경로로 307 또는 308 이동, 선택적 ?{query}",
+    "U03": "프록시 전 고정 경로와 선택적 고정 쿼리 교체",
+    "H01": "인증 직후 Authorization 제거, 원점에 고정 요청 헤더 설정",
+    "H02": "원점 요청 헤더 교체 또는 삭제",
+    "H03": "원점 응답 헤더 교체 또는 삭제",
+    "H04": "Set-Cookie 각각 별도 값 추가",
+    "H06": "고정 본문 또는 상태 응답",
+    "H09": "파일에서 발생한 404 본문만 교체, 프록시 404 유지",
+    "H15": "Link 각각 별도 값 추가",
+    "F01": "Caddyfile 디렉터리 기준 명시적 문서 루트 또는 단일 --root 매핑",
+    "F02": "기본 file_server, 파일과 디렉터리 인덱스 확인",
+    "F04": "try_files {path}와 고정 SPA 파일 하나",
+    "F05": "직접 파일 선택에서 슬래시 308과 Location. 이동 본문은 다를 수 있음",
+    "E01": "zstd gzip 조합, 압축 해제 본문과 Vary 확인",
+    "E02": "zstd gzip 조합, 압축 해제 본문과 Vary 확인",
+    "A01": "수동 TLS에서 Argon2id 단일 계정과 Kubio 고정 realm, 모든 원점의 자격 헤더 제거",
+    "P01": "주소와 포트가 고정된 HTTP 원점",
+    "P02": "Host를 접속 대상 주소와 포트로 설정",
+    "P03": "HTTP/1 원점에 수신 Host 보존",
+    "P06": "고정 다중 HTTP 원점에 round_robin, 순서가 아닌 활성 집합 확인",
+    "P15": "2xx 헤더로 제외·복구, 검사 완료 후 간격 적용. 점검 전용 시한 없음",
+    "T11": "명시적 h2c 단일 원점과 원점 Host 지정",
+    "T12": "WebSocket 교체 유예가 명시적 전역 grace_period와 같을 때만 공통 유예 사용",
+    "L01": "수동 체인과 키 경로 한 쌍",
+    "L13": "명시적 h1 h2. HTTP/3 비활성",
+    "L17": "HTTP 전용 또는 수동 TLS. HTTPS 전용 입력은 추가 루프백 HTTP 이동 리스너 필요",
+    "O11": "관리 HTTP API와 자동 저장은 이식하지 않음. 로컬 Unix 소켓과 원본 TOML 사용",
+    "O13": "정수 초 단위의 종료 유예를 세대 교체에도 적용",
+}
+
+
+def generate(matrix, adapter):
+    features = matrix["features"]
+    ids = {row["id"] for row in features}
+    if len(features) != 169 or len(ids) != len(features) or not SCOPES.keys() <= ids:
+        raise ValueError("missing or duplicate feature")
+    if len(adapter["cases"]) != 72 or len(matrix["case_outcomes"]) != 46:
+        raise ValueError("reference denominator")
+    rules = {}
+    for row in features:
+        for key, known in (
+            ("case_ids", matrix["case_outcomes"]),
+            ("adapter_ids", adapter["cases"]),
+        ):
+            if not set(row[key]) <= known.keys() or len(set(row[key])) != len(row[key]):
+                raise ValueError("broken reference " + row["id"])
+        rules[row["id"]] = {
+            k: row[k]
+            for k in ("after", "meaning", "adapter_ids", "case_ids", "difference")
+        } | {"scope": SCOPES.get(row["id"])}
+    return rules
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--write", action="store_true")
+    args = cli.parse_args()
+    raw = MATRIX.read_bytes()
+    table = generate(json.loads(raw), json.loads(ADAPTER.read_bytes()))
+    index = {
+        "schema": "kubio.migrate.rules.v1",
+        "matrix_sha256": hashlib.sha256(raw).hexdigest(),
+        "rules": table,
+    }
+    result = json.dumps(index, ensure_ascii=False, indent=2) + "\n"
+    if args.write:
+        DEST.write_text(result)
+    if DEST.read_text() != result:
+        raise SystemExit("rule drift")
+    print(f"{len(table)} features, {len(SCOPES)} scoped rules, references checked")

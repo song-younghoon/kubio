@@ -1,0 +1,12 @@
+#!/usr/bin/env python3
+"""Source and single-file entry point for the offline migration tool."""
+
+import sys
+
+if sys.version_info < (3, 11):  # noqa: UP036 - standalone app checks its interpreter
+    sys.exit("kubio-migrate requires Python 3.11 or newer")
+sys.dont_write_bytecode = True
+
+from migrate.cli import main
+
+raise SystemExit(main())

@@ -1,0 +1,269 @@
+"""Source trace with a closed code vocabulary. Never format arguments or parser errors."""
+
+import json
+import re
+from importlib.resources import files
+
+from .parser import walk
+
+INDEX = json.loads(files(__package__).joinpath("rules.json").read_text("utf-8"))
+RULES = INDEX["rules"]
+BLOCK = ("invalid", "unsupported", "mapping_required")
+PROBLEMS = {
+    "limit": (
+        "상속 규칙과 보고서 확장 한도를 초과했습니다.",
+        "독립적인 사이트로 분리하고 입력 크기와 중첩 수준을 확인하세요.",
+    ),
+    "probe_deadline": (
+        "점검 전용 health_timeout이 없습니다. 공통 시한을 바꾸면 정상 원점 요청도 조기 종료됩니다.",
+        "전용 시한 지원까지 기존 풀을 유지하세요. 기본 정책을 별도로 채택할 때만 원본을 변경하고 느린 점검과 복귀를 시험하세요.",
+    ),
+    "stream_deadline": (
+        "전역 유예와 스트림별 교체 지연이 달라 기존 연결의 종료 시점이 바뀝니다.",
+        "교체와 종료에 같은 초 단위를 쓸 수 있는지 확인하고 장기 연결로 대조하세요.",
+    ),
+    "http_listener": (
+        "Kubio는 TLS 전용 사이트도 HTTP 이동 리스너가 필요합니다.",
+        "--http-listen 127.0.0.1:포트로 사용하지 않는 루프백 주소를 정하고 HTTP에서 보호 본문이 노출되지 않는지 확인하세요.",
+    ),
+    "root_mapping": (
+        "작업 디렉터리를 문서 루트로 추정하면 다른 파일이 노출될 수 있습니다.",
+        "명시적 root 또는 --root로 한 디렉터리를 지정하고 누락 파일을 확인하세요.",
+    ),
+    "tls": (
+        "인증서 또는 신뢰 정책의 동일성을 보장할 수 없습니다.",
+        "기존 TLS 정책을 유지하세요. 수동 체인·키 한 쌍과 h1 h2 정책만 변환합니다.",
+    ),
+    "auth": (
+        "계정이나 인증 범위가 달라질 수 있어 모든 보호 경로를 차단합니다.",
+        "기존 인증을 유지하세요. 단일 Argon2id 계정과 고정 realm, 인증 후 Authorization 제거를 확인하세요.",
+    ),
+    "scope": (
+        "실행 순서 또는 적용 범위를 첫 일치 규칙 하나로 표현할 수 없습니다.",
+        "배타적 handle과 마지막 기본 분기로 명시하고 겹치는 요청과 불일치 요청을 대조하세요.",
+    ),
+    "match": (
+        "요청이 다른 경로로 전달될 수 있습니다.",
+        "정확 경로 또는 /prefix/*와 단일 AND 조건으로 표현 가능한지 검토하고 경계 요청을 확인하세요.",
+    ),
+    "listener": (
+        "리스너를 합치면 요청 수신 범위가 달라집니다.",
+        "스킴, 정확한 호스트, 포트, 동일한 IPv4 bind를 명시하고 리스너별로 분리하세요.",
+    ),
+    "expansion": (
+        "외부 파일이나 환경 치환에 따라 적용 대상이 달라집니다. 확장하지 않았습니다.",
+        "로컬에서 검토한 독립 파일로 준비하고 비밀값을 포함한 입력과 출력을 보호하세요.",
+    ),
+    "header": (
+        "헤더 교체·삭제 순서나 인증 정보 전달이 달라질 수 있습니다.",
+        "충돌 없는 고정 헤더 정책으로 분리하고 원점 수신과 반복 응답 헤더를 확인하세요.",
+    ),
+    "upstream": (
+        "원점 선택, Host 또는 전송 보안을 그대로 유지할 수 없습니다.",
+        "기존 서비스는 유지하고 고정 HTTP 원점과 명시적 Host 처리 범위를 대조하세요.",
+    ),
+    "mapping": (
+        "매핑 값의 적용 범위가 모호하거나 불필요합니다.",
+        "하나의 문서 루트, 하나의 인증서 쌍 또는 필요한 루프백 리스너에만 매핑하세요.",
+    ),
+    "unknown": (
+        "검증하지 않은 구문입니다. 생략하면 요청 또는 운영 정책이 달라질 수 있습니다.",
+        "기존 처리를 유지하고 해당 기능을 별도 서비스로 분리하거나 지원을 추가한 뒤 다시 분석하세요.",
+    ),
+    "syntax": (
+        "입력 형식이나 인자 조합이 올바르지 않습니다.",
+        "해당 위치의 블록, 인용부호, 인자 수와 값 형식을 확인하세요.",
+    ),
+    "unsupported_child": (
+        "상위 블록이 차단되어 하위 정책을 적용할 수 없습니다.",
+        "상위 진단을 해결한 뒤 하위 옵션을 다시 확인하세요.",
+    ),
+}
+
+
+def new_report(path):
+    return {
+        "schema": "kubio.migrate.v1",
+        "file": "".join(c if c.isprintable() else "?" for c in path.name),
+        "matrix_sha256": INDEX["matrix_sha256"],
+        "status": "ready",
+        "validation": "not_run",
+        "items": [],
+        "sites": [],
+        "coverage": {"nodes": 0, "accounted": 0, "tokens": 0, "accounted_tokens": 0},
+    }
+
+
+def diagnostic(
+    code, location, site="*", path="*", ids=(), decision="invalid", problem="syntax"
+):
+    reason, fix = PROBLEMS[problem]
+    return {
+        "location": location,
+        "site": site,
+        "path": path,
+        "feature_ids": list(ids),
+        "decision": decision,
+        "code": code,
+        "reason": reason,
+        "remedy": fix,
+        "targets": [],
+        "verify": "inspect를 다시 실행하고 해당 사이트의 허용·거절 요청을 원점까지 대조하세요.",
+    }
+
+
+def input_error(path, code, line, column):
+    report = new_report(path)
+    report["status"] = "invalid"
+    report["items"].append(
+        diagnostic(
+            code,
+            {
+                "line": line,
+                "column": column,
+                "end_line": line,
+                "end_column": column,
+                "start": 0,
+                "end": 0,
+            },
+        )
+    )
+    report["items"][0]["remedy"] = "입력을 UTF-8로 저장하고 1 MiB 이하인지 확인하세요."
+    return report
+
+
+def label(path):
+    # Paths never include query values. Avoid echoing high-entropy path components.
+    if path == "*":
+        return path
+    if not re.fullmatch(r"/[A-Za-z0-9._*/~-]{0,127}", path):
+        return "[path]"
+    return re.sub(r"[^/]{24,}", "[segment]", path)
+
+
+def status(items):
+    states = {i["decision"] for i in items}
+    return next((s for s in BLOCK if s in states), "ready")
+
+
+class Trace:
+    def __init__(self, path, nodes):
+        self.report = new_report(path)
+        self.entries = {}
+        self.nodes = list(walk(nodes))
+        self.site = "*"
+        self.path = "*"
+        self.context = {}
+        self.order = {}
+
+    def scope(self, node, path):
+        self.path = label(path)
+        for child in walk([node]):
+            self.context[child.start] = (self.site, self.path)
+
+    def note(
+        self,
+        node,
+        ids=(),
+        *,
+        targets=(),
+        decision="automatic",
+        code="translated",
+        reason=None,
+        verify=None,
+    ):
+        if node.start in self.entries:
+            return
+        rules = [RULES[i] for i in ids]
+        if any(row["scope"] is None for row in rules):
+            raise ValueError("no conversion rule")
+        site, path = self.context.get(node.start, (self.site, self.path))
+        cases = sorted({c for r in rules for c in r["case_ids"]})
+        self.entries[node.start] = {
+            "location": node.location(),
+            "site": site,
+            "path": path,
+            "feature_ids": list(ids),
+            "decision": decision,
+            "code": code,
+            "reason": reason or " / ".join(r["scope"] for r in rules),
+            "remedy": "",
+            "targets": list(targets),
+            "verify": verify
+            or (
+                "관련 요청 대조 " + ", ".join(cases)
+                if cases
+                else "선택한 경로와 기본 분기, 설정 교체 전후를 확인하세요."
+            ),
+        }
+
+    def fail(
+        self,
+        node,
+        problem="unknown",
+        ids=(),
+        *,
+        code=None,
+        decision="unsupported",
+        at=None,
+    ):
+        if node.start in self.entries and self.entries[node.start]["decision"] in BLOCK:
+            return
+        site, path = self.context.get(node.start, (self.site, self.path))
+        loc = (at or node).location()
+        self.entries[node.start] = diagnostic(
+            code or problem, loc, site, path, ids, decision, problem
+        )
+
+    def link(self, node, *targets):
+        row = self.entries[node.start]
+        if row["decision"] not in BLOCK:
+            row["targets"].extend(t for t in targets if t not in row["targets"])
+
+    def finish(self):
+        report = self.report
+        covered = 0
+        for node in self.nodes:
+            if node.start not in self.entries:
+                self.fail(node, "unsupported_child")
+            row = self.entries[node.start]
+            count = len(node.tokens) + (2 if node.opening else 0)
+            covered += count
+            row["tokens"] = count
+            report["items"].append(row)
+        report["coverage"] = {
+            "nodes": len(self.nodes),
+            "accounted": len(self.entries),
+            "tokens": sum(len(n.tokens) + (2 if n.opening else 0) for n in self.nodes),
+            "accounted_tokens": covered,
+        }
+        report["status"] = status(report["items"])
+        for site, order in self.order.items():
+            rows = [i for i in report["items"] if i["site"] in ("*", site)]
+            report["sites"].append(
+                {"site": site, "status": status(rows), "order": order}
+            )
+        return report
+
+
+def render_text(report):
+    lines = [f"{report['file']}  {report['status']}  check={report['validation']}"]
+    if report.get("validation_error"):
+        lines.append(
+            report["validation_error"]
+            + "  로컬 참조 파일과 kubio check 검증 조건을 확인하세요."
+        )
+    for site in report["sites"]:
+        lines.append(f"{site['site']}  {site['status']}  " + " → ".join(site["order"]))
+    for i in report["items"]:
+        loc = i["location"]
+        ids = ",".join(i["feature_ids"]) or "unclassified"
+        lines.append(
+            f"{loc['line']}:{loc['column']}  {i['site']} {i['path']}  {ids}  {i['decision']} [{i['code']}] {i['reason']}"
+        )
+        if i["targets"]:
+            lines.append("  → " + ", ".join(i["targets"]))
+        if i["remedy"]:
+            lines.append("  " + i["remedy"])
+        lines.append("  " + i["verify"])
+    return "\n".join(lines) + "\n"
