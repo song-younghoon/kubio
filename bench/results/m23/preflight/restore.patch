@@ -1,0 +1,51 @@
+--- a/scripts/migrate/core.py
++++ b/scripts/migrate/core.py
+@@ -184,13 +184,6 @@
+             cfg.roots.add(None)
+         if not dispatch(self, rest):
+             t.fail(n, "scope", code="missing_fallback")
+-        # Only one authentication boundary per site. Path normalization must
+-        # never decide whether a caller can bypass a challenge.
+-        if any("basic_auth" in route for route in self.routes) and any(
+-            route.get("basic_auth") != self.routes[0].get("basic_auth")
+-            for route in self.routes
+-        ):
+-            t.fail(n, "auth", ["A01"], code="mixed_authentication")
+         for _, definition in self.named.values():
+             if not t.entries[definition.start]["targets"]:
+                 t.fail(definition, "match", ["M09"], code="unused_matcher")
+@@ -322,10 +315,7 @@
+             addr = self.maps.get("http_listen")
+             if not addr:
+                 t.fail(first, "http_listener", ["L17"], decision="mapping_required")
+-            elif not address(addr, True) or self.server.get("https_listen") in (
+-                addr,
+-                "0.0.0.0:" + addr.split(":")[1],
+-            ):
++            elif not address(addr, True) or addr == self.server.get("https_listen"):
+                 t.fail(first, "listener", ["L17"], code="loopback_only")
+             else:
+                 self.server["http_listen"] = addr
+--- a/scripts/migrate/routes.py
++++ b/scripts/migrate/routes.py
+@@ -184,8 +184,8 @@
+                     run,
+                     key=lambda r: (
+                         -len(display(r[1]).removesuffix("*")),
+-                        display(r[1]).removesuffix("*"),
+                         "path_prefix" in r[1],
++                        display(r[1]),
+                     ),
+                 )
+             else:
+@@ -306,10 +306,6 @@
+     if op != "reverse_proxy" and node.children is not None:
+         reject(t, node)
+         return
+-    # Kubio returns a failed challenge before response header edits. Caddy may
+-    # apply an outer header handler even to the challenge.
+-    if "basic_auth" in attrs and "append_response_headers" in attrs:
+-        t.fail(node, "header", ["A01", "H05"], code="challenge_headers")
+     if "basic_auth" in attrs and (op != "reverse_proxy" or "_strip" not in attrs):
+         t.fail(node, "auth", ["A01"], code="authorization_scope")
+     if ("_fallback" in attrs and op != "file_server") or (

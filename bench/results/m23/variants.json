@@ -1,0 +1,4790 @@
+{
+  "plan_sha256": "0a3715ad88137ccdd33884a38b148fbbb44cf31e3512dcec3e60b4a3ecaf740e",
+  "results": {
+    "host": {
+      "cases": {
+        "spa.api": {
+          "C": true,
+          "X": true,
+          "status": "passed"
+        }
+      },
+      "data": {
+        "conversion": {
+          "input_sha256": "2345ca7b5b91f14840762dd25cff42235c872a005d68b2426baa354a24cbdcfd",
+          "report_sha256": "80c9b7e81e78fc7772f3e95619475f643334de773b64534752a7f75092641c48",
+          "status": "ready",
+          "validation": "passed",
+          "exit": 0,
+          "toml_sha256": "05d7955410f209e2fce5fa278a89553cb20e8392f48e62f40b28f3ad3de7c5cc",
+          "mode": 384,
+          "repeat_sha256": "05d7955410f209e2fce5fa278a89553cb20e8392f48e62f40b28f3ad3de7c5cc",
+          "C_run_sha256": "2345ca7b5b91f14840762dd25cff42235c872a005d68b2426baa354a24cbdcfd",
+          "C_check_exit": 0,
+          "X_run_sha256": "05d7955410f209e2fce5fa278a89553cb20e8392f48e62f40b28f3ad3de7c5cc",
+          "X_check_exit": 0
+        },
+        "port": 56055,
+        "origins": {
+          "A": 34719,
+          "B": 39985
+        },
+        "traces": {
+          "C": {
+            "ledger": [
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:39985"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969851117253132
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:34719"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969851117393764
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:34719"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969851138516331
+              },
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:39985"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969851138647465
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/api",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:34719"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "identity"
+                  ],
+                  [
+                    "Via",
+                    "1.1 Caddy"
+                  ],
+                  [
+                    "X-Forwarded-For",
+                    "127.0.0.1"
+                  ],
+                  [
+                    "X-Forwarded-Host",
+                    "portal-alt.test"
+                  ],
+                  [
+                    "X-Forwarded-Proto",
+                    "http"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969851144924717
+              }
+            ],
+            "server": {
+              "port": 56055,
+              "config": "2345ca7b5b91f14840762dd25cff42235c872a005d68b2426baa354a24cbdcfd",
+              "requests": {
+                "spa.api": [
+                  {
+                    "start_ns": 969851144602647,
+                    "end_ns": 969851145088292,
+                    "request": {
+                      "method": "GET",
+                      "target": "/api",
+                      "body": "",
+                      "headers": {
+                        "Host": "portal-alt.test",
+                        "Accept-Encoding": "identity"
+                      }
+                    },
+                    "status": 200,
+                    "headers": [
+                      [
+                        "Content-Length",
+                        "11"
+                      ],
+                      [
+                        "Content-Type",
+                        "text/plain"
+                      ],
+                      [
+                        "Date",
+                        "Tue, 15 Dec 2026 16:09:48 GMT"
+                      ],
+                      [
+                        "Server",
+                        "BaseHTTP/0.6 Python/3.13.14"
+                      ],
+                      [
+                        "Set-Cookie",
+                        "first=one; Path=/"
+                      ],
+                      [
+                        "Set-Cookie",
+                        "second=two; Path=/"
+                      ],
+                      [
+                        "Via",
+                        "1.0 Caddy"
+                      ],
+                      [
+                        "X-Internal",
+                        "backend"
+                      ]
+                    ],
+                    "wire_body": "c2VydmVkIGJ5IEE=",
+                    "origin_start": 4,
+                    "origin_end": 5
+                  }
+                ]
+              },
+              "health": {},
+              "validation": {
+                "exit": 0
+              },
+              "exit": 0,
+              "leaked": false,
+              "control_removed": true
+            }
+          },
+          "X": {
+            "ledger": [
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "host",
+                    "127.0.0.1:39985"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969851150826419
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "host",
+                    "127.0.0.1:34719"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969851150935583
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/api",
+                "headers": [
+                  [
+                    "content-length",
+                    "0"
+                  ],
+                  [
+                    "accept-encoding",
+                    "identity"
+                  ],
+                  [
+                    "x-forwarded-host",
+                    "portal-alt.test"
+                  ],
+                  [
+                    "x-forwarded-for",
+                    "127.0.0.1"
+                  ],
+                  [
+                    "x-forwarded-proto",
+                    "http"
+                  ],
+                  [
+                    "host",
+                    "127.0.0.1:34719"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969851154524494
+              }
+            ],
+            "server": {
+              "port": 56055,
+              "config": "05d7955410f209e2fce5fa278a89553cb20e8392f48e62f40b28f3ad3de7c5cc",
+              "requests": {
+                "spa.api": [
+                  {
+                    "start_ns": 969851154281300,
+                    "end_ns": 969851154659275,
+                    "request": {
+                      "method": "GET",
+                      "target": "/api",
+                      "body": "",
+                      "headers": {
+                        "Host": "portal-alt.test",
+                        "Accept-Encoding": "identity"
+                      }
+                    },
+                    "status": 200,
+                    "headers": [
+                      [
+                        "server",
+                        "BaseHTTP/0.6 Python/3.13.14"
+                      ],
+                      [
+                        "date",
+                        "Tue, 15 Dec 2026 16:09:48 GMT"
+                      ],
+                      [
+                        "content-type",
+                        "text/plain"
+                      ],
+                      [
+                        "content-length",
+                        "11"
+                      ],
+                      [
+                        "x-internal",
+                        "backend"
+                      ],
+                      [
+                        "set-cookie",
+                        "first=one; Path=/"
+                      ],
+                      [
+                        "set-cookie",
+                        "second=two; Path=/"
+                      ],
+                      [
+                        "vary",
+                        "Accept-Encoding"
+                      ]
+                    ],
+                    "wire_body": "c2VydmVkIGJ5IEE=",
+                    "origin_start": 2,
+                    "origin_end": 3
+                  }
+                ]
+              },
+              "health": {},
+              "validation": {
+                "exit": 0
+              },
+              "exit": 0,
+              "leaked": false,
+              "control_removed": true
+            }
+          }
+        }
+      },
+      "elapsed_s": 0.1913708250503987
+    },
+    "port": {
+      "cases": {
+        "rules.match": {
+          "C": true,
+          "X": true,
+          "status": "passed"
+        }
+      },
+      "data": {
+        "conversion": {
+          "input_sha256": "6a25771080cd344ec216e024d871f971ec8bdd5ef6030fc07aa5bb67797c4c65",
+          "report_sha256": "164e42b012d9b45827d5d985864486f5e9ac8ccc6a1d6b1fec8daf66a054e732",
+          "status": "ready",
+          "validation": "passed",
+          "exit": 0,
+          "toml_sha256": "29a63f548c9a258e2c1adecf7c4908755fd9a10ca6368cc2900797e22fefa154",
+          "mode": 384,
+          "repeat_sha256": "29a63f548c9a258e2c1adecf7c4908755fd9a10ca6368cc2900797e22fefa154",
+          "C_run_sha256": "6a25771080cd344ec216e024d871f971ec8bdd5ef6030fc07aa5bb67797c4c65",
+          "C_check_exit": 0,
+          "X_run_sha256": "29a63f548c9a258e2c1adecf7c4908755fd9a10ca6368cc2900797e22fefa154",
+          "X_check_exit": 0
+        },
+        "port": 53411,
+        "origins": {
+          "A": 34819,
+          "B": 34247
+        },
+        "traces": {
+          "C": {
+            "ledger": [
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:34247"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969851316416724
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:34819"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969851316591981
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:34819"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969851339715949
+              },
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:34247"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969851339829019
+              },
+              {
+                "origin": "B",
+                "method": "POST",
+                "target": "/submit?lane=fast&k=a%2Bb",
+                "headers": [
+                  [
+                    "Host",
+                    "rules.test:53411"
+                  ],
+                  [
+                    "Content-Length",
+                    "15"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "identity"
+                  ],
+                  [
+                    "Via",
+                    "1.1 Caddy"
+                  ],
+                  [
+                    "X-Forwarded-For",
+                    "127.0.0.1"
+                  ],
+                  [
+                    "X-Forwarded-Host",
+                    "rules.test:53411"
+                  ],
+                  [
+                    "X-Forwarded-Proto",
+                    "http"
+                  ],
+                  [
+                    "X-Mode",
+                    "blue"
+                  ],
+                  [
+                    "X-Route",
+                    "primary"
+                  ]
+                ],
+                "body": "synthetic write",
+                "status": 200,
+                "time_ns": 969851345282816
+              }
+            ],
+            "server": {
+              "port": 53411,
+              "config": "6a25771080cd344ec216e024d871f971ec8bdd5ef6030fc07aa5bb67797c4c65",
+              "requests": {
+                "rules.match": [
+                  {
+                    "start_ns": 969851344891156,
+                    "end_ns": 969851345459526,
+                    "request": {
+                      "method": "POST",
+                      "target": "/submit?lane=fast&k=a%2Bb",
+                      "body": "synthetic write",
+                      "headers": {
+                        "Host": "rules.test:53411",
+                        "Accept-Encoding": "identity",
+                        "X-Mode": "blue",
+                        "X-Discard": "original"
+                      }
+                    },
+                    "status": 200,
+                    "headers": [
+                      [
+                        "Content-Length",
+                        "11"
+                      ],
+                      [
+                        "Content-Type",
+                        "text/plain"
+                      ],
+                      [
+                        "Date",
+                        "Tue, 15 Dec 2026 16:09:48 GMT"
+                      ],
+                      [
+                        "Server",
+                        "BaseHTTP/0.6 Python/3.13.14"
+                      ],
+                      [
+                        "Set-Cookie",
+                        "first=one; Path=/"
+                      ],
+                      [
+                        "Set-Cookie",
+                        "second=two; Path=/"
+                      ],
+                      [
+                        "Via",
+                        "1.0 Caddy"
+                      ],
+                      [
+                        "X-Site",
+                        "public"
+                      ]
+                    ],
+                    "wire_body": "c2VydmVkIGJ5IEI=",
+                    "origin_start": 4,
+                    "origin_end": 5
+                  }
+                ]
+              },
+              "health": {},
+              "validation": {
+                "exit": 0
+              },
+              "exit": 0,
+              "leaked": false,
+              "control_removed": true
+            }
+          },
+          "X": {
+            "ledger": [
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "host",
+                    "127.0.0.1:34247"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969851353925468
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "host",
+                    "127.0.0.1:34819"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969851354075889
+              },
+              {
+                "origin": "B",
+                "method": "POST",
+                "target": "/submit?lane=fast&k=a%2Bb",
+                "headers": [
+                  [
+                    "content-length",
+                    "15"
+                  ],
+                  [
+                    "x-route",
+                    "primary"
+                  ],
+                  [
+                    "accept-encoding",
+                    "identity"
+                  ],
+                  [
+                    "x-mode",
+                    "blue"
+                  ],
+                  [
+                    "x-forwarded-host",
+                    "rules.test:53411"
+                  ],
+                  [
+                    "x-forwarded-for",
+                    "127.0.0.1"
+                  ],
+                  [
+                    "x-forwarded-proto",
+                    "http"
+                  ],
+                  [
+                    "host",
+                    "rules.test:53411"
+                  ]
+                ],
+                "body": "synthetic write",
+                "status": 200,
+                "time_ns": 969851357420834
+              }
+            ],
+            "server": {
+              "port": 53411,
+              "config": "29a63f548c9a258e2c1adecf7c4908755fd9a10ca6368cc2900797e22fefa154",
+              "requests": {
+                "rules.match": [
+                  {
+                    "start_ns": 969851357125734,
+                    "end_ns": 969851357582406,
+                    "request": {
+                      "method": "POST",
+                      "target": "/submit?lane=fast&k=a%2Bb",
+                      "body": "synthetic write",
+                      "headers": {
+                        "Host": "rules.test:53411",
+                        "Accept-Encoding": "identity",
+                        "X-Mode": "blue",
+                        "X-Discard": "original"
+                      }
+                    },
+                    "status": 200,
+                    "headers": [
+                      [
+                        "server",
+                        "BaseHTTP/0.6 Python/3.13.14"
+                      ],
+                      [
+                        "date",
+                        "Tue, 15 Dec 2026 16:09:48 GMT"
+                      ],
+                      [
+                        "content-type",
+                        "text/plain"
+                      ],
+                      [
+                        "content-length",
+                        "11"
+                      ],
+                      [
+                        "set-cookie",
+                        "first=one; Path=/"
+                      ],
+                      [
+                        "set-cookie",
+                        "second=two; Path=/"
+                      ],
+                      [
+                        "x-site",
+                        "public"
+                      ]
+                    ],
+                    "wire_body": "c2VydmVkIGJ5IEI=",
+                    "origin_start": 2,
+                    "origin_end": 3
+                  }
+                ]
+              },
+              "health": {},
+              "validation": {
+                "exit": 0
+              },
+              "exit": 0,
+              "leaked": false,
+              "control_removed": true
+            }
+          }
+        }
+      },
+      "elapsed_s": 0.2098133460385725
+    },
+    "origin": {
+      "cases": {
+        "spa.keep": {
+          "C": true,
+          "X": true,
+          "status": "passed"
+        }
+      },
+      "data": {
+        "conversion": {
+          "input_sha256": "48caf4f5ca35bc9bf83b1733ec783346be9e95df04067fc4ddfb3a61bdc54aa0",
+          "report_sha256": "164e42b012d9b45827d5d985864486f5e9ac8ccc6a1d6b1fec8daf66a054e732",
+          "status": "ready",
+          "validation": "passed",
+          "exit": 0,
+          "toml_sha256": "3429718c81194bfb5e0dce1db8613831634c56d4dce2078dc56e1f9fef72e9f1",
+          "mode": 384,
+          "repeat_sha256": "3429718c81194bfb5e0dce1db8613831634c56d4dce2078dc56e1f9fef72e9f1",
+          "C_run_sha256": "48caf4f5ca35bc9bf83b1733ec783346be9e95df04067fc4ddfb3a61bdc54aa0",
+          "C_check_exit": 0,
+          "X_run_sha256": "3429718c81194bfb5e0dce1db8613831634c56d4dce2078dc56e1f9fef72e9f1",
+          "X_check_exit": 0
+        },
+        "port": 33221,
+        "origins": {
+          "A": 42455,
+          "B": 37557
+        },
+        "traces": {
+          "C": {
+            "ledger": [
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:37557"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969851519677023
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:42455"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969851519864122
+              },
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:37557"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969851541212590
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:42455"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969851541310793
+              },
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/keep/v1?k=9",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:37557"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "identity"
+                  ],
+                  [
+                    "Via",
+                    "1.1 Caddy"
+                  ],
+                  [
+                    "X-Forwarded-For",
+                    "127.0.0.1"
+                  ],
+                  [
+                    "X-Forwarded-Host",
+                    "spa.test"
+                  ],
+                  [
+                    "X-Forwarded-Proto",
+                    "http"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969851547584929
+              }
+            ],
+            "server": {
+              "port": 33221,
+              "config": "48caf4f5ca35bc9bf83b1733ec783346be9e95df04067fc4ddfb3a61bdc54aa0",
+              "requests": {
+                "spa.keep": [
+                  {
+                    "start_ns": 969851547260214,
+                    "end_ns": 969851547721934,
+                    "request": {
+                      "method": "GET",
+                      "target": "/keep/v1?k=9",
+                      "body": "",
+                      "headers": {
+                        "Host": "spa.test",
+                        "Accept-Encoding": "identity"
+                      }
+                    },
+                    "status": 200,
+                    "headers": [
+                      [
+                        "Content-Length",
+                        "11"
+                      ],
+                      [
+                        "Content-Type",
+                        "text/plain"
+                      ],
+                      [
+                        "Date",
+                        "Tue, 15 Dec 2026 16:09:48 GMT"
+                      ],
+                      [
+                        "Server",
+                        "BaseHTTP/0.6 Python/3.13.14"
+                      ],
+                      [
+                        "Set-Cookie",
+                        "first=one; Path=/"
+                      ],
+                      [
+                        "Set-Cookie",
+                        "second=two; Path=/"
+                      ],
+                      [
+                        "Via",
+                        "1.0 Caddy"
+                      ],
+                      [
+                        "X-Internal",
+                        "backend"
+                      ]
+                    ],
+                    "wire_body": "c2VydmVkIGJ5IEI=",
+                    "origin_start": 4,
+                    "origin_end": 5
+                  }
+                ]
+              },
+              "health": {},
+              "validation": {
+                "exit": 0
+              },
+              "exit": 0,
+              "leaked": false,
+              "control_removed": true
+            }
+          },
+          "X": {
+            "ledger": [
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "host",
+                    "127.0.0.1:42455"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969851553288261
+              },
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "host",
+                    "127.0.0.1:37557"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969851553399328
+              },
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/keep/v1?k=9",
+                "headers": [
+                  [
+                    "content-length",
+                    "0"
+                  ],
+                  [
+                    "accept-encoding",
+                    "identity"
+                  ],
+                  [
+                    "x-forwarded-host",
+                    "spa.test"
+                  ],
+                  [
+                    "x-forwarded-for",
+                    "127.0.0.1"
+                  ],
+                  [
+                    "x-forwarded-proto",
+                    "http"
+                  ],
+                  [
+                    "host",
+                    "127.0.0.1:37557"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969851557052509
+              }
+            ],
+            "server": {
+              "port": 33221,
+              "config": "3429718c81194bfb5e0dce1db8613831634c56d4dce2078dc56e1f9fef72e9f1",
+              "requests": {
+                "spa.keep": [
+                  {
+                    "start_ns": 969851556736840,
+                    "end_ns": 969851557215332,
+                    "request": {
+                      "method": "GET",
+                      "target": "/keep/v1?k=9",
+                      "body": "",
+                      "headers": {
+                        "Host": "spa.test",
+                        "Accept-Encoding": "identity"
+                      }
+                    },
+                    "status": 200,
+                    "headers": [
+                      [
+                        "server",
+                        "BaseHTTP/0.6 Python/3.13.14"
+                      ],
+                      [
+                        "date",
+                        "Tue, 15 Dec 2026 16:09:48 GMT"
+                      ],
+                      [
+                        "content-type",
+                        "text/plain"
+                      ],
+                      [
+                        "content-length",
+                        "11"
+                      ],
+                      [
+                        "x-internal",
+                        "backend"
+                      ],
+                      [
+                        "set-cookie",
+                        "first=one; Path=/"
+                      ],
+                      [
+                        "set-cookie",
+                        "second=two; Path=/"
+                      ],
+                      [
+                        "vary",
+                        "Accept-Encoding"
+                      ]
+                    ],
+                    "wire_body": "c2VydmVkIGJ5IEI=",
+                    "origin_start": 2,
+                    "origin_end": 3
+                  }
+                ]
+              },
+              "health": {},
+              "validation": {
+                "exit": 0
+              },
+              "exit": 0,
+              "leaked": false,
+              "control_removed": true
+            }
+          }
+        }
+      },
+      "elapsed_s": 0.19921810401137918
+    },
+    "prefix": {
+      "cases": {
+        "spa.strip": {
+          "C": true,
+          "X": true,
+          "status": "passed"
+        }
+      },
+      "data": {
+        "conversion": {
+          "input_sha256": "2cdb3b089ff7ffafb24e6eec35e3bde45283bdeb43c071ea6ae984e43bba36ce",
+          "report_sha256": "6cffa047c68a3ee921ffd6777eaa391d29c749c0e8d33bb778042b1dfe412ba7",
+          "status": "ready",
+          "validation": "passed",
+          "exit": 0,
+          "toml_sha256": "a99d52f1b9ecd9653f6b3b93f1260d9f41770a438c44aa6f0c139aabb41cf033",
+          "mode": 384,
+          "repeat_sha256": "a99d52f1b9ecd9653f6b3b93f1260d9f41770a438c44aa6f0c139aabb41cf033",
+          "C_run_sha256": "2cdb3b089ff7ffafb24e6eec35e3bde45283bdeb43c071ea6ae984e43bba36ce",
+          "C_check_exit": 0,
+          "X_run_sha256": "a99d52f1b9ecd9653f6b3b93f1260d9f41770a438c44aa6f0c139aabb41cf033",
+          "X_check_exit": 0
+        },
+        "port": 34453,
+        "origins": {
+          "A": 34197,
+          "B": 40633
+        },
+        "traces": {
+          "C": {
+            "ledger": [
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:34197"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969851715862774
+              },
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:40633"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969851716015609
+              },
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:40633"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969851737135761
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:34197"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969851737217894
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/v1?name=a%20b&v=1&v=2",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:34197"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "identity"
+                  ],
+                  [
+                    "Via",
+                    "1.1 Caddy"
+                  ],
+                  [
+                    "X-Forwarded-For",
+                    "127.0.0.1"
+                  ],
+                  [
+                    "X-Forwarded-Host",
+                    "spa.test"
+                  ],
+                  [
+                    "X-Forwarded-Proto",
+                    "http"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969851743350918
+              }
+            ],
+            "server": {
+              "port": 34453,
+              "config": "2cdb3b089ff7ffafb24e6eec35e3bde45283bdeb43c071ea6ae984e43bba36ce",
+              "requests": {
+                "spa.strip": [
+                  {
+                    "start_ns": 969851743026222,
+                    "end_ns": 969851743536123,
+                    "request": {
+                      "method": "GET",
+                      "target": "/rpc/v1?name=a%20b&v=1&v=2",
+                      "body": "",
+                      "headers": {
+                        "Host": "spa.test",
+                        "Accept-Encoding": "identity"
+                      }
+                    },
+                    "status": 200,
+                    "headers": [
+                      [
+                        "Content-Length",
+                        "11"
+                      ],
+                      [
+                        "Content-Type",
+                        "text/plain"
+                      ],
+                      [
+                        "Date",
+                        "Tue, 15 Dec 2026 16:09:48 GMT"
+                      ],
+                      [
+                        "Server",
+                        "BaseHTTP/0.6 Python/3.13.14"
+                      ],
+                      [
+                        "Set-Cookie",
+                        "first=one; Path=/"
+                      ],
+                      [
+                        "Set-Cookie",
+                        "second=two; Path=/"
+                      ],
+                      [
+                        "Via",
+                        "1.0 Caddy"
+                      ],
+                      [
+                        "X-Internal",
+                        "backend"
+                      ]
+                    ],
+                    "wire_body": "c2VydmVkIGJ5IEE=",
+                    "origin_start": 4,
+                    "origin_end": 5
+                  }
+                ]
+              },
+              "health": {},
+              "validation": {
+                "exit": 0
+              },
+              "exit": 0,
+              "leaked": false,
+              "control_removed": true
+            }
+          },
+          "X": {
+            "ledger": [
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "host",
+                    "127.0.0.1:34197"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969851751056793
+              },
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "host",
+                    "127.0.0.1:40633"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969851751173671
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/v1?name=a%20b&v=1&v=2",
+                "headers": [
+                  [
+                    "content-length",
+                    "0"
+                  ],
+                  [
+                    "accept-encoding",
+                    "identity"
+                  ],
+                  [
+                    "x-forwarded-host",
+                    "spa.test"
+                  ],
+                  [
+                    "x-forwarded-for",
+                    "127.0.0.1"
+                  ],
+                  [
+                    "x-forwarded-proto",
+                    "http"
+                  ],
+                  [
+                    "host",
+                    "127.0.0.1:34197"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969851754805782
+              }
+            ],
+            "server": {
+              "port": 34453,
+              "config": "a99d52f1b9ecd9653f6b3b93f1260d9f41770a438c44aa6f0c139aabb41cf033",
+              "requests": {
+                "spa.strip": [
+                  {
+                    "start_ns": 969851754556257,
+                    "end_ns": 969851754938740,
+                    "request": {
+                      "method": "GET",
+                      "target": "/rpc/v1?name=a%20b&v=1&v=2",
+                      "body": "",
+                      "headers": {
+                        "Host": "spa.test",
+                        "Accept-Encoding": "identity"
+                      }
+                    },
+                    "status": 200,
+                    "headers": [
+                      [
+                        "server",
+                        "BaseHTTP/0.6 Python/3.13.14"
+                      ],
+                      [
+                        "date",
+                        "Tue, 15 Dec 2026 16:09:48 GMT"
+                      ],
+                      [
+                        "content-type",
+                        "text/plain"
+                      ],
+                      [
+                        "content-length",
+                        "11"
+                      ],
+                      [
+                        "x-internal",
+                        "backend"
+                      ],
+                      [
+                        "set-cookie",
+                        "first=one; Path=/"
+                      ],
+                      [
+                        "set-cookie",
+                        "second=two; Path=/"
+                      ],
+                      [
+                        "vary",
+                        "Accept-Encoding"
+                      ]
+                    ],
+                    "wire_body": "c2VydmVkIGJ5IEE=",
+                    "origin_start": 2,
+                    "origin_end": 3
+                  }
+                ]
+              },
+              "health": {},
+              "validation": {
+                "exit": 0
+              },
+              "exit": 0,
+              "leaked": false,
+              "control_removed": true
+            }
+          }
+        }
+      },
+      "elapsed_s": 0.19122322893235832
+    },
+    "matcher": {
+      "cases": {
+        "rules.match": {
+          "C": true,
+          "X": true,
+          "status": "passed"
+        }
+      },
+      "data": {
+        "conversion": {
+          "input_sha256": "33c0e82b977c7ab9a08e809269173591fcab967ff3ad75e297506ee6b9b203a0",
+          "report_sha256": "5092e3ca26e7c6129146b087925e7298b304f103df3bf94eaf8d1ea3eae07f13",
+          "status": "ready",
+          "validation": "passed",
+          "exit": 0,
+          "toml_sha256": "3a3ff4c0e97ea303cdb5744d1637859a667166c39bb15aa66b386be2724281f4",
+          "mode": 384,
+          "repeat_sha256": "3a3ff4c0e97ea303cdb5744d1637859a667166c39bb15aa66b386be2724281f4",
+          "C_run_sha256": "33c0e82b977c7ab9a08e809269173591fcab967ff3ad75e297506ee6b9b203a0",
+          "C_check_exit": 0,
+          "X_run_sha256": "3a3ff4c0e97ea303cdb5744d1637859a667166c39bb15aa66b386be2724281f4",
+          "X_check_exit": 0
+        },
+        "port": 54287,
+        "origins": {
+          "A": 43403,
+          "B": 37317
+        },
+        "traces": {
+          "C": {
+            "ledger": [
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:37317"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969851911689586
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:43403"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969851911847079
+              },
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:37317"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969851935379519
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:43403"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969851935555697
+              },
+              {
+                "origin": "B",
+                "method": "POST",
+                "target": "/submit?lane=fast&k=a%2Bb",
+                "headers": [
+                  [
+                    "Host",
+                    "rules.test:8088"
+                  ],
+                  [
+                    "Content-Length",
+                    "15"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "identity"
+                  ],
+                  [
+                    "Via",
+                    "1.1 Caddy"
+                  ],
+                  [
+                    "X-Forwarded-For",
+                    "127.0.0.1"
+                  ],
+                  [
+                    "X-Forwarded-Host",
+                    "rules.test:8088"
+                  ],
+                  [
+                    "X-Forwarded-Proto",
+                    "http"
+                  ],
+                  [
+                    "X-Mode",
+                    "blue"
+                  ],
+                  [
+                    "X-Route",
+                    "primary"
+                  ]
+                ],
+                "body": "synthetic write",
+                "status": 200,
+                "time_ns": 969851941830996
+              }
+            ],
+            "server": {
+              "port": 54287,
+              "config": "33c0e82b977c7ab9a08e809269173591fcab967ff3ad75e297506ee6b9b203a0",
+              "requests": {
+                "rules.match": [
+                  {
+                    "start_ns": 969851941386257,
+                    "end_ns": 969851942006773,
+                    "request": {
+                      "method": "POST",
+                      "target": "/submit?lane=fast&k=a%2Bb",
+                      "body": "synthetic write",
+                      "headers": {
+                        "Host": "rules.test:8088",
+                        "Accept-Encoding": "identity",
+                        "X-Mode": "blue",
+                        "X-Discard": "original"
+                      }
+                    },
+                    "status": 200,
+                    "headers": [
+                      [
+                        "Content-Length",
+                        "11"
+                      ],
+                      [
+                        "Content-Type",
+                        "text/plain"
+                      ],
+                      [
+                        "Date",
+                        "Tue, 15 Dec 2026 16:09:48 GMT"
+                      ],
+                      [
+                        "Server",
+                        "BaseHTTP/0.6 Python/3.13.14"
+                      ],
+                      [
+                        "Set-Cookie",
+                        "first=one; Path=/"
+                      ],
+                      [
+                        "Set-Cookie",
+                        "second=two; Path=/"
+                      ],
+                      [
+                        "Via",
+                        "1.0 Caddy"
+                      ],
+                      [
+                        "X-Site",
+                        "public"
+                      ]
+                    ],
+                    "wire_body": "c2VydmVkIGJ5IEI=",
+                    "origin_start": 4,
+                    "origin_end": 5
+                  }
+                ]
+              },
+              "health": {},
+              "validation": {
+                "exit": 0
+              },
+              "exit": 0,
+              "leaked": false,
+              "control_removed": true
+            }
+          },
+          "X": {
+            "ledger": [
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "host",
+                    "127.0.0.1:43403"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969851950214384
+              },
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "host",
+                    "127.0.0.1:37317"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969851950367109
+              },
+              {
+                "origin": "B",
+                "method": "POST",
+                "target": "/submit?lane=fast&k=a%2Bb",
+                "headers": [
+                  [
+                    "content-length",
+                    "15"
+                  ],
+                  [
+                    "x-route",
+                    "primary"
+                  ],
+                  [
+                    "accept-encoding",
+                    "identity"
+                  ],
+                  [
+                    "x-mode",
+                    "blue"
+                  ],
+                  [
+                    "x-forwarded-host",
+                    "rules.test:8088"
+                  ],
+                  [
+                    "x-forwarded-for",
+                    "127.0.0.1"
+                  ],
+                  [
+                    "x-forwarded-proto",
+                    "http"
+                  ],
+                  [
+                    "host",
+                    "rules.test:8088"
+                  ]
+                ],
+                "body": "synthetic write",
+                "status": 200,
+                "time_ns": 969851953822139
+              }
+            ],
+            "server": {
+              "port": 54287,
+              "config": "3a3ff4c0e97ea303cdb5744d1637859a667166c39bb15aa66b386be2724281f4",
+              "requests": {
+                "rules.match": [
+                  {
+                    "start_ns": 969851953503305,
+                    "end_ns": 969851953982839,
+                    "request": {
+                      "method": "POST",
+                      "target": "/submit?lane=fast&k=a%2Bb",
+                      "body": "synthetic write",
+                      "headers": {
+                        "Host": "rules.test:8088",
+                        "Accept-Encoding": "identity",
+                        "X-Mode": "blue",
+                        "X-Discard": "original"
+                      }
+                    },
+                    "status": 200,
+                    "headers": [
+                      [
+                        "server",
+                        "BaseHTTP/0.6 Python/3.13.14"
+                      ],
+                      [
+                        "date",
+                        "Tue, 15 Dec 2026 16:09:48 GMT"
+                      ],
+                      [
+                        "content-type",
+                        "text/plain"
+                      ],
+                      [
+                        "content-length",
+                        "11"
+                      ],
+                      [
+                        "set-cookie",
+                        "first=one; Path=/"
+                      ],
+                      [
+                        "set-cookie",
+                        "second=two; Path=/"
+                      ],
+                      [
+                        "x-site",
+                        "public"
+                      ]
+                    ],
+                    "wire_body": "c2VydmVkIGJ5IEI=",
+                    "origin_start": 2,
+                    "origin_end": 3
+                  }
+                ]
+              },
+              "health": {},
+              "validation": {
+                "exit": 0
+              },
+              "exit": 0,
+              "leaked": false,
+              "control_removed": true
+            }
+          }
+        }
+      },
+      "elapsed_s": 0.20587180799338967
+    },
+    "header": {
+      "cases": {
+        "rules.match": {
+          "C": true,
+          "X": true,
+          "status": "passed"
+        }
+      },
+      "data": {
+        "conversion": {
+          "input_sha256": "912106a01e1f528acd0c5aa509e7cae52fd7a030280c42184236e69b3d13f8cb",
+          "report_sha256": "157980cac3d165ed68be817a0992d86c4e8c8038df7cddf301cf941f69649cc2",
+          "status": "ready",
+          "validation": "passed",
+          "exit": 0,
+          "toml_sha256": "cc09ab1e00b25244489ef82d0c2e12017130e4edb0b04cd51508a7caf404eb3a",
+          "mode": 384,
+          "repeat_sha256": "cc09ab1e00b25244489ef82d0c2e12017130e4edb0b04cd51508a7caf404eb3a",
+          "C_run_sha256": "912106a01e1f528acd0c5aa509e7cae52fd7a030280c42184236e69b3d13f8cb",
+          "C_check_exit": 0,
+          "X_run_sha256": "cc09ab1e00b25244489ef82d0c2e12017130e4edb0b04cd51508a7caf404eb3a",
+          "X_check_exit": 0
+        },
+        "port": 34463,
+        "origins": {
+          "A": 39529,
+          "B": 44383
+        },
+        "traces": {
+          "C": {
+            "ledger": [
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:44383"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969852111623584
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:39529"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969852111735683
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:39529"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969852132732866
+              },
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:44383"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969852132881994
+              },
+              {
+                "origin": "B",
+                "method": "POST",
+                "target": "/submit?lane=fast&k=a%2Bb",
+                "headers": [
+                  [
+                    "Host",
+                    "rules.test:8088"
+                  ],
+                  [
+                    "Content-Length",
+                    "15"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "identity"
+                  ],
+                  [
+                    "Via",
+                    "1.1 Caddy"
+                  ],
+                  [
+                    "X-Forwarded-For",
+                    "127.0.0.1"
+                  ],
+                  [
+                    "X-Forwarded-Host",
+                    "rules.test:8088"
+                  ],
+                  [
+                    "X-Forwarded-Proto",
+                    "http"
+                  ],
+                  [
+                    "X-Mode",
+                    "green"
+                  ],
+                  [
+                    "X-Route",
+                    "primary"
+                  ]
+                ],
+                "body": "synthetic write",
+                "status": 200,
+                "time_ns": 969852139775265
+              }
+            ],
+            "server": {
+              "port": 34463,
+              "config": "912106a01e1f528acd0c5aa509e7cae52fd7a030280c42184236e69b3d13f8cb",
+              "requests": {
+                "rules.match": [
+                  {
+                    "start_ns": 969852139442995,
+                    "end_ns": 969852139924703,
+                    "request": {
+                      "method": "POST",
+                      "target": "/submit?lane=fast&k=a%2Bb",
+                      "body": "synthetic write",
+                      "headers": {
+                        "Host": "rules.test:8088",
+                        "Accept-Encoding": "identity",
+                        "X-Mode": "green",
+                        "X-Discard": "original"
+                      }
+                    },
+                    "status": 200,
+                    "headers": [
+                      [
+                        "Content-Length",
+                        "11"
+                      ],
+                      [
+                        "Content-Type",
+                        "text/plain"
+                      ],
+                      [
+                        "Date",
+                        "Tue, 15 Dec 2026 16:09:49 GMT"
+                      ],
+                      [
+                        "Server",
+                        "BaseHTTP/0.6 Python/3.13.14"
+                      ],
+                      [
+                        "Set-Cookie",
+                        "first=one; Path=/"
+                      ],
+                      [
+                        "Set-Cookie",
+                        "second=two; Path=/"
+                      ],
+                      [
+                        "Via",
+                        "1.0 Caddy"
+                      ],
+                      [
+                        "X-Site",
+                        "public"
+                      ]
+                    ],
+                    "wire_body": "c2VydmVkIGJ5IEI=",
+                    "origin_start": 4,
+                    "origin_end": 5
+                  }
+                ]
+              },
+              "health": {},
+              "validation": {
+                "exit": 0
+              },
+              "exit": 0,
+              "leaked": false,
+              "control_removed": true
+            }
+          },
+          "X": {
+            "ledger": [
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "host",
+                    "127.0.0.1:39529"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969852145522278
+              },
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "host",
+                    "127.0.0.1:44383"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969852145654094
+              },
+              {
+                "origin": "B",
+                "method": "POST",
+                "target": "/submit?lane=fast&k=a%2Bb",
+                "headers": [
+                  [
+                    "content-length",
+                    "15"
+                  ],
+                  [
+                    "x-route",
+                    "primary"
+                  ],
+                  [
+                    "accept-encoding",
+                    "identity"
+                  ],
+                  [
+                    "x-mode",
+                    "green"
+                  ],
+                  [
+                    "x-forwarded-host",
+                    "rules.test:8088"
+                  ],
+                  [
+                    "x-forwarded-for",
+                    "127.0.0.1"
+                  ],
+                  [
+                    "x-forwarded-proto",
+                    "http"
+                  ],
+                  [
+                    "host",
+                    "rules.test:8088"
+                  ]
+                ],
+                "body": "synthetic write",
+                "status": 200,
+                "time_ns": 969852149243485
+              }
+            ],
+            "server": {
+              "port": 34463,
+              "config": "cc09ab1e00b25244489ef82d0c2e12017130e4edb0b04cd51508a7caf404eb3a",
+              "requests": {
+                "rules.match": [
+                  {
+                    "start_ns": 969852148900265,
+                    "end_ns": 969852149393074,
+                    "request": {
+                      "method": "POST",
+                      "target": "/submit?lane=fast&k=a%2Bb",
+                      "body": "synthetic write",
+                      "headers": {
+                        "Host": "rules.test:8088",
+                        "Accept-Encoding": "identity",
+                        "X-Mode": "green",
+                        "X-Discard": "original"
+                      }
+                    },
+                    "status": 200,
+                    "headers": [
+                      [
+                        "server",
+                        "BaseHTTP/0.6 Python/3.13.14"
+                      ],
+                      [
+                        "date",
+                        "Tue, 15 Dec 2026 16:09:49 GMT"
+                      ],
+                      [
+                        "content-type",
+                        "text/plain"
+                      ],
+                      [
+                        "content-length",
+                        "11"
+                      ],
+                      [
+                        "set-cookie",
+                        "first=one; Path=/"
+                      ],
+                      [
+                        "set-cookie",
+                        "second=two; Path=/"
+                      ],
+                      [
+                        "x-site",
+                        "public"
+                      ]
+                    ],
+                    "wire_body": "c2VydmVkIGJ5IEI=",
+                    "origin_start": 2,
+                    "origin_end": 3
+                  }
+                ]
+              },
+              "health": {},
+              "validation": {
+                "exit": 0
+              },
+              "exit": 0,
+              "leaked": false,
+              "control_removed": true
+            }
+          }
+        }
+      },
+      "elapsed_s": 0.194883152958937
+    },
+    "root": {
+      "cases": {
+        "spa.get": {
+          "C": true,
+          "X": true,
+          "status": "passed"
+        }
+      },
+      "data": {
+        "conversion": {
+          "input_sha256": "a0c924d289f1a34a5d2eb99f1e985e337ba9f8e0c00d6c61db6410cc57fad8e0",
+          "report_sha256": "ddd26fb5b7a0343c2903c4f7ee6fd656f21ca7a86cf23664a36d4192145c1c5e",
+          "status": "ready",
+          "validation": "passed",
+          "exit": 0,
+          "toml_sha256": "2212869a69fefe3e124cb3bdcc148804e0a4caa9ae18565ecd7bbae45011dc28",
+          "mode": 384,
+          "repeat_sha256": "2212869a69fefe3e124cb3bdcc148804e0a4caa9ae18565ecd7bbae45011dc28",
+          "C_run_sha256": "a0c924d289f1a34a5d2eb99f1e985e337ba9f8e0c00d6c61db6410cc57fad8e0",
+          "C_check_exit": 0,
+          "X_run_sha256": "2212869a69fefe3e124cb3bdcc148804e0a4caa9ae18565ecd7bbae45011dc28",
+          "X_check_exit": 0
+        },
+        "port": 43503,
+        "origins": {
+          "A": 40203,
+          "B": 40613
+        },
+        "traces": {
+          "C": {
+            "ledger": [
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:40613"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969852305817231
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:40203"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969852305944588
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:40203"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969852327593076
+              },
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:40613"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969852327757462
+              }
+            ],
+            "server": {
+              "port": 43503,
+              "config": "a0c924d289f1a34a5d2eb99f1e985e337ba9f8e0c00d6c61db6410cc57fad8e0",
+              "requests": {
+                "spa.get": [
+                  {
+                    "start_ns": 969852333553347,
+                    "end_ns": 969852334599888,
+                    "request": {
+                      "method": "GET",
+                      "target": "/assets/main.txt",
+                      "body": "",
+                      "headers": {
+                        "Host": "spa.test",
+                        "Accept-Encoding": "identity"
+                      }
+                    },
+                    "status": 200,
+                    "headers": [
+                      [
+                        "Accept-Ranges",
+                        "bytes"
+                      ],
+                      [
+                        "Content-Length",
+                        "1376"
+                      ],
+                      [
+                        "Content-Type",
+                        "text/plain; charset=utf-8"
+                      ],
+                      [
+                        "Etag",
+                        "\"dnldbcuf8wul-128\""
+                      ],
+                      [
+                        "Last-Modified",
+                        "Tue, 15 Dec 2026 14:15:17 GMT"
+                      ],
+                      [
+                        "Server",
+                        "Caddy"
+                      ],
+                      [
+                        "Vary",
+                        "Accept-Encoding"
+                      ],
+                      [
+                        "Date",
+                        "Tue, 15 Dec 2026 16:09:49 GMT"
+                      ]
+                    ],
+                    "wire_body": "bG9jYWwgc3RhdGljIGxpbmUgMDAgY2hlY2tzIGd6aXAgYW5kIHpzdGQuCmxvY2FsIHN0YXRpYyBsaW5lIDAxIGNoZWNrcyBnemlwIGFuZCB6c3RkLgpsb2NhbCBzdGF0aWMgbGluZSAwMiBjaGVja3MgZ3ppcCBhbmQgenN0ZC4KbG9jYWwgc3RhdGljIGxpbmUgMDMgY2hlY2tzIGd6aXAgYW5kIHpzdGQuCmxvY2FsIHN0YXRpYyBsaW5lIDA0IGNoZWNrcyBnemlwIGFuZCB6c3RkLgpsb2NhbCBzdGF0aWMgbGluZSAwNSBjaGVja3MgZ3ppcCBhbmQgenN0ZC4KbG9jYWwgc3RhdGljIGxpbmUgMDYgY2hlY2tzIGd6aXAgYW5kIHpzdGQuCmxvY2FsIHN0YXRpYyBsaW5lIDA3IGNoZWNrcyBnemlwIGFuZCB6c3RkLgpsb2NhbCBzdGF0aWMgbGluZSAwOCBjaGVja3MgZ3ppcCBhbmQgenN0ZC4KbG9jYWwgc3RhdGljIGxpbmUgMDkgY2hlY2tzIGd6aXAgYW5kIHpzdGQuCmxvY2FsIHN0YXRpYyBsaW5lIDEwIGNoZWNrcyBnemlwIGFuZCB6c3RkLgpsb2NhbCBzdGF0aWMgbGluZSAxMSBjaGVja3MgZ3ppcCBhbmQgenN0ZC4KbG9jYWwgc3RhdGljIGxpbmUgMTIgY2hlY2tzIGd6aXAgYW5kIHpzdGQuCmxvY2FsIHN0YXRpYyBsaW5lIDEzIGNoZWNrcyBnemlwIGFuZCB6c3RkLgpsb2NhbCBzdGF0aWMgbGluZSAxNCBjaGVja3MgZ3ppcCBhbmQgenN0ZC4KbG9jYWwgc3RhdGljIGxpbmUgMTUgY2hlY2tzIGd6aXAgYW5kIHpzdGQuCmxvY2FsIHN0YXRpYyBsaW5lIDE2IGNoZWNrcyBnemlwIGFuZCB6c3RkLgpsb2NhbCBzdGF0aWMgbGluZSAxNyBjaGVja3MgZ3ppcCBhbmQgenN0ZC4KbG9jYWwgc3RhdGljIGxpbmUgMTggY2hlY2tzIGd6aXAgYW5kIHpzdGQuCmxvY2FsIHN0YXRpYyBsaW5lIDE5IGNoZWNrcyBnemlwIGFuZCB6c3RkLgpsb2NhbCBzdGF0aWMgbGluZSAyMCBjaGVja3MgZ3ppcCBhbmQgenN0ZC4KbG9jYWwgc3RhdGljIGxpbmUgMjEgY2hlY2tzIGd6aXAgYW5kIHpzdGQuCmxvY2FsIHN0YXRpYyBsaW5lIDIyIGNoZWNrcyBnemlwIGFuZCB6c3RkLgpsb2NhbCBzdGF0aWMgbGluZSAyMyBjaGVja3MgZ3ppcCBhbmQgenN0ZC4KbG9jYWwgc3RhdGljIGxpbmUgMjQgY2hlY2tzIGd6aXAgYW5kIHpzdGQuCmxvY2FsIHN0YXRpYyBsaW5lIDI1IGNoZWNrcyBnemlwIGFuZCB6c3RkLgpsb2NhbCBzdGF0aWMgbGluZSAyNiBjaGVja3MgZ3ppcCBhbmQgenN0ZC4KbG9jYWwgc3RhdGljIGxpbmUgMjcgY2hlY2tzIGd6aXAgYW5kIHpzdGQuCmxvY2FsIHN0YXRpYyBsaW5lIDI4IGNoZWNrcyBnemlwIGFuZCB6c3RkLgpsb2NhbCBzdGF0aWMgbGluZSAyOSBjaGVja3MgZ3ppcCBhbmQgenN0ZC4KbG9jYWwgc3RhdGljIGxpbmUgMzAgY2hlY2tzIGd6aXAgYW5kIHpzdGQuCmxvY2FsIHN0YXRpYyBsaW5lIDMxIGNoZWNrcyBnemlwIGFuZCB6c3RkLgo=",
+                    "origin_start": 4,
+                    "origin_end": 4
+                  }
+                ]
+              },
+              "health": {},
+              "validation": {
+                "exit": 0
+              },
+              "exit": 0,
+              "leaked": false,
+              "control_removed": true
+            }
+          },
+          "X": {
+            "ledger": [
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "host",
+                    "127.0.0.1:40203"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969852340256863
+              },
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "host",
+                    "127.0.0.1:40613"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969852340370575
+              }
+            ],
+            "server": {
+              "port": 43503,
+              "config": "2212869a69fefe3e124cb3bdcc148804e0a4caa9ae18565ecd7bbae45011dc28",
+              "requests": {
+                "spa.get": [
+                  {
+                    "start_ns": 969852343773539,
+                    "end_ns": 969852344034065,
+                    "request": {
+                      "method": "GET",
+                      "target": "/assets/main.txt",
+                      "body": "",
+                      "headers": {
+                        "Host": "spa.test",
+                        "Accept-Encoding": "identity"
+                      }
+                    },
+                    "status": 200,
+                    "headers": [
+                      [
+                        "etag",
+                        "\"10302-447b9f-6b21664d-9da8b7d-560-identity\""
+                      ],
+                      [
+                        "accept-ranges",
+                        "bytes"
+                      ],
+                      [
+                        "vary",
+                        "Accept-Encoding"
+                      ],
+                      [
+                        "last-modified",
+                        "Tue, 15 Dec 2026 14:15:17 GMT"
+                      ],
+                      [
+                        "content-type",
+                        "text/plain; charset=utf-8"
+                      ],
+                      [
+                        "content-length",
+                        "1376"
+                      ],
+                      [
+                        "date",
+                        "Tue, 15 Dec 2026 16:09:49 GMT"
+                      ]
+                    ],
+                    "wire_body": "bG9jYWwgc3RhdGljIGxpbmUgMDAgY2hlY2tzIGd6aXAgYW5kIHpzdGQuCmxvY2FsIHN0YXRpYyBsaW5lIDAxIGNoZWNrcyBnemlwIGFuZCB6c3RkLgpsb2NhbCBzdGF0aWMgbGluZSAwMiBjaGVja3MgZ3ppcCBhbmQgenN0ZC4KbG9jYWwgc3RhdGljIGxpbmUgMDMgY2hlY2tzIGd6aXAgYW5kIHpzdGQuCmxvY2FsIHN0YXRpYyBsaW5lIDA0IGNoZWNrcyBnemlwIGFuZCB6c3RkLgpsb2NhbCBzdGF0aWMgbGluZSAwNSBjaGVja3MgZ3ppcCBhbmQgenN0ZC4KbG9jYWwgc3RhdGljIGxpbmUgMDYgY2hlY2tzIGd6aXAgYW5kIHpzdGQuCmxvY2FsIHN0YXRpYyBsaW5lIDA3IGNoZWNrcyBnemlwIGFuZCB6c3RkLgpsb2NhbCBzdGF0aWMgbGluZSAwOCBjaGVja3MgZ3ppcCBhbmQgenN0ZC4KbG9jYWwgc3RhdGljIGxpbmUgMDkgY2hlY2tzIGd6aXAgYW5kIHpzdGQuCmxvY2FsIHN0YXRpYyBsaW5lIDEwIGNoZWNrcyBnemlwIGFuZCB6c3RkLgpsb2NhbCBzdGF0aWMgbGluZSAxMSBjaGVja3MgZ3ppcCBhbmQgenN0ZC4KbG9jYWwgc3RhdGljIGxpbmUgMTIgY2hlY2tzIGd6aXAgYW5kIHpzdGQuCmxvY2FsIHN0YXRpYyBsaW5lIDEzIGNoZWNrcyBnemlwIGFuZCB6c3RkLgpsb2NhbCBzdGF0aWMgbGluZSAxNCBjaGVja3MgZ3ppcCBhbmQgenN0ZC4KbG9jYWwgc3RhdGljIGxpbmUgMTUgY2hlY2tzIGd6aXAgYW5kIHpzdGQuCmxvY2FsIHN0YXRpYyBsaW5lIDE2IGNoZWNrcyBnemlwIGFuZCB6c3RkLgpsb2NhbCBzdGF0aWMgbGluZSAxNyBjaGVja3MgZ3ppcCBhbmQgenN0ZC4KbG9jYWwgc3RhdGljIGxpbmUgMTggY2hlY2tzIGd6aXAgYW5kIHpzdGQuCmxvY2FsIHN0YXRpYyBsaW5lIDE5IGNoZWNrcyBnemlwIGFuZCB6c3RkLgpsb2NhbCBzdGF0aWMgbGluZSAyMCBjaGVja3MgZ3ppcCBhbmQgenN0ZC4KbG9jYWwgc3RhdGljIGxpbmUgMjEgY2hlY2tzIGd6aXAgYW5kIHpzdGQuCmxvY2FsIHN0YXRpYyBsaW5lIDIyIGNoZWNrcyBnemlwIGFuZCB6c3RkLgpsb2NhbCBzdGF0aWMgbGluZSAyMyBjaGVja3MgZ3ppcCBhbmQgenN0ZC4KbG9jYWwgc3RhdGljIGxpbmUgMjQgY2hlY2tzIGd6aXAgYW5kIHpzdGQuCmxvY2FsIHN0YXRpYyBsaW5lIDI1IGNoZWNrcyBnemlwIGFuZCB6c3RkLgpsb2NhbCBzdGF0aWMgbGluZSAyNiBjaGVja3MgZ3ppcCBhbmQgenN0ZC4KbG9jYWwgc3RhdGljIGxpbmUgMjcgY2hlY2tzIGd6aXAgYW5kIHpzdGQuCmxvY2FsIHN0YXRpYyBsaW5lIDI4IGNoZWNrcyBnemlwIGFuZCB6c3RkLgpsb2NhbCBzdGF0aWMgbGluZSAyOSBjaGVja3MgZ3ppcCBhbmQgenN0ZC4KbG9jYWwgc3RhdGljIGxpbmUgMzAgY2hlY2tzIGd6aXAgYW5kIHpzdGQuCmxvY2FsIHN0YXRpYyBsaW5lIDMxIGNoZWNrcyBnemlwIGFuZCB6c3RkLgo=",
+                    "origin_start": 2,
+                    "origin_end": 2
+                  }
+                ]
+              },
+              "health": {},
+              "validation": {
+                "exit": 0
+              },
+              "exit": 0,
+              "leaked": false,
+              "control_removed": true
+            }
+          }
+        }
+      },
+      "elapsed_s": 0.19488593796268106
+    },
+    "whitespace": {
+      "cases": {
+        "spa.slash": {
+          "C": true,
+          "X": true,
+          "status": "passed"
+        }
+      },
+      "data": {
+        "conversion": {
+          "input_sha256": "e0993315441d18c33f097e7872720df93e4f43ac2b07d6a003dba6b8a7a62b81",
+          "report_sha256": "3297d3a215932a2b44eb2009059454161921fe4288b5dfe170ad13c024afe30e",
+          "status": "ready",
+          "validation": "passed",
+          "exit": 0,
+          "toml_sha256": "36e524df51ce670f33563526babc8b689abef4ff31f1d861d80ffed79bd5eeda",
+          "mode": 384,
+          "repeat_sha256": "36e524df51ce670f33563526babc8b689abef4ff31f1d861d80ffed79bd5eeda",
+          "C_run_sha256": "e0993315441d18c33f097e7872720df93e4f43ac2b07d6a003dba6b8a7a62b81",
+          "C_check_exit": 0,
+          "X_run_sha256": "36e524df51ce670f33563526babc8b689abef4ff31f1d861d80ffed79bd5eeda",
+          "X_check_exit": 0
+        },
+        "port": 56315,
+        "origins": {
+          "A": 40215,
+          "B": 45403
+        },
+        "traces": {
+          "C": {
+            "ledger": [
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:45403"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969852505537140
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:40215"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969852505678764
+              },
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:45403"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969852527005552
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:40215"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969852528048206
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:40215"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "identity"
+                  ],
+                  [
+                    "Via",
+                    "1.1 Caddy"
+                  ],
+                  [
+                    "X-Forwarded-For",
+                    "127.0.0.1"
+                  ],
+                  [
+                    "X-Forwarded-Host",
+                    "spa.test"
+                  ],
+                  [
+                    "X-Forwarded-Proto",
+                    "http"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969852533734606
+              }
+            ],
+            "server": {
+              "port": 56315,
+              "config": "e0993315441d18c33f097e7872720df93e4f43ac2b07d6a003dba6b8a7a62b81",
+              "requests": {
+                "spa.slash": [
+                  {
+                    "start_ns": 969852533336534,
+                    "end_ns": 969852533908651,
+                    "request": {
+                      "method": "GET",
+                      "target": "/api/",
+                      "body": "",
+                      "headers": {
+                        "Host": "spa.test",
+                        "Accept-Encoding": "identity"
+                      }
+                    },
+                    "status": 200,
+                    "headers": [
+                      [
+                        "Content-Length",
+                        "11"
+                      ],
+                      [
+                        "Content-Type",
+                        "text/plain"
+                      ],
+                      [
+                        "Date",
+                        "Tue, 15 Dec 2026 16:09:49 GMT"
+                      ],
+                      [
+                        "Server",
+                        "BaseHTTP/0.6 Python/3.13.14"
+                      ],
+                      [
+                        "Set-Cookie",
+                        "first=one; Path=/"
+                      ],
+                      [
+                        "Set-Cookie",
+                        "second=two; Path=/"
+                      ],
+                      [
+                        "Via",
+                        "1.0 Caddy"
+                      ],
+                      [
+                        "X-Internal",
+                        "backend"
+                      ]
+                    ],
+                    "wire_body": "c2VydmVkIGJ5IEE=",
+                    "origin_start": 4,
+                    "origin_end": 5
+                  }
+                ]
+              },
+              "health": {},
+              "validation": {
+                "exit": 0
+              },
+              "exit": 0,
+              "leaked": false,
+              "control_removed": true
+            }
+          },
+          "X": {
+            "ledger": [
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "host",
+                    "127.0.0.1:40215"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969852539644974
+              },
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "host",
+                    "127.0.0.1:45403"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969852539758396
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/",
+                "headers": [
+                  [
+                    "content-length",
+                    "0"
+                  ],
+                  [
+                    "accept-encoding",
+                    "identity"
+                  ],
+                  [
+                    "x-forwarded-host",
+                    "spa.test"
+                  ],
+                  [
+                    "x-forwarded-for",
+                    "127.0.0.1"
+                  ],
+                  [
+                    "x-forwarded-proto",
+                    "http"
+                  ],
+                  [
+                    "host",
+                    "127.0.0.1:40215"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969852543238563
+              }
+            ],
+            "server": {
+              "port": 56315,
+              "config": "36e524df51ce670f33563526babc8b689abef4ff31f1d861d80ffed79bd5eeda",
+              "requests": {
+                "spa.slash": [
+                  {
+                    "start_ns": 969852542980823,
+                    "end_ns": 969852543386098,
+                    "request": {
+                      "method": "GET",
+                      "target": "/api/",
+                      "body": "",
+                      "headers": {
+                        "Host": "spa.test",
+                        "Accept-Encoding": "identity"
+                      }
+                    },
+                    "status": 200,
+                    "headers": [
+                      [
+                        "server",
+                        "BaseHTTP/0.6 Python/3.13.14"
+                      ],
+                      [
+                        "date",
+                        "Tue, 15 Dec 2026 16:09:49 GMT"
+                      ],
+                      [
+                        "content-type",
+                        "text/plain"
+                      ],
+                      [
+                        "content-length",
+                        "11"
+                      ],
+                      [
+                        "x-internal",
+                        "backend"
+                      ],
+                      [
+                        "set-cookie",
+                        "first=one; Path=/"
+                      ],
+                      [
+                        "set-cookie",
+                        "second=two; Path=/"
+                      ],
+                      [
+                        "vary",
+                        "Accept-Encoding"
+                      ]
+                    ],
+                    "wire_body": "c2VydmVkIGJ5IEE=",
+                    "origin_start": 2,
+                    "origin_end": 3
+                  }
+                ]
+              },
+              "health": {},
+              "validation": {
+                "exit": 0
+              },
+              "exit": 0,
+              "leaked": false,
+              "control_removed": true
+            }
+          }
+        }
+      },
+      "elapsed_s": 0.19278103404212743
+    },
+    "explicit-order": {
+      "cases": {
+        "rules.route": {
+          "C": true,
+          "X": true,
+          "status": "passed"
+        }
+      },
+      "data": {
+        "conversion": {
+          "input_sha256": "d2ca63d08c0fa0a7c5beed51a3111a13be8cbed5c19e788125ea425911d8564f",
+          "report_sha256": "91d923d9db3098b37510b7e735f5522f003f344fd566da14ef4a487171e2654c",
+          "status": "ready",
+          "validation": "passed",
+          "exit": 0,
+          "toml_sha256": "32c6c8891b2ff11069df832247ad0ab73e95361889c4bc007ceefda9063ab676",
+          "mode": 384,
+          "repeat_sha256": "32c6c8891b2ff11069df832247ad0ab73e95361889c4bc007ceefda9063ab676",
+          "C_run_sha256": "d2ca63d08c0fa0a7c5beed51a3111a13be8cbed5c19e788125ea425911d8564f",
+          "C_check_exit": 0,
+          "X_run_sha256": "32c6c8891b2ff11069df832247ad0ab73e95361889c4bc007ceefda9063ab676",
+          "X_check_exit": 0
+        },
+        "port": 33859,
+        "origins": {
+          "A": 37077,
+          "B": 33889
+        },
+        "traces": {
+          "C": {
+            "ledger": [
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:37077"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969852694227889
+              },
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:33889"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969852694387126
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:37077"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969852716216861
+              },
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:33889"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969852716390655
+              }
+            ],
+            "server": {
+              "port": 33859,
+              "config": "d2ca63d08c0fa0a7c5beed51a3111a13be8cbed5c19e788125ea425911d8564f",
+              "requests": {
+                "rules.route": [
+                  {
+                    "start_ns": 969852721931825,
+                    "end_ns": 969852722154079,
+                    "request": {
+                      "method": "GET",
+                      "target": "/explicit",
+                      "body": "",
+                      "headers": {
+                        "Host": "rules.test:8088",
+                        "Accept-Encoding": "identity"
+                      }
+                    },
+                    "status": 308,
+                    "headers": [
+                      [
+                        "Location",
+                        "/unreachable"
+                      ],
+                      [
+                        "Server",
+                        "Caddy"
+                      ],
+                      [
+                        "Date",
+                        "Tue, 15 Dec 2026 16:09:49 GMT"
+                      ],
+                      [
+                        "Content-Length",
+                        "0"
+                      ]
+                    ],
+                    "wire_body": "",
+                    "origin_start": 4,
+                    "origin_end": 4
+                  }
+                ]
+              },
+              "health": {},
+              "validation": {
+                "exit": 0
+              },
+              "exit": 0,
+              "leaked": false,
+              "control_removed": true
+            }
+          },
+          "X": {
+            "ledger": [
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "host",
+                    "127.0.0.1:33889"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969852727674490
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "host",
+                    "127.0.0.1:37077"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969852727823027
+              }
+            ],
+            "server": {
+              "port": 33859,
+              "config": "32c6c8891b2ff11069df832247ad0ab73e95361889c4bc007ceefda9063ab676",
+              "requests": {
+                "rules.route": [
+                  {
+                    "start_ns": 969852731152985,
+                    "end_ns": 969852731304958,
+                    "request": {
+                      "method": "GET",
+                      "target": "/explicit",
+                      "body": "",
+                      "headers": {
+                        "Host": "rules.test:8088",
+                        "Accept-Encoding": "identity"
+                      }
+                    },
+                    "status": 308,
+                    "headers": [
+                      [
+                        "content-type",
+                        "text/plain; charset=utf-8"
+                      ],
+                      [
+                        "location",
+                        "/unreachable"
+                      ],
+                      [
+                        "content-length",
+                        "0"
+                      ],
+                      [
+                        "date",
+                        "Tue, 15 Dec 2026 16:09:49 GMT"
+                      ]
+                    ],
+                    "wire_body": "",
+                    "origin_start": 2,
+                    "origin_end": 2
+                  }
+                ]
+              },
+              "health": {},
+              "validation": {
+                "exit": 0
+              },
+              "exit": 0,
+              "leaked": false,
+              "control_removed": true
+            }
+          }
+        }
+      },
+      "elapsed_s": 0.1845510209677741
+    },
+    "normal-order": {
+      "cases": {
+        "rules.sort": {
+          "C": true,
+          "X": true,
+          "status": "passed"
+        }
+      },
+      "data": {
+        "conversion": {
+          "input_sha256": "43251531c3ecaded8af0b6a5f2c85072c5b6a46cd0df2498c2b3f1476678ee82",
+          "report_sha256": "f1b5160a5cb891f51f37fc0191728675e6357c501c3847784d700234983ae94b",
+          "status": "ready",
+          "validation": "passed",
+          "exit": 0,
+          "toml_sha256": "a694a6a0b3503f0c0b32b66822c7b85e325da7697f7b3052808ff7a37ba5b852",
+          "mode": 384,
+          "repeat_sha256": "a694a6a0b3503f0c0b32b66822c7b85e325da7697f7b3052808ff7a37ba5b852",
+          "C_run_sha256": "43251531c3ecaded8af0b6a5f2c85072c5b6a46cd0df2498c2b3f1476678ee82",
+          "C_check_exit": 0,
+          "X_run_sha256": "a694a6a0b3503f0c0b32b66822c7b85e325da7697f7b3052808ff7a37ba5b852",
+          "X_check_exit": 0
+        },
+        "port": 52657,
+        "origins": {
+          "A": 42523,
+          "B": 39031
+        },
+        "traces": {
+          "C": {
+            "ledger": [
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:42523"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969852881146514
+              },
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:39031"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969852881317412
+              },
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:39031"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969852905300953
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:42523"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969852905468916
+              }
+            ],
+            "server": {
+              "port": 52657,
+              "config": "43251531c3ecaded8af0b6a5f2c85072c5b6a46cd0df2498c2b3f1476678ee82",
+              "requests": {
+                "rules.sort": [
+                  {
+                    "start_ns": 969852909362725,
+                    "end_ns": 969852909609315,
+                    "request": {
+                      "method": "GET",
+                      "target": "/priority",
+                      "body": "",
+                      "headers": {
+                        "Host": "rules.test:8088",
+                        "Accept-Encoding": "identity"
+                      }
+                    },
+                    "status": 308,
+                    "headers": [
+                      [
+                        "Location",
+                        "/sorted"
+                      ],
+                      [
+                        "Server",
+                        "Caddy"
+                      ],
+                      [
+                        "Date",
+                        "Tue, 15 Dec 2026 16:09:49 GMT"
+                      ],
+                      [
+                        "Content-Length",
+                        "0"
+                      ]
+                    ],
+                    "wire_body": "",
+                    "origin_start": 4,
+                    "origin_end": 4
+                  }
+                ]
+              },
+              "health": {},
+              "validation": {
+                "exit": 0
+              },
+              "exit": 0,
+              "leaked": false,
+              "control_removed": true
+            }
+          },
+          "X": {
+            "ledger": [
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "host",
+                    "127.0.0.1:42523"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969852917946867
+              },
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "host",
+                    "127.0.0.1:39031"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969852918085436
+              }
+            ],
+            "server": {
+              "port": 52657,
+              "config": "a694a6a0b3503f0c0b32b66822c7b85e325da7697f7b3052808ff7a37ba5b852",
+              "requests": {
+                "rules.sort": [
+                  {
+                    "start_ns": 969852921192718,
+                    "end_ns": 969852921373325,
+                    "request": {
+                      "method": "GET",
+                      "target": "/priority",
+                      "body": "",
+                      "headers": {
+                        "Host": "rules.test:8088",
+                        "Accept-Encoding": "identity"
+                      }
+                    },
+                    "status": 308,
+                    "headers": [
+                      [
+                        "content-type",
+                        "text/plain; charset=utf-8"
+                      ],
+                      [
+                        "location",
+                        "/sorted"
+                      ],
+                      [
+                        "content-length",
+                        "0"
+                      ],
+                      [
+                        "date",
+                        "Tue, 15 Dec 2026 16:09:49 GMT"
+                      ]
+                    ],
+                    "wire_body": "",
+                    "origin_start": 2,
+                    "origin_end": 2
+                  }
+                ]
+              },
+              "health": {},
+              "validation": {
+                "exit": 0
+              },
+              "exit": 0,
+              "leaked": false,
+              "control_removed": true
+            }
+          }
+        }
+      },
+      "elapsed_s": 0.2005341670010239
+    },
+    "method": {
+      "cases": {
+        "rules.match": {
+          "C": true,
+          "X": true,
+          "status": "passed"
+        }
+      },
+      "data": {
+        "conversion": {
+          "input_sha256": "6a4b551bbbd9ccbbef489ea460441fb32507840795a2c301d7268e2686c60a29",
+          "report_sha256": "d9ff6f638a11d1afa1af1b845ddaec890af70fe4f259ad35198980b77e8da832",
+          "status": "ready",
+          "validation": "passed",
+          "exit": 0,
+          "toml_sha256": "b43b29e097b8b9294b5c28bf89b886164244c8e09c7edd6aba6a571eda835cac",
+          "mode": 384,
+          "repeat_sha256": "b43b29e097b8b9294b5c28bf89b886164244c8e09c7edd6aba6a571eda835cac",
+          "C_run_sha256": "6a4b551bbbd9ccbbef489ea460441fb32507840795a2c301d7268e2686c60a29",
+          "C_check_exit": 0,
+          "X_run_sha256": "b43b29e097b8b9294b5c28bf89b886164244c8e09c7edd6aba6a571eda835cac",
+          "X_check_exit": 0
+        },
+        "port": 48747,
+        "origins": {
+          "A": 39173,
+          "B": 37309
+        },
+        "traces": {
+          "C": {
+            "ledger": [
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:37309"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969853080297372
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:39173"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969853080398320
+              },
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:37309"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969853103088850
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:39173"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969853103240423
+              },
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/submit?lane=fast&k=a%2Bb",
+                "headers": [
+                  [
+                    "Host",
+                    "rules.test:8088"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "identity"
+                  ],
+                  [
+                    "Via",
+                    "1.1 Caddy"
+                  ],
+                  [
+                    "X-Forwarded-For",
+                    "127.0.0.1"
+                  ],
+                  [
+                    "X-Forwarded-Host",
+                    "rules.test:8088"
+                  ],
+                  [
+                    "X-Forwarded-Proto",
+                    "http"
+                  ],
+                  [
+                    "X-Mode",
+                    "blue"
+                  ],
+                  [
+                    "X-Route",
+                    "primary"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969853108290196
+              }
+            ],
+            "server": {
+              "port": 48747,
+              "config": "6a4b551bbbd9ccbbef489ea460441fb32507840795a2c301d7268e2686c60a29",
+              "requests": {
+                "rules.match": [
+                  {
+                    "start_ns": 969853107846750,
+                    "end_ns": 969853108479319,
+                    "request": {
+                      "method": "GET",
+                      "target": "/submit?lane=fast&k=a%2Bb",
+                      "body": "",
+                      "headers": {
+                        "Host": "rules.test:8088",
+                        "Accept-Encoding": "identity",
+                        "X-Mode": "blue",
+                        "X-Discard": "original"
+                      }
+                    },
+                    "status": 200,
+                    "headers": [
+                      [
+                        "Content-Length",
+                        "11"
+                      ],
+                      [
+                        "Content-Type",
+                        "text/plain"
+                      ],
+                      [
+                        "Date",
+                        "Tue, 15 Dec 2026 16:09:50 GMT"
+                      ],
+                      [
+                        "Server",
+                        "BaseHTTP/0.6 Python/3.13.14"
+                      ],
+                      [
+                        "Set-Cookie",
+                        "first=one; Path=/"
+                      ],
+                      [
+                        "Set-Cookie",
+                        "second=two; Path=/"
+                      ],
+                      [
+                        "Via",
+                        "1.0 Caddy"
+                      ],
+                      [
+                        "X-Site",
+                        "public"
+                      ]
+                    ],
+                    "wire_body": "c2VydmVkIGJ5IEI=",
+                    "origin_start": 4,
+                    "origin_end": 5
+                  }
+                ]
+              },
+              "health": {},
+              "validation": {
+                "exit": 0
+              },
+              "exit": 0,
+              "leaked": false,
+              "control_removed": true
+            }
+          },
+          "X": {
+            "ledger": [
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "host",
+                    "127.0.0.1:39173"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969853114737466
+              },
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "host",
+                    "127.0.0.1:37309"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969853114866176
+              },
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/submit?lane=fast&k=a%2Bb",
+                "headers": [
+                  [
+                    "content-length",
+                    "0"
+                  ],
+                  [
+                    "x-route",
+                    "primary"
+                  ],
+                  [
+                    "accept-encoding",
+                    "identity"
+                  ],
+                  [
+                    "x-mode",
+                    "blue"
+                  ],
+                  [
+                    "x-forwarded-host",
+                    "rules.test:8088"
+                  ],
+                  [
+                    "x-forwarded-for",
+                    "127.0.0.1"
+                  ],
+                  [
+                    "x-forwarded-proto",
+                    "http"
+                  ],
+                  [
+                    "host",
+                    "rules.test:8088"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969853118278747
+              }
+            ],
+            "server": {
+              "port": 48747,
+              "config": "b43b29e097b8b9294b5c28bf89b886164244c8e09c7edd6aba6a571eda835cac",
+              "requests": {
+                "rules.match": [
+                  {
+                    "start_ns": 969853117953852,
+                    "end_ns": 969853118446510,
+                    "request": {
+                      "method": "GET",
+                      "target": "/submit?lane=fast&k=a%2Bb",
+                      "body": "",
+                      "headers": {
+                        "Host": "rules.test:8088",
+                        "Accept-Encoding": "identity",
+                        "X-Mode": "blue",
+                        "X-Discard": "original"
+                      }
+                    },
+                    "status": 200,
+                    "headers": [
+                      [
+                        "server",
+                        "BaseHTTP/0.6 Python/3.13.14"
+                      ],
+                      [
+                        "date",
+                        "Tue, 15 Dec 2026 16:09:50 GMT"
+                      ],
+                      [
+                        "content-type",
+                        "text/plain"
+                      ],
+                      [
+                        "content-length",
+                        "11"
+                      ],
+                      [
+                        "set-cookie",
+                        "first=one; Path=/"
+                      ],
+                      [
+                        "set-cookie",
+                        "second=two; Path=/"
+                      ],
+                      [
+                        "x-site",
+                        "public"
+                      ]
+                    ],
+                    "wire_body": "c2VydmVkIGJ5IEI=",
+                    "origin_start": 2,
+                    "origin_end": 3
+                  }
+                ]
+              },
+              "health": {},
+              "validation": {
+                "exit": 0
+              },
+              "exit": 0,
+              "leaked": false,
+              "control_removed": true
+            }
+          }
+        }
+      },
+      "elapsed_s": 0.19682987197302282
+    },
+    "rewrite": {
+      "cases": {
+        "rules.rewrite": {
+          "C": true,
+          "X": true,
+          "status": "passed"
+        }
+      },
+      "data": {
+        "conversion": {
+          "input_sha256": "8d765754b9fe4e917269b6cd68c68e3d471caa150b4ed07c028e5690a9d9e36b",
+          "report_sha256": "ebf4a546d1578a1e06794dfdc05dbf4aedd9864ecf2016260f4b322ffc5ff9ec",
+          "status": "ready",
+          "validation": "passed",
+          "exit": 0,
+          "toml_sha256": "7644e9b6976e0ed47e5e3ecdff299148cc7be4d00ac2a3d4edc6e7e7b8c999c0",
+          "mode": 384,
+          "repeat_sha256": "7644e9b6976e0ed47e5e3ecdff299148cc7be4d00ac2a3d4edc6e7e7b8c999c0",
+          "C_run_sha256": "8d765754b9fe4e917269b6cd68c68e3d471caa150b4ed07c028e5690a9d9e36b",
+          "C_check_exit": 0,
+          "X_run_sha256": "7644e9b6976e0ed47e5e3ecdff299148cc7be4d00ac2a3d4edc6e7e7b8c999c0",
+          "X_check_exit": 0
+        },
+        "port": 50907,
+        "origins": {
+          "A": 39691,
+          "B": 43503
+        },
+        "traces": {
+          "C": {
+            "ledger": [
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:43503"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969853280781336
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:39691"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969853280945582
+              },
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:43503"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969853302537454
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:39691"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969853302735523
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/item?source=v23",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:39691"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "identity"
+                  ],
+                  [
+                    "Via",
+                    "1.1 Caddy"
+                  ],
+                  [
+                    "X-Forwarded-For",
+                    "127.0.0.1"
+                  ],
+                  [
+                    "X-Forwarded-Host",
+                    "rules.test:8088"
+                  ],
+                  [
+                    "X-Forwarded-Proto",
+                    "http"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969853308865100
+              }
+            ],
+            "server": {
+              "port": 50907,
+              "config": "8d765754b9fe4e917269b6cd68c68e3d471caa150b4ed07c028e5690a9d9e36b",
+              "requests": {
+                "rules.rewrite": [
+                  {
+                    "start_ns": 969853308490231,
+                    "end_ns": 969853309036900,
+                    "request": {
+                      "method": "GET",
+                      "target": "/rewrite?discard=1",
+                      "body": "",
+                      "headers": {
+                        "Host": "rules.test:8088",
+                        "Accept-Encoding": "identity"
+                      }
+                    },
+                    "status": 200,
+                    "headers": [
+                      [
+                        "Content-Length",
+                        "11"
+                      ],
+                      [
+                        "Content-Type",
+                        "text/plain"
+                      ],
+                      [
+                        "Date",
+                        "Tue, 15 Dec 2026 16:09:50 GMT"
+                      ],
+                      [
+                        "Server",
+                        "BaseHTTP/0.6 Python/3.13.14"
+                      ],
+                      [
+                        "Set-Cookie",
+                        "first=one; Path=/"
+                      ],
+                      [
+                        "Set-Cookie",
+                        "second=two; Path=/"
+                      ],
+                      [
+                        "Via",
+                        "1.0 Caddy"
+                      ],
+                      [
+                        "X-Internal",
+                        "backend"
+                      ]
+                    ],
+                    "wire_body": "c2VydmVkIGJ5IEE=",
+                    "origin_start": 4,
+                    "origin_end": 5
+                  }
+                ]
+              },
+              "health": {},
+              "validation": {
+                "exit": 0
+              },
+              "exit": 0,
+              "leaked": false,
+              "control_removed": true
+            }
+          },
+          "X": {
+            "ledger": [
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "host",
+                    "127.0.0.1:43503"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969853317373341
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "host",
+                    "127.0.0.1:39691"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969853317481552
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/item?source=v23",
+                "headers": [
+                  [
+                    "content-length",
+                    "0"
+                  ],
+                  [
+                    "accept-encoding",
+                    "identity"
+                  ],
+                  [
+                    "x-forwarded-host",
+                    "rules.test:8088"
+                  ],
+                  [
+                    "x-forwarded-for",
+                    "127.0.0.1"
+                  ],
+                  [
+                    "x-forwarded-proto",
+                    "http"
+                  ],
+                  [
+                    "host",
+                    "127.0.0.1:39691"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969853320876462
+              }
+            ],
+            "server": {
+              "port": 50907,
+              "config": "7644e9b6976e0ed47e5e3ecdff299148cc7be4d00ac2a3d4edc6e7e7b8c999c0",
+              "requests": {
+                "rules.rewrite": [
+                  {
+                    "start_ns": 969853320607791,
+                    "end_ns": 969853321035989,
+                    "request": {
+                      "method": "GET",
+                      "target": "/rewrite?discard=1",
+                      "body": "",
+                      "headers": {
+                        "Host": "rules.test:8088",
+                        "Accept-Encoding": "identity"
+                      }
+                    },
+                    "status": 200,
+                    "headers": [
+                      [
+                        "server",
+                        "BaseHTTP/0.6 Python/3.13.14"
+                      ],
+                      [
+                        "date",
+                        "Tue, 15 Dec 2026 16:09:50 GMT"
+                      ],
+                      [
+                        "content-type",
+                        "text/plain"
+                      ],
+                      [
+                        "content-length",
+                        "11"
+                      ],
+                      [
+                        "x-internal",
+                        "backend"
+                      ],
+                      [
+                        "set-cookie",
+                        "first=one; Path=/"
+                      ],
+                      [
+                        "set-cookie",
+                        "second=two; Path=/"
+                      ]
+                    ],
+                    "wire_body": "c2VydmVkIGJ5IEE=",
+                    "origin_start": 2,
+                    "origin_end": 3
+                  }
+                ]
+              },
+              "health": {},
+              "validation": {
+                "exit": 0
+              },
+              "exit": 0,
+              "leaked": false,
+              "control_removed": true
+            }
+          }
+        }
+      },
+      "elapsed_s": 0.1957693350268528
+    },
+    "redirect": {
+      "cases": {
+        "rules.redirect": {
+          "C": true,
+          "X": true,
+          "status": "passed"
+        }
+      },
+      "data": {
+        "conversion": {
+          "input_sha256": "c71fab4c21cc98b286b40d067f1bb39f8fb4657c21d095f6de825b47171b11d5",
+          "report_sha256": "32c76351f75944aeb2c1af196a977dd230736f0fbce2df35f67878ab232bf738",
+          "status": "ready",
+          "validation": "passed",
+          "exit": 0,
+          "toml_sha256": "c37672040c2fbca838d848a8abd5459b2bc717fcab2cff93eeff13a61a58b178",
+          "mode": 384,
+          "repeat_sha256": "c37672040c2fbca838d848a8abd5459b2bc717fcab2cff93eeff13a61a58b178",
+          "C_run_sha256": "c71fab4c21cc98b286b40d067f1bb39f8fb4657c21d095f6de825b47171b11d5",
+          "C_check_exit": 0,
+          "X_run_sha256": "c37672040c2fbca838d848a8abd5459b2bc717fcab2cff93eeff13a61a58b178",
+          "X_check_exit": 0
+        },
+        "port": 59063,
+        "origins": {
+          "A": 46625,
+          "B": 38565
+        },
+        "traces": {
+          "C": {
+            "ledger": [
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:38565"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969853473223488
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:46625"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969853473386091
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:46625"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969853494632098
+              },
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:38565"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969853494709352
+              }
+            ],
+            "server": {
+              "port": 59063,
+              "config": "c71fab4c21cc98b286b40d067f1bb39f8fb4657c21d095f6de825b47171b11d5",
+              "requests": {
+                "rules.redirect": [
+                  {
+                    "start_ns": 969853500912766,
+                    "end_ns": 969853501165497,
+                    "request": {
+                      "method": "GET",
+                      "target": "/old?a=x%2By&a=2",
+                      "body": "",
+                      "headers": {
+                        "Host": "rules.test:8088",
+                        "Accept-Encoding": "identity"
+                      }
+                    },
+                    "status": 307,
+                    "headers": [
+                      [
+                        "Location",
+                        "/moved?a=x%2By&a=2"
+                      ],
+                      [
+                        "Server",
+                        "Caddy"
+                      ],
+                      [
+                        "Date",
+                        "Tue, 15 Dec 2026 16:09:50 GMT"
+                      ],
+                      [
+                        "Content-Length",
+                        "0"
+                      ]
+                    ],
+                    "wire_body": "",
+                    "origin_start": 4,
+                    "origin_end": 4
+                  }
+                ]
+              },
+              "health": {},
+              "validation": {
+                "exit": 0
+              },
+              "exit": 0,
+              "leaked": false,
+              "control_removed": true
+            }
+          },
+          "X": {
+            "ledger": [
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "host",
+                    "127.0.0.1:46625"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969853508977030
+              },
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "host",
+                    "127.0.0.1:38565"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969853509107884
+              }
+            ],
+            "server": {
+              "port": 59063,
+              "config": "c37672040c2fbca838d848a8abd5459b2bc717fcab2cff93eeff13a61a58b178",
+              "requests": {
+                "rules.redirect": [
+                  {
+                    "start_ns": 969853512524914,
+                    "end_ns": 969853512671818,
+                    "request": {
+                      "method": "GET",
+                      "target": "/old?a=x%2By&a=2",
+                      "body": "",
+                      "headers": {
+                        "Host": "rules.test:8088",
+                        "Accept-Encoding": "identity"
+                      }
+                    },
+                    "status": 307,
+                    "headers": [
+                      [
+                        "content-type",
+                        "text/plain; charset=utf-8"
+                      ],
+                      [
+                        "location",
+                        "/moved?a=x%2By&a=2"
+                      ],
+                      [
+                        "content-length",
+                        "0"
+                      ],
+                      [
+                        "date",
+                        "Tue, 15 Dec 2026 16:09:50 GMT"
+                      ]
+                    ],
+                    "wire_body": "",
+                    "origin_start": 2,
+                    "origin_end": 2
+                  }
+                ]
+              },
+              "health": {},
+              "validation": {
+                "exit": 0
+              },
+              "exit": 0,
+              "leaked": false,
+              "control_removed": true
+            }
+          }
+        }
+      },
+      "elapsed_s": 0.1980859839823097
+    },
+    "path": {
+      "cases": {
+        "spa.keep": {
+          "C": true,
+          "X": true,
+          "status": "passed"
+        }
+      },
+      "data": {
+        "conversion": {
+          "input_sha256": "b0ce28f909452362a16462aa8dac6d1d473b8c8aa8b1b69bdac1d2b407afc563",
+          "report_sha256": "6008bad4c4a6dc80127ea59f5edb9a4d96adac17b98db5960228db80f292b590",
+          "status": "ready",
+          "validation": "passed",
+          "exit": 0,
+          "toml_sha256": "decc151199ad8fbb61bdb6539d13145ff498f1d707dc2ca12889b1347ca73fe0",
+          "mode": 384,
+          "repeat_sha256": "decc151199ad8fbb61bdb6539d13145ff498f1d707dc2ca12889b1347ca73fe0",
+          "C_run_sha256": "b0ce28f909452362a16462aa8dac6d1d473b8c8aa8b1b69bdac1d2b407afc563",
+          "C_check_exit": 0,
+          "X_run_sha256": "decc151199ad8fbb61bdb6539d13145ff498f1d707dc2ca12889b1347ca73fe0",
+          "X_check_exit": 0
+        },
+        "port": 48483,
+        "origins": {
+          "A": 33181,
+          "B": 33433
+        },
+        "traces": {
+          "C": {
+            "ledger": [
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:33181"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969853669910112
+              },
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:33433"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969853670044042
+              },
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:33433"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969853691318392
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:33181"
+                  ],
+                  [
+                    "User-Agent",
+                    "Go-http-client/1.1"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "gzip"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969853691486014
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/retain/v1?k=9",
+                "headers": [
+                  [
+                    "Host",
+                    "127.0.0.1:33181"
+                  ],
+                  [
+                    "Accept-Encoding",
+                    "identity"
+                  ],
+                  [
+                    "Via",
+                    "1.1 Caddy"
+                  ],
+                  [
+                    "X-Forwarded-For",
+                    "127.0.0.1"
+                  ],
+                  [
+                    "X-Forwarded-Host",
+                    "spa.test"
+                  ],
+                  [
+                    "X-Forwarded-Proto",
+                    "http"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969853698463742
+              }
+            ],
+            "server": {
+              "port": 48483,
+              "config": "b0ce28f909452362a16462aa8dac6d1d473b8c8aa8b1b69bdac1d2b407afc563",
+              "requests": {
+                "spa.keep": [
+                  {
+                    "start_ns": 969853698062364,
+                    "end_ns": 969853698676649,
+                    "request": {
+                      "method": "GET",
+                      "target": "/retain/v1?k=9",
+                      "body": "",
+                      "headers": {
+                        "Host": "spa.test",
+                        "Accept-Encoding": "identity"
+                      }
+                    },
+                    "status": 200,
+                    "headers": [
+                      [
+                        "Content-Length",
+                        "11"
+                      ],
+                      [
+                        "Content-Type",
+                        "text/plain"
+                      ],
+                      [
+                        "Date",
+                        "Tue, 15 Dec 2026 16:09:50 GMT"
+                      ],
+                      [
+                        "Server",
+                        "BaseHTTP/0.6 Python/3.13.14"
+                      ],
+                      [
+                        "Set-Cookie",
+                        "first=one; Path=/"
+                      ],
+                      [
+                        "Set-Cookie",
+                        "second=two; Path=/"
+                      ],
+                      [
+                        "Via",
+                        "1.0 Caddy"
+                      ],
+                      [
+                        "X-Internal",
+                        "backend"
+                      ]
+                    ],
+                    "wire_body": "c2VydmVkIGJ5IEE=",
+                    "origin_start": 4,
+                    "origin_end": 5
+                  }
+                ]
+              },
+              "health": {},
+              "validation": {
+                "exit": 0
+              },
+              "exit": 0,
+              "leaked": false,
+              "control_removed": true
+            }
+          },
+          "X": {
+            "ledger": [
+              {
+                "origin": "B",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "host",
+                    "127.0.0.1:33433"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969853704193984
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/health",
+                "headers": [
+                  [
+                    "host",
+                    "127.0.0.1:33181"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969853704306013
+              },
+              {
+                "origin": "A",
+                "method": "GET",
+                "target": "/retain/v1?k=9",
+                "headers": [
+                  [
+                    "content-length",
+                    "0"
+                  ],
+                  [
+                    "accept-encoding",
+                    "identity"
+                  ],
+                  [
+                    "x-forwarded-host",
+                    "spa.test"
+                  ],
+                  [
+                    "x-forwarded-for",
+                    "127.0.0.1"
+                  ],
+                  [
+                    "x-forwarded-proto",
+                    "http"
+                  ],
+                  [
+                    "host",
+                    "127.0.0.1:33181"
+                  ]
+                ],
+                "body": "",
+                "status": 200,
+                "time_ns": 969853708039694
+              }
+            ],
+            "server": {
+              "port": 48483,
+              "config": "decc151199ad8fbb61bdb6539d13145ff498f1d707dc2ca12889b1347ca73fe0",
+              "requests": {
+                "spa.keep": [
+                  {
+                    "start_ns": 969853707734745,
+                    "end_ns": 969853708187369,
+                    "request": {
+                      "method": "GET",
+                      "target": "/retain/v1?k=9",
+                      "body": "",
+                      "headers": {
+                        "Host": "spa.test",
+                        "Accept-Encoding": "identity"
+                      }
+                    },
+                    "status": 200,
+                    "headers": [
+                      [
+                        "server",
+                        "BaseHTTP/0.6 Python/3.13.14"
+                      ],
+                      [
+                        "date",
+                        "Tue, 15 Dec 2026 16:09:50 GMT"
+                      ],
+                      [
+                        "content-type",
+                        "text/plain"
+                      ],
+                      [
+                        "content-length",
+                        "11"
+                      ],
+                      [
+                        "x-internal",
+                        "backend"
+                      ],
+                      [
+                        "set-cookie",
+                        "first=one; Path=/"
+                      ],
+                      [
+                        "set-cookie",
+                        "second=two; Path=/"
+                      ],
+                      [
+                        "vary",
+                        "Accept-Encoding"
+                      ]
+                    ],
+                    "wire_body": "c2VydmVkIGJ5IEE=",
+                    "origin_start": 2,
+                    "origin_end": 3
+                  }
+                ]
+              },
+              "health": {},
+              "validation": {
+                "exit": 0
+              },
+              "exit": 0,
+              "leaked": false,
+              "control_removed": true
+            }
+          }
+        }
+      },
+      "elapsed_s": 0.18920178106054664
+    }
+  },
+  "summary": {
+    "host": {
+      "passed": 1,
+      "blocked": 0,
+      "failed": 0,
+      "not_run": 0
+    },
+    "port": {
+      "passed": 1,
+      "blocked": 0,
+      "failed": 0,
+      "not_run": 0
+    },
+    "origin": {
+      "passed": 1,
+      "blocked": 0,
+      "failed": 0,
+      "not_run": 0
+    },
+    "prefix": {
+      "passed": 1,
+      "blocked": 0,
+      "failed": 0,
+      "not_run": 0
+    },
+    "matcher": {
+      "passed": 1,
+      "blocked": 0,
+      "failed": 0,
+      "not_run": 0
+    },
+    "header": {
+      "passed": 1,
+      "blocked": 0,
+      "failed": 0,
+      "not_run": 0
+    },
+    "root": {
+      "passed": 1,
+      "blocked": 0,
+      "failed": 0,
+      "not_run": 0
+    },
+    "whitespace": {
+      "passed": 1,
+      "blocked": 0,
+      "failed": 0,
+      "not_run": 0
+    },
+    "explicit-order": {
+      "passed": 1,
+      "blocked": 0,
+      "failed": 0,
+      "not_run": 0
+    },
+    "normal-order": {
+      "passed": 1,
+      "blocked": 0,
+      "failed": 0,
+      "not_run": 0
+    },
+    "method": {
+      "passed": 1,
+      "blocked": 0,
+      "failed": 0,
+      "not_run": 0
+    },
+    "rewrite": {
+      "passed": 1,
+      "blocked": 0,
+      "failed": 0,
+      "not_run": 0
+    },
+    "redirect": {
+      "passed": 1,
+      "blocked": 0,
+      "failed": 0,
+      "not_run": 0
+    },
+    "path": {
+      "passed": 1,
+      "blocked": 0,
+      "failed": 0,
+      "not_run": 0
+    }
+  },
+  "elapsed_s": 2.8172330550150946
+}

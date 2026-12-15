@@ -1,0 +1,221 @@
+{
+  "coverage": {
+    "accounted": 8,
+    "accounted_tokens": 24,
+    "nodes": 8,
+    "tokens": 24
+  },
+  "file": "Caddyfile.blocked",
+  "items": [
+    {
+      "code": "translated",
+      "decision": "automatic",
+      "feature_ids": [
+        "S01"
+      ],
+      "location": {
+        "column": 1,
+        "end": 197,
+        "end_column": 2,
+        "end_line": 12,
+        "line": 1,
+        "start": 0
+      },
+      "path": "*",
+      "reason": "명시적 HTTP 또는 HTTPS 호스트 한 개와 포트. 같은 스킴과 리스너 공유",
+      "remedy": "",
+      "site": "demo.test",
+      "targets": [
+        "site[0].host",
+        "site[0].tls"
+      ],
+      "tokens": 3,
+      "verify": "관련 요청 대조 rules.host, spa.root"
+    },
+    {
+      "code": "translated",
+      "decision": "automatic",
+      "feature_ids": [
+        "S04"
+      ],
+      "location": {
+        "column": 2,
+        "end": 39,
+        "end_column": 16,
+        "end_line": 2,
+        "line": 2,
+        "start": 25
+      },
+      "path": "*",
+      "reason": "사이트마다 IPv4 bind 한 개, 주소와 포트를 그대로 유지",
+      "remedy": "",
+      "site": "demo.test",
+      "targets": [
+        "server.http_listen"
+      ],
+      "tokens": 2,
+      "verify": "선택한 경로와 기본 분기, 설정 교체 전후를 확인하세요."
+    },
+    {
+      "code": "translated",
+      "decision": "automatic",
+      "feature_ids": [
+        "R04",
+        "M03",
+        "M04"
+      ],
+      "location": {
+        "column": 2,
+        "end": 163,
+        "end_column": 3,
+        "end_line": 8,
+        "line": 3,
+        "start": 41
+      },
+      "path": "/api/*",
+      "reason": "handle_path /prefix/* 하위 경로만 선택 후 접두사 제거 / 완전한 세그먼트 뒤 /*, 루트 이외 / 경로의 ASCII 대소문자만 무시",
+      "remedy": "",
+      "site": "demo.test",
+      "targets": [
+        "site[0].route[0]"
+      ],
+      "tokens": 4,
+      "verify": "관련 요청 대조 spa.api, spa.apix, spa.case, spa.slash, spa.strip"
+    },
+    {
+      "code": "translated",
+      "decision": "automatic",
+      "feature_ids": [
+        "P01",
+        "P02"
+      ],
+      "location": {
+        "column": 3,
+        "end": 160,
+        "end_column": 4,
+        "end_line": 7,
+        "line": 4,
+        "start": 64
+      },
+      "path": "/api/*",
+      "reason": "주소와 포트가 고정된 HTTP 원점 / Host를 접속 대상 주소와 포트로 설정",
+      "remedy": "",
+      "site": "demo.test",
+      "targets": [
+        "site[0].route[0].proxy"
+      ],
+      "tokens": 4,
+      "verify": "관련 요청 대조 rules.forward, rules.match, spa.keep"
+    },
+    {
+      "code": "translated",
+      "decision": "automatic",
+      "feature_ids": [
+        "H02",
+        "P02"
+      ],
+      "location": {
+        "column": 4,
+        "end": 132,
+        "end_column": 38,
+        "end_line": 5,
+        "line": 5,
+        "start": 98
+      },
+      "path": "/api/*",
+      "reason": "원점 요청 헤더 교체 또는 삭제 / Host를 접속 대상 주소와 포트로 설정",
+      "remedy": "",
+      "site": "demo.test",
+      "targets": [
+        "site[0].route[0].preserve_host"
+      ],
+      "tokens": 3,
+      "verify": "관련 요청 대조 rules.forward, rules.match, spa.keep"
+    },
+    {
+      "code": "probe_deadline",
+      "decision": "unsupported",
+      "feature_ids": [
+        "P16"
+      ],
+      "location": {
+        "column": 4,
+        "end": 156,
+        "end_column": 24,
+        "end_line": 6,
+        "line": 6,
+        "start": 136
+      },
+      "path": "/api/*",
+      "reason": "점검 전용 health_timeout이 없습니다. 공통 시한을 바꾸면 정상 원점 요청도 조기 종료됩니다.",
+      "remedy": "전용 시한 지원까지 기존 풀을 유지하세요. 기본 정책을 별도로 채택할 때만 원본을 변경하고 느린 점검과 복귀를 시험하세요.",
+      "site": "demo.test",
+      "targets": [],
+      "tokens": 2,
+      "verify": "inspect를 다시 실행하고 해당 사이트의 허용·거절 요청을 원점까지 대조하세요."
+    },
+    {
+      "code": "translated",
+      "decision": "automatic",
+      "feature_ids": [
+        "R03",
+        "M22"
+      ],
+      "location": {
+        "column": 2,
+        "end": 195,
+        "end_column": 3,
+        "end_line": 11,
+        "line": 9,
+        "start": 165
+      },
+      "path": "*",
+      "reason": "handle 하나만 실행. 구체 경로와 마지막 fallback / 조건 없는 마지막 분기",
+      "remedy": "",
+      "site": "demo.test",
+      "targets": [
+        "site[0].route[1]"
+      ],
+      "tokens": 3,
+      "verify": "관련 요청 대조 rules.method, spa.api404, spa.asset404, spa.deep, spa.keep"
+    },
+    {
+      "code": "translated",
+      "decision": "automatic",
+      "feature_ids": [
+        "H06"
+      ],
+      "location": {
+        "column": 3,
+        "end": 192,
+        "end_column": 19,
+        "end_line": 10,
+        "line": 10,
+        "start": 176
+      },
+      "path": "*",
+      "reason": "고정 본문 또는 상태 응답",
+      "remedy": "",
+      "site": "demo.test",
+      "targets": [
+        "site[0].route[1].respond"
+      ],
+      "tokens": 3,
+      "verify": "관련 요청 대조 rules.route"
+    }
+  ],
+  "matrix_sha256": "1bc067de6a99f400c6510691d13ef2728d663d3a8c915a9ed3c80dc06a9837c3",
+  "schema": "kubio.migrate.v1",
+  "sites": [
+    {
+      "order": [
+        "/api/*",
+        "*"
+      ],
+      "site": "demo.test",
+      "status": "unsupported"
+    }
+  ],
+  "status": "unsupported",
+  "validation": "not_run"
+}
