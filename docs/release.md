@@ -1,5 +1,7 @@
 # Kubio 릴리스 빌드
 
+선택형 [M23 이식 도구](migrate-cli.md)는 `python3 -B scripts/build_migrate.py --out "$KUBIO_WORK/kubio-migrate"`로 별도 패키징한다. 서버 설치나 일반판·PGO 파이프라인은 바뀌지 않는다. 배포 대상에서 Python 3.11 이상과 신뢰하는 Kubio 검사기를 준비한다.
+
 **M22.5부터** [프로젝트 도구 체인](../rust-toolchain.toml)에 Rust 1.100.1을 고정한다. 두 패키지의 edition은 2024이며 별도 MSRV는 선언하지 않는다. Rust 1.98.0·LLVM 22.1.8로 만든 M19 파일은 당시 소스와 함께 로컬에 보존한다. M22.5의 LLVM은 23.1.5이고 의존성 잠금 파일도 달라져 선택형 PGO는 **새 학습이 필요하다**. 이번 단계에서는 학습이나 발행을 실행하지 않았다. 독립 호스트에서 고정 부하 지연을 검증할 때까지 운영 전환은 보류한다. [후속 검증](deferred-validation.md)과 [M22.5 판정](../bench/M22_5.md)을 확인한다.
 
 일반 배포본은 M18과 같은 `cargo build --release --locked`로 만든다. 프로파일이 필요 없다. M19에서 채택한 선택형 PGO는 Linux x86_64 GNU 전용 명시적 경로다. 두 경로 모두 기본 기능과 HTTP/3를 켠다. [M19 측정 및 한계](../bench/M19.md)와 [수동 CI](../.github/workflows/release-build.yml)를 함께 확인한다.

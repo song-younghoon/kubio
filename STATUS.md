@@ -1,5 +1,13 @@
 # 진행 상황 · 2026-12-16
 
+## M23 오프라인 Caddyfile 이식 도구 · 제한 채택, 운영 전환 보류
+
+[설치와 예제](docs/migrate-cli.md) · [판정](bench/M23.md) · [계약 원장](bench/results/m23/decision.json) · [검산](bench/results/m23/reproduce.md)
+
+- 기준선은 origin/main과 일치한 `c0d61fb1491a01de53dab57d132568f612535583`이다. 기존 Rust 1.100.1 일반판 X, 서버 소스, 설정과 잠금 파일을 유지했다. 이식 CLI는 별도 Python 실행 파일로 제공한다. 169개 기능 중 42개 ID에 조건부 규칙을 두고 실제 `kubio check`를 통과한 설정만 게시한다.
+- 원본 두 파일 모두 매핑 없이 게시할 수 없었다. 인증 스트림은 루프백 리스너를 지정한 뒤 12/12 통과했다. 사이트 파일은 `health_timeout 500ms`로 20+14건이 차단됐다. 그 줄을 제거한 진단 34건은 별도 통과했다. 변형 14건과 차단·도구 오류 31건을 검증했다. 실제 서버 시험과 보조 검증은 총 23.91초로 계상했다.
+- 다음 후보는 P16 원점 점검 전용 시한이다. [독립 호스트 검증](docs/deferred-validation.md) 전까지 트래픽 전환은 보류한다. 아래 각 마일스톤의 명령은 그 시점의 소스 복사본에서 실행한다.
+
 ## M22.5 Rust 1.100.1과 의존성 갱신 · 제품 반영, 운영 전환 보류
 
 [판정과 성능](bench/M22_5.md) · [재현](bench/results/m22_5/reproduce.md) · [의존성 원장](bench/results/m22_5/deps/summary.json) · [검사](docs/verification/m22_5-linux-x86_64.txt)

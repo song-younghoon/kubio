@@ -1,5 +1,9 @@
 # 벤치마크 실행과 해석
 
+## M23 이식 검증
+
+[결과](M23.md) · [검산과 복원](results/m23/reproduce.md) · [원본 46개 판정](results/m23/decision.json). `source scripts/env.sh`와 시험 환경을 준비하고 `set -o pipefail` 후 `python3 -B bench/m23_verify.py | cmp - bench/results/m23/decision.json`으로 확인한다. 아래 M22.5 검산은 `c0d61fb1491a01de53dab57d132568f612535583` 복사본을 사용한다.
+
 ## M22.5 Rust와 의존성 갱신
 
 [결과](M22_5.md) · [입력과 재현](results/m22_5/reproduce.md) · [이전·현재 의존성](results/m22_5/deps/summary.json). 저장소 루트에서 `python3 -B bench/m22_5_verify.py | cmp - bench/results/m22_5/decision.json`을 실행한다. 새 부하가 발생하지 않는다. M22는 `301022dea0bb1b722b47b4a8121567cdee8a00d4`의 별도 복사본을 사용한다.
