@@ -1,6 +1,6 @@
 # Caddyfile을 Kubio TOML로 이식하기
 
-`kubio-migrate`는 Linux에서 동작하는 선택형 오프라인 도구다. 로컬 파일에서 이식할 수 있는 범위를 먼저 확인하고, 지원 범위에 있는 구성만 새 TOML 파일로 만든다. [실제로 검증한 범위](../bench/M23.md)를 확인한다. 운영 트래픽을 전환하거나 원본 서버를 중지하는 단계는 포함하지 않는다.
+`kubio-migrate`는 Linux에서 동작하는 선택형 오프라인 도구다. 로컬 파일에서 이식할 수 있는 범위를 먼저 확인하고, 지원 범위에 있는 구성만 새 TOML 파일로 만든다. [실제로 검증한 범위](../bench/M24.md)를 확인한다. 운영 트래픽을 전환하거나 원본 서버를 중지하는 단계는 포함하지 않는다.
 
 ## 설치와 첫 실행
 
@@ -22,7 +22,7 @@ cli="$KUBIO_WORK/kubio-migrate"
 "$KUBIO" check -c "$KUBIO_WORK/site.toml"
 ```
 
-`kubio-migrate` 한 파일을 실행 권한과 함께 복사할 수 있다. 소스 트리에서는 `./scripts/kubio-migrate`도 같은 동작을 한다. `--kubio`를 생략하면 PATH에서 `kubio`를 찾는다. 신뢰하는 바이너리의 절대 경로를 권장한다. 입력 파일이나 다운로드한 실행문을 검사기로 지정하지 않는다. 검사기나 일반판의 버전이 달라지면 [계약 재검증](../bench/results/m23/reproduce.md)이 필요하다.
+`kubio-migrate` 한 파일을 실행 권한과 함께 복사할 수 있다. 소스 트리에서는 `./scripts/kubio-migrate`도 같은 동작을 한다. `--kubio`를 생략하면 PATH에서 `kubio`를 찾는다. 신뢰하는 바이너리의 절대 경로를 권장한다. 입력 파일이나 다운로드한 실행문을 검사기로 지정하지 않는다. 검사기나 일반판의 버전이 달라지면 [계약 재검증](../bench/results/m24/reproduce.md)이 필요하다.
 
 [성공 예제](../examples/m23/Caddyfile)는 `demo.test`의 `/api/*`에서 접두사를 제거하고 예제 원점에 보낸다. `/api`와 `/apix`에서는 고정 응답을 선택한다. 파일 생성과 검사에는 원점이나 사용 가능한 포트가 필요하지 않다. [JSON 예시](../bench/results/m23/Caddyfile.json)의 첫 두 경로는 `/api/*`, `*` 순이다.
 
@@ -54,9 +54,26 @@ destination=$(mktemp -d "$KUBIO_WORK/migration.XXXXXXXX")
 - `decision`에는 `automatic`, `mapped`, `environment`, `shadowed` 및 차단 상태가 들어간다. `reason`은 영향, `targets`는 TOML 테이블과 키, `remedy`는 조치, `verify`는 확인할 요청이나 M22 계약 ID다. 차단된 문서의 키는 예정 위치다.
 - 최상위 `status`는 `ready`, `mapping_required`, `unsupported`, `invalid` 중 하나다. 분석만 하면 `validation=not_run`이다. 실제 로컬 파일이나 설정 검사 실패는 `validation=failed`와 `validation_error`로 구분한다. 구문이 깨져 트리를 만들지 못한 경우 첫 오류부터 수정한다.
 
+## 상태 점검 이식
+
+[다중 원점 예제](migration.md#다중-백엔드)의 `health_uri /healthz`, `health_interval 50ms`, `health_timeout 500ms`는 같은 풀의 `health_path`, `health_interval_ms = 50`, `health_timeout_ms = 500`으로 옮긴다. 원점이 하나여도 점검 설정을 가진 풀을 만든다. 순서는 자유롭고 중복은 거절한다. 기간은 숫자와 단일 `ms`·`s`·`m`·`h` 단위로 쓴다. 정수부 1~7자리와 선택적 소수부 1~9자리 중 정수 밀리초 1~3,600,000으로 정확히 표현되는 값만 받는다. `0.5s`는 가능하고 `0.5ms`는 차단된다.
+
+[점검 예제](../examples/m24/Caddyfile)는 실제 포트를 열지 않고 다음 명령으로 확인할 수 있다.
+
+```bash
+"$cli" inspect examples/m24/Caddyfile
+"$cli" convert examples/m24/Caddyfile --out "$KUBIO_WORK/pool.toml" \
+    --report "$KUBIO_WORK/pool.json" --kubio "$KUBIO"
+"$KUBIO" check -c "$KUBIO_WORK/pool.toml"
+```
+
+점검이 활성화된 경우에만 생략한 Caddy 간격 30초와 시한 5초를 TOML에 명시한다. 기존 Kubio TOML에서 키를 생략했을 때의 동작은 [풀 설정](proxy.md)과 같다. 텍스트 및 JSON `items[].settings[]`에서 P15 경로·간격, P16 시한의 `target`, `value`와 `source`(`explicit` 또는 `caddy_default`)를 확인한다. 기본값은 `health_uri` 위치로 추적한다. 새 키를 모르는 검사기는 설정을 거절한다. M24 일반판을 사용하고 기존 키를 제거해 통과시키지 않는다.
+
+점검은 고정 HTTP 원점과 절대 경로, GET, 2xx 헤더 판정으로 한정된다. 80번 원점은 점검 Host의 포트 표기가 달라질 수 있어 차단한다. 본문 매처, 다른 성공 기준, 점검 전용 헤더·주소, 자동 리다이렉트 추적도 차단한다. 점검 시한과 별도로 연결 제한이 유지된다. Caddy와 점검 예약·본문 정리·복귀 시각이 달라질 수 있다. [별도 시간 시험](../bench/M24.md)을 참고해 재편입이 반복되는 동안의 요청을 확인한다.
+
 ## 차단 예제와 복구
 
-[차단 예제](../examples/m23/Caddyfile.blocked)는 성공 예제에 원점 점검 시한 한 줄을 추가했다. 다음 명령은 종료 코드 2를 처리하고 [보고서](../bench/results/m23/Caddyfile.blocked.json)만 남긴다.
+[차단 예제](../examples/m23/Caddyfile.blocked)는 성공 예제에 원점 점검 시한 한 줄을 추가했다. 다음 명령은 종료 코드 2를 처리하고 진단 보고서만 남긴다.
 
 ```bash
 status=0
@@ -67,10 +84,10 @@ test "$status" = 2 && test ! -e "$KUBIO_WORK/blocked.toml"
 
 ```text
 Caddyfile.blocked  unsupported  check=not_run
-6:4  demo.test /api/*  P16  unsupported [probe_deadline] 점검 전용 health_timeout이 없습니다. 공통 시한을 바꾸면 정상 원점 요청도 조기 종료됩니다.
+6:4  demo.test /api/*  P16  unsupported [probe_path_required] 같은 reverse_proxy에 유효한 health_uri가 없어 점검 대상과 시한을 연결할 수 없습니다.
 ```
 
-예제의 6행 4열이 문제다. 일반 프록시의 `header_timeout_ms`를 500으로 줄이면 정상 요청도 일찍 끊긴다. 해당 점검 정책이 필요하면 기존 서비스를 유지한다. 별도 점검 시한이 지원되면 느린 점검, 일반 요청, 장애 후 복귀를 함께 시험한다. 정책을 생략해도 된다고 간주하지 않는다. 매핑으로 행동 차이를 무시할 수 없다. 다른 사이트의 분석은 계속되지만 한 곳이라도 차단되면 **전체 TOML 게시를 중단**한다.
+예제의 6행 4열에 시한만 있어 어떤 경로를 검사할지 알 수 없다. 실제로 능동 점검이 필요한 경우에만 같은 `reverse_proxy` 안에 원점이 제공하는 `health_uri`를 명시하고 `inspect`와 `convert`를 다시 실행한다. 2xx 응답, 느린 점검과 일반 요청, 장애 후 복귀를 확인한다. 매핑으로 행동 차이를 무시할 수 없다. 다른 사이트의 분석은 계속되지만 한 곳이라도 차단되면 **전체 TOML 게시를 중단**한다.
 
 ## 환경 값 지정
 

@@ -1,0 +1,9 @@
+http://localhost:8080 {
+	bind 127.0.0.1
+	reverse_proxy 127.0.0.1:9001 127.0.0.1:9002 {
+		lb_policy round_robin
+		health_uri /healthz
+		health_interval 50ms
+		health_timeout 500ms
+	}
+}

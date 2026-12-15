@@ -1,6 +1,6 @@
 # Caddy 2에서 단계적으로 옮기기
 
-[오프라인 이식 도구](migrate-cli.md)로 먼저 분석한다. 아래 수동 설정은 독립 대조용이다. [M23](../bench/M23.md)에서 사이트 파일은 P16 때문에 차단됐고, 인증 스트림은 추가 루프백 리스너를 지정해 변환했다.
+[오프라인 이식 도구](migrate-cli.md)로 먼저 분석한다. 다중 백엔드 예제는 M24 생성물이며 나머지 수동 설정은 독립 대조용이다. [M24](../bench/M24.md)에서 사이트 파일은 추가 매핑 없이, 인증 스트림은 루프백 리스너를 지정해 변환했다.
 
 ## 검증한 세 서비스 조합
 
@@ -95,7 +95,8 @@ http://localhost:8080 {
 	reverse_proxy 127.0.0.1:9001 127.0.0.1:9002 {
 		lb_policy round_robin
 		health_uri /healthz
-		health_interval 5s
+		health_interval 50ms
+		health_timeout 500ms
 	}
 }
 ```
@@ -104,20 +105,23 @@ http://localhost:8080 {
 [server]
 http_listen = "127.0.0.1:8080"
 
-[upstream.api]
+[upstream.pool_1]
 targets = ["http://127.0.0.1:9001", "http://127.0.0.1:9002"]
 balance = "round_robin"
 health_path = "/healthz"
+health_interval_ms = 50
+health_timeout_ms = 500
 
 [[site]]
 host = "localhost"
 tls = "off"
 
 [[site.route]]
-upstream = "api"
+preserve_host = true
+upstream = "pool_1"
 ```
 
-원래 호스트는 `X-Forwarded-Host`로 확인한다. Kubio가 보내는 `Host`는 업스트림 주소다. 장애 제외 기준과 재시도 가능 메서드는 [프록시 설정](proxy.md)을 따른다.
+[위 입력](../examples/m24/Caddyfile)을 변환한 결과다. 일반 요청은 `preserve_host = true`로 수신 Host를 유지하고 점검은 원점 주소를 Host로 사용한다. 장애 제외 기준과 재시도 가능 메서드는 [프록시 설정](proxy.md)을 따른다.
 
 ## WebSocket
 

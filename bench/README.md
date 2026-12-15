@@ -1,5 +1,9 @@
 # 벤치마크 실행과 해석
 
+## M24 점검 전용 시한과 원본 이식
+
+[판정](M24.md) · [재현](results/m24/reproduce.md) · [원장](results/m24/decision.json). 시험 환경 준비 후 `set -o pipefail`, `sha256sum --quiet -c bench/results/m24/SHA256SUMS`, `python3 -B bench/m24_verify.py | cmp - bench/results/m24/decision.json`을 실행한다. 아래 M23은 `fdafc356d9d4d50de1d50dee23e9946ac16a4e0c`의 별도 복사본에서 검산한다.
+
 ## M23 이식 검증
 
 [결과](M23.md) · [검산과 복원](results/m23/reproduce.md) · [원본 46개 판정](results/m23/decision.json). `source scripts/env.sh`와 시험 환경을 준비하고 `set -o pipefail` 후 `python3 -B bench/m23_verify.py | cmp - bench/results/m23/decision.json`으로 확인한다. 아래 M22.5 검산은 `c0d61fb1491a01de53dab57d132568f612535583` 복사본을 사용한다.

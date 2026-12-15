@@ -1,5 +1,13 @@
 # 진행 상황 · 2026-12-16
 
+## M24 점검 시한 채택 · CLI 제한 채택, 운영 전환 보류
+
+[결과](bench/M24.md) · [재현](bench/results/m24/reproduce.md) · [설정](docs/proxy.md) · [이식 절차](docs/migrate-cli.md)
+
+- `fdafc356d9d4d50de1d50dee23e9946ac16a4e0c`의 M23에서 시작했다. Rust 1.100.1과 기존 잠금 파일을 유지했다. 풀별 `health_timeout_ms`를 추가했다. 생략하면 일반 헤더 시한을 따른다. 이식 도구는 능동 점검을 켠 Caddy 원본에서만 생략한 점검 시한을 5초로 명시한다.
+- 원본 20+14건은 자동, 인증 스트림 12건은 두 세대에 루프백 HTTP 주소를 지정해 통과했다. 500ms 점검에서 A 제외를 세 번 확인했고 A에 이미 도착한 일반 요청은 827~833ms 뒤 모두 한 번씩 200으로 완료했다. 11세대 시험에서 유휴 FD가 12개로 유지됐다. 실패·재실행을 포함한 단기 계상 시간은 193.44초다.
+- Caddy의 중첩 점검에서 첫 복귀 뒤 재제외가 회차당 6~8회 관측됐다. 다음 후보는 `health_passes`의 연속 성공 판정이다. [독립 호스트 지연 검증](docs/deferred-validation.md)은 계속 보류한다. 이전 단계의 원장과 검산기는 각각 당시 커밋에서 확인한다.
+
 ## M23 오프라인 Caddyfile 이식 도구 · 제한 채택, 운영 전환 보류
 
 [설치와 예제](docs/migrate-cli.md) · [판정](bench/M23.md) · [계약 원장](bench/results/m23/decision.json) · [검산](bench/results/m23/reproduce.md)

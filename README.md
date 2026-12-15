@@ -1,6 +1,6 @@
 # Kubio
 
-**Caddyfile 이식** · `./scripts/kubio-migrate inspect examples/m23/Caddyfile`로 로컬에서 시작한다. [설치·변환과 차단 해소](docs/migrate-cli.md) · [M23 검증 결과](bench/M23.md). 인증 스트림 12건은 리스너 매핑 후 통과했다. 상태 점검 전용 시한이 있는 원본은 34건을 차단했다. 운영 전환은 보류한다.
+**Caddyfile 이식** · `./scripts/kubio-migrate inspect examples/m23/Caddyfile`로 시작한다. [설치와 차단 해소](docs/migrate-cli.md) · [M24 검증](bench/M24.md). 전용 점검 시한이 있는 사이트 34건은 자동으로, 인증 스트림 12건은 루프백 리스너를 지정해 통과했다. 운영 전환은 보류한다.
 
 [M22.5 갱신 결과](bench/M22_5.md) · [Caddy 이식 판단표](docs/m22-matrix.md) · [설정 쌍](examples/m22/sites/) · [인증 스트리밍](examples/m22/streams/). 수동 TOML 일반판은 세 서비스 계약 46건을 통과했다. 고정 부하 지연을 독립 호스트에서 확인할 때까지 운영 전환은 보류한다. M22.5 커밋의 별도 복사본과 [검산 환경](bench/results/m22_5/reproduce.md)에서 `python3 -B bench/m22_5_verify.py | cmp - bench/results/m22_5/decision.json`으로 서버를 띄우지 않고 결과를 확인할 수 있다.
 

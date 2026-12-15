@@ -72,6 +72,8 @@ wait "$pid"
 | counter | rejected_total, connection_refused_total, cancelled_total, body_errors_total, retired_aborted_total, timeouts_total, ws_timeout_total | 요청 허가 거절·드레인 중 거절, 연결 한도, 미완료 드롭, 응답 오류, 구세대 만료, 계측한 요청 시한과 터널 유휴 시한 |
 | gauge | connections, busy_connections, idle_connections, active_requests, runtime_tasks, pools, upstream_in_use, upstream_waiting | 하류 TCP+QUIC, 요청·터널이 있는 연결, 나머지 연결(협상 포함), 전역 요청 허가, 런타임 작업, 살아 있는 풀, 구세대 포함 대상 허가와 대기 |
 | gauge | healthy_targets, target_count, target_healthy{pool,target}, active_probes, certificate_expires_seconds | 현 세대 가용 수와 전체 수, 대상별 0/1, 점검 중인 수, 가장 이른 인증서 만료 Unix 초(없으면 0) |
+| gauge | target_consecutive_probe_failures{pool,target} | metrics 전용. 현 세대 대상별 연속 점검 실패 수. 성공 또는 새 세대에서 0 |
+| counter | probe_timeouts_total | 명시한 점검 시한의 만료 수. probe_failures_total의 일부 |
 | counter | probes_total, probe_failures_total, health_down_total, health_up_total, health_inherited_total, health_log_suppressed_total | 점검·실패, 제외·복귀, 인계한 제외, 생략된 전이 로그 |
 | counter | attempts_total, retries_total, upstream_queued_total | 실제 원점 시도와 그중 재시도, 큐 진입. 인증 하위 요청 포함, 능동 점검 별도 |
 | counter | upstream_no_healthy_total, upstream_limit_total, upstream_queue_timeout_total, upstream_retry_budget_total | 무가용, 포화, 대기 만료, 공통 예산 만료 |
@@ -81,6 +83,8 @@ wait "$pid"
 | counter | upstream_opened_total, upstream_closed_total, upstream_dial_skipped_total, upstream_first_headers_total, upstream_reused_total, upstream_no_headers_total | 수립·해제, 접속 전 취소, 최초·후속 헤더 수신, 헤더 수신 없이 폐기. 점검·인증·업그레이드 포함 |
 | gauge | drain_pending, active_http2, active_http3, active_sse, active_grpc, active_websocket | 종료 대기 HTTP 요청과 종류별 진행 수. 터널은 101 이후 별도 |
 | counter | drain_completed_total, drain_forced_total, drain_KIND_completed_total, drain_KIND_forced_total | 드레인 중 정상 완료와 강제 정리. KIND는 http2, http3, sse, grpc, websocket. 한 스트림이 여러 종류에 속하므로 합산 금지 |
+
+점검 만료가 늘면 먼저 `kubio metrics`의 `kubio_target_healthy`와 `kubio_target_consecutive_probe_failures`를 같은 풀·대상 번호로 대조한다. `health_down_total`은 실제 제외 전이만 센다. 연결 거절·연결 시한·비2xx와 기존 TOML에서 일반 헤더 시한을 쓰는 점검 실패는 명시적 점검 만료 계수에 들어가지 않는다. 취소된 점검은 실패로 세지 않는다. 원점의 GET 수신과 헤더 송신 시각을 확인하고 일반 요청 시한을 임의로 줄이지 않는다. 복구 후 `active_probes`와 허가, 대기, 은퇴 세대가 유휴 수준으로 돌아오는지 확인한다. 관리 CLI는 metrics 4 MiB, 그 외 응답 1 MiB를 초과하면 오류를 반환한다.
 
 예를 들어 이번 리허설의 롤백 후 요청을 멈춘 시점에는 다음처럼 읽는다. 종료 후에는 소켓이 사라져 마지막 상태는 로그로 남는다.
 
