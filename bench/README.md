@@ -1,5 +1,9 @@
 # 벤치마크 실행과 해석
 
+## M25 원점 점검 정책과 이식 한계
+
+[결과와 실제 요청 표](M25.md) · [환경과 재현 방법](results/m25/reproduce.md) · [원장 요약](results/m25/decision.json). 환경 준비 후 `set -o pipefail`, `sha256sum --quiet -c bench/results/m25/SHA256SUMS`와 `python3 -B bench/m25_verify.py | cmp - bench/results/m25/decision.json`으로 검산한다. 아래 M24 검산기는 `f192ff0d7706dac16e0edde60a46f30a50730bd6`의 별도 복사본에서만 실행한다.
+
 ## M24 점검 전용 시한과 원본 이식
 
 [판정](M24.md) · [재현](results/m24/reproduce.md) · [원장](results/m24/decision.json). 시험 환경 준비 후 `set -o pipefail`, `sha256sum --quiet -c bench/results/m24/SHA256SUMS`, `python3 -B bench/m24_verify.py | cmp - bench/results/m24/decision.json`을 실행한다. 아래 M23은 `fdafc356d9d4d50de1d50dee23e9946ac16a4e0c`의 별도 복사본에서 검산한다.

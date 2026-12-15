@@ -18,6 +18,8 @@
 
 ## 성능 검증과 재개
 
+- [M25 점검 정책과 실제 라우팅](bench/M25.md) · [재현 환경](bench/results/m25/reproduce.md). `source scripts/env.sh`와 시험 환경 준비 후 `set -o pipefail`, `sha256sum --quiet -c bench/results/m25/SHA256SUMS`, `python3 -B bench/m25_verify.py | cmp - bench/results/m25/decision.json`으로 먼저 검산한다. 서버는 연속 판정, CLI는 횟수 생략·1만 자동 이식한다. 다음 후보는 Caddy 2.11.9 전환 정책의 명시적 호환 모드와 이식 검증이다. 누적과 중첩 영향을 따로 검증한다. 독립 호스트 검증 전 운영 전환은 보류하고 이전 부하·L3·L4·PGO를 자동 실행하지 않는다. M24 검산기는 `f192ff0d7706dac16e0edde60a46f30a50730bd6`의 별도 복사본에서만 실행한다. 아래는 당시 기록이다.
+
 - [M24 점검 시한](bench/M24.md) · [재현 환경](bench/results/m24/reproduce.md). `source scripts/env.sh`와 시험 환경 준비 후 `set -o pipefail`, `sha256sum --quiet -c bench/results/m24/SHA256SUMS`, `python3 -B bench/m24_verify.py | cmp - bench/results/m24/decision.json`으로 검산한다. 서버 전용 시한과 CLI의 제한된 P16을 채택했다. 원본 34건 자동, 스트림 12건은 리스너 매핑 후 통과했다. 다음 후보는 연속 성공에 따른 복귀 조건이다. 운영 전환은 독립 호스트 검증까지 보류한다. 이전 부하·PGO·L4를 자동 실행하지 않는다. M23 검산기는 `fdafc356d9d4d50de1d50dee23e9946ac16a4e0c`의 별도 복사본에서만 사용한다. 아래는 당시 기록이다.
 
 - [M23 이식 도구](docs/migrate-cli.md) · [판정](bench/M23.md) · [검산 환경](bench/results/m23/reproduce.md). `source scripts/env.sh`와 시험 의존성 준비 후 `set -o pipefail`, `sha256sum --quiet -c bench/results/m23/SHA256SUMS`, `python3 -B bench/m23_verify.py | cmp - bench/results/m23/decision.json`으로 확인한다. M22.5 검산은 `c0d61fb1491a01de53dab57d132568f612535583`의 별도 복사본에서 한다. 일반판 X와 기존 서버 동작은 그대로다. 스트림 12건은 명시한 루프백 리스너로 통과했고 사이트 34건은 P16이 차단했다. 다음 후보는 일반 요청 시한과 독립된 상태 점검 시한이다. P16을 무시하거나 진단 입력을 원본으로 채점하지 않는다. 운영 전환은 독립 호스트 검증까지 보류한다. 이전 실험·PGO·L4를 자동 실행하지 않는다. 아래는 당시 재개 기록이다.

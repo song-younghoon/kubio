@@ -51,13 +51,23 @@ wait "$pid"
 | 502 또는 연결 거절 | 접근 로그의 generation, pool, target과 health 이벤트, connect_refused, connect, transport 증가 | 실제 원점 PID, 리스너, 주소, 인증서와 이름을 확인한다. 쓰기가 이미 처리됐을 수 있으니 원점 원장을 먼저 대조한다. |
 | 503 | no_healthy, limit, queue_timeout, rejected와 대상 배열 | 원점이 모두 빠졌으면 정상 대상 하나부터 복구한다. 한도가 찼으면 점유·대기와 긴 요청을 찾아 해당 서비스의 유입을 줄인다. 독립 T에도 요청을 보낸다. |
 | 504 또는 본문 단절 | header_timeout, retry_budget, body_error, body_timeout, aborted와 전송 바이트 | 응답 헤더 전 지연과 전송 중 단절을 분리한다. 200 헤더 뒤 손상된 본문은 실패로 처리한다. 원점과 클라이언트의 흐름 제어 및 시간 제한을 확인한다. |
-| 원점 5xx | upstream_5xx와 해당 대상의 처리 원장 | 원점 오류부터 해결한다. 2xx 점검, 사용자 요청의 실제 수신과 성공, 연속 성공을 모두 확인한다. |
+| 원점 5xx | upstream_5xx와 해당 대상의 처리 원장 | 원점 오류부터 해결한다. 점검이 기대 상태를 연속으로 반환하는지, 복귀 후 사용자 요청도 실제로 받아 성공하는지 확인한다. |
 | 재로드 실패 | 마지막 성공 세대, CLI 오류와 reload 이벤트 | 형식·참조 파일·키 쌍·충돌 포트·재시작 전용 한도·이전 세대 잔류 순으로 본다. 정상 버전을 다시 검증한다. |
 | 잔류 또는 종료 지연 | active_requests, retired_generations, upstream_in_use, active_websocket, FD와 종료 로그 | SSE·gRPC·터널 재연결을 준비한다. 유예가 지나도 pending이 남으면 추가 배포를 멈추고 PID 상태와 작업 수를 확인한다. |
 
 ## 생존, 준비, 라우팅
 
 `status`의 `state`는 기동 중 starting, 수락 가능 ready, 일부 대상 제외 degraded, 모든 원점 제외 unavailable, 종료 중 draining이다. 초기 기동에는 최소 필드만 존재한다. `live=1`은 제어 루프 응답, `ready=1`은 요청 수락 단계다. 전체 원점이 빠져도 로컬 파일과 다른 경로는 서비스할 수 있어 준비를 내리지 않는다. `targets` 배열과 실제 서비스별 합성 요청으로 가용성을 판단한다. 검사 직후 또는 복구 직후의 상태 조회에는 폴링 지연이 있다.
+
+### 점검은 성공하는데 복귀하지 않을 때
+
+1. `kubio status -c "$cfg"`의 `generation`과 `targets[p][t]`를 확인한다. 풀 번호 `p`와 대상 번호 `t`는 0부터 시작한다. `true`면 새 요청의 선택 후보에 들어간다. 실제 선택은 분산 정책과 허가 여유에 달려 있다.
+2. `probe_policies[p]`가 `null`이면 능동 점검이 꺼져 있다. 켜져 있으면 `passes`와 `fails`가 유효한 임계값이다. `probe_policies[p].targets[t]`에서 `successes`·`failures`는 연속으로 완료된 성공·실패 횟수다. `progress`는 다음 전환에 쓸 수 있는 횟수다. 제외 중에는 `passes`와, 정상일 때는 `fails`와 비교한다. 반대 결과가 오거나 전환이 끝나면 0이 된다.
+3. `transition`은 최초 가용 상태(`initial`), 제외 인계(`inherited`), 점검으로 복귀(`probe_success`)·제외(`probe_failure`), 일반 요청 장애로 제외(`passive_failure`)를 구분한다. 이미 제외된 상태에서 새 장애가 생기면 마지막 전환 사유는 유지하고 진행 횟수만 무효화한다. 접근 로그와 원점 수신 기록으로 원인을 좁힌다.
+
+[일반 요청과 점검이 겹친 시험](../bench/results/m25/generations/generations.json)에서는 `passes=3`인데도 먼저 시작한 점검이 늦게 끝나 `successes=3`, `progress=0`, `targets[0][0]=false`였다. 그 뒤 새 점검 세 번이 연속 성공하자 `successes=6`, `progress=0`, `targets[0][0]=true`가 됐다. 재로드하면 [같은 풀의 제외 상태](proxy.md#시한과-상태-인계)를 넘겨도 진행 횟수는 처음부터 채워야 한다.
+
+각 능동 점검 대상의 가용 여부와 위 필드는 한 번 조회할 때 같은 시점의 값을 쓴다. 다른 대상, 프로세스 누계, 별도 조회한 `metrics` 사이에는 차이가 생길 수 있다. 헤더 값은 표시하지 않는다. 관리 CLI는 `status`와 `metrics` 각각 4 MiB, 그 외 응답 1 MiB를 넘으면 오류를 반환한다.
 
 ## 지표 사전
 
@@ -72,9 +82,13 @@ wait "$pid"
 | counter | rejected_total, connection_refused_total, cancelled_total, body_errors_total, retired_aborted_total, timeouts_total, ws_timeout_total | 요청 허가 거절·드레인 중 거절, 연결 한도, 미완료 드롭, 응답 오류, 구세대 만료, 계측한 요청 시한과 터널 유휴 시한 |
 | gauge | connections, busy_connections, idle_connections, active_requests, runtime_tasks, pools, upstream_in_use, upstream_waiting | 하류 TCP+QUIC, 요청·터널이 있는 연결, 나머지 연결(협상 포함), 전역 요청 허가, 런타임 작업, 살아 있는 풀, 구세대 포함 대상 허가와 대기 |
 | gauge | healthy_targets, target_count, target_healthy{pool,target}, active_probes, certificate_expires_seconds | 현 세대 가용 수와 전체 수, 대상별 0/1, 점검 중인 수, 가장 이른 인증서 만료 Unix 초(없으면 0) |
-| gauge | target_consecutive_probe_failures{pool,target} | metrics 전용. 현 세대 대상별 연속 점검 실패 수. 성공 또는 새 세대에서 0 |
+| gauge | target_consecutive_probe_failures{pool,target} | 현 세대 대상별 연속 점검 실패 수. 성공 또는 새 세대에서 0. 능동 점검을 끈 대상도 0으로 표시 |
+| gauge | target_consecutive_probe_successes{pool,target} | 현 세대의 연속 점검 성공 수. 실패 또는 새 세대에서 0. 진행 중 일반 요청 장애와 겹쳐 복귀에 쓰지 못한 성공도 포함 |
+| gauge | target_probe_progress{pool,target} | 다음 전환에 유효한 연속 횟수. 대상이 정상이면 실패, 제외 중이면 성공 |
+| gauge | pool_health_passes{pool}, pool_health_fails{pool} | 풀별 복귀·제외 임계값. 두 임계값과 연속 성공, 전환 진행 횟수는 능동 점검을 켠 풀에만 제공 |
 | counter | probe_timeouts_total | 명시한 점검 시한의 만료 수. probe_failures_total의 일부 |
-| counter | probes_total, probe_failures_total, health_down_total, health_up_total, health_inherited_total, health_log_suppressed_total | 점검·실패, 제외·복귀, 인계한 제외, 생략된 전이 로그 |
+| counter | probes_total, probe_failures_total | 시작한 점검과 실패한 점검. 시작 후 취소한 점검은 시작 수에만 포함 |
+| counter | health_down_total, health_up_total, health_inherited_total, health_log_suppressed_total | 실제 제외·복귀 전환(수동 판정 포함), 인계한 제외, 생략된 전환 로그 |
 | counter | attempts_total, retries_total, upstream_queued_total | 실제 원점 시도와 그중 재시도, 큐 진입. 인증 하위 요청 포함, 능동 점검 별도 |
 | counter | upstream_no_healthy_total, upstream_limit_total, upstream_queue_timeout_total, upstream_retry_budget_total | 무가용, 포화, 대기 만료, 공통 예산 만료 |
 | counter | upstream_connect_refused_total, upstream_connect_total, upstream_transport_total, upstream_header_timeout_total | 연결 거절, 기타 연결 실패, 헤더 전 통신 오류, 헤더 시한 |
@@ -84,7 +98,7 @@ wait "$pid"
 | gauge | drain_pending, active_http2, active_http3, active_sse, active_grpc, active_websocket | 종료 대기 HTTP 요청과 종류별 진행 수. 터널은 101 이후 별도 |
 | counter | drain_completed_total, drain_forced_total, drain_KIND_completed_total, drain_KIND_forced_total | 드레인 중 정상 완료와 강제 정리. KIND는 http2, http3, sse, grpc, websocket. 한 스트림이 여러 종류에 속하므로 합산 금지 |
 
-점검 만료가 늘면 먼저 `kubio metrics`의 `kubio_target_healthy`와 `kubio_target_consecutive_probe_failures`를 같은 풀·대상 번호로 대조한다. `health_down_total`은 실제 제외 전이만 센다. 연결 거절·연결 시한·비2xx와 기존 TOML에서 일반 헤더 시한을 쓰는 점검 실패는 명시적 점검 만료 계수에 들어가지 않는다. 취소된 점검은 실패로 세지 않는다. 원점의 GET 수신과 헤더 송신 시각을 확인하고 일반 요청 시한을 임의로 줄이지 않는다. 복구 후 `active_probes`와 허가, 대기, 은퇴 세대가 유휴 수준으로 돌아오는지 확인한다. 관리 CLI는 metrics 4 MiB, 그 외 응답 1 MiB를 초과하면 오류를 반환한다.
+점검 만료가 늘면 먼저 `kubio metrics`의 `kubio_target_healthy`와 `kubio_target_consecutive_probe_failures`를 같은 풀·대상 번호로 대조한다. 연결 거절, 연결 시한 만료, 기대 상태 불일치, 점검 전용 시한을 생략한 풀의 헤더 시한 만료는 `probe_timeouts_total`에 들어가지 않는다. 원점의 GET 또는 HEAD 수신과 헤더 송신 시각을 확인하고 일반 요청 시한을 임의로 줄이지 않는다. 복구 후 `active_probes`와 허가, 대기, 은퇴 세대가 유휴 수준으로 돌아오는지 확인한다.
 
 예를 들어 이번 리허설의 롤백 후 요청을 멈춘 시점에는 다음처럼 읽는다. 종료 후에는 소켓이 사라져 마지막 상태는 로그로 남는다.
 
