@@ -47,6 +47,13 @@ class Node:
     opening: Token | None = None
     closing: Token | None = None
 
+    @property
+    def single_value(self) -> Token | None:
+        """One argument with its original span. A nested block is never a value."""
+        return (
+            self.tokens[1] if len(self.tokens) == 2 and self.children is None else None
+        )
+
     def location(self) -> dict[str, int]:
         first = self.tokens[0] if self.tokens else self.opening
         last = self.closing or self.tokens[-1]

@@ -95,9 +95,10 @@ class Rules(unittest.TestCase):
             self.assertEqual((loc["line"], loc["column"]), (line, 4))
             self.assertEqual(source[loc["start"] : loc["end"]], directive)
             self.assertEqual((item["site"], item["path"]), ("rules.test", "/pool"))
-            self.assertEqual(item["feature_ids"], [fid])
+            expected = [fid, "P16"] if field == "health_path" else [fid]
+            self.assertEqual(item["feature_ids"], expected)
             self.assertEqual(
-                item["settings"],
+                [s for s in item["settings"] if s["source"] == "explicit"],
                 [{"target": key, "value": value, "source": "explicit"}],
             )
             self.assertEqual(pool[field], value)
@@ -188,9 +189,15 @@ class Rules(unittest.TestCase):
                 self.assertEqual(item["feature_ids"], ["P16"])
                 self.assertEqual(item["location"]["line"], 4)
                 self.assertIn("ms", item["remedy"])
+                # Other optional controls can have defaults on health_uri,
+                # but an invalid timeout must never be replaced by a default.
                 self.assertNotIn(
-                    "caddy_default",
-                    str([i for i in report["items"] if "P16" in i["feature_ids"]]),
+                    "upstream.pool_1.health_timeout_ms",
+                    [
+                        s["target"]
+                        for i in report["items"]
+                        for s in i.get("settings", ())
+                    ],
                 )
 
     def test_probe_context_and_unsupported_policies(self):
@@ -210,7 +217,7 @@ class Rules(unittest.TestCase):
             (single_proxy("health_uri /h\nhealth_follow_redirects"), "probe_policy"),
             (
                 single_proxy("health_uri /h\nhealth_headers {\n X-Auth test\n}"),
-                "probe_policy",
+                "probe_header_name",
             ),
             (
                 single_proxy("health_uri /h\nhealth_timeout 500ms\nunknown_plugin"),
@@ -243,6 +250,283 @@ class Rules(unittest.TestCase):
                 for i in report["items"]
             )
         )
+
+    def test_probe_explicit_settings_and_child_locations(self):
+        marker = secrets.token_hex(16)
+        options = [
+            'health_headers {\n  X-Probe "'
+            + marker
+            + ' zone"\n  uSER-AgeNT test-agent\n}',
+            "health_passes 1",
+            "health_method HEAD",
+            "health_status 204",
+            "health_fails 1",
+            "health_uri /ready",
+        ]
+        source = single_proxy("\n".join(options))
+        report, out = self.compile(source)
+        _, reversed_out = self.compile(single_proxy("\n".join(reversed(options))))
+        self.assertEqual(out, reversed_out)
+        pool = out["upstream"]["pool_1"]
+        self.assertEqual(
+            pool["health_headers"],
+            {"X-Probe": marker + " zone", "uSER-AgeNT": "test-agent"},
+        )
+        rendered = render_text(report)
+        self.assertNotIn(marker, rendered + json.dumps(report))
+        for name, expected in (
+            ("health_passes", 1),
+            ("health_fails", 1),
+            ("health_method", "HEAD"),
+            ("health_status", "204"),
+        ):
+            (item,) = [i for i in report["items"] if i.get("probe_option") == name]
+            self.assertEqual(pool[name], expected)
+            self.assertEqual(item["feature_ids"], ["P16"])
+            self.assertEqual(
+                item["settings"],
+                [
+                    {
+                        "target": "upstream.pool_1." + name,
+                        "source": "explicit",
+                        "value": expected,
+                    }
+                ],
+            )
+            self.assertIn(name, rendered)
+        headers = [
+            i for i in report["items"] if i.get("probe_option") == "health_headers"
+        ]
+        self.assertEqual([i["location"]["line"] for i in headers], [4, 5, 6])
+        for item, field in zip(headers[1:], pool["health_headers"], strict=True):
+            self.assertEqual(
+                (item["site"], item["path"], item["feature_ids"]),
+                ("demo.test", "*", ["P16"]),
+            )
+            self.assertEqual(item["location"]["column"], 3)
+            self.assertEqual(
+                item["settings"],
+                [
+                    {
+                        "target": "upstream.pool_1.health_headers." + field,
+                        "source": "explicit",
+                        "value": "[redacted]",
+                    }
+                ],
+            )
+        # Disallow even an otherwise valid report that includes the raw value.
+        headers[1]["settings"][0]["value"] = "plaintext"
+        self.assertFalse(VALIDATOR.is_valid(report))
+
+    def test_probe_options_are_scoped_and_defaults_traceable(self):
+        report, out = self.compile(
+            site("""reverse_proxy /west 127.0.0.1:9031 {
+ health_uri /ready
+ health_headers {
+ X-Region west
+ }
+ health_status 3xx
+ health_method HEAD
+}
+reverse_proxy 127.0.0.1:9031 {
+ health_uri /ready
+}""")
+        )
+        west, east = [
+            out["upstream"][route["upstream"]] for route in out["site"][0]["route"]
+        ]
+        self.assertEqual(west["health_headers"], {"X-Region": "west"})
+        self.assertEqual(west["health_status"], "3xx")
+        self.assertEqual(west["health_method"], "HEAD")
+        for item in report["items"]:
+            if item["code"] == "probe_header":
+                self.assertEqual(item["path"], "/west")
+        (base,) = [
+            i for i in report["items"] if i["code"] == "probe_path" and i["path"] == "*"
+        ]
+        fields = {
+            s["target"].split(".")[-1]: s["value"]
+            for s in base["settings"]
+            if s.get("emitted") is False and s["source"] == "caddy_default"
+        }
+        self.assertEqual(
+            fields,
+            {
+                "health_passes": 1,
+                "health_fails": 1,
+                "health_method": "GET",
+                "health_status": "2xx",
+                "health_headers": "[none]",
+            },
+        )
+        self.assertFalse(fields.keys() & east.keys())
+        self.assertEqual(
+            set(RULES["P16"]["options"]), fields.keys() | {"health_timeout"}
+        )
+        self.assertEqual(len(RULES), 169)
+        self.assertEqual(sum(bool(r["scope"]) for r in RULES.values()), 43)
+
+    def test_threshold_rules_block_mixed_sequence_differences(self):
+        for name in ("health_passes", "health_fails"):
+            with self.subTest(option=name):
+                other = "health_fails" if name == "health_passes" else "health_passes"
+                _, out = self.compile(single_proxy(f"{name} 1\nhealth_uri /ready"))
+                pool = out["upstream"]["pool_1"]
+                self.assertEqual(pool[name], 1)
+                self.assertNotIn(other, pool)
+            for count in (
+                "0",
+                "-1",
+                "+1",
+                "01",
+                "1.0",
+                "65536",
+                "9" * 80,
+                "1 2",
+                "2",
+                "3",
+                "65535",
+            ):
+                source = single_proxy(f"{name} {count}\nhealth_uri /ready")
+                with self.subTest(option=name, count=count):
+                    report, _ = self.compile(source, "unsupported")
+                    (item,) = [
+                        i for i in report["items"] if i.get("probe_option") == name
+                    ]
+                    self.assertEqual(item["feature_ids"], ["P16"])
+                    self.assertEqual(item["location"]["line"], 4)
+                    if count in ("2", "3", "65535"):
+                        self.assertTrue(item["code"].endswith("_semantics"))
+                        self.assertIn("2.11.9", item["reason"])
+                    else:
+                        self.assertEqual(item["code"], "probe_threshold")
+                    self.assertTrue(item["remedy"] and item["verify"])
+        report, _ = self.compile(
+            single_proxy("health_uri /ready\nhealth_passes 3\nhealth_fails 2"),
+            "unsupported",
+        )
+        self.assertEqual(
+            [i["code"] for i in report["items"] if i["decision"] == "unsupported"],
+            ["probe_passes_semantics", "probe_fails_semantics"],
+        )
+
+    def test_probe_methods_and_final_status(self):
+        for status in ("200", "204", "301", "503", "599", "2xx", "3xx", "4xx", "5xx"):
+            with self.subTest(status=status):
+                _, out = self.compile(
+                    single_proxy(
+                        f"health_status {status}\nhealth_method GET\nhealth_uri /ready"
+                    )
+                )
+                self.assertEqual(out["upstream"]["pool_1"]["health_status"], status)
+        for directive, wrong in (
+            ("health_method", ("POST", "CONNECT", "head", "GET HEAD", "")),
+            (
+                "health_status",
+                ("100", "103", "199", "1xx", "2", "20x", "2XX", "600", "200 204", ""),
+            ),
+        ):
+            for value in wrong:
+                with self.subTest(option=directive, value=value):
+                    report, _ = self.compile(
+                        single_proxy(f"health_uri /ready\n{directive} {value}"),
+                        "unsupported",
+                    )
+                    self.assertIn(
+                        "probe_" + directive[7:], [i["code"] for i in report["items"]]
+                    )
+
+    def test_probe_headers_fail_closed(self):
+        for field in (
+            "Host",
+            "Cookie",
+            "Authorization",
+            "Proxy-Authorization",
+            "Content-Length",
+            "Transfer-Encoding",
+            "Connection",
+            "Upgrade",
+            "TE",
+            "X-Api-Key",
+            "X-Forwarded-For",
+            "X-Probe:",
+            "X-Unknown",
+        ):
+            with self.subTest(name=field):
+                value = secrets.token_hex(10)
+                report, _ = self.compile(
+                    single_proxy(
+                        "health_uri /ready\nhealth_headers {\n "
+                        + field
+                        + " "
+                        + value
+                        + "\n}"
+                    ),
+                    "unsupported",
+                )
+                self.assertIn("probe_header_name", [i["code"] for i in report["items"]])
+                self.assertNotIn(value, render_text(report) + json.dumps(report))
+        for line in (
+            "",
+            "X-Probe",
+            "X-Probe one two",
+            'X-Probe ""',
+            'X-Probe " space"',
+            'X-Probe "space "',
+            "X-Probe first,second",
+            "X-Probe $secret",
+            "X-Probe {env.VALUE}",
+            "X-Probe 한글",
+            "X-Probe " + ("z" * 257),
+            "X-Probe a\nx-probe b",
+            "X-Probe {\nextra value\n}",
+        ):
+            with self.subTest(line=line):
+                report, _ = self.compile(
+                    single_proxy(
+                        "health_uri /ready\nhealth_headers {\n " + line + "\n}"
+                    ),
+                    "unsupported",
+                )
+                bad = [i for i in report["items"] if i["decision"] == "unsupported"]
+                self.assertTrue(bad)
+                self.assertTrue(
+                    all(i.get("probe_option") == "health_headers" for i in bad)
+                )
+        value = "z" * 256
+        _, out = self.compile(
+            single_proxy(
+                "health_uri /ready\nhealth_headers {\n X-Probe " + value + "\n}"
+            )
+        )
+        self.assertEqual(out["upstream"]["pool_1"]["health_headers"]["X-Probe"], value)
+
+    def test_policy_requires_path_and_unique_option(self):
+        for option in (
+            "health_method HEAD",
+            "health_status 204",
+            "health_passes 1",
+            "health_fails 1",
+            "health_headers {\n X-Probe v\n}",
+        ):
+            for source, expected in (
+                (single_proxy(option), "probe_path_required"),
+                (
+                    single_proxy(f"health_uri /health\n{option}\n{option}"),
+                    "duplicate_probe_option",
+                ),
+                (site(option + "\nrespond ok"), "probe_context"),
+            ):
+                with self.subTest(option=option, code=expected):
+                    report, _ = self.compile(source, "unsupported")
+                    self.assertIn(expected, [i["code"] for i in report["items"]])
+                    self.assertTrue(
+                        all(
+                            i["feature_ids"] == ["P16"]
+                            for i in report["items"]
+                            if i["code"] == expected
+                        )
+                    )
 
     def test_pools_with_shared_origin_have_independent_timers(self):
         report, out = self.compile(

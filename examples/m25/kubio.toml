@@ -1,0 +1,22 @@
+[server]
+http_listen = "127.0.0.1:18080"
+
+[upstream.api]
+targets = ["http://127.0.0.1:9101", "http://127.0.0.1:9102"]
+balance = "round_robin"
+health_path = "/ready"
+health_interval_ms = 250
+health_timeout_ms = 800
+health_passes = 3
+health_fails = 2
+health_method = "HEAD"
+health_status = "204"
+health_headers = { X-Probe = "kubio", X-Region = "local" }
+
+[[site]]
+host = "policy.test"
+tls = "off"
+
+[[site.route]]
+upstream = "api"
+preserve_host = true

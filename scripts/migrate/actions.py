@@ -15,7 +15,34 @@ PROBE_TIMERS = {
     "health_interval": ("health_interval_ms", "P15", 30_000),
     "health_timeout": ("health_timeout_ms", "P16", 5_000),
 }
-PROBE_OPTIONS = {"health_uri": "P15", "health_interval": "P15", "health_timeout": "P16"}
+# These defaults coincide in both products. Report their origins without
+# materializing new keys in a previously supported M24 configuration.
+PROBE_DEFAULTS = {
+    "health_passes": 1,
+    "health_fails": 1,
+    "health_method": "GET",
+    "health_status": "2xx",
+    "health_headers": "[none]",
+}
+PROBE_OPTIONS = {
+    "health_uri": "P15",
+    **{k: spec[1] for k, spec in PROBE_TIMERS.items()},
+    **dict.fromkeys(PROBE_DEFAULTS, "P16"),
+}
+PROBE_FIELDS = {
+    "x-probe",
+    "x-health-check",
+    "x-health-probe",
+    "x-health",
+    "x-region",
+    "x-environment",
+    "x-probe-id",
+    "user-agent",
+}
+PROBE_VERIFY = (
+    "대상별 점검 결과와 일반 요청 수신을 대조하고 장애·복귀 시점을 확인하세요."
+)
+
 
 BLOCKED = {
     "import": ("expansion", "S06"),
@@ -48,12 +75,7 @@ BLOCKED = {
     **{
         key: ("probe_policy", "P16")
         for key in (
-            "health_headers",
             "health_body",
-            "health_status",
-            "health_passes",
-            "health_fails",
-            "health_method",
             "health_request_body",
             "health_port",
             "health_upstream",
@@ -69,18 +91,34 @@ def words(n):
     return [t.value for t in n.tokens]
 
 
-def reject(trace, node):
+def reject_probe(trace, node, problem, *, directive=None):
+    token = directive or node.tokens[0]
+    op = token.value
+    fid = PROBE_OPTIONS[op]
     for child in walk([node]):
-        directive = words(child)[0]
-        spec = BLOCKED.get(directive)
-        if spec:
-            trace.fail(child, spec[0], [spec[1]])
-        else:
-            trace.fail(
-                child,
-                "unknown" if child is node else "unsupported_child",
-                code="unknown_directive" if child is node else "unsupported_child",
-            )
+        trace.fail(
+            child,
+            problem,
+            [fid],
+            probe_option=op if fid == "P16" else None,
+            at=directive if child is node else None,
+        )
+
+
+def reject(trace, node, *, nested=False):
+    directive = node.tokens[0].value
+    spec = BLOCKED.get(directive)
+    if directive in PROBE_OPTIONS:
+        reject_probe(trace, node, "probe_context")
+        return
+    if spec:
+        trace.fail(node, spec[0], [spec[1]])
+    elif nested:
+        trace.fail(node, "unsupported_child")
+    else:
+        trace.fail(node, "unknown", code="unknown_directive")
+    for child in node.children or []:
+        reject(trace, child, nested=True)
 
 
 def safe_path(value):
@@ -145,6 +183,107 @@ def probe_duration(value):
     return value_ms if not remainder and 1 <= value_ms <= 3_600_000 else None
 
 
+def probe_headers(trace, node, pool, target):
+    op = "health_headers"
+    if len(node.tokens) != 1 or not node.children:
+        reject_probe(trace, node, "probe_headers")
+        return
+    headers = {}
+    seen = set()
+    for child in node.children:
+        name = child.tokens[0].value
+        token = child.single_value
+        if not name.isascii() or name.lower() not in PROBE_FIELDS:
+            problem = "probe_header_name"
+        elif name.lower() in seen:
+            problem = "duplicate_probe_header"
+        elif not token:
+            problem = "probe_header_shape"
+        elif (
+            not 1 <= len(token.value) <= 256
+            or not fixed(token.value)
+            or token.value != token.value.strip()
+            or "," in token.value
+            or "$" in token.value
+        ):
+            problem = "probe_header_value"
+        else:
+            seen.add(name.lower())
+            headers[name] = token.value
+            trace.note(
+                child,
+                ["P16"],
+                code="probe_header",
+                probe_option=op,
+                settings=[
+                    {
+                        "target": target + "." + name,
+                        "source": "explicit",
+                        "value": "[redacted]",
+                    }
+                ],
+                verify="이 헤더가 점검에 한 번만 도착하고 일반 요청이나 다른 풀에 전달되지 않는지 확인하세요.",
+            )
+            continue
+        trace.fail(
+            child,
+            problem,
+            ["P16"],
+            probe_option=op,
+            at=token if problem == "probe_header_value" else child.tokens[0],
+        )
+        for sub in walk(child.children or []):
+            trace.fail(sub, "probe_header_shape", ["P16"], probe_option=op)
+    if len(headers) != len(node.children):
+        trace.fail(node, "probe_headers", ["P16"], probe_option=op)
+        return
+    pool[op] = headers
+    trace.note(
+        node,
+        ["P16"],
+        code="probe_headers",
+        probe_option=op,
+        targets=[target],
+        verify=PROBE_VERIFY,
+    )
+
+
+def probe_scalar(trace, op, item, pool, target):
+    token = item.single_value
+    value = token.value if token else ""
+    problem = None
+    if op == "health_method":
+        if value not in ("GET", "HEAD"):
+            problem = "probe_method"
+    elif op == "health_status":
+        if not re.fullmatch("[2-5](?:[0-9]{2}|xx)", value):
+            problem = "probe_status"
+    elif not re.fullmatch("[1-9][0-9]{0,4}", value) or int(value) > 65535:
+        problem = "probe_threshold"
+    elif value != "1":
+        # 2.11.9 counts opposite outcomes until the next transition.
+        # Kubio requires consecutive completions. Never drop or lower this option.
+        problem = (
+            "probe_passes_semantics"
+            if op == "health_passes"
+            else "probe_fails_semantics"
+        )
+    else:
+        value = 1
+    if problem:
+        trace.fail(item, problem, ["P16"], at=token, probe_option=op)
+        return
+    pool[op] = value
+    trace.note(
+        item,
+        ["P16"],
+        code="probe_" + op.removeprefix("health_"),
+        probe_option=op,
+        settings=[{"target": target, "value": value, "source": "explicit"}],
+        verify=PROBE_VERIFY,
+    )
+
+
 def probes(trace, options, pool, pool_key):
     """Resolve just the current reverse_proxy's options after collecting the block."""
     defaults = {}
@@ -152,16 +291,16 @@ def probes(trace, options, pool, pool_key):
     if not uri or len(uri.tokens) != 2 or not safe_path(uri.tokens[1].value):
         if uri:
             trace.fail(uri, "probe_path", ["P15"], code="invalid_probe_path")
-        for key, item in options.items():
+        for item in options.values():
             if item is not uri:
-                trace.fail(item, "probe_path_required", [PROBE_OPTIONS[key]])
+                reject_probe(trace, item, "probe_path_required")
         return defaults
 
     # Kubio omits the default HTTP port from Host. Caddy constructs its
     # active probe URL with JoinHostPort, even for port 80.
     if any(target.endswith(":80") for target in pool["targets"]):
-        for key, item in options.items():
-            trace.fail(item, "probe_host_port", [PROBE_OPTIONS[key]])
+        for item in options.values():
+            reject_probe(trace, item, "probe_host_port")
         return defaults
 
     pool["health_path"] = uri.tokens[1].value
@@ -192,6 +331,7 @@ def probes(trace, options, pool, pool_key):
                 item,
                 "probe_duration",
                 [fid],
+                probe_option=name if fid == "P16" else None,
                 at=item.tokens[1] if len(item.tokens) == 2 else None,
             )
             continue
@@ -200,11 +340,30 @@ def probes(trace, options, pool, pool_key):
             item,
             [fid],
             code="probe_timeout" if name == "health_timeout" else "probe_interval",
+            probe_option=name if fid == "P16" else None,
             settings=[
                 {"target": pool_key + key, "value": duration, "source": "explicit"}
             ],
             verify="느린 점검에서 해당 원점만 제외되는지 확인하고 같은 풀의 긴 일반 요청과 원점 복귀를 대조하세요.",
         )
+    for name, default in PROBE_DEFAULTS.items():
+        item = options.get(name)
+        target = pool_key + name
+        if item is None:
+            settings.append(
+                {
+                    "target": target,
+                    "value": default,
+                    "source": "caddy_default",
+                    "emitted": False,
+                }
+            )
+            if "P16" not in path_ids:
+                path_ids.append("P16")
+        elif name == "health_headers":
+            probe_headers(trace, item, pool, target)
+        else:
+            probe_scalar(trace, name, item, pool, target)
     trace.note(
         uri, path_ids, code="probe_path", decision="environment", settings=settings
     )
@@ -323,16 +482,16 @@ def proxy(site, node, args, route, table):
     checks = {}
     for opt in node.children or []:
         op, *a = words(opt)
-        if opt.children is not None:
-            reject(trace, opt)
-            continue
         if op in PROBE_OPTIONS:
-            if h2c:
-                trace.fail(opt, "probe_context", [PROBE_OPTIONS[op]])
+            if h2c or (opt.children is not None and op != "health_headers"):
+                reject_probe(trace, opt, "probe_context")
             elif op in checks:
-                trace.fail(opt, "duplicate_probe_option", [PROBE_OPTIONS[op]])
+                reject_probe(trace, opt, "duplicate_probe_option")
             else:
                 checks[op] = opt
+            continue
+        if opt.children is not None:
+            reject(trace, opt)
             continue
         if op not in ("header_up", "header_down") and op in seen:
             trace.fail(opt, "scope", code="duplicate_option")

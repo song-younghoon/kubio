@@ -31,7 +31,7 @@ class Arguments(argparse.ArgumentParser):
 def arguments(argv):
     parser = Arguments(prog="kubio-migrate", allow_abbrev=False, description=__doc__)
     parser.add_argument(
-        "--version", action="version", version="%(prog)s M24 (kubio.migrate.v1)"
+        "--version", action="version", version="%(prog)s M25 (kubio.migrate.v1)"
     )
     commands = parser.add_subparsers(dest="command", required=True)
     for name, help_text in (

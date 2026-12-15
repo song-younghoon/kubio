@@ -32,7 +32,47 @@ PROBLEMS = {
     ),
     "probe_policy": (
         "점검 요청이나 성공 기준이 바뀌어 장애 판정이 달라집니다.",
-        "기존 정책을 유지하세요. 고정 HTTP 경로의 GET 및 2xx 판정과 간격·시한만 지원합니다.",
+        "기존 정책을 유지하세요. 본문 검사·별도 점검 주소·리다이렉트 추적은 자동 변환할 수 없습니다.",
+    ),
+    "probe_threshold": (
+        "점검 횟수가 올바른 양의 정수가 아닙니다.",
+        "서버는 1~65535 범위입니다. 이식은 기본 1회와 명시한 1회만 지원합니다.",
+    ),
+    "probe_passes_semantics": (
+        "2회 이상이면 복귀 시점이 달라질 수 있습니다. 예를 들어 2회 설정에서 제외 후 성공·실패·성공이면 Caddy 2.11.9는 세 번째에 복귀하고 Kubio는 제외를 유지합니다.",
+        "기존 정책을 유지하세요. 연속 성공만 인정하는 별도 Kubio 설정을 검토하고 원점에 요청이 다시 도달하는 단계를 대조하세요.",
+    ),
+    "probe_fails_semantics": (
+        "2회 이상이면 제외 시점이 달라질 수 있습니다. 예를 들어 2회 설정에서 실패·성공·실패이면 Caddy 2.11.9는 세 번째에 제외하고 Kubio는 가용 상태를 유지합니다.",
+        "기존 정책을 유지하세요. 연속 실패만 인정하는 별도 Kubio 설정을 검토하고 원점에 요청이 중단되는 단계를 대조하세요.",
+    ),
+    "probe_method": (
+        "점검 메서드 또는 인자 수가 달라 같은 경로도 다른 결과를 낼 수 있습니다.",
+        "본문 없는 GET 또는 HEAD 하나를 명시할 수 있는지 원점에서 확인하세요.",
+    ),
+    "probe_status": (
+        "기대 상태가 모호하거나 최종 헤더의 상태를 판정할 수 없습니다.",
+        "200~599의 정확한 코드 또는 2xx·3xx·4xx·5xx 중 하나만 명시하고 이동 대상을 추적하지 않는지 확인하세요.",
+    ),
+    "probe_headers": (
+        "점검 헤더 블록이 비어 있거나 안전하게 이식할 수 없는 항목을 포함합니다.",
+        "인자 없이 블록 하나를 열고 각 항목의 진단을 확인하세요. 헤더가 필요한 서비스는 검증 전까지 유지하세요.",
+    ),
+    "probe_header_shape": (
+        "헤더 한 줄에 여러 값이 있거나 단일 값이 없습니다.",
+        "정적 값 하나만 사용하고 공백을 포함하면 따옴표로 감싸세요. 중첩 블록은 지원하지 않습니다.",
+    ),
+    "probe_header_name": (
+        "허용 목록 밖의 점검 헤더는 자격 정보, 대상 또는 전송 의미를 바꿀 수 있습니다.",
+        "기존 점검을 유지하세요. 허용 목록과 원점의 헤더 요구 사항을 확인하세요.",
+    ),
+    "probe_header_value": (
+        "점검 헤더 값이 동적이거나 단일 정적 값으로 보존할 수 없습니다.",
+        "앞뒤 공백, 쉼표, 중괄호, 달러 기호가 없는 출력 가능 ASCII 1~256바이트만 사용하세요.",
+    ),
+    "duplicate_probe_header": (
+        "대소문자를 구분하지 않는 같은 점검 헤더가 여러 번 지정됐습니다.",
+        "원점이 단일 값으로 같은 판정을 하는지 확인하세요. 다중값은 합치거나 버리지 않습니다.",
     ),
     "probe_duration": (
         "단위나 정밀도가 지원 범위를 벗어나 점검 주기나 시한을 보존할 수 없습니다.",
@@ -192,6 +232,7 @@ class Trace:
         *,
         targets=(),
         settings=(),
+        probe_option=None,
         decision="automatic",
         code="translated",
         reason=None,
@@ -221,6 +262,9 @@ class Trace:
                 else "선택한 경로와 기본 분기, 설정 교체 전후를 확인하세요."
             ),
         }
+        if probe_option:
+            self.entries[node.start]["probe_option"] = probe_option
+            self.entries[node.start]["reason"] = RULES["P16"]["options"][probe_option]
         if settings:
             self.entries[node.start]["settings"] = settings
 
@@ -233,6 +277,7 @@ class Trace:
         code=None,
         decision="unsupported",
         at=None,
+        probe_option=None,
     ):
         if node.start in self.entries and self.entries[node.start]["decision"] in BLOCK:
             return
@@ -241,6 +286,8 @@ class Trace:
         self.entries[node.start] = diagnostic(
             code or problem, loc, site, path, ids, decision, problem
         )
+        if probe_option:
+            self.entries[node.start]["probe_option"] = probe_option
 
     def link(self, node, *targets):
         row = self.entries[node.start]
@@ -288,6 +335,8 @@ def render_text(report):
         lines.append(
             f"{loc['line']}:{loc['column']}  {i['site']} {i['path']}  {ids}  {i['decision']} [{i['code']}] {i['reason']}"
         )
+        if "probe_option" in i:
+            lines.append(f"  {i['probe_option']} (명시값)")
         if "settings" in i:
             for setting in i["settings"]:
                 source = (
@@ -295,6 +344,8 @@ def render_text(report):
                     if setting["source"] == "caddy_default"
                     else "명시값"
                 )
+                if setting.get("emitted") is False:
+                    source += ", Kubio 기본값과 같아 키 생략"
                 lines.append(f"  → {setting['target']} = {setting['value']} ({source})")
         elif i["targets"]:
             lines.append("  → " + ", ".join(i["targets"]))

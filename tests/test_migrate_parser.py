@@ -101,6 +101,26 @@ redir /from /there#section 308 # comment
         self.assertEqual(values(nodes[4]), ["respond", ""])
         self.assertEqual(values(nodes[5]), ["redir", "/from", "/there#section", "308"])
 
+    def test_probe_block_preserves_quoted_value_spans(self):
+        source = (
+            "reverse_proxy 127.0.0.1:9010 {\r\n"
+            " health_headers {\r\n"
+            '\tX-Probe "zone one" # comment\r\n'
+            " User-Agent one two\r\n"
+            " }\r\n"
+            " health_method HEAD\r\n"
+            "}"
+        )
+        headers, method = parse(source)[0].children
+        field, multiple = headers.children
+        self.assertIsNone(headers.single_value)
+        self.assertIsNone(multiple.single_value)
+        self.assertEqual(method.single_value.value, "HEAD")
+        t = field.single_value
+        self.assertEqual((t.line, t.column, t.value), (3, 10, "zone one"))
+        self.assertEqual(source[t.start : t.end], '"zone one"')
+        self.assertNotIn("zone one", repr(field))
+
     def test_logical_lines_keep_physical_positions(self):
         source = 'respond "line one\nline two" 200\nheader X \\\r\n  value\n'
         response, header = parse(source)

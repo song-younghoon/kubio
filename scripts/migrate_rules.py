@@ -46,8 +46,8 @@ SCOPES = {
     "P02": "Host를 접속 대상 주소와 포트로 설정",
     "P03": "HTTP/1 원점에 수신 Host 보존",
     "P06": "고정 다중 HTTP 원점에 round_robin, 순서가 아닌 활성 집합 확인",
-    "P15": "고정 HTTP 경로에 GET, 2xx 헤더로 제외·복구. 완료 후 간격을 적용하며 Caddy의 주기적 중첩 점검과 시점 차이 가능",
-    "P16": "health_uri가 있는 고정 HTTP 원점의 health_timeout만 변환. 일반 요청과 별개로 점검 시작부터 응답 헤더까지 적용하며 연결 제한은 유지",
+    "P15": "고정 HTTP 경로에 기본 GET·2xx로 점검. 완료 후 간격을 적용하며 Caddy의 주기적 중첩 점검과 시점 차이 가능",
+    "P16": "health_uri가 있는 고정 HTTP 원점의 점검 시한·메서드·상태·정적 헤더 및 1회 전환만 지원",
     "T11": "명시적 h2c 단일 원점과 원점 Host 지정",
     "T12": "WebSocket 교체 유예가 명시적 전역 grace_period와 같을 때만 공통 유예 사용",
     "L01": "수동 체인과 키 경로 한 쌍",
@@ -55,6 +55,18 @@ SCOPES = {
     "L17": "HTTP 전용 또는 수동 TLS. HTTPS 전용 입력은 추가 루프백 HTTP 이동 리스너 필요",
     "O11": "관리 HTTP API와 자동 저장은 이식하지 않음. 로컬 Unix 소켓과 원본 TOML 사용",
     "O13": "정수 초 단위의 종료 유예를 세대 교체에도 적용",
+}
+
+
+# Nested profiles document M25 evidence without changing M22's 169 IDs,
+# historical verdicts, adapter references or service contract denominator.
+PROBE_SCOPES = {
+    "health_timeout": "점검 시작부터 최종 헤더까지 시한을 적용하며 별도 연결 제한은 유지합니다.",
+    "health_passes": "생략 또는 1회 성공 후 복귀만 지원합니다. 제외 직후 성공·실패·성공에서 2회 설정의 복귀 시점이 다릅니다.",
+    "health_fails": "생략 또는 1회 점검 실패 후 제외만 지원합니다. 실패·성공·실패에서 2회 설정의 제외 시점이 다릅니다.",
+    "health_method": "본문 없는 GET·HEAD만 점검에 사용합니다. 일반 요청 메서드는 그대로 전달합니다.",
+    "health_status": "최종 200~599 또는 2xx~5xx를 판정합니다. 3xx도 이동 대상을 따라가지 않습니다.",
+    "health_headers": "점검 전용의 허용된 정적 헤더만 이름별 한 값씩 전송합니다. 보고서에서는 값을 숨깁니다.",
 }
 
 
@@ -77,6 +89,7 @@ def generate(matrix, adapter):
             k: row[k]
             for k in ("after", "meaning", "adapter_ids", "case_ids", "difference")
         } | {"scope": SCOPES.get(row["id"])}
+    rules["P16"]["options"] = PROBE_SCOPES
     return rules
 
 

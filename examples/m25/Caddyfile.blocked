@@ -1,0 +1,17 @@
+http://policy.test:18080 {
+    bind 127.0.0.1
+    reverse_proxy 127.0.0.1:9101 127.0.0.1:9102 {
+        lb_policy round_robin
+        health_headers {
+            X-Probe kubio
+            X-Region local
+        }
+        health_method HEAD
+        health_status 204
+        health_passes 3
+        health_fails 2
+        health_timeout 800ms
+        health_interval 250ms
+        health_uri /ready
+    }
+}

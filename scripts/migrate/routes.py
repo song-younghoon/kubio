@@ -8,11 +8,13 @@ from itertools import groupby
 
 from .actions import (
     BLOCKED,
+    PROBE_OPTIONS,
     edit,
     fixed,
     proxy,
     redirect,
     reject,
+    reject_probe,
     respond,
     safe_path,
     words,
@@ -68,6 +70,9 @@ def match_ids(match):
 def matcher(site, node):
     trace = site.trace
     name, *args = words(node)
+    if args and args[0] in PROBE_OPTIONS:
+        reject_probe(trace, node, "probe_context", directive=node.tokens[1])
+        return
     if args and args[0] in BLOCKED:
         reason, fid = BLOCKED[args[0]]
         trace.fail(node, reason, [fid], at=node.tokens[1])

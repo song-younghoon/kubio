@@ -260,6 +260,34 @@ if "health_timeout_ms" in p.read_text():
         self.assertEqual(row["validation"], "failed")
         self.assertFalse(self.toml.exists())
 
+    def test_probe_values_only_in_protected_toml(self):
+        self.source.write_text(
+            CADDY.replace(
+                'respond "hello" 200',
+                "reverse_proxy 127.0.0.1:8124 {\n health_uri /ready\n"
+                " health_headers {\n X-Probe " + self.secret + "\n }\n}",
+            )
+        )
+        self.call(0, CLI, "inspect", self.source)
+        self.call(0, CLI, "inspect", self.source, "--format", "json")
+        self.call(0, *self.command(), umask=0)
+        self.assertTrue(self.secret in self.toml.read_text())
+        for output in (self.toml, self.report):
+            self.assertEqual(stat.S_IMODE(output.stat().st_mode), 0o600)
+
+    def test_blocked_probe_is_never_published_or_disclosed(self):
+        self.source.write_text(
+            CADDY.replace(
+                'respond "hello" 200',
+                "reverse_proxy 127.0.0.1:8124 {\n health_uri /ready\n"
+                " health_headers {\n Authorization " + self.secret + "\n }\n}",
+            )
+        )
+        self.call(2, CLI, "inspect", self.source)
+        self.call(2, *self.command(checker=self.root / "missing"))
+        self.assertFalse(self.toml.exists())
+        self.assertIn("probe_header_name", self.report.read_text())
+
     def test_convert_without_report(self):
         run = self.call(
             0, CLI, "convert", self.source, "--out", self.toml, "--kubio", self.checker
@@ -313,7 +341,7 @@ if "health_timeout_ms" in p.read_text():
             self.call(0, sys.executable, SCRIPTS / "build_migrate.py", "--out", path)
         self.assertEqual(first.read_bytes(), second.read_bytes())
         self.assertTrue(os.access(first, os.X_OK))
-        self.assertIn(b"kubio-migrate M24", self.call(0, first, "--version").stdout)
+        self.assertIn(b"kubio-migrate M25", self.call(0, first, "--version").stdout)
         args = ("inspect", self.source, "--format", "json")
         expected = self.call(0, CLI, *args).stdout
         self.assertEqual(self.call(0, first, *args).stdout, expected)

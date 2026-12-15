@@ -377,7 +377,7 @@
           "settings": {
             "type": "array",
             "minItems": 1,
-            "maxItems": 3,
+            "maxItems": 8,
             "items": {
               "type": "object",
               "additionalProperties": false,
@@ -388,8 +388,7 @@
               ],
               "properties": {
                 "target": {
-                  "type": "string",
-                  "pattern": "^upstream\\.pool_[1-9][0-9]*\\.health_(path|interval_ms|timeout_ms)$"
+                  "type": "string"
                 },
                 "source": {
                   "enum": [
@@ -402,35 +401,129 @@
                     "string",
                     "integer"
                   ]
+                },
+                "emitted": {
+                  "const": false
                 }
               },
-              "if": {
-                "properties": {
-                  "target": {
-                    "pattern": "\\.health_path$"
+              "oneOf": [
+                {
+                  "properties": {
+                    "target": {
+                      "pattern": "^upstream\\.pool_[1-9][0-9]*\\.health_path$"
+                    },
+                    "value": {
+                      "type": "string"
+                    },
+                    "source": {
+                      "const": "explicit"
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "target": {
+                      "pattern": "^upstream\\.pool_[1-9][0-9]*\\.health_(interval_ms|timeout_ms)$"
+                    },
+                    "value": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 3600000
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "target": {
+                      "pattern": "^upstream\\.pool_[1-9][0-9]*\\.health_(passes|fails)$"
+                    },
+                    "value": {
+                      "const": 1
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "target": {
+                      "pattern": "^upstream\\.pool_[1-9][0-9]*\\.health_method$"
+                    },
+                    "value": {
+                      "enum": [
+                        "GET",
+                        "HEAD"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "target": {
+                      "pattern": "^upstream\\.pool_[1-9][0-9]*\\.health_status$"
+                    },
+                    "value": {
+                      "type": "string",
+                      "pattern": "^[2-5]([0-9]{2}|xx)$"
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "target": {
+                      "pattern": "^upstream\\.pool_[1-9][0-9]*\\.health_headers$"
+                    },
+                    "value": {
+                      "const": "[none]"
+                    },
+                    "source": {
+                      "const": "caddy_default"
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "target": {
+                      "pattern": "^upstream\\.pool_[1-9][0-9]*\\.health_headers\\.[A-Za-z][A-Za-z0-9-]*$"
+                    },
+                    "value": {
+                      "const": "[redacted]"
+                    },
+                    "source": {
+                      "const": "explicit"
+                    }
                   }
                 }
+              ],
+              "if": {
+                "required": [
+                  "emitted"
+                ]
               },
               "then": {
                 "properties": {
-                  "value": {
-                    "type": "string"
-                  },
                   "source": {
-                    "const": "explicit"
-                  }
-                }
-              },
-              "else": {
-                "properties": {
+                    "const": "caddy_default"
+                  },
                   "value": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 3600000
+                    "enum": [
+                      1,
+                      "GET",
+                      "2xx",
+                      "[none]"
+                    ]
                   }
                 }
               }
             }
+          },
+          "probe_option": {
+            "enum": [
+              "health_timeout",
+              "health_passes",
+              "health_fails",
+              "health_method",
+              "health_status",
+              "health_headers"
+            ]
           }
         }
       }
