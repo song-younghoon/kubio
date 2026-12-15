@@ -682,9 +682,8 @@ impl Auth {
                     let hash = basic.hash.clone();
                     let valid = tokio::task::spawn_blocking(move || {
                         let _permit = permit;
-                        let parsed = PasswordHash::new(&hash).unwrap();
                         Argon2::default()
-                            .verify_password(&bytes[i + 1..], &parsed)
+                            .verify_password(&bytes[i + 1..], hash.as_str())
                             .is_ok()
                     })
                     .await
@@ -783,6 +782,33 @@ mod tests {
             .unwrap()
             .compile(Path::new("."), &HashMap::new(), &mut vec![], true)
             .unwrap()
+    }
+
+    #[test]
+    fn basic_auth_keeps_phc_cost_limits() {
+        // A synthetic hash from the M22 site fixture. Only parse parameters here.
+        let fixture = "$argon2id$v=19$m=8192,t=1,p=1$jx3MJpqPgMrMzJ3WKdBc9A$V4A6W4DyjnOmPf+5Wo9mo8qDMgXvofvBXF17NC6cX1o";
+        let accepted = |hash: &str| {
+            let cfg = format!("respond={{status=200}}\nbasic_auth={{user='reader',hash='{hash}'}}");
+            toml::from_str::<RawRoute>(&cfg)
+                .unwrap()
+                .compile(Path::new("."), &HashMap::new(), &mut vec![], true)
+                .is_ok()
+        };
+        assert!(accepted(fixture));
+        assert!(accepted(&fixture.replace("8192,t=1,p=1", "65536,t=10,p=8")));
+        for (field, replacement) in [
+            ("argon2id", "argon2i"),
+            ("8192", "8191"),
+            ("8192", "65537"),
+            ("t=1", "t=0"),
+            ("t=1", "t=11"),
+            ("p=1", "p=0"),
+            ("p=1", "p=9"),
+        ] {
+            assert!(!accepted(&fixture.replace(field, replacement)));
+        }
+        assert!(!accepted(fixture.rsplit_once('$').unwrap().0));
     }
 
     #[test]
