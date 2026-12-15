@@ -51,7 +51,7 @@ wait "$pid"
 | 502 또는 연결 거절 | 접근 로그의 generation, pool, target과 health 이벤트, connect_refused, connect, transport 증가 | 실제 원점 PID, 리스너, 주소, 인증서와 이름을 확인한다. 쓰기가 이미 처리됐을 수 있으니 원점 원장을 먼저 대조한다. |
 | 503 | no_healthy, limit, queue_timeout, rejected와 대상 배열 | 원점이 모두 빠졌으면 정상 대상 하나부터 복구한다. 한도가 찼으면 점유·대기와 긴 요청을 찾아 해당 서비스의 유입을 줄인다. 독립 T에도 요청을 보낸다. |
 | 504 또는 본문 단절 | header_timeout, retry_budget, body_error, body_timeout, aborted와 전송 바이트 | 응답 헤더 전 지연과 전송 중 단절을 분리한다. 200 헤더 뒤 손상된 본문은 실패로 처리한다. 원점과 클라이언트의 흐름 제어 및 시간 제한을 확인한다. |
-| 원점 5xx | upstream_5xx와 해당 대상의 처리 원장 | 원점 오류부터 해결한다. 점검이 기대 상태를 연속으로 반환하는지, 복귀 후 사용자 요청도 실제로 받아 성공하는지 확인한다. |
+| 원점 5xx | upstream_5xx와 해당 대상의 처리 원장 | 원점 오류부터 해결한다. 점검 성공 횟수가 풀의 복귀 조건을 충족하는지, 복귀 후 사용자 요청도 실제로 받아 성공하는지 확인한다. |
 | 재로드 실패 | 마지막 성공 세대, CLI 오류와 reload 이벤트 | 형식·참조 파일·키 쌍·충돌 포트·재시작 전용 한도·이전 세대 잔류 순으로 본다. 정상 버전을 다시 검증한다. |
 | 잔류 또는 종료 지연 | active_requests, retired_generations, upstream_in_use, active_websocket, FD와 종료 로그 | SSE·gRPC·터널 재연결을 준비한다. 유예가 지나도 pending이 남으면 추가 배포를 멈추고 PID 상태와 작업 수를 확인한다. |
 
@@ -62,8 +62,11 @@ wait "$pid"
 ### 점검은 성공하는데 복귀하지 않을 때
 
 1. `kubio status -c "$cfg"`의 `generation`과 `targets[p][t]`를 확인한다. 풀 번호 `p`와 대상 번호 `t`는 0부터 시작한다. `true`면 새 요청의 선택 후보에 들어간다. 실제 선택은 분산 정책과 허가 여유에 달려 있다.
-2. `probe_policies[p]`가 `null`이면 능동 점검이 꺼져 있다. 켜져 있으면 `passes`와 `fails`가 유효한 임계값이다. `probe_policies[p].targets[t]`에서 `successes`·`failures`는 연속으로 완료된 성공·실패 횟수다. `progress`는 다음 전환에 쓸 수 있는 횟수다. 제외 중에는 `passes`와, 정상일 때는 `fails`와 비교한다. 반대 결과가 오거나 전환이 끝나면 0이 된다.
-3. `transition`은 최초 가용 상태(`initial`), 제외 인계(`inherited`), 점검으로 복귀(`probe_success`)·제외(`probe_failure`), 일반 요청 장애로 제외(`passive_failure`)를 구분한다. 이미 제외된 상태에서 새 장애가 생기면 마지막 전환 사유는 유지하고 진행 횟수만 무효화한다. 접근 로그와 원점 수신 기록으로 원인을 좁힌다.
+2. `probe_policies[p]`가 `null`이면 능동 점검이 꺼져 있다. 켜져 있으면 `health_counting`은 적용 중인 정책이고 `passes`와 `fails`는 복귀·제외 임계값이다.
+3. `probe_policies[p].targets[t]`에서 `successes`·`failures`는 정책에 관계없이 실제 연속 성공·실패 횟수다. `progress`는 다음 전환에 쓸 수 있는 횟수다. 제외 중에는 `passes`와, 가용 중에는 `fails`와 비교한다. 반대 결과가 끼면 `consecutive`는 진행 횟수를 지우고 `caddy_2_11_9`는 유지한다. 전환 직후에는 둘 다 0이다.
+4. `transition`은 최초 가용 상태(`initial`), 제외 인계(`inherited`), 점검으로 복귀(`probe_success`)·제외(`probe_failure`), 일반 요청 장애로 제외(`passive_failure`)를 구분한다. 이미 제외된 상태에서 새 장애가 생기면 마지막 전환 사유는 유지하고 진행 횟수만 무효화한다. 접근 로그와 원점 수신 기록으로 원인을 좁힌다.
+
+예를 들어 `passes=3`인 원점을 제외한 뒤 성공·실패·성공으로 끝나면 두 정책 모두 `successes=1`이다. 연속 정책은 `progress=1`, 누적 정책은 `progress=2`다. 다음 점검도 성공하면 누적 정책에서만 다시 선택할 수 있다. [M26의 라우팅 비교](../bench/M26.md)처럼 실제 요청의 원점 도달 여부도 확인한다.
 
 [일반 요청과 점검이 겹친 시험](../bench/results/m25/generations/generations.json)에서는 `passes=3`인데도 먼저 시작한 점검이 늦게 끝나 `successes=3`, `progress=0`, `targets[0][0]=false`였다. 그 뒤 새 점검 세 번이 연속 성공하자 `successes=6`, `progress=0`, `targets[0][0]=true`가 됐다. 재로드하면 [같은 풀의 제외 상태](proxy.md#시한과-상태-인계)를 넘겨도 진행 횟수는 처음부터 채워야 한다.
 
@@ -84,8 +87,9 @@ wait "$pid"
 | gauge | healthy_targets, target_count, target_healthy{pool,target}, active_probes, certificate_expires_seconds | 현 세대 가용 수와 전체 수, 대상별 0/1, 점검 중인 수, 가장 이른 인증서 만료 Unix 초(없으면 0) |
 | gauge | target_consecutive_probe_failures{pool,target} | 현 세대 대상별 연속 점검 실패 수. 성공 또는 새 세대에서 0. 능동 점검을 끈 대상도 0으로 표시 |
 | gauge | target_consecutive_probe_successes{pool,target} | 현 세대의 연속 점검 성공 수. 실패 또는 새 세대에서 0. 진행 중 일반 요청 장애와 겹쳐 복귀에 쓰지 못한 성공도 포함 |
-| gauge | target_probe_progress{pool,target} | 다음 전환에 유효한 연속 횟수. 대상이 정상이면 실패, 제외 중이면 성공 |
+| gauge | target_probe_progress{pool,target} | 풀의 집계 정책에 따라 다음 전환에 유효한 횟수. 가용 중이면 실패, 제외 중이면 성공 |
 | gauge | pool_health_passes{pool}, pool_health_fails{pool} | 풀별 복귀·제외 임계값. 두 임계값과 연속 성공, 전환 진행 횟수는 능동 점검을 켠 풀에만 제공 |
+| gauge | pool_health_counting_caddy_2_11_9{pool} | 연속 판정 0, 전환 사이 누적 판정 1. 능동 점검을 끈 풀은 표시하지 않음 |
 | counter | probe_timeouts_total | 명시한 점검 시한의 만료 수. probe_failures_total의 일부 |
 | counter | probes_total, probe_failures_total | 시작한 점검과 실패한 점검. 시작 후 취소한 점검은 시작 수에만 포함 |
 | counter | health_down_total, health_up_total, health_inherited_total, health_log_suppressed_total | 실제 제외·복귀 전환(수동 판정 포함), 인계한 제외, 생략된 전환 로그 |

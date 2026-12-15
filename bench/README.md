@@ -1,5 +1,9 @@
 # 벤치마크 실행과 해석
 
+## M26 점검 횟수와 라우팅 비교
+
+[결과](M26.md) · [검산과 재현](results/m26/reproduce.md). `m26_model.py`로 M25 직렬 기대값을 고정하고 `m26_verify.py`로 새 입력·전환·수신·세대와 중첩 순서를 대조한다. 실서버를 띄우지 않고 검산할 수 있다. 2.11.9와 같은 완료 순서에서의 전환을 평가하며 처리량이나 운영 전환의 근거로 사용하지 않는다.
+
 ## M25 원점 점검 정책과 이식 한계
 
 [결과와 실제 요청 표](M25.md) · [환경과 재현 방법](results/m25/reproduce.md) · [원장 요약](results/m25/decision.json). 환경 준비 후 `set -o pipefail`, `sha256sum --quiet -c bench/results/m25/SHA256SUMS`와 `python3 -B bench/m25_verify.py | cmp - bench/results/m25/decision.json`으로 검산한다. 아래 M24 검산기는 `f192ff0d7706dac16e0edde60a46f30a50730bd6`의 별도 복사본에서만 실행한다.

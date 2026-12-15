@@ -1,6 +1,6 @@
 # Caddyfile을 Kubio TOML로 이식하기
 
-`kubio-migrate`는 Linux에서 동작하는 선택형 오프라인 도구다. 로컬 파일에서 이식할 수 있는 범위를 먼저 확인하고, 지원 범위에 있는 구성만 새 TOML 파일로 만든다. [실제로 검증한 범위](../bench/M25.md)를 확인한다. 운영 트래픽을 전환하거나 원본 서버를 중지하는 단계는 포함하지 않는다.
+`kubio-migrate`는 Linux에서 동작하는 선택형 오프라인 도구다. 로컬 파일에서 이식할 수 있는 범위를 먼저 확인하고, 지원 범위에 있는 구성만 새 TOML 파일로 만든다. [실제로 검증한 범위](../bench/M26.md)를 확인한다. 운영 트래픽을 전환하거나 원본 서버를 중지하는 단계는 포함하지 않는다.
 
 ## 설치와 첫 실행
 
@@ -22,7 +22,7 @@ cli="$KUBIO_WORK/kubio-migrate"
 "$KUBIO" check -c "$KUBIO_WORK/site.toml"
 ```
 
-`kubio-migrate` 한 파일을 실행 권한과 함께 복사할 수 있다. 소스 트리에서는 `./scripts/kubio-migrate`도 같은 동작을 한다. `--kubio`를 생략하면 PATH에서 `kubio`를 찾는다. 신뢰하는 바이너리의 절대 경로를 권장한다. 입력 파일이나 다운로드한 실행문을 검사기로 지정하지 않는다. 검사기나 일반판의 버전이 달라지면 [계약 재검증](../bench/results/m25/reproduce.md)이 필요하다.
+`kubio-migrate` 한 파일을 실행 권한과 함께 복사할 수 있다. 소스 트리에서는 `./scripts/kubio-migrate`도 같은 동작을 한다. `--kubio`를 생략하면 PATH에서 `kubio`를 찾는다. 신뢰하는 바이너리의 절대 경로를 권장한다. 입력 파일이나 다운로드한 실행문을 검사기로 지정하지 않는다. 검사기나 일반판의 버전이 달라지면 [계약 재검증](../bench/results/m26/reproduce.md)이 필요하다.
 
 [성공 예제](../examples/m23/Caddyfile)는 `demo.test`의 `/api/*`에서 접두사를 제거하고 예제 원점에 보낸다. `/api`와 `/apix`에서는 고정 응답을 선택한다. 파일 생성과 검사에는 원점이나 사용 가능한 포트가 필요하지 않다. [JSON 예시](../bench/results/m23/Caddyfile.json)의 첫 두 경로는 `/api/*`, `*` 순이다.
 
@@ -40,19 +40,30 @@ destination=$(mktemp -d "$KUBIO_WORK/migration.XXXXXXXX")
 
 | 종료 | 의미 | 다음 동작 |
 |---|---|---|
-| 0 | `inspect`는 분석 통과, `convert`는 검사와 게시 완료 | `validation`과 대상 파일을 확인하고 실제 요청을 대조한다. |
-| 2 | 입력 오류, 미지원, 매핑 필요 또는 로컬 검증 거절 | 보고서에서 위치와 조치 방법을 찾는다. TOML은 생성되지 않는다. |
+| 0 | `inspect`는 분석 통과, `compare`는 비교 완료, `convert`는 검사와 게시 완료 | `validation`과 대상 파일을 확인하고 실제 요청을 대조한다. |
+| 2 | 입력 오류, 미지원, 매핑 필요, 비교할 풀 선택 오류 또는 로컬 검증 거절 | 보고서에서 위치와 조치 방법을 찾는다. TOML은 생성되지 않는다. |
 | 1 | 읽기·쓰기, 경로 충돌, 도구 실패 또는 중단 | stderr와 출력 경로를 확인하고 새 경로로 재시도한다. |
 | 64 | 명령 또는 옵션 오류 | `"$cli" convert --help`로 사용법을 확인한다. |
 
-두 명령 모두 `--format json`이면 분석 결과 한 개가 stdout으로 나온다. 사용법과 파일·검사기 오류는 stderr로 간다. `convert --report`는 출력 형식과 관계없이 같은 내용을 JSON으로 기록한다. 파일 충돌 등으로 보고서 게시도 실패할 수 있다. 최종 성공은 **종료 코드 0과 validation 값 passed**를 함께 확인한다. 게시 전 분석 결과만으로 자동 배포하지 않는다.
+세 명령 모두 `--format json`이면 분석 결과 한 개가 stdout으로 나온다. 사용법과 파일·검사기 오류는 stderr로 간다. `convert --report`는 출력 형식과 관계없이 같은 내용을 JSON으로 기록한다. 파일 충돌 등으로 보고서 게시도 실패할 수 있다. 최종 성공은 **종료 코드 0과 validation 값 passed**를 함께 확인한다. 게시 전 분석 결과만으로 자동 배포하지 않는다.
 
 [스키마 kubio.migrate.v1](../scripts/migrate/schema.json)에 `file`은 파일명, `sites[].order`는 실제 첫 일치 순서, `coverage`는 구문과 토큰 집계다. `items[]`에는 다음 필드가 있다.
 
 - `location`은 원문의 1부터 세는 행·열과 0부터 세는 문자 위치 `start`, `end`를 담는다. 끝은 제외하고 탭은 한 글자로 센다. 블록 범위에는 괄호도 들어간다.
 - `site`, `path`, `feature_ids`로 사이트, 요청 범위와 [기능별 규칙](../scripts/migrate/rules.json)을 찾는다. 빈 ID 목록은 미분류다. `code`로 구체적인 원인을 구분한다. 긴 경로 조각은 숨길 수 있다.
-- `decision`에는 `automatic`, `mapped`, `environment`, `shadowed` 및 차단 상태가 들어간다. `reason`은 영향, `targets`는 TOML 테이블과 키, `remedy`는 조치, `verify`는 확인할 요청이나 M22 계약 ID다. 차단된 문서의 키는 예정 위치다.
+- `decision`에는 `automatic`, `mapped`, `policy`, `environment`, `shadowed` 및 차단 상태가 들어간다. `reason`은 영향, `targets`는 TOML 테이블과 키, `remedy`는 조치, `verify`는 확인할 요청이나 M22 계약 ID다. 차단된 문서의 키는 예정 위치다.
 - 최상위 `status`는 `ready`, `mapping_required`, `unsupported`, `invalid` 중 하나다. 분석만 하면 `validation=not_run`이다. 실제 로컬 파일이나 설정 검사 실패는 `validation=failed`와 `validation_error`로 구분한다. 구문이 깨져 트리를 만들지 못한 경우 첫 오류부터 수정한다.
+
+M26의 `inspect`와 `convert` 보고서는 파일마다 `selection.mode` 한 가지로 집계한다.
+
+| `mode` | 의미 |
+|---|---|
+| `blocked` | 미해결 진단이나 검사 실패로 게시할 수 없음 |
+| `policy` | 한 풀 이상에서 사용자가 선택한 횟수 집계 정책을 적용. 환경 매핑을 병행해도 한 번만 집계 |
+| `mapping` | 환경 매핑 후 준비됨 |
+| `automatic` | 매핑이나 집계 정책 변경 없이 준비됨 |
+
+`selection.mappings`에는 지정한 매핑의 **이름**만, `selection.probe_counting`에는 선택 인자 또는 `null`을 남긴다. `selection.pools`에는 선택한 집계 정책을 적용할 풀 이름이 들어간다. `selection.limits`에서 보장되지 않는 동작을 확인한다. `probe_pools[]`에는 점검 구문을 읽을 수 있는 풀의 이름, `reverse_proxy`의 행·열, 사이트와 경로, 원점 수, 복귀·제외 임계값을 담는다.
 
 ## 상태 점검 이식
 
@@ -75,8 +86,8 @@ destination=$(mktemp -d "$KUBIO_WORK/migration.XXXXXXXX")
 
 | 옵션 | 생략 시 | 자동 이식 범위 |
 |---|---|---|
-| `health_passes` | 1 | 제외 후 성공 1회에 복귀 |
-| `health_fails` | 1 | 점검 실패 1회에 제외. 일반 요청의 장애 판정과 별개 |
+| `health_passes` | 1 | 제외 후 성공 1회에 복귀. 2~65,535회는 집계 정책 선택 필요 |
+| `health_fails` | 1 | 점검 실패 1회에 제외. 2~65,535회는 집계 정책 선택 필요 |
 | `health_method` | `GET` | 본문 없는 `GET` 또는 `HEAD` |
 | `health_status` | `2xx` | 최종 상태 코드 `200`~`599` 또는 `2xx`·`3xx`·`4xx`·`5xx`. TOML에는 문자열로 저장 |
 | `health_headers` | 추가 헤더 없음 | 점검 전용 정적 헤더 블록 하나. 이름별 단일 값 |
@@ -85,27 +96,55 @@ destination=$(mktemp -d "$KUBIO_WORK/migration.XXXXXXXX")
 
 점검 본문 매칭, 요청 본문, 별도 점검 주소, Host 변경과 리다이렉트 추적은 차단한다. `3xx`를 지정하면 첫 응답의 3xx 상태를 성공으로 세며 이동 대상에는 요청하지 않는다. 점검 시한과 별도로 연결 제한이 유지된다. Kubio는 대상별 점검 완료 후 다음 간격을 기다린다. Caddy에서는 점검이 겹칠 수 있으므로 임계값이 1이어도 [복귀 직후 재제외와 실제 요청](../bench/M25.md)을 확인한다. [M24 시한 시험](../bench/M24.md)도 참고한다.
 
-### 변환과 차단 비교
+### 원점이 언제 다시 요청을 받을 수 있는지 비교하기
 
-[자동 이식 예제](../examples/m25/Caddyfile)는 두 원점에 `HEAD /ready`와 전용 헤더를 보내고 204만 성공으로 센다. [차단 예제](../examples/m25/Caddyfile.blocked)는 복귀 3회와 제외 2회를 지정한다. M25 일반판과 함께 다음 명령을 실행한다.
+[자동 이식 예제](../examples/m25/Caddyfile)는 두 원점에 `HEAD /ready`와 전용 헤더를 보내고 204만 성공으로 센다. 여기서는 [M25의 차단 예제](../examples/m25/Caddyfile.blocked)를 그대로 사용한다. 이 파일은 실패 2회에 제외, 성공 3회에 복귀를 요청한다. 두 임계값 중 하나라도 2 이상이면 기본 검사에서 게시가 차단된다. 첫 명령의 예상 종료 코드는 2다.
 
 ```bash
-policy=$(mktemp -d "$KUBIO_WORK/policy.XXXXXXXX")
-"$cli" inspect examples/m25/Caddyfile
-"$cli" convert examples/m25/Caddyfile --out "$policy/site.toml" \
-    --report "$policy/report.json" --kubio "$KUBIO"
-"$KUBIO" check -c "$policy/site.toml"
+input=examples/m25/Caddyfile.blocked
 status=0
-"$cli" convert examples/m25/Caddyfile.blocked --out "$policy/blocked.toml" \
-    --report "$policy/blocked.json" --kubio "$KUBIO" || status=$?
-test "$status" = 2 && test ! -e "$policy/blocked.toml"
+"$cli" inspect "$input" --format json || status=$?
+test "$status" = 2
+"$cli" compare "$input" --pool pool_1 --initial up --sequence FFSSFSSS
+"$cli" compare "$input" --pool pool_1 --initial up --sequence FFSSFSSS --format json
 ```
 
-[성공 보고서](../bench/results/m25/example/report.json)에서 `items[].probe_option`은 명시한 P16 옵션을 가리킨다. P15의 경로·간격과 P16의 시한·정책은 `settings[]`에서 대상 키 `target`, 값 `value`, 출처 `source`(`explicit` 또는 `caddy_default`)를 확인한다. 기본값은 `health_uri` 위치에 모아 보여 준다. `emitted=false`는 생성한 TOML에서 생략한 키다. 구버전 검사기가 새 키를 거절하면 키를 유지하고 검사기와 실행할 서버의 버전을 맞춘 뒤 다시 변환한다.
+11행 23열에 `probe_passes_semantics`, 12행 22열에 `probe_fails_semantics`가 표시된다. `compare`는 이 두 진단이 있어도 실행된다. `inspect`에 표시된 점검 풀이 하나면 `--pool`을 생략해도 된다. 여러 풀이면 새로 분석한 파일의 `probe_pools[].pool`에서 하나를 고른다. 이름은 입력을 수정한 뒤 달라질 수 있다.
 
-[차단 보고서](../bench/results/m25/example/blocked.json)의 11행 23열은 `probe_passes_semantics`, 12행 22열은 `probe_fails_semantics`다. 두 임계값 중 **하나라도 2 이상이면 파일 전체의 게시를 중단**한다. 예를 들어 복귀 기준 2회에서 제외된 원점이 성공·실패·성공·성공을 돌려주면 Caddy 2.11.9에서는 세 번째부터, Kubio에서는 네 번째부터 일반 요청이 도달했다. 제외 기준 2회에서 실패·성공·실패·실패가 이어지면 세 번째와 네 번째에 각각 제외됐다.
+`--initial up`은 가용, `--initial down`은 제외에서 시작한다. 시작 시 진행 횟수는 0이다. `--sequence`에는 **한 대상의 점검이 끝난 순서대로** 성공 `S`와 실패 `F`를 1~1,024자 붙여 쓴다. 취소된 점검은 뺀다. `K`는 Kubio 기본 연속 판정, `X`는 Caddy 2.11.9에서 확인한 상태 전환 사이 누적 판정이다.
 
-원본의 전환 시점이 필요하다면 기존 서비스를 유지한다. 숫자를 낮추거나 옵션을 지워 통과시키지 않는다. 연속 판정을 새 정책으로 검토할 때는 별도로 작성한 [Kubio TOML 예제](../examples/m25/kubio.toml)를 `"$KUBIO" check -c examples/m25/kubio.toml`로 확인한다. 이 파일은 자동 이식 결과에 포함되지 않는다. 격리 환경에서 성공과 실패를 섞어 재생하고 [관리 소켓](operations.md)의 대상 상태와 원점이 실제 받은 일반 요청을 단계마다 대조한다.
+| 완료 순번 | 결과 | K 상태·진행 | X 상태·진행 |
+|---:|---|---|---|
+| 1 | F | 가용 1 | 가용 1 |
+| 2 | F | 제외 0 | 제외 0 |
+| 3 | S | 제외 1 | 제외 1 |
+| 4 | S | 제외 2 | 제외 2 |
+| 5 | F | 제외 0 | 제외 2 |
+| 6 | S | 제외 1 | 가용 0 |
+| 7 | S | 제외 2 | 가용 0 |
+| 8 | S | 가용 0 | 가용 0 |
+
+가용일 때는 제외까지 쌓인 실패 수를, 제외일 때는 복귀까지 쌓인 성공 수를 표시한다. 5번째 점검이 실패해 연속 성공이 끊어진다. X는 앞선 성공 두 건을 유지해 6번째 직후부터 요청을 받을 수 있고, K는 8번째 직후부터 받을 수 있다. 단일 원점이 제외되면 이 풀은 503을 반환한다. 다른 정상 원점이 있으면 대신 처리할 수 있다. 실제로 몇 번째 사용자 요청을 받는지와 복구 시각은 점검 결과열만으로 알 수 없다.
+
+[비교 스키마 kubio.probe-compare.v1](../scripts/migrate/compare.schema.json)에서 `steps[].K`와 `steps[].X`의 `up`은 각 단계 직후의 가용 여부다. `progress`는 다음 전환을 위한 진행 횟수다. 위 결과에서 진행 횟수가 처음 다른 `first_progress_difference`는 5, 가용 여부가 처음 다른 `first_difference`는 6이다. `intervals`의 `[[6,7]]`은 양끝을 포함한다. 차이가 없다면 해당 최초 순번은 `null`이고 가용성이 같으면 구간은 `[]`다. 비교 성공은 파일 게시 허가를 뜻하지 않는다.
+
+### 횟수 집계만 명시적으로 선택해 변환하기
+
+실행 중인 Caddy 버전은 자동 추정하지 않는다. 기존 서비스가 2.11.9의 전환 사이 누적을 사용하고 아래 차이를 수용할 수 있는 경우에만 같은 옵션으로 다시 분석하고 변환한다.
+
+```bash
+out=$(mktemp -d "$KUBIO_WORK/policy.XXXXXXXX")
+"$cli" inspect "$input" --probe-counting caddy-2.11.9 --format json
+"$cli" convert "$input" --probe-counting caddy-2.11.9 \
+    --kubio "$KUBIO" --out "$out/site.toml" --report "$out/migration.json"
+"$KUBIO" check -c "$out/site.toml"
+```
+
+`--probe-counting caddy-2.11.9`는 임계값이 하나라도 2 이상인 **모든 지원 풀**에 `health_counting = "caddy_2_11_9"`를 쓴다. 원본의 2와 3, 두 원점, HEAD, 204, 전용 헤더, 250ms 간격과 800ms 시한은 유지한다. 점검이 없거나 두 임계값이 생략 또는 1인 풀에는 새 키를 추가하지 않는다. 기존의 다른 차단 사유는 그대로 남는다.
+
+보고서의 `items[].probe_option`은 명시한 P16 옵션이다. `settings[]`에서 대상 키 `target`과 값 `value`, 출처 `source`를 확인한다. `explicit`은 원본에 쓴 값, `caddy_default`는 Caddy의 기본값, `policy`는 사용자가 고른 집계 정책이다. 기본값과 선택 정책은 `health_uri` 위치에서 확인한다. `emitted=false`인 기본 키는 TOML에 쓰지 않는다. 구버전 검사기가 새 키를 거절하면 최종 TOML은 생성되지 않는다. 실제로 실행할 M26 일반판을 검사기로 지정해 새 출력 경로로 재시도한다.
+
+**같은 완료 순서에서의 횟수 집계만 지원한다.** Kubio는 대상별로 점검을 마친 뒤 간격을 기다린다. Caddy에서는 점검이 겹쳐 완료 순서와 재제외 시점이 달라질 수 있다. 일반 요청 장애는 기존 Kubio 정책으로 즉시 적용해 진행 횟수를 무효화한다. 재로드 시 동일한 평문 풀의 제외만 인계하며 진행은 새로 시작한다. 격리 환경에서 [관리 소켓](operations.md)의 상태와 원점 수신을 [실제 전환 검증](../bench/M26.md)처럼 대조한다. 연속 판정을 원할 경우 [별도 TOML 예제](../examples/m25/kubio.toml)로 새 정책을 검토한다. 임계값을 낮춰 자동 이식을 통과시키지 않는다.
 
 ## 차단 예제와 복구
 
@@ -153,6 +192,6 @@ Caddyfile.blocked  unsupported  check=not_run
 
 ## 파일 보호
 
-`inspect`는 파일을 쓰지 않는다. `convert`는 필요한 로컬 참조와 실제 `kubio check`만 확인한다. 서버 실행, 관리 API 호출, 원격 파일 조회, 인증서 발급과 재로드는 수행하지 않는다. 인증 해시가 필요한 경우 생성한 TOML을 비밀 파일로 취급한다. 사이트명과 경로가 남는 보고서도 보호한다. 원문, 해시, 비밀번호 또는 개인 키를 이슈나 로그에 붙여 넣지 않는다.
+`inspect`와 `compare`는 파일을 쓰지 않는다. `convert`는 필요한 로컬 참조와 실제 `kubio check`만 확인한다. 서버 실행, 관리 API 호출, 원격 파일 조회, 인증서 발급과 재로드는 수행하지 않는다. 인증 해시가 필요한 경우 생성한 TOML을 비밀 파일로 취급한다. 사이트명과 경로가 남는 보고서도 보호한다. 원문, 해시, 비밀번호 또는 개인 키를 이슈나 로그에 붙여 넣지 않는다.
 
 입출력 경로에는 링크를 사용하지 않는다. 자신만 쓸 수 있는 별도 디렉터리에 새 경로를 지정하고 입력과 출력, 키를 정적 문서 루트 외부에 둔다. 검사와 게시 중 디렉터리와 자원을 바꾸지 않는다. 같은 디렉터리에서 0600 임시 파일을 동기화하고, 검사 후 기존 이름을 대체하지 않는 하드 링크로 최종 파일을 게시한다. 보고서와 TOML은 각각 원자적으로 게시한다. 두 파일이 하나의 트랜잭션을 구성하지는 않는다. 일반적인 인터럽트는 정리하지만 강제 종료나 전원 장애 후에는 보고서만 남거나 `.kubio-migrate-*` 임시 파일이 남을 수 있다. 실행 중인 변환이 없는지 확인한 뒤 자신이 만든 잔여 파일을 비밀 파일처럼 정리한다.

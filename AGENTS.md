@@ -18,6 +18,8 @@
 
 ## 성능 검증과 재개
 
+- [M26 점검 집계와 전환 비교](bench/M26.md) · [재현 환경](bench/results/m26/reproduce.md). `source scripts/env.sh`와 시험 의존성 준비 후 `set -o pipefail`, `sha256sum --quiet -c bench/results/m26/SHA256SUMS`, `python3 -B bench/m26_verify.py | cmp - bench/results/m26/decision.json`으로 먼저 검산한다. 기존 서버는 기본 연속 판정, CLI도 기본 차단을 유지한다. `--probe-counting caddy-2.11.9`는 같은 완료 순서에서의 집계만 선택한다. 중첩 일정과 일반 요청 장애까지 동등하다고 가정하지 않는다. 다음 후보는 M22 A02 bcrypt·다중 사용자 Basic 인증 이식이다. 독립 호스트 검증 전 운영 전환은 보류하고 기존 부하·L3·L4·PGO를 자동 실행하지 않는다. M25 검산기는 `041fd6ba7eeb90146e8e1c421dfabbdcfa103e49` 독립 복사본에서만 실행한다. 아래는 당시 기록이다.
+
 - [M25 점검 정책과 실제 라우팅](bench/M25.md) · [재현 환경](bench/results/m25/reproduce.md). `source scripts/env.sh`와 시험 환경 준비 후 `set -o pipefail`, `sha256sum --quiet -c bench/results/m25/SHA256SUMS`, `python3 -B bench/m25_verify.py | cmp - bench/results/m25/decision.json`으로 먼저 검산한다. 서버는 연속 판정, CLI는 횟수 생략·1만 자동 이식한다. 다음 후보는 Caddy 2.11.9 전환 정책의 명시적 호환 모드와 이식 검증이다. 누적과 중첩 영향을 따로 검증한다. 독립 호스트 검증 전 운영 전환은 보류하고 이전 부하·L3·L4·PGO를 자동 실행하지 않는다. M24 검산기는 `f192ff0d7706dac16e0edde60a46f30a50730bd6`의 별도 복사본에서만 실행한다. 아래는 당시 기록이다.
 
 - [M24 점검 시한](bench/M24.md) · [재현 환경](bench/results/m24/reproduce.md). `source scripts/env.sh`와 시험 환경 준비 후 `set -o pipefail`, `sha256sum --quiet -c bench/results/m24/SHA256SUMS`, `python3 -B bench/m24_verify.py | cmp - bench/results/m24/decision.json`으로 검산한다. 서버 전용 시한과 CLI의 제한된 P16을 채택했다. 원본 34건 자동, 스트림 12건은 리스너 매핑 후 통과했다. 다음 후보는 연속 성공에 따른 복귀 조건이다. 운영 전환은 독립 호스트 검증까지 보류한다. 이전 부하·PGO·L4를 자동 실행하지 않는다. M23 검산기는 `fdafc356d9d4d50de1d50dee23e9946ac16a4e0c`의 별도 복사본에서만 사용한다. 아래는 당시 기록이다.
