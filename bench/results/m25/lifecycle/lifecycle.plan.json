@@ -1,0 +1,39 @@
+{
+  "modes": [
+    "omitted-old",
+    "omitted-new",
+    "tls",
+    "inverse",
+    "pools"
+  ],
+  "expectations": {
+    "omitted": "M23 and M24 200ms general deadline, no headers: excluded in 130..380ms and 503",
+    "tls": "TLS ClientHello and stalled handshake: 120ms connector beats 800ms probe in 60..350ms",
+    "inverse": "400ms probe (375..600ms) succeeds within 800ms. Same delay for normal request gives 504 in 130..370ms under 200ms policy. Stale probe cannot lift exclusion",
+    "pools": "same host:port, first pool 160ms expires twice, second returns at 400ms under 800ms. Slots 0 and downstream 503/200",
+    "reload": "identical retains one exclusion, 160 to 600 alone resets. Invalid candidates leave generation intact",
+    "cleanup": "three further probe cancellations at reload and one at shutdown. At each idle checkpoint no old lease, queue, probe, generation or transport. FD count within 2 of first idle value"
+  },
+  "invalid": [
+    "0",
+    "-1",
+    "3600001",
+    "18446744073709551616",
+    "\"500\"",
+    "500.0",
+    "true",
+    "no-path"
+  ],
+  "cap_s": 30,
+  "estimate_s": {
+    "setup": 3,
+    "warmup": 0,
+    "gated_requests": 12,
+    "cleanup": 3
+  },
+  "sha256": {
+    "old": "de6f17e58abd1d1c027d105f1806938f8854fe061290972ace05cc68037b18fb",
+    "X": "7137dd058b9ac7a5799354aa4a293acc641698615a51e71b435fca2d10d5b658"
+  },
+  "source": "2160483b4b6d2dc5a98539ca947ea580873d66deb13cfd90edc92771f154cf64"
+}

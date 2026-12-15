@@ -1,0 +1,14 @@
+--- a/tests/m25_overlap.py
++++ b/tests/m25_overlap.py
+@@ -20 +19,0 @@
+-    "release_gate_us": 850000,
+@@ -44,9 +42,0 @@
+-    async def routes(self, label):
+-        await super().routes(label)
+-        if label.startswith("slow") and label.endswith("-late"):
+-            first = self.probes(label.removesuffix("-late"))[0]
+-            await self.wait(
+-                lambda: self.now() - first["rx_us"] >= PLAN["release_gate_us"],
+-                "ordinary hold",
+-            )
+-

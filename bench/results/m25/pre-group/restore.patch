@@ -1,0 +1,66 @@
+--- a/src/server/admin.rs
++++ b/src/server/admin.rs
+@@ -383,10 +382,0 @@
+-            // Each Prometheus family must stay together, from TYPE to its last sample.
+-            for (name, successes) in [("pool_health_passes", true), ("pool_health_fails", false)] {
+-                let _ = writeln!(out, "# TYPE kubio_{name} gauge");
+-                for (pool, records) in probes.iter().enumerate() {
+-                    if let Some(((passes, fails), _)) = records {
+-                        let value = if successes { passes } else { fails };
+-                        let _ = writeln!(out, r#"kubio_{name}{{pool="{pool}"}} {value}"#);
+-                    }
+-                }
+-            }
+@@ -396,0 +387,2 @@
++                "pool_health_passes",
++                "pool_health_fails",
+@@ -399,9 +391,19 @@
+-                for (pool, records) in probes.iter().enumerate() {
+-                    for target in 0..targets[pool].len() {
+-                        let row = records.as_ref().map(|(_, rows)| &rows[target]);
+-                        let value = match (name, row) {
+-                            ("target_consecutive_probe_failures", r) => r.map_or(0, |r| r.failures),
+-                            ("target_consecutive_probe_successes", Some(r)) => r.successes,
+-                            ("target_probe_progress", Some(r)) => u64::from(r.progress),
+-                            _ => continue,
+-                        };
++            }
++            for (pool, records) in probes.iter().enumerate() {
++                if let Some(((passes, fails), _)) = records {
++                    let _ = writeln!(out, r#"kubio_pool_health_passes{{pool="{pool}"}} {passes}"#);
++                    let _ = writeln!(out, r#"kubio_pool_health_fails{{pool="{pool}"}} {fails}"#);
++                }
++                for target in 0..targets[pool].len() {
++                    let row = records.as_ref().map(|(_, rows)| &rows[target]);
++                    let _ = writeln!(
++                        out,
++                        r#"kubio_target_consecutive_probe_failures{{pool="{pool}",target="{target}"}} {}"#,
++                        row.map_or(0, |r| r.failures)
++                    );
++                    if let Some(record) = row {
++                        let _ = writeln!(
++                            out,
++                            r#"kubio_target_consecutive_probe_successes{{pool="{pool}",target="{target}"}} {}"#,
++                            record.successes
++                        );
+@@ -410 +412,2 @@
+-                            r#"kubio_{name}{{pool="{pool}",target="{target}"}} {value}"#
++                            r#"kubio_target_probe_progress{{pool="{pool}",target="{target}"}} {}"#,
++                            record.progress
+--- a/tests/m25_generations.py
++++ b/tests/m25_generations.py
+@@ -264,3 +264 @@
+-            if s.removeprefix("# TYPE ").startswith(
+-                ("kubio_target_", "kubio_pool_health_")
+-            )
++            if s.startswith(("kubio_target_", "kubio_pool_health_"))
+@@ -423,9 +420,0 @@
+-    family = None
+-    seen = set()
+-    for line in row["gauges"]:
+-        if line.startswith("# TYPE "):
+-            family = line.split()[2]
+-            require(family not in seen and line.endswith(" gauge"), "unique gauge")
+-            seen.add(family)
+-        else:
+-            require(line.split("{")[0].split()[0] == family, "grouped samples")

@@ -1,0 +1,51 @@
+{
+  "sha256": "1aed804f4b61b7b4cb3643015ae4565b3ee31cd5980d563b6c05172f9e2c0c62",
+  "inputs": {
+    "m21_drain.py": "673933d5db3638ce1b9af63212c1da6a0f9d5eb8a0ad3c9f01c7778c7344c3eb",
+    "proxy.py": "5fa9c779bdae6c899b15cf58cf20e110e2bd119a8a12cffa791feec9032cabfa",
+    "proxy_grpc.py": "9dd4c3212098f376f12944f53c57a5e78223a1908d676fd02ea29579d4fabe29",
+    "tls.py": "d4eef8b89bda38abd6adf4b395c7532b28ce25468ee53ca15d43cbf8d960baeb",
+    "http3.py": "1e5ef172a6467b407463147d5586a14e76fd755c1a576ebf2536a701b76580d0"
+  },
+  "budget_s": 15,
+  "grace_s": 1,
+  "estimate_s": 3,
+  "steps": [
+    "open two WebSockets, two gRPC streams over TLS h2, two SSE streams over TLS h3",
+    "verify first messages and all six origin permits, send SIGTERM",
+    "observe draining and no readiness, verify bidirectional WebSocket traffic",
+    "finish one of each, hold the other until grace expiry",
+    "check failure, disconnect and shutdown counts for each protocol"
+  ],
+  "expected_per_kind": {
+    "grpc": {
+      "completed": 1,
+      "forced": 1,
+      "pending": 0
+    },
+    "http2": {
+      "completed": 1,
+      "forced": 1,
+      "pending": 0
+    },
+    "websocket": {
+      "completed": 1,
+      "forced": 1,
+      "pending": 0
+    },
+    "http3": {
+      "completed": 1,
+      "forced": 1,
+      "pending": 0
+    },
+    "sse": {
+      "completed": 1,
+      "forced": 1,
+      "pending": 0
+    }
+  },
+  "exit_interval_s": [
+    0.95,
+    1.7
+  ]
+}

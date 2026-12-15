@@ -1,0 +1,38 @@
+{
+  "Caddyfile": {
+    "adapter": {
+      "expect_status": 204,
+      "fails": 1,
+      "headers": [
+        "X-Probe",
+        "X-Region"
+      ],
+      "interval": 250000000,
+      "method": "HEAD",
+      "passes": 1,
+      "timeout": 800000000,
+      "uri": "/ready"
+    },
+    "input_sha256": "37cf1b90fd4e11e174afbc5cfaeab70eee93b766a350b1dda02dfc0a332486d6",
+    "published": true
+  },
+  "Caddyfile.blocked": {
+    "adapter": {
+      "expect_status": 204,
+      "fails": 2,
+      "headers": [
+        "X-Probe",
+        "X-Region"
+      ],
+      "interval": 250000000,
+      "method": "HEAD",
+      "passes": 3,
+      "timeout": 800000000,
+      "uri": "/ready"
+    },
+    "input_sha256": "e42abbc3d55694bdcfad799c60eb42f6e3999cd11269eb1257e6ad515cd65fc4",
+    "published": false
+  },
+  "cli_toml_sha256": "00f91165ad96947ed03e323563cb1079f8d3192df119cb1e8e8e29d21ff431df",
+  "manual_toml_sha256": "bf05c141afcd4b80a3b5b6d115bddc761a53acb31b5c7bb8eeba79df3ec4976d"
+}

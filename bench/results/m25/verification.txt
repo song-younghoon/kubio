@@ -1,0 +1,19 @@
+2026-12-16 KST / Linux x86_64
+Start main -> origin/main f192ff0d7706dac16e0edde60a46f30a50730bd6, clean index and tree, 0/0.
+M24 checksums + m24_verify.py | cmp with pipefail passed before edits and in a separate baseline archive.
+See build.json for paths, compiler identity, sizes, flags, source and binary SHA-256 and separate timings.
+cargo fmt --all -- --check                 PASS
+cargo build --release --locked             PASS default http3 and --no-default-features
+cargo clippy --locked --workspace --all-targets -- -D warnings   PASS both
+cargo test --offline --locked --workspace  PASS both (37 unit, 1 integration per build, smoke/checks.log)
+M21 disposable origin with fixture patch   PASS Rust 1.100.1, locked
+bash -n bench/m25_run.sh                   PASS
+ruff check + ruff format --check           PASS 21 files
+scripts/migrate_rules.py                   PASS 169 features, 43 scoped rules
+unittest discover test_migrate_*.py        PASS 63
+tests/docs.py                              PASS 10 TOML and 5 Caddyfile blocks
+examples/m25                               PASS Caddy adapt x2, Kubio check native+converted, 0600, blocked exit 2, no TOML
+CLI deterministic zipapp                   PASS kubio-migrate M25 (kubio.migrate.v1)
+No new performance tests, L3, L4, PGO, independent host, public CA, deployment or traffic changes.
+decision.json is derived from the supplied ledgers. The runner counts dry-run, setup, cleanup and earlier attempts.
+Two unsuccessful fixture runs are included in elapsed, excluded from scores. See reproduce.md.

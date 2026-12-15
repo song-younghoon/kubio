@@ -1,0 +1,27 @@
+--- a/scripts/migrate/report.py
++++ b/scripts/migrate/report.py
+@@ -42 +42 @@
+-        "2회 이상이면 복귀 시점이 달라질 수 있습니다. 예를 들어 2회 설정에서 제외 후 성공·실패·성공이면 Caddy 2.11.9는 세 번째에 복귀하고 Kubio는 제외를 유지합니다.",
++        "복귀 임계값 2에서 제외 후 성공·실패·성공 순서이면 Caddy 2.11.9는 세 번째에 복귀하고 Kubio는 제외를 유지합니다.",
+@@ -46 +46 @@
+-        "2회 이상이면 제외 시점이 달라질 수 있습니다. 예를 들어 2회 설정에서 실패·성공·실패이면 Caddy 2.11.9는 세 번째에 제외하고 Kubio는 가용 상태를 유지합니다.",
++        "제외 임계값 2에서 실패·성공·실패 순서이면 Caddy 2.11.9는 세 번째에 제외하고 Kubio는 가용 상태를 유지합니다.",
+--- a/tests/m25_http.py
++++ b/tests/m25_http.py
+@@ -73,5 +72,0 @@
+-        "X-Health-Check": "zcheck",
+-        "X-Health-Probe": "zhealth-probe",
+-        "X-Health": "zhealth",
+-        "X-Environment": "zenv",
+-        "X-Probe-Id": "zrequest",
+@@ -245,9 +240 @@
+-                    for k in (
+-                        "x-probe",
+-                        "x-region",
+-                        "x-health-check",
+-                        "x-health-probe",
+-                        "x-health",
+-                        "x-environment",
+-                        "x-probe-id",
+-                    )
++                    for k in ("x-probe", "x-region")
