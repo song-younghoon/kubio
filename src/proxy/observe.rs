@@ -92,7 +92,7 @@ impl Observer {
         // the same second. A process-wide cap also covers rapid reloads.
         let now = target.elapsed_ms();
         if target.next_log[usize::from(healthy)]
-            .fetch_update(Relaxed, Relaxed, |next| (now >= next).then_some(now + 1000))
+            .try_update(Relaxed, Relaxed, |next| (now >= next).then_some(now + 1000))
             .is_err()
             || !c.log_allowed()
             || !crate::server::health_log(self.generation, self.pool, target.index, healthy, reason)

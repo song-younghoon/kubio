@@ -8,6 +8,7 @@ import re
 import shlex
 import shutil
 import subprocess as sp
+import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -47,15 +48,28 @@ def output(*args, **kw):
     return sp.check_output(args, text=True, **kw).strip()
 
 
+def checked_channel(pin, rust, cargo):
+    channel = tomllib.loads(pin.read_text())["toolchain"]["channel"]
+    require(re.fullmatch(r"\d+\.\d+\.\d+", channel), "pin an exact stable Rust version")
+    require(
+        f"release: {channel}" in rust.splitlines() and cargo.startswith(f"cargo {channel} "),
+        f"expected rustc and cargo {channel} from {pin.name}, check PATH and RUSTUP_TOOLCHAIN",
+    )
+    return channel
+
+
 def versions():
     rust = output("rustc", "-vV")
+    cargo = output("cargo", "-V")
+    channel = checked_channel(ROOT / "rust-toolchain.toml", rust, cargo)
     require(f"host: {TARGET}" in rust, "only the tested native Linux toolchain is supported")
     cfg = output("rustc", "--print", "cfg", "--target", TARGET).splitlines()
     features = sorted(s for s in cfg if s.startswith("target_feature="))
     require(features == [f'target_feature="{k}"' for k in ("fxsr", "sse", "sse2")], "CPU baseline")
     return {
         "rust": rust,
-        "cargo": output("cargo", "-V"),
+        "cargo": cargo,
+        "channel": channel,
         "cc": output("cc", "--version").splitlines()[0],
         "linker": output(
             Path(output("rustc", "--print", "sysroot")) / "lib/rustlib" / TARGET / "bin/rust-lld",
@@ -119,7 +133,14 @@ def files(folder):
 
 
 def inputs():
-    return {"product": files(ROOT), "toolchain": versions()}
+    return {
+        "product": files(ROOT),
+        "toolchain": versions(),
+        "build_inputs": {
+            p: sha(ROOT / p)
+            for p in ("rust-toolchain.toml", "scripts/release.py", "scripts/release_build.py")
+        },
+    }
 
 
 def binary(work, arm):

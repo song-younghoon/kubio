@@ -16,10 +16,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          export TMPDIR="$RUNNER_TEMP" RUSTUP_TOOLCHAIN=1.98.0
+          unset RUSTUP_TOOLCHAIN
+          export TMPDIR="$RUNNER_TEMP"
           source scripts/env.sh
           export CARGO_HOME="$KUBIO_WORK/cargo" RUSTUP_HOME="$KUBIO_WORK/rustup"
-          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component llvm-tools-preview
+          rustup toolchain install --no-self-update
+          rustup component add llvm-tools-preview
           python3 -m venv "$KUBIO_WORK/venv"
           source "$KUBIO_WORK/venv/bin/activate"
           python3 -m pip install --no-cache-dir -r tests/requirements.txt

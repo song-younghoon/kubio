@@ -19,6 +19,7 @@ from release_build import (
     build,
     command,
     files,
+    hash_json,
     inputs,
     output,
     private_env,
@@ -39,7 +40,11 @@ ARMS = {"baseline": "A", "lto": "L", "instrument": "I", "build": "P"}
 def profdata(work):
     sysroot = Path(output("rustc", "--print", "sysroot"))
     default = sysroot / "lib/rustlib" / TARGET / "bin/llvm-profdata"
-    tool = Path(os.environ.get("LLVM_PROFDATA", default)).resolve(strict=True)
+    tool = Path(os.environ.get("LLVM_PROFDATA", default)).resolve()
+    require(
+        tool.is_file() and os.access(tool, os.X_OK),
+        f"missing {tool}, run rustup component add llvm-tools-preview for the pinned Rust",
+    )
     env = dict(os.environ, LD_LIBRARY_PATH=str(sysroot / "lib"))
     version = output(tool, "--version", env=env)
     expected = output("rustc", "-vV").split("LLVM version: ")[1].splitlines()[0]
@@ -150,6 +155,7 @@ def validate_manifest(record, current, profile, tools):
         and record["instrument"]["arm"] == "I"
         and record["training"] == training_inputs()
         and record["llvm"]["sha256"] == tools["sha256"]
+        and record["llvm"]["version"] == tools["version"]
         and record["profile_sha256"] == sha(profile),
         "incompatible profile or training manifest",
     )
@@ -165,10 +171,11 @@ def validate_manifest(record, current, profile, tools):
     validate_train(record["run"], record["training"]["plan"], instrument["sha256"])
 
 
-def checked_profile(work):
-    manifest = read(work / "profile.json")
+def checked_profile(work, bundle=None):
+    directory = bundle if bundle is not None else work
+    manifest = read(directory / "profile.json")
     tool, env, tools = profdata(work)
-    path = work / "merged.profdata"
+    path = directory / "merged.profdata"
     validate_manifest(manifest, inputs(), path, tools)
     require(manifest["counts"] == inspect(path, tool, env), "profile counters changed")
     return manifest
@@ -276,13 +283,7 @@ def one(work, stage, bundle=None, rebuild=None):
                     not any((work / name).exists() for name in ("merged.profdata", "profile.json")),
                     "refuse to replace local profile",
                 )
-                tool, profenv, tools = profdata(work)
-                rec = read(bundle / "profile.json")
-                validate_manifest(rec, current, bundle / "merged.profdata", tools)
-                require(
-                    inspect(bundle / "merged.profdata", tool, profenv) == rec["counts"],
-                    "invalid counters",
-                )
+                rec = checked_profile(work, bundle)
                 shutil.copyfile(bundle / "merged.profdata", work / "merged.profdata")
                 save(work / "profile.json", rec)
             profile = checked_profile(work)
@@ -379,6 +380,22 @@ def resume(work, step):
     return False
 
 
+def preflight(work, stages, bundle):
+    """Check a proposed build without compilation, training, or importing a profile."""
+    private_env(work)
+    current = inputs()
+    saved = work / "inputs.json"
+    if saved.exists():
+        require(read(saved) == current, "build input drift")
+    print("Rust", current["toolchain"]["channel"], "inputs", hash_json(current))
+    if any(stage in stages for stage in ("instrument", "train", "merge", "build", "verify")):
+        _, _, llvm = profdata(work)
+        print("llvm-profdata", llvm["path"], llvm["sha256"], llvm["version"])
+        print("training inputs", hash_json(training_inputs()))
+        if bundle is not None or (work / "profile.json").exists():
+            checked_profile(work, bundle)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     ap.add_argument("stage", choices=(*STAGES, "baseline", "lto", "all", "rebuild"))
@@ -400,15 +417,17 @@ def main():
     require(not args.profile_dir or args.stage == "build", "profile import is only for build")
     require(not args.resume or args.stage == "all", "--resume only with all")
     stages = STAGES if args.stage == "all" else [args.stage]
+    if args.arm:
+        stages = [{"A": "baseline", "L": "lto", "P": "build"}[args.arm]]
     with exclusive():
-        for step in stages:
-            stage = {"A": "baseline", "L": "lto", "P": "build"}[args.arm] if args.arm else step
-            if args.resume and resume(w, step):
-                print(step, "validated", flush=True)
+        if args.dry_run:
+            preflight(w, stages, args.profile_dir)
+        for stage in stages:
+            if args.resume and resume(w, stage):
+                print(stage, "validated", flush=True)
                 continue
-            print(step, flush=True)
+            print(stage, flush=True)
             if args.dry_run:
-                private_env(w)
                 if stage in ARMS:
                     arm = ARMS[stage]
                     print(command(w, arm, arm + ("-rebuild" if args.arm else "")))

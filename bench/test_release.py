@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import release
-from release_build import ROOT, command, private_env, save
+from release_build import ROOT, checked_channel, command, private_env, save
 
 EVIDENCE = ROOT / "bench/results/m19"
 
@@ -62,6 +62,67 @@ class Pipeline(unittest.TestCase):
                 parent = env
             self.assertEqual(parent, env)
         self.assertEqual(len(dirs), 4)
+
+    def test_pinned_channel(self):
+        pin = self.work / "rust-toolchain.toml"
+        pin.write_text('[toolchain]\nchannel="1.2.3"\n')
+        rust = "release: 1.2.3\nLLVM version: 20.0.0"
+        cargo = "cargo 1.2.3 (build)"
+        self.assertEqual(checked_channel(pin, rust, cargo), "1.2.3")
+        for arg in [(rust, "cargo 1.2.31 (build)"), ("release: 1.2.3-beta", cargo)]:
+            with self.assertRaisesRegex(ValueError, "rustc and cargo"):
+                checked_channel(pin, *arg)
+        for channel in ("stable", "1.2", "1.2.3-beta"):
+            pin.write_text(f'[toolchain]\nchannel="{channel}"\n')
+            with self.assertRaisesRegex(ValueError, "exact stable"):
+                checked_channel(pin, rust, cargo)
+
+    def test_profdata_version(self):
+        for version in ("23.1.50", "22.1.8", "23.1", "23.1.5-rust-1.100.1-stable"):
+            values = [str(self.work), "LLVM version " + version, "LLVM version: 23.1.5"]
+            with (
+                patch.dict(os.environ, {"LLVM_PROFDATA": "/bin/true"}),
+                patch.object(release, "output", side_effect=values),
+            ):
+                if version.startswith("23.1.5-"):
+                    tool, _, info = release.profdata(self.work)
+                    self.assertEqual(info["path"], str(tool))
+                else:
+                    with self.assertRaisesRegex(ValueError, "LLVM mismatch"):
+                        release.profdata(self.work)
+
+    def test_plan_rejects_stale_inputs_without_fetch(self):
+        current = {"toolchain": {"channel": "1.2.3"}, "build_inputs": {"pin": "now"}}
+        with (
+            patch.object(release, "inputs", return_value=current),
+            patch.object(release, "prepare") as prepare,
+            patch.object(release, "profdata") as tool,
+            patch("builtins.print"),
+        ):
+            release.preflight(self.work, ["baseline"], None)
+            self.assertFalse((self.work / "inputs.json").exists())
+            save(self.work / "inputs.json", dict(current, build_inputs={"pin": "old"}))
+            with self.assertRaisesRegex(ValueError, "input drift"):
+                release.preflight(self.work, ["baseline"], None)
+            prepare.assert_not_called()
+            tool.assert_not_called()
+
+    def test_plan_rejects_m19_bundle_before_import(self):
+        old = json.loads((EVIDENCE / "profile.json").read_text())
+        current = dict(old["inputs"], build_inputs={"pin": "different"})
+        current["toolchain"] = dict(old["inputs"]["toolchain"], channel="1.2.3")
+        with (
+            patch.object(release, "inputs", return_value=current),
+            patch.object(release, "profdata", return_value=(None, None, old["llvm"])),
+            patch.object(release, "training_inputs", return_value=old["training"]),
+            patch.object(release, "inspect") as inspect,
+            patch("builtins.print"),
+            self.assertRaisesRegex(ValueError, "incompatible profile"),
+        ):
+            release.preflight(self.work, ["build"], EVIDENCE)
+        inspect.assert_not_called()
+        self.assertFalse(self.profile.exists())
+        self.assertFalse((self.work / "profile.json").exists())
 
     def test_empty_stale_and_replaced(self):
         for state in ("empty", "zero", "extra", "changed"):
@@ -117,6 +178,11 @@ class Pipeline(unittest.TestCase):
             # Patch only the historical training inputs. This test needs no matching host toolchain.
             with patch.object(release, "training_inputs", return_value=rec["training"]):
                 validate(rec)
+                for field in ("version", "sha256"):
+                    bad = copy.deepcopy(rec)
+                    bad["llvm"][field] = "modified"
+                    with self.assertRaises(ValueError):
+                        validate(bad)
                 for field in ("target", "features", "profile", "rust", "linker"):
                     bad = copy.deepcopy(rec)
                     bad["inputs"]["toolchain"][field] = "different"

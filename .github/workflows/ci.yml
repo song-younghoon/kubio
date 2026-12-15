@@ -8,14 +8,28 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
       - name: Install test dependencies and run both builds
         shell: bash
         run: |
           set -euo pipefail
-          rustup toolchain install stable --profile minimal --component rustfmt,clippy
-          export RUSTUP_TOOLCHAIN=stable TMPDIR="$RUNNER_TEMP"
+          unset RUSTUP_TOOLCHAIN
+          export TMPDIR="$RUNNER_TEMP"
           source scripts/env.sh
+          rustup toolchain install --no-self-update
           python3 -m venv "$KUBIO_WORK/venv"
           source "$KUBIO_WORK/venv/bin/activate"
           python3 -m pip install -r tests/requirements.txt
+          python3 -B bench/test_release.py
+          python3 -B scripts/release.py baseline --dry-run
           scripts/check.sh
+          (
+            cd bench/rust-origin
+            export CARGO_TARGET_DIR="$KUBIO_WORK/origin-target"
+            cargo fmt --all -- --check
+            cargo clippy --locked --workspace --all-targets -- -D warnings
+            cargo test --locked --workspace
+            cargo build --release --locked
+          )

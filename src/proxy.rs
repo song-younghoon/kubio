@@ -259,7 +259,7 @@ impl Target {
         // when this target was already excluded at the start of the probe.
         let previous = self
             .retry_at
-            .fetch_update(Relaxed, Relaxed, |stamp| {
+            .try_update(Relaxed, Relaxed, |stamp| {
                 Some(if pool.health.is_some() {
                     ACTIVE_DOWN | stamp.wrapping_add(1)
                 } else {

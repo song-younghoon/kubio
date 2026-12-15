@@ -26,7 +26,7 @@ impl Slots {
 
     pub(crate) fn try_acquire(self: &Arc<Self>) -> Option<Permit> {
         self.0
-            .fetch_update(Acquire, Acquire, |left| left.checked_sub(1))
+            .try_update(Acquire, Acquire, |left| left.checked_sub(1))
             .ok()?;
         Some(Permit {
             slots: self.clone(),
