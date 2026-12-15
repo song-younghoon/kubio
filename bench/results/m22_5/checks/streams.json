@@ -1,0 +1,3645 @@
+{
+  "plan": {
+    "cap_s": 9,
+    "estimate_s": {
+      "startup_checks": 1,
+      "warmup": 0,
+      "interaction": 1,
+      "cleanup": 1
+    },
+    "sha256": {
+      "B": "fa08ccdc1f3d4ac1e9269c09149b0f6bb3115c778c3fc91cde80889f3edd8453",
+      "C": "a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf",
+      "X": "03813bc05890a39e41068e758575c3d9b58d40a18a9f5ff609f563c128965015"
+    },
+    "sources": {
+      "m22_streams.py": "23fccdb70bd8dceb4d9d9c4a6f9faf130cc52381e52e68615488aa99e6de85f5",
+      "tls.py": "d4eef8b89bda38abd6adf4b395c7532b28ce25468ee53ca15d43cbf8d960baeb",
+      "Caddyfile.in": "17efc15265c80a3b5e8f5e2fb91187814cd147accaa67b24721f8ac38de7e47e",
+      "kubio.toml.in": "96964d7afb20ecd94fbfc3015e8e28297c86fea626e7449b500cedc374c4a47d"
+    },
+    "paths": {
+      "sse": "/events?channel=7",
+      "ws": "/ws?channel=7",
+      "grpc": "/kubio.Local/Echo"
+    },
+    "expected": {
+      "deny": "401, empty body, Basic realm kubio, no upstream",
+      "live": "one before abort, two after new generation, one origin dispatch",
+      "cancel": "first message then downstream abort, origin closure before reload",
+      "reload": "new v2 while old v1 active, both finish independently",
+      "headers": "strip Authorization, overwrite forged generation, verified forwarding, no Location",
+      "grpc": "loopback metadata, echo frames, OK and complete trailers or CANCELLED",
+      "ws": "101 and accept, bidirectional masked echoes with 1000 close for live and reload",
+      "sse": "200 text/event-stream with separate events"
+    },
+    "not_compared": {
+      "ports, TLS identity, timestamps, request ID": "fresh isolated listeners, certificates and requests",
+      "server, date, via, framing, user-agent": "implementation and hop-specific metadata",
+      "gRPC status line, authority": "grpcio exposes status code and application metadata, not these wire fields",
+      "credentials": "disposable Basic input and secret values never recorded, presence at origin fails"
+    }
+  },
+  "runs": {
+    "B": {
+      "ports": {
+        "HTTP": 47487,
+        "TLS": 60821,
+        "ADMIN": 33595,
+        "WEB": 32801,
+        "RPC": 44985
+      },
+      "configs": {
+        "v1": "[server]\nhttp_listen = \"127.0.0.1:47487\"\nhttps_listen = \"127.0.0.1:60821\"\naccess_log = true\n\n[server.limits]\ngrace_s = 4\n\n[[site]]\nhost = \"manual.test\"\ntls = { cert = \"leaf.pem\", key = \"leaf.key\" }\n\n[[site.route]]\npath = \"/kubio.Local/Echo\"\nbasic_auth = { user = \"reader\", hash = \"$argon2id$v=19$m=8192,t=1,p=1$qh0fHutAe6mtUr5nx5SnMA$wsNFTopXrjVdKNvEaSxYjGbKA/gz5VrXWU6muUPQ+Jc\" }\nrequest_headers = { X-Generation = \"v1\" }\nproxy = \"h2c://127.0.0.1:44985\"\n\n[[site.route]]\nbasic_auth = { user = \"reader\", hash = \"$argon2id$v=19$m=8192,t=1,p=1$qh0fHutAe6mtUr5nx5SnMA$wsNFTopXrjVdKNvEaSxYjGbKA/gz5VrXWU6muUPQ+Jc\" }\nrequest_headers = { X-Generation = \"v1\" }\nproxy = \"http://127.0.0.1:32801\"\n",
+        "v2": "[server]\nhttp_listen = \"127.0.0.1:47487\"\nhttps_listen = \"127.0.0.1:60821\"\naccess_log = true\n\n[server.limits]\ngrace_s = 4\n\n[[site]]\nhost = \"manual.test\"\ntls = { cert = \"leaf.pem\", key = \"leaf.key\" }\n\n[[site.route]]\npath = \"/kubio.Local/Echo\"\nbasic_auth = { user = \"reader\", hash = \"$argon2id$v=19$m=8192,t=1,p=1$qh0fHutAe6mtUr5nx5SnMA$wsNFTopXrjVdKNvEaSxYjGbKA/gz5VrXWU6muUPQ+Jc\" }\nrequest_headers = { X-Generation = \"v2\" }\nproxy = \"h2c://127.0.0.1:44985\"\n\n[[site.route]]\nbasic_auth = { user = \"reader\", hash = \"$argon2id$v=19$m=8192,t=1,p=1$qh0fHutAe6mtUr5nx5SnMA$wsNFTopXrjVdKNvEaSxYjGbKA/gz5VrXWU6muUPQ+Jc\" }\nrequest_headers = { X-Generation = \"v2\" }\nproxy = \"http://127.0.0.1:32801\"\n"
+      },
+      "origin": [
+        {
+          "kind": "sse",
+          "method": "GET",
+          "path": "/events?channel=7",
+          "headers": [
+            [
+              "x-generation",
+              "v1"
+            ],
+            [
+              "accept",
+              "text/event-stream"
+            ],
+            [
+              "x-case",
+              "sse-live"
+            ],
+            [
+              "x-forwarded-host",
+              "manual.test"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "https"
+            ],
+            [
+              "host",
+              "127.0.0.1:32801"
+            ]
+          ],
+          "received": [],
+          "at": 966627185030471
+        },
+        {
+          "kind": "ws",
+          "method": "GET",
+          "path": "/ws?channel=7",
+          "headers": [
+            [
+              "sec-websocket-key",
+              "dGhlIHNhbXBsZSBub25jZQ=="
+            ],
+            [
+              "sec-websocket-version",
+              "13"
+            ],
+            [
+              "x-case",
+              "ws-live"
+            ],
+            [
+              "x-generation",
+              "v1"
+            ],
+            [
+              "x-forwarded-host",
+              "manual.test"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "https"
+            ],
+            [
+              "connection",
+              "Upgrade"
+            ],
+            [
+              "upgrade",
+              "websocket"
+            ],
+            [
+              "host",
+              "127.0.0.1:32801"
+            ]
+          ],
+          "received": [
+            "one",
+            "two"
+          ],
+          "at": 966627188878113
+        },
+        {
+          "kind": "grpc",
+          "method": "POST",
+          "path": "/kubio.Local/Echo",
+          "headers": [
+            [
+              "user-agent",
+              "grpc-python/1.86.0 grpc-c/59.0.0 (linux; chttp2)"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-host",
+              "manual.test"
+            ],
+            [
+              "x-case",
+              "grpc-live"
+            ],
+            [
+              "x-generation",
+              "v1"
+            ],
+            [
+              "x-forwarded-proto",
+              "https"
+            ]
+          ],
+          "received": [
+            "one",
+            "two"
+          ],
+          "at": 966627205271161
+        },
+        {
+          "kind": "sse",
+          "method": "GET",
+          "path": "/events?channel=7",
+          "headers": [
+            [
+              "x-generation",
+              "v1"
+            ],
+            [
+              "accept",
+              "text/event-stream"
+            ],
+            [
+              "x-case",
+              "sse-cancel"
+            ],
+            [
+              "x-forwarded-host",
+              "manual.test"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "https"
+            ],
+            [
+              "host",
+              "127.0.0.1:32801"
+            ]
+          ],
+          "received": [],
+          "at": 966627209237144,
+          "cancel_ns": 966627217467306
+        },
+        {
+          "kind": "ws",
+          "method": "GET",
+          "path": "/ws?channel=7",
+          "headers": [
+            [
+              "sec-websocket-key",
+              "dGhlIHNhbXBsZSBub25jZQ=="
+            ],
+            [
+              "sec-websocket-version",
+              "13"
+            ],
+            [
+              "x-case",
+              "ws-cancel"
+            ],
+            [
+              "x-generation",
+              "v1"
+            ],
+            [
+              "x-forwarded-host",
+              "manual.test"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "https"
+            ],
+            [
+              "connection",
+              "Upgrade"
+            ],
+            [
+              "upgrade",
+              "websocket"
+            ],
+            [
+              "host",
+              "127.0.0.1:32801"
+            ]
+          ],
+          "received": [
+            "one"
+          ],
+          "at": 966627212851130,
+          "cancel_ns": 966627217626953
+        },
+        {
+          "kind": "grpc",
+          "method": "POST",
+          "path": "/kubio.Local/Echo",
+          "headers": [
+            [
+              "user-agent",
+              "grpc-python/1.86.0 grpc-c/59.0.0 (linux; chttp2)"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-host",
+              "manual.test"
+            ],
+            [
+              "x-case",
+              "grpc-cancel"
+            ],
+            [
+              "x-generation",
+              "v1"
+            ],
+            [
+              "x-forwarded-proto",
+              "https"
+            ]
+          ],
+          "received": [
+            "one"
+          ],
+          "at": 966627216861116,
+          "cancel_ns": 966627217528269
+        },
+        {
+          "kind": "sse",
+          "method": "GET",
+          "path": "/events?channel=7",
+          "headers": [
+            [
+              "x-generation",
+              "v2"
+            ],
+            [
+              "accept",
+              "text/event-stream"
+            ],
+            [
+              "x-case",
+              "sse-reload"
+            ],
+            [
+              "x-forwarded-host",
+              "manual.test"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "https"
+            ],
+            [
+              "host",
+              "127.0.0.1:32801"
+            ]
+          ],
+          "received": [],
+          "at": 966627223336807
+        },
+        {
+          "kind": "ws",
+          "method": "GET",
+          "path": "/ws?channel=7",
+          "headers": [
+            [
+              "sec-websocket-key",
+              "dGhlIHNhbXBsZSBub25jZQ=="
+            ],
+            [
+              "sec-websocket-version",
+              "13"
+            ],
+            [
+              "x-case",
+              "ws-reload"
+            ],
+            [
+              "x-generation",
+              "v2"
+            ],
+            [
+              "x-forwarded-host",
+              "manual.test"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "https"
+            ],
+            [
+              "connection",
+              "Upgrade"
+            ],
+            [
+              "upgrade",
+              "websocket"
+            ],
+            [
+              "host",
+              "127.0.0.1:32801"
+            ]
+          ],
+          "received": [
+            "one",
+            "two"
+          ],
+          "at": 966627226926168
+        },
+        {
+          "kind": "grpc",
+          "method": "POST",
+          "path": "/kubio.Local/Echo",
+          "headers": [
+            [
+              "user-agent",
+              "grpc-python/1.86.0 grpc-c/59.0.0 (linux; chttp2)"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-host",
+              "manual.test"
+            ],
+            [
+              "x-case",
+              "grpc-reload"
+            ],
+            [
+              "x-generation",
+              "v2"
+            ],
+            [
+              "x-forwarded-proto",
+              "https"
+            ]
+          ],
+          "received": [
+            "one",
+            "two"
+          ],
+          "at": 966627231103835
+        }
+      ],
+      "clients": {
+        "sse-deny": {
+          "start": 966627124610814,
+          "status": 401,
+          "headers": [
+            [
+              "content-type",
+              "text/plain; charset=utf-8"
+            ],
+            [
+              "www-authenticate",
+              "Basic realm=\"kubio\""
+            ],
+            [
+              "x-request-id",
+              "1"
+            ],
+            [
+              "content-length",
+              "0"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 15:16:04 GMT"
+            ]
+          ],
+          "location": null,
+          "body": ""
+        },
+        "ws-deny": {
+          "start": 966627131259177,
+          "status": 401,
+          "headers": [
+            [
+              "content-type",
+              "text/plain; charset=utf-8"
+            ],
+            [
+              "www-authenticate",
+              "Basic realm=\"kubio\""
+            ],
+            [
+              "x-request-id",
+              "2"
+            ],
+            [
+              "content-length",
+              "0"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 15:16:04 GMT"
+            ]
+          ],
+          "location": null,
+          "body": ""
+        },
+        "grpc-deny": {
+          "start": 966627136806828,
+          "headers": [
+            [
+              ":status",
+              "401"
+            ],
+            [
+              "content-type",
+              "text/plain; charset=utf-8"
+            ],
+            [
+              "content-length",
+              "0"
+            ],
+            [
+              "www-authenticate",
+              "Basic realm=\"kubio\""
+            ],
+            [
+              "x-request-id",
+              "3"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 15:16:04 GMT"
+            ]
+          ],
+          "status": 401,
+          "location": null,
+          "body": ""
+        },
+        "sse-live": {
+          "start": 966627181722474,
+          "status": 200,
+          "headers": [
+            [
+              "server",
+              "BaseHTTP/0.6 Python/3.13.14"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 15:16:04 GMT"
+            ],
+            [
+              "content-type",
+              "text/event-stream"
+            ],
+            [
+              "content-length",
+              "28"
+            ],
+            [
+              "x-request-id",
+              "4"
+            ]
+          ],
+          "location": null,
+          "first": "data: v1:one\n\n",
+          "first_ns": 966627185198434,
+          "rest": [
+            "data: v1:two\n\n"
+          ],
+          "end": 966627232057412
+        },
+        "ws-live": {
+          "start": 966627185202832,
+          "status": 101,
+          "headers": [
+            [
+              "server",
+              "BaseHTTP/0.6 Python/3.13.14"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 15:16:04 GMT"
+            ],
+            [
+              "sec-websocket-accept",
+              "s3pPLMBiTxaQ9kYGzzhZRbK+xOo="
+            ],
+            [
+              "connection",
+              "Upgrade"
+            ],
+            [
+              "upgrade",
+              "websocket"
+            ],
+            [
+              "x-request-id",
+              "5"
+            ]
+          ],
+          "location": null,
+          "first": "v1:one",
+          "first_ns": 966627189190175,
+          "rest": [
+            "v1:two"
+          ],
+          "close_frame": "880203e8",
+          "end": 966627232359576
+        },
+        "grpc-live": {
+          "start": 966627189197278,
+          "first": "echo:v1:one",
+          "headers": [
+            [
+              "origin",
+              "loopback"
+            ],
+            [
+              "x-request-id",
+              "6"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 15:16:04 GMT"
+            ]
+          ],
+          "first_ns": 966627205566892,
+          "rest": [
+            "echo:v1:two"
+          ],
+          "trailers": [
+            [
+              "stream-result",
+              "complete"
+            ]
+          ],
+          "code": "OK",
+          "end": 966627232495920
+        },
+        "sse-cancel": {
+          "start": 966627205574075,
+          "status": 200,
+          "headers": [
+            [
+              "server",
+              "BaseHTTP/0.6 Python/3.13.14"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 15:16:04 GMT"
+            ],
+            [
+              "content-type",
+              "text/event-stream"
+            ],
+            [
+              "content-length",
+              "28"
+            ],
+            [
+              "x-request-id",
+              "7"
+            ]
+          ],
+          "location": null,
+          "first": "data: v1:one\n\n",
+          "first_ns": 966627209399196,
+          "end": 966627217121681
+        },
+        "ws-cancel": {
+          "start": 966627209404386,
+          "status": 101,
+          "headers": [
+            [
+              "server",
+              "BaseHTTP/0.6 Python/3.13.14"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 15:16:04 GMT"
+            ],
+            [
+              "sec-websocket-accept",
+              "s3pPLMBiTxaQ9kYGzzhZRbK+xOo="
+            ],
+            [
+              "connection",
+              "Upgrade"
+            ],
+            [
+              "upgrade",
+              "websocket"
+            ],
+            [
+              "x-request-id",
+              "8"
+            ]
+          ],
+          "location": null,
+          "first": "v1:one",
+          "first_ns": 966627213113880,
+          "end": 966627217142099
+        },
+        "grpc-cancel": {
+          "start": 966627213119561,
+          "first": "echo:v1:one",
+          "headers": [
+            [
+              "origin",
+              "loopback"
+            ],
+            [
+              "x-request-id",
+              "9"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 15:16:04 GMT"
+            ]
+          ],
+          "first_ns": 966627217080715,
+          "code": "CANCELLED",
+          "end": 966627217447479
+        },
+        "sse-reload": {
+          "start": 966627219747857,
+          "status": 200,
+          "headers": [
+            [
+              "server",
+              "BaseHTTP/0.6 Python/3.13.14"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 15:16:04 GMT"
+            ],
+            [
+              "content-type",
+              "text/event-stream"
+            ],
+            [
+              "content-length",
+              "28"
+            ],
+            [
+              "x-request-id",
+              "10"
+            ]
+          ],
+          "location": null,
+          "first": "data: v2:one\n\n",
+          "first_ns": 966627223506593,
+          "rest": [
+            "data: v2:two\n\n"
+          ],
+          "end": 966627231478073
+        },
+        "ws-reload": {
+          "start": 966627223511282,
+          "status": 101,
+          "headers": [
+            [
+              "server",
+              "BaseHTTP/0.6 Python/3.13.14"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 15:16:04 GMT"
+            ],
+            [
+              "sec-websocket-accept",
+              "s3pPLMBiTxaQ9kYGzzhZRbK+xOo="
+            ],
+            [
+              "connection",
+              "Upgrade"
+            ],
+            [
+              "upgrade",
+              "websocket"
+            ],
+            [
+              "x-request-id",
+              "11"
+            ]
+          ],
+          "location": null,
+          "first": "v2:one",
+          "first_ns": 966627227167217,
+          "rest": [
+            "v2:two"
+          ],
+          "close_frame": "880203e8",
+          "end": 966627231800243
+        },
+        "grpc-reload": {
+          "start": 966627227171535,
+          "first": "echo:v2:one",
+          "headers": [
+            [
+              "origin",
+              "loopback"
+            ],
+            [
+              "x-request-id",
+              "12"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 15:16:04 GMT"
+            ]
+          ],
+          "first_ns": 966627231303878,
+          "rest": [
+            "echo:v2:two"
+          ],
+          "trailers": [
+            [
+              "stream-result",
+              "complete"
+            ]
+          ],
+          "code": "OK",
+          "end": 966627231920277
+        }
+      },
+      "ca_sha256": "6c9ef88aa9ac52671cc00e9d92b41cbf66061f02b6de94556838595cfeab650c",
+      "pid": 3636776,
+      "tls": "TLSv1.3",
+      "origin_after_deny": 0,
+      "cancel_trigger": 966627217082839,
+      "cancelled": {
+        "sse": true,
+        "ws": true,
+        "grpc": true
+      },
+      "reload_started": 966627217691323,
+      "reload": "reloaded\n",
+      "published": 966627219743398,
+      "reload_trigger": 966627231306092,
+      "live_trigger": 966627231925316,
+      "exit": 0,
+      "leaked": false,
+      "events": [
+        {
+          "event": "access",
+          "request_id": 1,
+          "generation": 1,
+          "status": 401,
+          "elapsed_us": 5355,
+          "bytes": 0,
+          "pool": null,
+          "target": null,
+          "retries": 0,
+          "failure": null,
+          "outcome": "response"
+        },
+        {
+          "event": "access",
+          "request_id": 2,
+          "generation": 1,
+          "status": 401,
+          "elapsed_us": 4230,
+          "bytes": 0,
+          "pool": null,
+          "target": null,
+          "retries": 0,
+          "failure": null,
+          "outcome": "response"
+        },
+        {
+          "event": "access",
+          "request_id": 3,
+          "generation": 1,
+          "status": 401,
+          "elapsed_us": 2304,
+          "bytes": 0,
+          "pool": null,
+          "target": null,
+          "retries": 0,
+          "failure": null,
+          "outcome": "response"
+        },
+        {
+          "event": "access",
+          "request_id": 5,
+          "generation": 1,
+          "status": 101,
+          "elapsed_us": 2649,
+          "bytes": 0,
+          "pool": 1,
+          "target": 0,
+          "retries": 0,
+          "failure": null,
+          "outcome": "upgrade"
+        },
+        {
+          "event": "access",
+          "request_id": 8,
+          "generation": 1,
+          "status": 101,
+          "elapsed_us": 2540,
+          "bytes": 0,
+          "pool": 1,
+          "target": 0,
+          "retries": 0,
+          "failure": null,
+          "outcome": "upgrade"
+        },
+        {
+          "event": "access",
+          "request_id": 7,
+          "generation": 1,
+          "status": 200,
+          "elapsed_us": 10425,
+          "bytes": 14,
+          "pool": 1,
+          "target": 0,
+          "retries": 0,
+          "failure": null,
+          "outcome": "cancelled"
+        },
+        {
+          "event": "access",
+          "request_id": 9,
+          "generation": 1,
+          "status": 200,
+          "elapsed_us": 3109,
+          "bytes": 16,
+          "pool": 0,
+          "target": 0,
+          "retries": 0,
+          "failure": null,
+          "outcome": "cancelled"
+        },
+        {
+          "event": "reload",
+          "generation": 2,
+          "reason": "applied",
+          "success": true,
+          "uptime_us": 169878
+        },
+        {
+          "event": "access",
+          "request_id": 11,
+          "generation": 2,
+          "status": 101,
+          "elapsed_us": 2474,
+          "bytes": 0,
+          "pool": 1,
+          "target": 0,
+          "retries": 0,
+          "failure": null,
+          "outcome": "upgrade"
+        },
+        {
+          "event": "access",
+          "request_id": 10,
+          "generation": 2,
+          "status": 200,
+          "elapsed_us": 10591,
+          "bytes": 28,
+          "pool": 1,
+          "target": 0,
+          "retries": 0,
+          "failure": null,
+          "outcome": "response"
+        },
+        {
+          "event": "access",
+          "request_id": 12,
+          "generation": 2,
+          "status": 200,
+          "elapsed_us": 3157,
+          "bytes": 32,
+          "pool": 0,
+          "target": 0,
+          "retries": 0,
+          "failure": null,
+          "outcome": "response"
+        },
+        {
+          "event": "access",
+          "request_id": 4,
+          "generation": 1,
+          "status": 200,
+          "elapsed_us": 49348,
+          "bytes": 28,
+          "pool": 1,
+          "target": 0,
+          "retries": 0,
+          "failure": null,
+          "outcome": "response"
+        },
+        {
+          "event": "access",
+          "request_id": 6,
+          "generation": 1,
+          "status": 200,
+          "elapsed_us": 30037,
+          "bytes": 32,
+          "pool": 0,
+          "target": 0,
+          "retries": 0,
+          "failure": null,
+          "outcome": "response"
+        },
+        {
+          "completed": 0,
+          "completed_total": 12,
+          "event": "shutdown",
+          "forced": 0,
+          "generation": 2,
+          "log_dropped_total": 0,
+          "pending": 0,
+          "requests_total": 12,
+          "streams": {
+            "grpc": {
+              "completed": 0,
+              "forced": 0,
+              "pending": 0
+            },
+            "http2": {
+              "completed": 0,
+              "forced": 0,
+              "pending": 0
+            },
+            "http3": {
+              "completed": 0,
+              "forced": 0,
+              "pending": 0
+            },
+            "sse": {
+              "completed": 0,
+              "forced": 0,
+              "pending": 0
+            },
+            "websocket": {
+              "completed": 0,
+              "forced": 0,
+              "pending": 0
+            }
+          },
+          "tasks": 0,
+          "uptime_us": 183453
+        }
+      ],
+      "control_removed": true
+    },
+    "C": {
+      "ports": {
+        "HTTP": 42465,
+        "TLS": 50421,
+        "ADMIN": 42069,
+        "WEB": 41345,
+        "RPC": 36819
+      },
+      "configs": {
+        "v1": "{\n\tadmin 127.0.0.1:42069\n\tauto_https off\n\tgrace_period 4s\n\tservers {\n\t\tprotocols h1 h2\n\t}\n}\n\nhttps://manual.test:50421 {\n\tbind 127.0.0.1\n\ttls leaf.pem leaf.key\n\troute {\n\t\tbasic_auth argon2id kubio {\n\t\t\treader $argon2id$v=19$m=8192,t=1,p=1$qh0fHutAe6mtUr5nx5SnMA$wsNFTopXrjVdKNvEaSxYjGbKA/gz5VrXWU6muUPQ+Jc\n\t\t}\n\t\trequest_header -Authorization\n\t\trequest_header X-Generation v1\n\t\treverse_proxy /kubio.Local/Echo h2c://127.0.0.1:36819 {\n\t\t\theader_up Host {upstream_hostport}\n\t\t}\n\t\treverse_proxy 127.0.0.1:41345 {\n\t\t\theader_up Host {upstream_hostport}\n\t\t\tstream_close_delay 4s\n\t\t}\n\t}\n}\n",
+        "v2": "{\n\tadmin 127.0.0.1:42069\n\tauto_https off\n\tgrace_period 4s\n\tservers {\n\t\tprotocols h1 h2\n\t}\n}\n\nhttps://manual.test:50421 {\n\tbind 127.0.0.1\n\ttls leaf.pem leaf.key\n\troute {\n\t\tbasic_auth argon2id kubio {\n\t\t\treader $argon2id$v=19$m=8192,t=1,p=1$qh0fHutAe6mtUr5nx5SnMA$wsNFTopXrjVdKNvEaSxYjGbKA/gz5VrXWU6muUPQ+Jc\n\t\t}\n\t\trequest_header -Authorization\n\t\trequest_header X-Generation v2\n\t\treverse_proxy /kubio.Local/Echo h2c://127.0.0.1:36819 {\n\t\t\theader_up Host {upstream_hostport}\n\t\t}\n\t\treverse_proxy 127.0.0.1:41345 {\n\t\t\theader_up Host {upstream_hostport}\n\t\t\tstream_close_delay 4s\n\t\t}\n\t}\n}\n"
+      },
+      "origin": [
+        {
+          "kind": "sse",
+          "method": "GET",
+          "path": "/events?channel=7",
+          "headers": [
+            [
+              "host",
+              "127.0.0.1:41345"
+            ],
+            [
+              "accept",
+              "text/event-stream"
+            ],
+            [
+              "via",
+              "1.1 Caddy"
+            ],
+            [
+              "x-case",
+              "sse-live"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-host",
+              "manual.test"
+            ],
+            [
+              "x-forwarded-proto",
+              "https"
+            ],
+            [
+              "x-generation",
+              "v1"
+            ],
+            [
+              "accept-encoding",
+              "gzip"
+            ]
+          ],
+          "received": [],
+          "at": 966627520276685
+        },
+        {
+          "kind": "ws",
+          "method": "GET",
+          "path": "/ws?channel=7",
+          "headers": [
+            [
+              "host",
+              "127.0.0.1:41345"
+            ],
+            [
+              "connection",
+              "Upgrade"
+            ],
+            [
+              "sec-websocket-key",
+              "dGhlIHNhbXBsZSBub25jZQ=="
+            ],
+            [
+              "sec-websocket-version",
+              "13"
+            ],
+            [
+              "upgrade",
+              "websocket"
+            ],
+            [
+              "via",
+              "1.1 Caddy"
+            ],
+            [
+              "x-case",
+              "ws-live"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-host",
+              "manual.test"
+            ],
+            [
+              "x-forwarded-proto",
+              "https"
+            ],
+            [
+              "x-generation",
+              "v1"
+            ],
+            [
+              "accept-encoding",
+              "gzip"
+            ]
+          ],
+          "received": [
+            "one",
+            "two"
+          ],
+          "at": 966627562446373
+        },
+        {
+          "kind": "grpc",
+          "method": "POST",
+          "path": "/kubio.Local/Echo",
+          "headers": [
+            [
+              "user-agent",
+              "grpc-python/1.86.0 grpc-c/59.0.0 (linux; chttp2)"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-host",
+              "manual.test"
+            ],
+            [
+              "x-case",
+              "grpc-live"
+            ],
+            [
+              "x-generation",
+              "v1"
+            ],
+            [
+              "x-forwarded-proto",
+              "https"
+            ],
+            [
+              "via",
+              "2.0 Caddy"
+            ],
+            [
+              "accept-encoding",
+              "gzip"
+            ]
+          ],
+          "received": [
+            "one",
+            "two"
+          ],
+          "at": 966627564519086
+        },
+        {
+          "kind": "sse",
+          "method": "GET",
+          "path": "/events?channel=7",
+          "headers": [
+            [
+              "host",
+              "127.0.0.1:41345"
+            ],
+            [
+              "accept",
+              "text/event-stream"
+            ],
+            [
+              "via",
+              "1.1 Caddy"
+            ],
+            [
+              "x-case",
+              "sse-cancel"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-host",
+              "manual.test"
+            ],
+            [
+              "x-forwarded-proto",
+              "https"
+            ],
+            [
+              "x-generation",
+              "v1"
+            ],
+            [
+              "accept-encoding",
+              "gzip"
+            ]
+          ],
+          "received": [],
+          "at": 966627607501379,
+          "cancel_ns": 966627651497551
+        },
+        {
+          "kind": "ws",
+          "method": "GET",
+          "path": "/ws?channel=7",
+          "headers": [
+            [
+              "host",
+              "127.0.0.1:41345"
+            ],
+            [
+              "connection",
+              "Upgrade"
+            ],
+            [
+              "sec-websocket-key",
+              "dGhlIHNhbXBsZSBub25jZQ=="
+            ],
+            [
+              "sec-websocket-version",
+              "13"
+            ],
+            [
+              "upgrade",
+              "websocket"
+            ],
+            [
+              "via",
+              "1.1 Caddy"
+            ],
+            [
+              "x-case",
+              "ws-cancel"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-host",
+              "manual.test"
+            ],
+            [
+              "x-forwarded-proto",
+              "https"
+            ],
+            [
+              "x-generation",
+              "v1"
+            ],
+            [
+              "accept-encoding",
+              "gzip"
+            ]
+          ],
+          "received": [
+            "one"
+          ],
+          "at": 966627649328337,
+          "cancel_ns": 966627651554697
+        },
+        {
+          "kind": "grpc",
+          "method": "POST",
+          "path": "/kubio.Local/Echo",
+          "headers": [
+            [
+              "user-agent",
+              "grpc-python/1.86.0 grpc-c/59.0.0 (linux; chttp2)"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-host",
+              "manual.test"
+            ],
+            [
+              "via",
+              "2.0 Caddy"
+            ],
+            [
+              "x-case",
+              "grpc-cancel"
+            ],
+            [
+              "x-forwarded-proto",
+              "https"
+            ],
+            [
+              "x-generation",
+              "v1"
+            ],
+            [
+              "accept-encoding",
+              "gzip"
+            ]
+          ],
+          "received": [
+            "one"
+          ],
+          "at": 966627651157487,
+          "cancel_ns": 966627651542104
+        },
+        {
+          "kind": "sse",
+          "method": "GET",
+          "path": "/events?channel=7",
+          "headers": [
+            [
+              "host",
+              "127.0.0.1:41345"
+            ],
+            [
+              "accept",
+              "text/event-stream"
+            ],
+            [
+              "via",
+              "1.1 Caddy"
+            ],
+            [
+              "x-case",
+              "sse-reload"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-host",
+              "manual.test"
+            ],
+            [
+              "x-forwarded-proto",
+              "https"
+            ],
+            [
+              "x-generation",
+              "v2"
+            ],
+            [
+              "accept-encoding",
+              "gzip"
+            ]
+          ],
+          "received": [],
+          "at": 966627717028265
+        },
+        {
+          "kind": "ws",
+          "method": "GET",
+          "path": "/ws?channel=7",
+          "headers": [
+            [
+              "host",
+              "127.0.0.1:41345"
+            ],
+            [
+              "connection",
+              "Upgrade"
+            ],
+            [
+              "sec-websocket-key",
+              "dGhlIHNhbXBsZSBub25jZQ=="
+            ],
+            [
+              "sec-websocket-version",
+              "13"
+            ],
+            [
+              "upgrade",
+              "websocket"
+            ],
+            [
+              "via",
+              "1.1 Caddy"
+            ],
+            [
+              "x-case",
+              "ws-reload"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-host",
+              "manual.test"
+            ],
+            [
+              "x-forwarded-proto",
+              "https"
+            ],
+            [
+              "x-generation",
+              "v2"
+            ],
+            [
+              "accept-encoding",
+              "gzip"
+            ]
+          ],
+          "received": [
+            "one",
+            "two"
+          ],
+          "at": 966627759462967
+        },
+        {
+          "kind": "grpc",
+          "method": "POST",
+          "path": "/kubio.Local/Echo",
+          "headers": [
+            [
+              "user-agent",
+              "grpc-python/1.86.0 grpc-c/59.0.0 (linux; chttp2)"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-host",
+              "manual.test"
+            ],
+            [
+              "via",
+              "2.0 Caddy"
+            ],
+            [
+              "x-case",
+              "grpc-reload"
+            ],
+            [
+              "x-forwarded-proto",
+              "https"
+            ],
+            [
+              "x-generation",
+              "v2"
+            ],
+            [
+              "accept-encoding",
+              "gzip"
+            ]
+          ],
+          "received": [
+            "one",
+            "two"
+          ],
+          "at": 966627761645946
+        }
+      ],
+      "clients": {
+        "sse-deny": {
+          "start": 966627375933048,
+          "status": 401,
+          "headers": [
+            [
+              "server",
+              "Caddy"
+            ],
+            [
+              "www-authenticate",
+              "Basic realm=\"kubio\""
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 15:16:04 GMT"
+            ],
+            [
+              "content-length",
+              "0"
+            ]
+          ],
+          "location": null,
+          "body": ""
+        },
+        "ws-deny": {
+          "start": 966627425595663,
+          "status": 401,
+          "headers": [
+            [
+              "server",
+              "Caddy"
+            ],
+            [
+              "www-authenticate",
+              "Basic realm=\"kubio\""
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 15:16:04 GMT"
+            ],
+            [
+              "content-length",
+              "0"
+            ]
+          ],
+          "location": null,
+          "body": ""
+        },
+        "grpc-deny": {
+          "start": 966627467261521,
+          "headers": [
+            [
+              ":status",
+              "401"
+            ],
+            [
+              "server",
+              "Caddy"
+            ],
+            [
+              "www-authenticate",
+              "Basic realm=\"kubio\""
+            ],
+            [
+              "content-length",
+              "0"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 15:16:04 GMT"
+            ]
+          ],
+          "status": 401,
+          "location": null,
+          "body": ""
+        },
+        "sse-live": {
+          "start": 966627469095189,
+          "status": 200,
+          "headers": [
+            [
+              "content-length",
+              "28"
+            ],
+            [
+              "content-type",
+              "text/event-stream"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 15:16:04 GMT"
+            ],
+            [
+              "server",
+              "BaseHTTP/0.6 Python/3.13.14"
+            ],
+            [
+              "via",
+              "1.1 Caddy"
+            ]
+          ],
+          "location": null,
+          "first": "data: v1:one\n\n",
+          "first_ns": 966627520505762,
+          "rest": [
+            "data: v1:two\n\n"
+          ],
+          "end": 966627762617607
+        },
+        "ws-live": {
+          "start": 966627520511182,
+          "status": 101,
+          "headers": [
+            [
+              "connection",
+              "Upgrade"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 15:16:04 GMT"
+            ],
+            [
+              "sec-websocket-accept",
+              "s3pPLMBiTxaQ9kYGzzhZRbK+xOo="
+            ],
+            [
+              "server",
+              "Caddy"
+            ],
+            [
+              "server",
+              "BaseHTTP/0.6 Python/3.13.14"
+            ],
+            [
+              "upgrade",
+              "websocket"
+            ]
+          ],
+          "location": null,
+          "first": "v1:one",
+          "first_ns": 966627562746372,
+          "rest": [
+            "v1:two"
+          ],
+          "close_frame": "880203e8",
+          "end": 966627762907848
+        },
+        "grpc-live": {
+          "start": 966627562750490,
+          "first": "echo:v1:one",
+          "headers": [
+            [
+              "origin",
+              "loopback"
+            ],
+            [
+              "via",
+              "2.0 Caddy"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 15:16:04 GMT"
+            ]
+          ],
+          "first_ns": 966627564767630,
+          "rest": [
+            "echo:v1:two"
+          ],
+          "trailers": [
+            [
+              "stream-result",
+              "complete"
+            ]
+          ],
+          "code": "OK",
+          "end": 966627763065211
+        },
+        "sse-cancel": {
+          "start": 966627564771948,
+          "status": 200,
+          "headers": [
+            [
+              "content-length",
+              "28"
+            ],
+            [
+              "content-type",
+              "text/event-stream"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 15:16:04 GMT"
+            ],
+            [
+              "server",
+              "BaseHTTP/0.6 Python/3.13.14"
+            ],
+            [
+              "via",
+              "1.1 Caddy"
+            ]
+          ],
+          "location": null,
+          "first": "data: v1:one\n\n",
+          "first_ns": 966627607791169,
+          "end": 966627651420397
+        },
+        "ws-cancel": {
+          "start": 966627607798232,
+          "status": 101,
+          "headers": [
+            [
+              "connection",
+              "Upgrade"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 15:16:04 GMT"
+            ],
+            [
+              "sec-websocket-accept",
+              "s3pPLMBiTxaQ9kYGzzhZRbK+xOo="
+            ],
+            [
+              "server",
+              "Caddy"
+            ],
+            [
+              "server",
+              "BaseHTTP/0.6 Python/3.13.14"
+            ],
+            [
+              "upgrade",
+              "websocket"
+            ]
+          ],
+          "location": null,
+          "first": "v1:one",
+          "first_ns": 966627649557354,
+          "end": 966627651436286
+        },
+        "grpc-cancel": {
+          "start": 966627649562534,
+          "first": "echo:v1:one",
+          "headers": [
+            [
+              "origin",
+              "loopback"
+            ],
+            [
+              "via",
+              "2.0 Caddy"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 15:16:04 GMT"
+            ]
+          ],
+          "first_ns": 966627651387335,
+          "code": "CANCELLED",
+          "end": 966627651482783
+        },
+        "sse-reload": {
+          "start": 966627670398624,
+          "status": 200,
+          "headers": [
+            [
+              "content-length",
+              "28"
+            ],
+            [
+              "content-type",
+              "text/event-stream"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 15:16:04 GMT"
+            ],
+            [
+              "server",
+              "BaseHTTP/0.6 Python/3.13.14"
+            ],
+            [
+              "via",
+              "1.1 Caddy"
+            ]
+          ],
+          "location": null,
+          "first": "data: v2:one\n\n",
+          "first_ns": 966627717245440,
+          "rest": [
+            "data: v2:two\n\n"
+          ],
+          "end": 966627762031545
+        },
+        "ws-reload": {
+          "start": 966627717251481,
+          "status": 101,
+          "headers": [
+            [
+              "connection",
+              "Upgrade"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 15:16:04 GMT"
+            ],
+            [
+              "sec-websocket-accept",
+              "s3pPLMBiTxaQ9kYGzzhZRbK+xOo="
+            ],
+            [
+              "server",
+              "Caddy"
+            ],
+            [
+              "server",
+              "BaseHTTP/0.6 Python/3.13.14"
+            ],
+            [
+              "upgrade",
+              "websocket"
+            ]
+          ],
+          "location": null,
+          "first": "v2:one",
+          "first_ns": 966627759767294,
+          "rest": [
+            "v2:two"
+          ],
+          "close_frame": "880203e8",
+          "end": 966627762360297
+        },
+        "grpc-reload": {
+          "start": 966627759772914,
+          "first": "echo:v2:one",
+          "headers": [
+            [
+              "origin",
+              "loopback"
+            ],
+            [
+              "via",
+              "2.0 Caddy"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 15:16:04 GMT"
+            ]
+          ],
+          "first_ns": 966627761876295,
+          "rest": [
+            "echo:v2:two"
+          ],
+          "trailers": [
+            [
+              "stream-result",
+              "complete"
+            ]
+          ],
+          "code": "OK",
+          "end": 966627762463580
+        }
+      },
+      "ca_sha256": "4c8ee33897888c13d4e11e4b04dfd1051fe20883ecfdd68db7b2d624774e8ecc",
+      "adapt_v1": {
+        "admin": {
+          "listen": "127.0.0.1:42069"
+        },
+        "apps": {
+          "http": {
+            "grace_period": 4000000000,
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:50421"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "manual.test"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "subroute",
+                                "routes": [
+                                  {
+                                    "handle": [
+                                      {
+                                        "handler": "authentication",
+                                        "providers": {
+                                          "http_basic": {
+                                            "accounts": [
+                                              {
+                                                "password": "$argon2id$v=19$m=8192,t=1,p=1$qh0fHutAe6mtUr5nx5SnMA$wsNFTopXrjVdKNvEaSxYjGbKA/gz5VrXWU6muUPQ+Jc",
+                                                "username": "reader"
+                                              }
+                                            ],
+                                            "hash": {
+                                              "algorithm": "argon2id"
+                                            },
+                                            "hash_cache": {},
+                                            "realm": "kubio"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "handler": "headers",
+                                        "request": {
+                                          "delete": [
+                                            "Authorization"
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "handler": "headers",
+                                        "request": {
+                                          "set": {
+                                            "X-Generation": [
+                                              "v1"
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "handle": [
+                                      {
+                                        "handler": "reverse_proxy",
+                                        "headers": {
+                                          "request": {
+                                            "set": {
+                                              "Host": [
+                                                "{http.reverse_proxy.upstream.hostport}"
+                                              ]
+                                            }
+                                          }
+                                        },
+                                        "transport": {
+                                          "protocol": "http",
+                                          "versions": [
+                                            "h2c",
+                                            "2"
+                                          ]
+                                        },
+                                        "upstreams": [
+                                          {
+                                            "dial": "127.0.0.1:36819"
+                                          }
+                                        ]
+                                      }
+                                    ],
+                                    "match": [
+                                      {
+                                        "path": [
+                                          "/kubio.Local/Echo"
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "handle": [
+                                      {
+                                        "handler": "reverse_proxy",
+                                        "headers": {
+                                          "request": {
+                                            "set": {
+                                              "Host": [
+                                                "{http.reverse_proxy.upstream.hostport}"
+                                              ]
+                                            }
+                                          }
+                                        },
+                                        "stream_close_delay": 4000000000,
+                                        "upstreams": [
+                                          {
+                                            "dial": "127.0.0.1:41345"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "tls_connection_policies": [
+                  {
+                    "match": {
+                      "sni": [
+                        "manual.test"
+                      ]
+                    },
+                    "certificate_selection": {
+                      "any_tag": [
+                        "cert0"
+                      ]
+                    }
+                  },
+                  {}
+                ],
+                "automatic_https": {
+                  "disable": true
+                },
+                "protocols": [
+                  "h1",
+                  "h2"
+                ]
+              }
+            }
+          },
+          "tls": {
+            "certificates": {
+              "load_files": [
+                {
+                  "certificate": "leaf.pem",
+                  "key": "leaf.key",
+                  "tags": [
+                    "cert0"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "adapt_v2": {
+        "admin": {
+          "listen": "127.0.0.1:42069"
+        },
+        "apps": {
+          "http": {
+            "grace_period": 4000000000,
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:50421"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "manual.test"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "subroute",
+                                "routes": [
+                                  {
+                                    "handle": [
+                                      {
+                                        "handler": "authentication",
+                                        "providers": {
+                                          "http_basic": {
+                                            "accounts": [
+                                              {
+                                                "password": "$argon2id$v=19$m=8192,t=1,p=1$qh0fHutAe6mtUr5nx5SnMA$wsNFTopXrjVdKNvEaSxYjGbKA/gz5VrXWU6muUPQ+Jc",
+                                                "username": "reader"
+                                              }
+                                            ],
+                                            "hash": {
+                                              "algorithm": "argon2id"
+                                            },
+                                            "hash_cache": {},
+                                            "realm": "kubio"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "handler": "headers",
+                                        "request": {
+                                          "delete": [
+                                            "Authorization"
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "handler": "headers",
+                                        "request": {
+                                          "set": {
+                                            "X-Generation": [
+                                              "v2"
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "handle": [
+                                      {
+                                        "handler": "reverse_proxy",
+                                        "headers": {
+                                          "request": {
+                                            "set": {
+                                              "Host": [
+                                                "{http.reverse_proxy.upstream.hostport}"
+                                              ]
+                                            }
+                                          }
+                                        },
+                                        "transport": {
+                                          "protocol": "http",
+                                          "versions": [
+                                            "h2c",
+                                            "2"
+                                          ]
+                                        },
+                                        "upstreams": [
+                                          {
+                                            "dial": "127.0.0.1:36819"
+                                          }
+                                        ]
+                                      }
+                                    ],
+                                    "match": [
+                                      {
+                                        "path": [
+                                          "/kubio.Local/Echo"
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "handle": [
+                                      {
+                                        "handler": "reverse_proxy",
+                                        "headers": {
+                                          "request": {
+                                            "set": {
+                                              "Host": [
+                                                "{http.reverse_proxy.upstream.hostport}"
+                                              ]
+                                            }
+                                          }
+                                        },
+                                        "stream_close_delay": 4000000000,
+                                        "upstreams": [
+                                          {
+                                            "dial": "127.0.0.1:41345"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "tls_connection_policies": [
+                  {
+                    "match": {
+                      "sni": [
+                        "manual.test"
+                      ]
+                    },
+                    "certificate_selection": {
+                      "any_tag": [
+                        "cert0"
+                      ]
+                    }
+                  },
+                  {}
+                ],
+                "automatic_https": {
+                  "disable": true
+                },
+                "protocols": [
+                  "h1",
+                  "h2"
+                ]
+              }
+            }
+          },
+          "tls": {
+            "certificates": {
+              "load_files": [
+                {
+                  "certificate": "leaf.pem",
+                  "key": "leaf.key",
+                  "tags": [
+                    "cert0"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "pid": 3636993,
+      "tls": "TLSv1.3",
+      "origin_after_deny": 0,
+      "cancel_trigger": 966627651389038,
+      "cancelled": {
+        "sse": true,
+        "ws": true,
+        "grpc": true
+      },
+      "reload_started": 966627651627563,
+      "reload": "",
+      "published": 966627670389747,
+      "reload_trigger": 966627761878008,
+      "live_trigger": 966627762468349,
+      "exit": 0,
+      "leaked": false,
+      "events": [
+        {
+          "level": "info",
+          "ts": 1797347764.3394725,
+          "msg": "maxprocs: Leaving GOMAXPROCS=12: CPU quota undefined"
+        },
+        {
+          "level": "info",
+          "ts": 1797347764.3394923,
+          "msg": "GOMEMLIMIT is updated",
+          "GOMEMLIMIT": 28959160320,
+          "previous": 9223372036854775807
+        },
+        {
+          "level": "info",
+          "ts": 1797347764.339495,
+          "msg": "using config from file",
+          "file": "Caddyfile"
+        },
+        {
+          "level": "info",
+          "ts": 1797347764.3394964,
+          "msg": "adapted config to JSON",
+          "adapter": "caddyfile"
+        },
+        {
+          "level": "info",
+          "ts": 1797347764.3396595,
+          "logger": "admin",
+          "msg": "admin endpoint started",
+          "address": "127.0.0.1:42069",
+          "enforce_origin": false,
+          "origins": [
+            "//localhost:42069",
+            "//[::1]:42069",
+            "//127.0.0.1:42069"
+          ]
+        },
+        {
+          "level": "warn",
+          "ts": 1797347764.339782,
+          "logger": "tls",
+          "msg": "unmanaged certificate expires within 1 day",
+          "not_after": 1797434164,
+          "sans": [
+            "manual.test",
+            "*.manual.test",
+            "127.0.0.1"
+          ]
+        },
+        {
+          "level": "info",
+          "ts": 1797347764.3398068,
+          "logger": "tls.cache.maintenance",
+          "msg": "started background certificate maintenance",
+          "cache": "0x21247c946d80"
+        },
+        {
+          "level": "info",
+          "ts": 1797347764.3398273,
+          "logger": "http.auto_https",
+          "msg": "automatic HTTPS is completely disabled for server",
+          "server_name": "srv0"
+        },
+        {
+          "level": "info",
+          "ts": 1797347764.3401344,
+          "logger": "http.log",
+          "msg": "server running",
+          "name": "srv0",
+          "protocols": [
+            "h1",
+            "h2"
+          ]
+        },
+        {
+          "level": "info",
+          "ts": 1797347764.340261,
+          "msg": "autosaved config (load with --resume flag)",
+          "file": "/home/andrew/.codex/tmp/storage/kubio.ZVU0Fzo0/s.2433s51a/C/cfg/caddy/autosave.json"
+        },
+        {
+          "level": "info",
+          "ts": 1797347764.3402648,
+          "msg": "serving initial configuration"
+        },
+        {
+          "level": "info",
+          "ts": 1797347764.3409917,
+          "logger": "tls",
+          "msg": "cleaning storage unit",
+          "storage": "FileStorage:/home/andrew/.codex/tmp/storage/kubio.ZVU0Fzo0/s.2433s51a/C/data/caddy"
+        },
+        {
+          "level": "info",
+          "ts": 1797347764.3415043,
+          "logger": "tls",
+          "msg": "finished cleaning storage units"
+        },
+        {
+          "level": "warn",
+          "ts": 1797347764.649378,
+          "logger": "http.handlers.reverse_proxy",
+          "msg": "aborting with incomplete response",
+          "upstream": "127.0.0.1:41345",
+          "duration": 0.000447795,
+          "request": {
+            "remote_ip": "127.0.0.1",
+            "remote_port": "33194",
+            "client_ip": "127.0.0.1",
+            "proto": "HTTP/1.1",
+            "method": "GET",
+            "host": "127.0.0.1:41345",
+            "uri": "/events?channel=7",
+            "headers": {
+              "X-Case": [
+                "sse-cancel"
+              ],
+              "User-Agent": [
+                ""
+              ],
+              "X-Forwarded-Host": [
+                "manual.test"
+              ],
+              "X-Forwarded-For": [
+                "127.0.0.1"
+              ],
+              "X-Forwarded-Proto": [
+                "https"
+              ],
+              "Via": [
+                "1.1 Caddy"
+              ],
+              "X-Generation": [
+                "v1"
+              ],
+              "Accept": [
+                "text/event-stream"
+              ]
+            },
+            "tls": {
+              "resumed": false,
+              "version": 772,
+              "cipher_suite": 4865,
+              "proto": "http/1.1",
+              "server_name": "manual.test",
+              "ech": false
+            }
+          },
+          "error": "reading: context canceled"
+        },
+        {
+          "level": "warn",
+          "ts": 1797347764.6494453,
+          "logger": "http.handlers.reverse_proxy",
+          "msg": "aborting with incomplete response",
+          "upstream": "127.0.0.1:36819",
+          "duration": 0.000334684,
+          "request": {
+            "remote_ip": "127.0.0.1",
+            "remote_port": "33222",
+            "client_ip": "127.0.0.1",
+            "proto": "HTTP/2.0",
+            "method": "POST",
+            "host": "127.0.0.1:36819",
+            "uri": "/kubio.Local/Echo",
+            "headers": {
+              "X-Forwarded-Host": [
+                "manual.test"
+              ],
+              "X-Generation": [
+                "v1"
+              ],
+              "Content-Type": [
+                "application/grpc"
+              ],
+              "Grpc-Accept-Encoding": [
+                "identity, deflate, gzip"
+              ],
+              "Via": [
+                "2.0 Caddy"
+              ],
+              "X-Case": [
+                "grpc-cancel"
+              ],
+              "X-Forwarded-For": [
+                "127.0.0.1"
+              ],
+              "X-Forwarded-Proto": [
+                "https"
+              ],
+              "Grpc-Timeout": [
+                "4S"
+              ],
+              "Te": [
+                "trailers"
+              ],
+              "User-Agent": [
+                "grpc-python/1.86.0 grpc-c/59.0.0 (linux; chttp2)"
+              ]
+            },
+            "tls": {
+              "resumed": false,
+              "version": 772,
+              "cipher_suite": 4865,
+              "proto": "h2",
+              "server_name": "manual.test",
+              "ech": false
+            }
+          },
+          "error": "reading: stream error: stream ID 1; CANCEL"
+        },
+        {
+          "level": "info",
+          "ts": 1797347764.6663117,
+          "logger": "admin.api",
+          "msg": "received request",
+          "method": "POST",
+          "host": "127.0.0.1:42069",
+          "uri": "/load",
+          "remote_ip": "127.0.0.1",
+          "remote_port": "53378",
+          "headers": {
+            "User-Agent": [
+              "Go-http-client/1.1"
+            ],
+            "Content-Length": [
+              "1420"
+            ],
+            "Caddy-Config-Source-Adapter": [
+              "caddyfile"
+            ],
+            "Caddy-Config-Source-File": [
+              "Caddyfile"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Origin": [
+              "http://127.0.0.1:42069"
+            ],
+            "Accept-Encoding": [
+              "gzip"
+            ]
+          }
+        },
+        {
+          "level": "info",
+          "ts": 1797347764.6667416,
+          "logger": "admin",
+          "msg": "admin endpoint started",
+          "address": "127.0.0.1:42069",
+          "enforce_origin": false,
+          "origins": [
+            "//localhost:42069",
+            "//[::1]:42069",
+            "//127.0.0.1:42069"
+          ]
+        },
+        {
+          "level": "warn",
+          "ts": 1797347764.6668808,
+          "logger": "tls",
+          "msg": "unmanaged certificate expires within 1 day",
+          "not_after": 1797434164,
+          "sans": [
+            "manual.test",
+            "*.manual.test",
+            "127.0.0.1"
+          ]
+        },
+        {
+          "level": "info",
+          "ts": 1797347764.6669385,
+          "logger": "http.auto_https",
+          "msg": "automatic HTTPS is completely disabled for server",
+          "server_name": "srv0"
+        },
+        {
+          "level": "info",
+          "ts": 1797347764.6677911,
+          "logger": "http.log",
+          "msg": "server running",
+          "name": "srv0",
+          "protocols": [
+            "h1",
+            "h2"
+          ]
+        },
+        {
+          "level": "info",
+          "ts": 1797347764.667809,
+          "logger": "http",
+          "msg": "servers shutting down; grace period initiated",
+          "duration": 4
+        },
+        {
+          "level": "info",
+          "ts": 1797347764.6679873,
+          "msg": "autosaved config (load with --resume flag)",
+          "file": "/home/andrew/.codex/tmp/storage/kubio.ZVU0Fzo0/s.2433s51a/C/cfg/caddy/autosave.json"
+        },
+        {
+          "level": "info",
+          "ts": 1797347764.6680052,
+          "logger": "admin.api",
+          "msg": "load complete"
+        },
+        {
+          "level": "info",
+          "ts": 1797347764.6705363,
+          "logger": "admin",
+          "msg": "stopped previous server",
+          "address": "127.0.0.1:42069"
+        },
+        {
+          "level": "info",
+          "ts": 1797347764.7614367,
+          "msg": "shutting down apps, then terminating",
+          "signal": "SIGTERM"
+        },
+        {
+          "level": "warn",
+          "ts": 1797347764.7614648,
+          "msg": "exiting; byeee!! \ud83d\udc4b",
+          "signal": "SIGTERM"
+        },
+        {
+          "level": "info",
+          "ts": 1797347764.7614775,
+          "logger": "http",
+          "msg": "servers shutting down; grace period initiated",
+          "duration": 4
+        },
+        {
+          "level": "info",
+          "ts": 1797347764.8084767,
+          "logger": "tls.cache.maintenance",
+          "msg": "stopped background certificate maintenance",
+          "cache": "0x21247c946d80"
+        },
+        {
+          "level": "info",
+          "ts": 1797347764.808514,
+          "logger": "admin",
+          "msg": "stopped previous server",
+          "address": "127.0.0.1:42069"
+        },
+        {
+          "level": "info",
+          "ts": 1797347764.808521,
+          "msg": "shutdown complete",
+          "signal": "SIGTERM",
+          "exit_code": 0
+        }
+      ],
+      "control_removed": true
+    },
+    "X": {
+      "ports": {
+        "HTTP": 55019,
+        "TLS": 46279,
+        "ADMIN": 33137,
+        "WEB": 36001,
+        "RPC": 40817
+      },
+      "configs": {
+        "v1": "[server]\nhttp_listen = \"127.0.0.1:55019\"\nhttps_listen = \"127.0.0.1:46279\"\naccess_log = true\n\n[server.limits]\ngrace_s = 4\n\n[[site]]\nhost = \"manual.test\"\ntls = { cert = \"leaf.pem\", key = \"leaf.key\" }\n\n[[site.route]]\npath = \"/kubio.Local/Echo\"\nbasic_auth = { user = \"reader\", hash = \"$argon2id$v=19$m=8192,t=1,p=1$qh0fHutAe6mtUr5nx5SnMA$wsNFTopXrjVdKNvEaSxYjGbKA/gz5VrXWU6muUPQ+Jc\" }\nrequest_headers = { X-Generation = \"v1\" }\nproxy = \"h2c://127.0.0.1:40817\"\n\n[[site.route]]\nbasic_auth = { user = \"reader\", hash = \"$argon2id$v=19$m=8192,t=1,p=1$qh0fHutAe6mtUr5nx5SnMA$wsNFTopXrjVdKNvEaSxYjGbKA/gz5VrXWU6muUPQ+Jc\" }\nrequest_headers = { X-Generation = \"v1\" }\nproxy = \"http://127.0.0.1:36001\"\n",
+        "v2": "[server]\nhttp_listen = \"127.0.0.1:55019\"\nhttps_listen = \"127.0.0.1:46279\"\naccess_log = true\n\n[server.limits]\ngrace_s = 4\n\n[[site]]\nhost = \"manual.test\"\ntls = { cert = \"leaf.pem\", key = \"leaf.key\" }\n\n[[site.route]]\npath = \"/kubio.Local/Echo\"\nbasic_auth = { user = \"reader\", hash = \"$argon2id$v=19$m=8192,t=1,p=1$qh0fHutAe6mtUr5nx5SnMA$wsNFTopXrjVdKNvEaSxYjGbKA/gz5VrXWU6muUPQ+Jc\" }\nrequest_headers = { X-Generation = \"v2\" }\nproxy = \"h2c://127.0.0.1:40817\"\n\n[[site.route]]\nbasic_auth = { user = \"reader\", hash = \"$argon2id$v=19$m=8192,t=1,p=1$qh0fHutAe6mtUr5nx5SnMA$wsNFTopXrjVdKNvEaSxYjGbKA/gz5VrXWU6muUPQ+Jc\" }\nrequest_headers = { X-Generation = \"v2\" }\nproxy = \"http://127.0.0.1:36001\"\n"
+      },
+      "origin": [
+        {
+          "kind": "sse",
+          "method": "GET",
+          "path": "/events?channel=7",
+          "headers": [
+            [
+              "x-generation",
+              "v1"
+            ],
+            [
+              "accept",
+              "text/event-stream"
+            ],
+            [
+              "x-case",
+              "sse-live"
+            ],
+            [
+              "x-forwarded-host",
+              "manual.test"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "https"
+            ],
+            [
+              "host",
+              "127.0.0.1:36001"
+            ]
+          ],
+          "received": [],
+          "at": 966627941957149
+        },
+        {
+          "kind": "ws",
+          "method": "GET",
+          "path": "/ws?channel=7",
+          "headers": [
+            [
+              "sec-websocket-key",
+              "dGhlIHNhbXBsZSBub25jZQ=="
+            ],
+            [
+              "sec-websocket-version",
+              "13"
+            ],
+            [
+              "x-case",
+              "ws-live"
+            ],
+            [
+              "x-generation",
+              "v1"
+            ],
+            [
+              "x-forwarded-host",
+              "manual.test"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "https"
+            ],
+            [
+              "connection",
+              "Upgrade"
+            ],
+            [
+              "upgrade",
+              "websocket"
+            ],
+            [
+              "host",
+              "127.0.0.1:36001"
+            ]
+          ],
+          "received": [
+            "one",
+            "two"
+          ],
+          "at": 966627945153478
+        },
+        {
+          "kind": "grpc",
+          "method": "POST",
+          "path": "/kubio.Local/Echo",
+          "headers": [
+            [
+              "user-agent",
+              "grpc-python/1.86.0 grpc-c/59.0.0 (linux; chttp2)"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-host",
+              "manual.test"
+            ],
+            [
+              "x-case",
+              "grpc-live"
+            ],
+            [
+              "x-generation",
+              "v1"
+            ],
+            [
+              "x-forwarded-proto",
+              "https"
+            ]
+          ],
+          "received": [
+            "one",
+            "two"
+          ],
+          "at": 966627949062054
+        },
+        {
+          "kind": "sse",
+          "method": "GET",
+          "path": "/events?channel=7",
+          "headers": [
+            [
+              "x-generation",
+              "v1"
+            ],
+            [
+              "accept",
+              "text/event-stream"
+            ],
+            [
+              "x-case",
+              "sse-cancel"
+            ],
+            [
+              "x-forwarded-host",
+              "manual.test"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "https"
+            ],
+            [
+              "host",
+              "127.0.0.1:36001"
+            ]
+          ],
+          "received": [],
+          "at": 966627952372244,
+          "cancel_ns": 966627958974762
+        },
+        {
+          "kind": "ws",
+          "method": "GET",
+          "path": "/ws?channel=7",
+          "headers": [
+            [
+              "sec-websocket-key",
+              "dGhlIHNhbXBsZSBub25jZQ=="
+            ],
+            [
+              "sec-websocket-version",
+              "13"
+            ],
+            [
+              "x-case",
+              "ws-cancel"
+            ],
+            [
+              "x-generation",
+              "v1"
+            ],
+            [
+              "x-forwarded-host",
+              "manual.test"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "https"
+            ],
+            [
+              "connection",
+              "Upgrade"
+            ],
+            [
+              "upgrade",
+              "websocket"
+            ],
+            [
+              "host",
+              "127.0.0.1:36001"
+            ]
+          ],
+          "received": [
+            "one"
+          ],
+          "at": 966627955427439,
+          "cancel_ns": 966627959003175
+        },
+        {
+          "kind": "grpc",
+          "method": "POST",
+          "path": "/kubio.Local/Echo",
+          "headers": [
+            [
+              "user-agent",
+              "grpc-python/1.86.0 grpc-c/59.0.0 (linux; chttp2)"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-host",
+              "manual.test"
+            ],
+            [
+              "x-case",
+              "grpc-cancel"
+            ],
+            [
+              "x-generation",
+              "v1"
+            ],
+            [
+              "x-forwarded-proto",
+              "https"
+            ]
+          ],
+          "received": [
+            "one"
+          ],
+          "at": 966627958660205,
+          "cancel_ns": 966627959230088
+        },
+        {
+          "kind": "sse",
+          "method": "GET",
+          "path": "/events?channel=7",
+          "headers": [
+            [
+              "x-generation",
+              "v2"
+            ],
+            [
+              "accept",
+              "text/event-stream"
+            ],
+            [
+              "x-case",
+              "sse-reload"
+            ],
+            [
+              "x-forwarded-host",
+              "manual.test"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "https"
+            ],
+            [
+              "host",
+              "127.0.0.1:36001"
+            ]
+          ],
+          "received": [],
+          "at": 966627964205993
+        },
+        {
+          "kind": "ws",
+          "method": "GET",
+          "path": "/ws?channel=7",
+          "headers": [
+            [
+              "sec-websocket-key",
+              "dGhlIHNhbXBsZSBub25jZQ=="
+            ],
+            [
+              "sec-websocket-version",
+              "13"
+            ],
+            [
+              "x-case",
+              "ws-reload"
+            ],
+            [
+              "x-generation",
+              "v2"
+            ],
+            [
+              "x-forwarded-host",
+              "manual.test"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "https"
+            ],
+            [
+              "connection",
+              "Upgrade"
+            ],
+            [
+              "upgrade",
+              "websocket"
+            ],
+            [
+              "host",
+              "127.0.0.1:36001"
+            ]
+          ],
+          "received": [
+            "one",
+            "two"
+          ],
+          "at": 966627967474937
+        },
+        {
+          "kind": "grpc",
+          "method": "POST",
+          "path": "/kubio.Local/Echo",
+          "headers": [
+            [
+              "user-agent",
+              "grpc-python/1.86.0 grpc-c/59.0.0 (linux; chttp2)"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-host",
+              "manual.test"
+            ],
+            [
+              "x-case",
+              "grpc-reload"
+            ],
+            [
+              "x-generation",
+              "v2"
+            ],
+            [
+              "x-forwarded-proto",
+              "https"
+            ]
+          ],
+          "received": [
+            "one",
+            "two"
+          ],
+          "at": 966627970837395
+        }
+      ],
+      "clients": {
+        "sse-deny": {
+          "start": 966627922855613,
+          "status": 401,
+          "headers": [
+            [
+              "content-type",
+              "text/plain; charset=utf-8"
+            ],
+            [
+              "www-authenticate",
+              "Basic realm=\"kubio\""
+            ],
+            [
+              "x-request-id",
+              "1"
+            ],
+            [
+              "content-length",
+              "0"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 15:16:04 GMT"
+            ]
+          ],
+          "location": null,
+          "body": ""
+        },
+        "ws-deny": {
+          "start": 966627929270280,
+          "status": 401,
+          "headers": [
+            [
+              "content-type",
+              "text/plain; charset=utf-8"
+            ],
+            [
+              "www-authenticate",
+              "Basic realm=\"kubio\""
+            ],
+            [
+              "x-request-id",
+              "2"
+            ],
+            [
+              "content-length",
+              "0"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 15:16:04 GMT"
+            ]
+          ],
+          "location": null,
+          "body": ""
+        },
+        "grpc-deny": {
+          "start": 966627934631154,
+          "headers": [
+            [
+              ":status",
+              "401"
+            ],
+            [
+              "content-type",
+              "text/plain; charset=utf-8"
+            ],
+            [
+              "content-length",
+              "0"
+            ],
+            [
+              "www-authenticate",
+              "Basic realm=\"kubio\""
+            ],
+            [
+              "x-request-id",
+              "3"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 15:16:04 GMT"
+            ]
+          ],
+          "status": 401,
+          "location": null,
+          "body": ""
+        },
+        "sse-live": {
+          "start": 966627938520273,
+          "status": 200,
+          "headers": [
+            [
+              "server",
+              "BaseHTTP/0.6 Python/3.13.14"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 15:16:04 GMT"
+            ],
+            [
+              "content-type",
+              "text/event-stream"
+            ],
+            [
+              "content-length",
+              "28"
+            ],
+            [
+              "x-request-id",
+              "4"
+            ]
+          ],
+          "location": null,
+          "first": "data: v1:one\n\n",
+          "first_ns": 966627942128729,
+          "rest": [
+            "data: v1:two\n\n"
+          ],
+          "end": 966627971646593
+        },
+        "ws-live": {
+          "start": 966627942132917,
+          "status": 101,
+          "headers": [
+            [
+              "server",
+              "BaseHTTP/0.6 Python/3.13.14"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 15:16:04 GMT"
+            ],
+            [
+              "sec-websocket-accept",
+              "s3pPLMBiTxaQ9kYGzzhZRbK+xOo="
+            ],
+            [
+              "connection",
+              "Upgrade"
+            ],
+            [
+              "upgrade",
+              "websocket"
+            ],
+            [
+              "x-request-id",
+              "5"
+            ]
+          ],
+          "location": null,
+          "first": "v1:one",
+          "first_ns": 966627945345075,
+          "rest": [
+            "v1:two"
+          ],
+          "close_frame": "880203e8",
+          "end": 966627971941252
+        },
+        "grpc-live": {
+          "start": 966627945348712,
+          "first": "echo:v1:one",
+          "headers": [
+            [
+              "origin",
+              "loopback"
+            ],
+            [
+              "x-request-id",
+              "6"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 15:16:04 GMT"
+            ]
+          ],
+          "first_ns": 966627949246517,
+          "rest": [
+            "echo:v1:two"
+          ],
+          "trailers": [
+            [
+              "stream-result",
+              "complete"
+            ]
+          ],
+          "code": "OK",
+          "end": 966627972054183
+        },
+        "sse-cancel": {
+          "start": 966627949252779,
+          "status": 200,
+          "headers": [
+            [
+              "server",
+              "BaseHTTP/0.6 Python/3.13.14"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 15:16:04 GMT"
+            ],
+            [
+              "content-type",
+              "text/event-stream"
+            ],
+            [
+              "content-length",
+              "28"
+            ],
+            [
+              "x-request-id",
+              "7"
+            ]
+          ],
+          "location": null,
+          "first": "data: v1:one\n\n",
+          "first_ns": 966627952504330,
+          "end": 966627958894452
+        },
+        "ws-cancel": {
+          "start": 966627952507987,
+          "status": 101,
+          "headers": [
+            [
+              "server",
+              "BaseHTTP/0.6 Python/3.13.14"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 15:16:04 GMT"
+            ],
+            [
+              "sec-websocket-accept",
+              "s3pPLMBiTxaQ9kYGzzhZRbK+xOo="
+            ],
+            [
+              "connection",
+              "Upgrade"
+            ],
+            [
+              "upgrade",
+              "websocket"
+            ],
+            [
+              "x-request-id",
+              "8"
+            ]
+          ],
+          "location": null,
+          "first": "v1:one",
+          "first_ns": 966627955614638,
+          "end": 966627958908248
+        },
+        "grpc-cancel": {
+          "start": 966627955618125,
+          "first": "echo:v1:one",
+          "headers": [
+            [
+              "origin",
+              "loopback"
+            ],
+            [
+              "x-request-id",
+              "9"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 15:16:04 GMT"
+            ]
+          ],
+          "first_ns": 966627958870517,
+          "code": "CANCELLED",
+          "end": 966627958948002
+        },
+        "sse-reload": {
+          "start": 966627961125220,
+          "status": 200,
+          "headers": [
+            [
+              "server",
+              "BaseHTTP/0.6 Python/3.13.14"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 15:16:04 GMT"
+            ],
+            [
+              "content-type",
+              "text/event-stream"
+            ],
+            [
+              "content-length",
+              "28"
+            ],
+            [
+              "x-request-id",
+              "10"
+            ]
+          ],
+          "location": null,
+          "first": "data: v2:one\n\n",
+          "first_ns": 966627964350773,
+          "rest": [
+            "data: v2:two\n\n"
+          ],
+          "end": 966627971223685
+        },
+        "ws-reload": {
+          "start": 966627964354480,
+          "status": 101,
+          "headers": [
+            [
+              "server",
+              "BaseHTTP/0.6 Python/3.13.14"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 15:16:04 GMT"
+            ],
+            [
+              "sec-websocket-accept",
+              "s3pPLMBiTxaQ9kYGzzhZRbK+xOo="
+            ],
+            [
+              "connection",
+              "Upgrade"
+            ],
+            [
+              "upgrade",
+              "websocket"
+            ],
+            [
+              "x-request-id",
+              "11"
+            ]
+          ],
+          "location": null,
+          "first": "v2:one",
+          "first_ns": 966627967662737,
+          "rest": [
+            "v2:two"
+          ],
+          "close_frame": "880203e8",
+          "end": 966627971456168
+        },
+        "grpc-reload": {
+          "start": 966627967666514,
+          "first": "echo:v2:one",
+          "headers": [
+            [
+              "origin",
+              "loopback"
+            ],
+            [
+              "x-request-id",
+              "12"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 15:16:04 GMT"
+            ]
+          ],
+          "first_ns": 966627971015827,
+          "rest": [
+            "echo:v2:two"
+          ],
+          "trailers": [
+            [
+              "stream-result",
+              "complete"
+            ]
+          ],
+          "code": "OK",
+          "end": 966627971568137
+        }
+      },
+      "ca_sha256": "5237f1bfd6380df03d62f0d3a39bf9cac2e6387507e4d911dbab57b2492e93a6",
+      "pid": 3637135,
+      "tls": "TLSv1.3",
+      "origin_after_deny": 0,
+      "cancel_trigger": 966627958871619,
+      "cancelled": {
+        "sse": true,
+        "ws": true,
+        "grpc": true
+      },
+      "reload_started": 966627959246699,
+      "reload": "reloaded\n",
+      "published": 966627961121724,
+      "reload_trigger": 966627971017130,
+      "live_trigger": 966627971572966,
+      "exit": 0,
+      "leaked": false,
+      "events": [
+        {
+          "event": "access",
+          "request_id": 1,
+          "generation": 1,
+          "status": 401,
+          "elapsed_us": 5375,
+          "bytes": 0,
+          "pool": null,
+          "target": null,
+          "retries": 0,
+          "failure": null,
+          "outcome": "response"
+        },
+        {
+          "event": "access",
+          "request_id": 2,
+          "generation": 1,
+          "status": 401,
+          "elapsed_us": 4323,
+          "bytes": 0,
+          "pool": null,
+          "target": null,
+          "retries": 0,
+          "failure": null,
+          "outcome": "response"
+        },
+        {
+          "event": "access",
+          "request_id": 3,
+          "generation": 1,
+          "status": 401,
+          "elapsed_us": 2366,
+          "bytes": 0,
+          "pool": null,
+          "target": null,
+          "retries": 0,
+          "failure": null,
+          "outcome": "response"
+        },
+        {
+          "event": "access",
+          "request_id": 5,
+          "generation": 1,
+          "status": 101,
+          "elapsed_us": 2204,
+          "bytes": 0,
+          "pool": 1,
+          "target": 0,
+          "retries": 0,
+          "failure": null,
+          "outcome": "upgrade"
+        },
+        {
+          "event": "access",
+          "request_id": 8,
+          "generation": 1,
+          "status": 101,
+          "elapsed_us": 2191,
+          "bytes": 0,
+          "pool": 1,
+          "target": 0,
+          "retries": 0,
+          "failure": null,
+          "outcome": "upgrade"
+        },
+        {
+          "event": "access",
+          "request_id": 7,
+          "generation": 1,
+          "status": 200,
+          "elapsed_us": 8739,
+          "bytes": 14,
+          "pool": 1,
+          "target": 0,
+          "retries": 0,
+          "failure": null,
+          "outcome": "cancelled"
+        },
+        {
+          "event": "access",
+          "request_id": 9,
+          "generation": 1,
+          "status": 200,
+          "elapsed_us": 2448,
+          "bytes": 16,
+          "pool": 0,
+          "target": 0,
+          "retries": 0,
+          "failure": null,
+          "outcome": "cancelled"
+        },
+        {
+          "event": "reload",
+          "generation": 2,
+          "reason": "applied",
+          "success": true,
+          "uptime_us": 111002
+        },
+        {
+          "event": "access",
+          "request_id": 11,
+          "generation": 2,
+          "status": 101,
+          "elapsed_us": 2360,
+          "bytes": 0,
+          "pool": 1,
+          "target": 0,
+          "retries": 0,
+          "failure": null,
+          "outcome": "upgrade"
+        },
+        {
+          "event": "access",
+          "request_id": 10,
+          "generation": 2,
+          "status": 200,
+          "elapsed_us": 9189,
+          "bytes": 28,
+          "pool": 1,
+          "target": 0,
+          "retries": 0,
+          "failure": null,
+          "outcome": "response"
+        },
+        {
+          "event": "access",
+          "request_id": 12,
+          "generation": 2,
+          "status": 200,
+          "elapsed_us": 2738,
+          "bytes": 32,
+          "pool": 0,
+          "target": 0,
+          "retries": 0,
+          "failure": null,
+          "outcome": "response"
+        },
+        {
+          "event": "access",
+          "request_id": 4,
+          "generation": 1,
+          "status": 200,
+          "elapsed_us": 32156,
+          "bytes": 28,
+          "pool": 1,
+          "target": 0,
+          "retries": 0,
+          "failure": null,
+          "outcome": "response"
+        },
+        {
+          "event": "access",
+          "request_id": 6,
+          "generation": 1,
+          "status": 200,
+          "elapsed_us": 25424,
+          "bytes": 32,
+          "pool": 0,
+          "target": 0,
+          "retries": 0,
+          "failure": null,
+          "outcome": "response"
+        },
+        {
+          "completed": 0,
+          "completed_total": 12,
+          "event": "shutdown",
+          "forced": 0,
+          "generation": 2,
+          "log_dropped_total": 0,
+          "pending": 0,
+          "requests_total": 12,
+          "streams": {
+            "grpc": {
+              "completed": 0,
+              "forced": 0,
+              "pending": 0
+            },
+            "http2": {
+              "completed": 0,
+              "forced": 0,
+              "pending": 0
+            },
+            "http3": {
+              "completed": 0,
+              "forced": 0,
+              "pending": 0
+            },
+            "sse": {
+              "completed": 0,
+              "forced": 0,
+              "pending": 0
+            },
+            "websocket": {
+              "completed": 0,
+              "forced": 0,
+              "pending": 0
+            }
+          },
+          "tasks": 0,
+          "uptime_us": 122559
+        }
+      ],
+      "control_removed": true
+    }
+  },
+  "complete": true,
+  "cases": {
+    "stream-sse-deny": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "stream-sse-live": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "stream-sse-cancel": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "stream-sse-reload": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "stream-ws-deny": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "stream-ws-live": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "stream-ws-cancel": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "stream-ws-reload": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "stream-grpc-deny": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "stream-grpc-live": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "stream-grpc-cancel": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "stream-grpc-reload": {
+      "B": true,
+      "C": true,
+      "X": true
+    }
+  },
+  "elapsed_s": 0.9992631829809397
+}

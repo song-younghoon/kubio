@@ -1,0 +1,235 @@
+{
+  "stage": "main",
+  "cases": "HWF",
+  "jobs": [
+    {
+      "group": "main",
+      "case": "H",
+      "arm": "A",
+      "block": 1,
+      "pos": 1,
+      "scrape": false,
+      "ledger": false
+    },
+    {
+      "group": "main",
+      "case": "H",
+      "arm": "X",
+      "block": 1,
+      "pos": 2,
+      "scrape": false,
+      "ledger": false
+    },
+    {
+      "group": "main",
+      "case": "H",
+      "arm": "X",
+      "block": 2,
+      "pos": 1,
+      "scrape": false,
+      "ledger": false
+    },
+    {
+      "group": "main",
+      "case": "H",
+      "arm": "A",
+      "block": 2,
+      "pos": 2,
+      "scrape": false,
+      "ledger": false
+    },
+    {
+      "group": "main",
+      "case": "H",
+      "arm": "X",
+      "block": 3,
+      "pos": 1,
+      "scrape": false,
+      "ledger": false
+    },
+    {
+      "group": "main",
+      "case": "H",
+      "arm": "A",
+      "block": 3,
+      "pos": 2,
+      "scrape": false,
+      "ledger": false
+    },
+    {
+      "group": "main",
+      "case": "H",
+      "arm": "A",
+      "block": 4,
+      "pos": 1,
+      "scrape": false,
+      "ledger": false
+    },
+    {
+      "group": "main",
+      "case": "H",
+      "arm": "X",
+      "block": 4,
+      "pos": 2,
+      "scrape": false,
+      "ledger": false
+    },
+    {
+      "group": "main",
+      "case": "W",
+      "arm": "A",
+      "block": 1,
+      "pos": 1,
+      "scrape": false,
+      "ledger": false
+    },
+    {
+      "group": "main",
+      "case": "W",
+      "arm": "X",
+      "block": 1,
+      "pos": 2,
+      "scrape": false,
+      "ledger": false
+    },
+    {
+      "group": "main",
+      "case": "W",
+      "arm": "X",
+      "block": 2,
+      "pos": 1,
+      "scrape": false,
+      "ledger": false
+    },
+    {
+      "group": "main",
+      "case": "W",
+      "arm": "A",
+      "block": 2,
+      "pos": 2,
+      "scrape": false,
+      "ledger": false
+    },
+    {
+      "group": "main",
+      "case": "W",
+      "arm": "X",
+      "block": 3,
+      "pos": 1,
+      "scrape": false,
+      "ledger": false
+    },
+    {
+      "group": "main",
+      "case": "W",
+      "arm": "A",
+      "block": 3,
+      "pos": 2,
+      "scrape": false,
+      "ledger": false
+    },
+    {
+      "group": "main",
+      "case": "W",
+      "arm": "A",
+      "block": 4,
+      "pos": 1,
+      "scrape": false,
+      "ledger": false
+    },
+    {
+      "group": "main",
+      "case": "W",
+      "arm": "X",
+      "block": 4,
+      "pos": 2,
+      "scrape": false,
+      "ledger": false
+    },
+    {
+      "group": "main",
+      "case": "F",
+      "arm": "A",
+      "block": 1,
+      "pos": 1,
+      "scrape": false,
+      "ledger": true
+    },
+    {
+      "group": "main",
+      "case": "F",
+      "arm": "X",
+      "block": 1,
+      "pos": 2,
+      "scrape": false,
+      "ledger": true
+    },
+    {
+      "group": "main",
+      "case": "F",
+      "arm": "X",
+      "block": 2,
+      "pos": 1,
+      "scrape": false,
+      "ledger": true
+    },
+    {
+      "group": "main",
+      "case": "F",
+      "arm": "A",
+      "block": 2,
+      "pos": 2,
+      "scrape": false,
+      "ledger": true
+    },
+    {
+      "group": "main",
+      "case": "F",
+      "arm": "X",
+      "block": 3,
+      "pos": 1,
+      "scrape": false,
+      "ledger": true
+    },
+    {
+      "group": "main",
+      "case": "F",
+      "arm": "A",
+      "block": 3,
+      "pos": 2,
+      "scrape": false,
+      "ledger": true
+    },
+    {
+      "group": "main",
+      "case": "F",
+      "arm": "A",
+      "block": 4,
+      "pos": 1,
+      "scrape": false,
+      "ledger": true
+    },
+    {
+      "group": "main",
+      "case": "F",
+      "arm": "X",
+      "block": 4,
+      "pos": 2,
+      "scrape": false,
+      "ledger": true
+    }
+  ],
+  "phase": "L2",
+  "warmup": 1,
+  "duration": 3,
+  "budget": 150,
+  "setup_cleanup_per_window_s": 0.55,
+  "prepare_s": 2,
+  "reserve_s": 5,
+  "estimate_s": 116.2,
+  "rules": [
+    "Main per condition: p99 >2x in >=2 pairs, CPU/ok >+5% or RPS <-5% in >=3 pairs",
+    "Any errors or F trial with E p99 >10 ms or (errors + missed)*1000 > planned requires review",
+    "Auxiliary comparisons are diagnostic only and never pooled with main"
+  ]
+}

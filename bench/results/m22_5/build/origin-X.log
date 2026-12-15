@@ -1,0 +1,108 @@
++ export CARGO_TARGET_DIR=/home/andrew/.codex/tmp/storage/kubio.ZVU0Fzo0/target-origin
++ CARGO_TARGET_DIR=/home/andrew/.codex/tmp/storage/kubio.ZVU0Fzo0/target-origin
++ m=bench/rust-origin/Cargo.toml
++ cargo fmt --manifest-path bench/rust-origin/Cargo.toml --all -- --check
++ cargo clippy --workspace --manifest-path bench/rust-origin/Cargo.toml --all-targets --offline --locked -- -D warnings
+   Compiling proc-macro2 v1.0.107
+   Compiling libc v0.2.191
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+    Checking bytes v1.12.2
+    Checking itoa v1.0.19
+    Checking pin-project-lite v0.2.19
+   Compiling httparse v1.10.1
+   Compiling serde_core v1.0.230
+    Checking futures-core v0.3.34
+   Compiling zmij v1.0.23
+    Checking httpdate v1.0.4
+    Checking smallvec v1.16.6
+    Checking atomic-waker v1.1.2
+   Compiling serde_json v1.0.157
+    Checking memchr v2.8.4
+    Checking percent-encoding v2.3.2
+    Checking http v1.6.0
+   Compiling syn v3.0.10
+    Checking http-body v1.1.0
+    Checking http-body-util v0.1.5
+    Checking mio v1.2.6
+    Checking socket2 v0.6.7
+   Compiling tokio-macros v2.7.2
+    Checking tokio v1.54.2
+    Checking hyper v1.13.1
+    Checking tokio-io-timeout v1.2.1
+    Checking hyper-util v0.1.22
+    Checking rust-origin v0.1.0 (/home/andrew/project/kubio/bench/rust-origin)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.52s
+
+real	0m3.582s
+user	0m6.652s
+sys	0m1.596s
++ cargo test --locked --offline --manifest-path bench/rust-origin/Cargo.toml --target-dir /home/andrew/.codex/tmp/storage/kubio.ZVU0Fzo0/target-origin --no-run
+   Compiling bytes v1.12.2
+   Compiling itoa v1.0.19
+   Compiling pin-project-lite v0.2.19
+   Compiling futures-core v0.3.34
+   Compiling httpdate v1.0.4
+   Compiling libc v0.2.191
+   Compiling smallvec v1.16.6
+   Compiling httparse v1.10.1
+   Compiling atomic-waker v1.1.2
+   Compiling zmij v1.0.23
+   Compiling serde_core v1.0.230
+   Compiling memchr v2.8.4
+   Compiling percent-encoding v2.3.2
+   Compiling http v1.6.0
+   Compiling mio v1.2.6
+   Compiling socket2 v0.6.7
+   Compiling http-body v1.1.0
+   Compiling http-body-util v0.1.5
+   Compiling tokio v1.54.2
+   Compiling serde_json v1.0.157
+   Compiling hyper v1.13.1
+   Compiling tokio-io-timeout v1.2.1
+   Compiling hyper-util v0.1.22
+   Compiling rust-origin v0.1.0 (/home/andrew/project/kubio/bench/rust-origin)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.11s
+  Executable unittests src/main.rs (/home/andrew/.codex/tmp/storage/kubio.ZVU0Fzo0/target-origin/debug/build/rust-origin/b1934eec53e8caa1/out/rust_origin-b1934eec53e8caa1)
+  Executable tests/loopback.rs (/home/andrew/.codex/tmp/storage/kubio.ZVU0Fzo0/target-origin/debug/build/rust-origin/f81f2b12fa7130b3/out/loopback-f81f2b12fa7130b3)
+
+real	0m3.140s
+user	0m7.939s
+sys	0m1.816s
++ cargo build --manifest-path bench/rust-origin/Cargo.toml --release --locked --offline
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.191
+   Compiling bytes v1.12.2
+   Compiling itoa v1.0.19
+   Compiling pin-project-lite v0.2.19
+   Compiling httparse v1.10.1
+   Compiling futures-core v0.3.34
+   Compiling serde_core v1.0.230
+   Compiling zmij v1.0.23
+   Compiling atomic-waker v1.1.2
+   Compiling httpdate v1.0.4
+   Compiling smallvec v1.16.6
+   Compiling serde_json v1.0.157
+   Compiling memchr v2.8.4
+   Compiling percent-encoding v2.3.2
+   Compiling http v1.6.0
+   Compiling syn v3.0.10
+   Compiling mio v1.2.6
+   Compiling socket2 v0.6.7
+   Compiling http-body v1.1.0
+   Compiling http-body-util v0.1.5
+   Compiling tokio-macros v2.7.2
+   Compiling tokio v1.54.2
+   Compiling hyper v1.13.1
+   Compiling tokio-io-timeout v1.2.1
+   Compiling hyper-util v0.1.22
+   Compiling rust-origin v0.1.0 (/home/andrew/project/kubio/bench/rust-origin)
+    Finished `release` profile [optimized] target(s) in 6.18s
+
+real	0m6.209s
+user	0m18.855s
+sys	0m2.336s
++ sha256sum /home/andrew/.codex/tmp/storage/kubio.ZVU0Fzo0/target-origin/release/rust-origin
+9faa7004a8a5f7bc7dc44097b1304b4e54d9ff015ad566be588aaa1dda28760d  /home/andrew/.codex/tmp/storage/kubio.ZVU0Fzo0/target-origin/release/rust-origin

@@ -1,0 +1,45 @@
+Kubio M22.5 검증 기록 · 2026-12-16 KST
+저장소 루트 기준 원본은 bench/results/m22_5, 명령은 그 아래 reproduce.md에 있다.
+
+기준선 보존
+  최초 HEAD 841a8b9c086c9241329c795686012fa309aa7eb6, main 추적 origin/main, 미푸시 커밋 0
+  수정 34, 미추적 889, 삭제·기존 스테이징·병합 없음. Git 제외 로컬 배포본은 그대로 보존
+  이전 원본 패치 속 공백과 로그의 끝 빈 줄 등 기존 diff --check 지적은 해시 보존을 위해 유지
+  기존 환경에서 M22 SHA256SUMS, m22_verify.py --release dist/m22/kubio-X와 decision.json 일치
+  일반 push 후 ls-remote로 301022dea0bb1b722b47b4a8121567cdee8a00d4 확인
+  해당 커밋 archive에서도 같은 검산을 재확인. M22 당시 측정을 새로 실행하지 않음
+
+도구 체인과 빌드 (초, 개별 명령의 실제 경과 시간)
+  build/before.txt, after.txt, pin.log, install.log. 기존 stable 1.98.0 유지, 1.100.1 설치 10.674
+  compiler-only.log 12.168. 기존 잠금 파일과 원자 연산 API 이식 조합 확인
+  build/arms.json과 각 로그. --locked release A 44.383, R 39.145, X 34.235
+  A의 제품 경고 없음. R은 원자 연산 폐기 경고 3건, X에서 이식 후 해소
+  X Clippy 13.167, test --no-run 17.887, lean Clippy 12.333, test --no-run 15.910, release 30.042
+  원점 Clippy 3.582, test --no-run 3.140, release 6.209. 두 패키지 fmt와 --all-targets -D warnings 통과
+  모든 제품 조합과 원점 빌드 디렉터리를 분리. 고정 원점 두 개는 별도 빌드 11.048 / 5.445
+  빈 clean-X 빌드 31.523와 배포 도구 일반판 prepare 0.325, baseline 37.134. cmp와 SHA-256 일치
+  PGO dry-run에서 LLVM 23.1.5 일치, M19 입력 거절과 미복사 확인. 새 계측·학습·병합·PGO 빌드 없음
+  CI 두 워크플로에 프로젝트 핀 사용. 도구 체인 버전을 별도로 고정한 Docker 빌드와 공유 target 캐시 없음
+  cargo-audit 0.23.0 임시 설치 33.593. DB e38d1f9528843c0beafa140dfd9f646e74728dec
+  두 잠금 파일 갱신 전후 4회 검사, 경고 0·보고 취약점 0. 최종 update dry-run 변경 0
+  임시 후보의 Cargo 파일을 최종 입력과 대조. 캐시 응답으로 전후 원장과 트리 4개 재생성 후 cmp 일치
+  루트와 원점 이외 독립 관리 Cargo 프로젝트 없음. 과거 실험 자료·Go 발생기·비교 제품은 갱신하지 않음
+
+기능과 성능
+  L1과 compat 실행 전 각각 계획 고정. 실행 로그와 structured JSON은 checks 아래에 보존
+  일반·lean 각각 단위 29, 실서버 통합 1 통과. 원점 루프백 1 통과
+  문서 예제 TOML 9, Caddyfile 5 확인. 설정 허용 13 거절 52 확인
+  고정 Caddy 46/46, X 46/46, 과거 B 38/46. M21 장애·세대·종료 및 두 ACME 방식 통과
+  dry-run 포함 GNU time L1 6.20 / 30, compat 53.41 / 90, main 98.49 / 150, aux 49.52 / 60
+  합계 207.62 / 330. 부하 시험 중단 및 재시작 없음. 주 24, 보조 12구간 모두 유효
+  고정 부하 절대 기준 14/14. 주 X/A p99 두 배 초과 3/4, 보조 X/A 0/2, R/A 2/2. 운영 전환 보류
+  Go 도구 원본 driver.log 16건 통과, gofmt 및 go vet 확인
+  Python 3.13.14 오프라인 테스트 최종 331건 통과 7.801초. controls.json 중단 안내는 과거 진단 검사 출력
+  새 Python 파일 9개와 배포 스크립트·테스트 Ruff 형식과 검사 통과. 과거 학습 도구 변경부는 E9,F 검사
+  초기 Ruff 정렬·구문 단순화 지적과 과거 의존성 별칭의 원장 매핑 문제를 수정한 후 재검사
+  build/static.log에서 포맷·문서 예제·dist/m22_5/kubio-X와 오프라인 판정 재대조
+  설치·컴파일·정적 검사는 부하와 별도로 기록. 병렬 구간이 있어 각 명령 시간을 합산하지 않음
+  전체 작업은 약 00:06부터 기록 마감까지 진행. 실제 푸시·원격 확인은 이 기록 작성 이후 수행
+  직접 검증한 지원 대상은 x86_64-unknown-linux-gnu. 다른 플랫폼의 의존성은 해석만 확인
+  독립 호스트·원격 CI 결과·4종 L3·L4·새 PGO·운영 환경은 로컬 검증 범위 밖
+  기록 마감 2026-12-16T00:33:45+09:00, 첫 디스크 작업 폴더 준비부터 1641초 경과

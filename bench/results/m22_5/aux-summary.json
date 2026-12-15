@@ -1,0 +1,2577 @@
+{
+  "stage": "aux",
+  "sha256": "b3556e484ed60a2759b3a20b1aca47f446e095e29520aead2b59b0fba8714c81",
+  "elapsed_s": 49.07824483793229,
+  "wall_s": 49.22,
+  "executables": {
+    "A": {
+      "bytes": 12508848,
+      "sha256": "0cf6efdc561c2e95ebd3841f365a6eb3177f6bcd9c7ee2096fa0a976c2776931"
+    },
+    "R": {
+      "bytes": 12432600,
+      "sha256": "11e1d69eba2b0bc0d0bc713c8014e8bd1dad37747166a8520feaf22d10976240"
+    },
+    "X": {
+      "bytes": 12441248,
+      "sha256": "03813bc05890a39e41068e758575c3d9b58d40a18a9f5ff609f563c128965015"
+    },
+    "driver": {
+      "bytes": 9038176,
+      "sha256": "cf48323947d3f39949d2e4daf7e1e408b0136702ef2b643d54b7b4b4ca93b663"
+    },
+    "rust": {
+      "bytes": 1118752,
+      "sha256": "0c19560c8757ea070ebcc7b568de38105cf5d88d8543ad94fd4a8be85c5a42ff"
+    },
+    "caddy": {
+      "bytes": 50892960,
+      "sha256": "a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf"
+    }
+  },
+  "issues": {
+    "F": {
+      "errors": false,
+      "quality": false
+    },
+    "H": {
+      "errors": false,
+      "quality": false
+    }
+  },
+  "groups": {
+    "F": {
+      "AX": {
+        "before": {
+          "median": {
+            "rps": 11995.773368882405,
+            "cpu": 25.385573797816484,
+            "p99": 1.269759,
+            "pss": 9597.0,
+            "fds": 73.0,
+            "server_cores": 0.3045195901821959,
+            "origin_cores": 0.13656843276376182,
+            "client_cores": 0.41204083591767504,
+            "server_wait_ms": 48.447798,
+            "origin_wait_ms": 31.690675499999998,
+            "client_wait_ms": 72.862424,
+            "host_sibling_busy": 0.10202442144957463,
+            "launch_p99": 1.089535,
+            "service_p99": 0.352255
+          },
+          "totals": {
+            "planned": 72000,
+            "started": 71994,
+            "ok": 71994,
+            "errors": 0,
+            "missed": 6,
+            "timeouts": 0,
+            "bad_status": 0,
+            "transport_errors": 0,
+            "invalid_response": 0,
+            "http_503": 0
+          },
+          "pass_count": 2,
+          "upstream": {
+            "ok": 71994,
+            "new": {
+              "counts": [
+                11,
+                2
+              ],
+              "total": 13,
+              "per_10k": [
+                3.0558102064060892,
+                0.555601855710198
+              ],
+              "median_per_10k": 1.8057060310581436,
+              "pooled_per_10k": 1.8057060310581436
+            },
+            "unused": {
+              "counts": [
+                0,
+                0
+              ],
+              "total": 0,
+              "per_10k": [
+                0.0,
+                0.0
+              ],
+              "median_per_10k": 0.0,
+              "pooled_per_10k": 0.0
+            }
+          },
+          "arm": "A",
+          "top": {
+            "n": 720,
+            "sum_ns": {
+              "E": 1185133795,
+              "D": 697606727,
+              "R": 487527068
+            },
+            "D_share": 0.5886311992309695,
+            "over10": {
+              "sum_only": 0,
+              "R_only": 0,
+              "D_only": 0,
+              "both": 0
+            }
+          },
+          "late": {
+            "n": 0,
+            "sum_ns": {
+              "E": 0,
+              "D": 0,
+              "R": 0
+            },
+            "D_share": null,
+            "over10": {
+              "sum_only": 0,
+              "R_only": 0,
+              "D_only": 0,
+              "both": 0
+            }
+          }
+        },
+        "after": {
+          "median": {
+            "rps": 11995.733401853686,
+            "cpu": 24.83461604353782,
+            "p99": 1.335295,
+            "pss": 9586.5,
+            "fds": 71.0,
+            "server_cores": 0.2979094413128605,
+            "origin_cores": 0.13769721497476675,
+            "client_cores": 0.41724138516633835,
+            "server_wait_ms": 78.838428,
+            "origin_wait_ms": 24.9237245,
+            "client_wait_ms": 92.13032100000001,
+            "host_sibling_busy": 0.08552120234654964,
+            "launch_p99": 1.097727,
+            "service_p99": 0.436223
+          },
+          "totals": {
+            "planned": 72000,
+            "started": 71985,
+            "ok": 71985,
+            "errors": 0,
+            "missed": 15,
+            "timeouts": 0,
+            "bad_status": 0,
+            "transport_errors": 0,
+            "invalid_response": 0,
+            "http_503": 0
+          },
+          "pass_count": 2,
+          "upstream": {
+            "ok": 71985,
+            "new": {
+              "counts": [
+                16,
+                7
+              ],
+              "total": 23,
+              "per_10k": [
+                4.445432318292954,
+                1.9448226043952992
+              ],
+              "median_per_10k": 3.1951274613441267,
+              "pooled_per_10k": 3.195110092380357
+            },
+            "unused": {
+              "counts": [
+                0,
+                0
+              ],
+              "total": 0,
+              "per_10k": [
+                0.0,
+                0.0
+              ],
+              "median_per_10k": 0.0,
+              "pooled_per_10k": 0.0
+            }
+          },
+          "arm": "X",
+          "top": {
+            "n": 720,
+            "sum_ns": {
+              "E": 3008790159,
+              "D": 2003456537,
+              "R": 1005333622
+            },
+            "D_share": 0.6658678176698996,
+            "over10": {
+              "sum_only": 14,
+              "R_only": 32,
+              "D_only": 58,
+              "both": 0
+            }
+          },
+          "late": {
+            "n": 104,
+            "sum_ns": {
+              "E": 1362930540,
+              "D": 845605431,
+              "R": 517325109
+            },
+            "D_share": 0.6204317873748724,
+            "over10": {
+              "sum_only": 14,
+              "R_only": 32,
+              "D_only": 58,
+              "both": 0
+            }
+          }
+        },
+        "changes": {
+          "rps": {
+            "pct": [
+              -0.0007625419986671022,
+              9.619029763042444e-05
+            ],
+            "median_pct": -0.00033317585051833887,
+            "increases": 1,
+            "decreases": 1,
+            "over_5_pct": 0,
+            "under_minus_5_pct": 0
+          },
+          "cpu": {
+            "pct": [
+              -2.9376340193622195,
+              -1.4011687846832541
+            ],
+            "median_pct": -2.1694014020227366,
+            "increases": 0,
+            "decreases": 2,
+            "over_5_pct": 0,
+            "under_minus_5_pct": 0
+          },
+          "p99": {
+            "pct": [
+              7.594942576689956,
+              2.631581060775816
+            ],
+            "median_pct": 5.1132618187328855,
+            "increases": 2,
+            "decreases": 0,
+            "over_5_pct": 1,
+            "under_minus_5_pct": 0
+          },
+          "pss": {
+            "pct": [
+              2.7694533429781956,
+              -3.0366712199222445
+            ],
+            "median_pct": -0.13360893847202449,
+            "increases": 1,
+            "decreases": 1,
+            "over_5_pct": 0,
+            "under_minus_5_pct": 0
+          },
+          "fds": {
+            "pct": [
+              0.0,
+              -5.797101449275362
+            ],
+            "median_pct": -2.898550724637681,
+            "increases": 0,
+            "decreases": 1,
+            "over_5_pct": 0,
+            "under_minus_5_pct": 1
+          }
+        },
+        "p99_over_2x": 0,
+        "quality": [
+          {
+            "block": 1,
+            "before": true,
+            "after": true
+          },
+          {
+            "block": 2,
+            "before": true,
+            "after": true
+          }
+        ]
+      },
+      "AR": {
+        "before": {
+          "median": {
+            "rps": 11995.773368882405,
+            "cpu": 25.385573797816484,
+            "p99": 1.269759,
+            "pss": 9597.0,
+            "fds": 73.0,
+            "server_cores": 0.3045195901821959,
+            "origin_cores": 0.13656843276376182,
+            "client_cores": 0.41204083591767504,
+            "server_wait_ms": 48.447798,
+            "origin_wait_ms": 31.690675499999998,
+            "client_wait_ms": 72.862424,
+            "host_sibling_busy": 0.10202442144957463,
+            "launch_p99": 1.089535,
+            "service_p99": 0.352255
+          },
+          "totals": {
+            "planned": 72000,
+            "started": 71994,
+            "ok": 71994,
+            "errors": 0,
+            "missed": 6,
+            "timeouts": 0,
+            "bad_status": 0,
+            "transport_errors": 0,
+            "invalid_response": 0,
+            "http_503": 0
+          },
+          "pass_count": 2,
+          "upstream": {
+            "ok": 71994,
+            "new": {
+              "counts": [
+                11,
+                2
+              ],
+              "total": 13,
+              "per_10k": [
+                3.0558102064060892,
+                0.555601855710198
+              ],
+              "median_per_10k": 1.8057060310581436,
+              "pooled_per_10k": 1.8057060310581436
+            },
+            "unused": {
+              "counts": [
+                0,
+                0
+              ],
+              "total": 0,
+              "per_10k": [
+                0.0,
+                0.0
+              ],
+              "median_per_10k": 0.0,
+              "pooled_per_10k": 0.0
+            }
+          },
+          "arm": "A",
+          "top": {
+            "n": 720,
+            "sum_ns": {
+              "E": 1185133795,
+              "D": 697606727,
+              "R": 487527068
+            },
+            "D_share": 0.5886311992309695,
+            "over10": {
+              "sum_only": 0,
+              "R_only": 0,
+              "D_only": 0,
+              "both": 0
+            }
+          },
+          "late": {
+            "n": 0,
+            "sum_ns": {
+              "E": 0,
+              "D": 0,
+              "R": 0
+            },
+            "D_share": null,
+            "over10": {
+              "sum_only": 0,
+              "R_only": 0,
+              "D_only": 0,
+              "both": 0
+            }
+          }
+        },
+        "after": {
+          "median": {
+            "rps": 11995.730596808582,
+            "cpu": 23.88357544487767,
+            "p99": 5.414911,
+            "pss": 10255.5,
+            "fds": 77.0,
+            "server_cores": 0.2865009417365281,
+            "origin_cores": 0.13192553252668254,
+            "client_cores": 0.40288920496162367,
+            "server_wait_ms": 305.598459,
+            "origin_wait_ms": 109.133429,
+            "client_wait_ms": 246.04742749999997,
+            "host_sibling_busy": 0.2199681377533726,
+            "launch_p99": 2.846719,
+            "service_p99": 3.006463
+          },
+          "totals": {
+            "planned": 72000,
+            "started": 71985,
+            "ok": 71985,
+            "errors": 0,
+            "missed": 15,
+            "timeouts": 0,
+            "bad_status": 0,
+            "transport_errors": 0,
+            "invalid_response": 0,
+            "http_503": 0
+          },
+          "pass_count": 2,
+          "upstream": {
+            "ok": 71985,
+            "new": {
+              "counts": [
+                18,
+                3
+              ],
+              "total": 21,
+              "per_10k": [
+                5.001389274798555,
+                0.8334490901514099
+              ],
+              "median_per_10k": 2.9174191824749824,
+              "pooled_per_10k": 2.9172744321733695
+            },
+            "unused": {
+              "counts": [
+                0,
+                0
+              ],
+              "total": 0,
+              "per_10k": [
+                0.0,
+                0.0
+              ],
+              "median_per_10k": 0.0,
+              "pooled_per_10k": 0.0
+            }
+          },
+          "arm": "R",
+          "top": {
+            "n": 720,
+            "sum_ns": {
+              "E": 5691175302,
+              "D": 3592620080,
+              "R": 2098555222
+            },
+            "D_share": 0.6312615390247208,
+            "over10": {
+              "sum_only": 155,
+              "R_only": 0,
+              "D_only": 0,
+              "both": 0
+            }
+          },
+          "late": {
+            "n": 155,
+            "sum_ns": {
+              "E": 1698398573,
+              "D": 1066890562,
+              "R": 631508011
+            },
+            "D_share": 0.628174433822961,
+            "over10": {
+              "sum_only": 155,
+              "R_only": 0,
+              "D_only": 0,
+              "both": 0
+            }
+          }
+        },
+        "changes": {
+          "rps": {
+            "pct": [
+              -0.00048825359299021153,
+              -0.00022486543347221102
+            ],
+            "median_pct": -0.00035655951323121127,
+            "increases": 0,
+            "decreases": 2,
+            "over_5_pct": 0,
+            "under_minus_5_pct": 0
+          },
+          "cpu": {
+            "pct": [
+              -7.467070613498904,
+              -4.362544521596363
+            ],
+            "median_pct": -5.9148075675476335,
+            "increases": 0,
+            "decreases": 2,
+            "over_5_pct": 0,
+            "under_minus_5_pct": 1
+          },
+          "p99": {
+            "pct": [
+              416.45601795516615,
+              232.89492387865883
+            ],
+            "median_pct": 324.6754709169125,
+            "increases": 2,
+            "decreases": 0,
+            "over_5_pct": 2,
+            "under_minus_5_pct": 0
+          },
+          "pss": {
+            "pct": [
+              5.962591712307534,
+              7.775559525060419
+            ],
+            "median_pct": 6.869075618683976,
+            "increases": 2,
+            "decreases": 0,
+            "over_5_pct": 2,
+            "under_minus_5_pct": 0
+          },
+          "fds": {
+            "pct": [
+              0.0,
+              11.594202898550725
+            ],
+            "median_pct": 5.797101449275362,
+            "increases": 1,
+            "decreases": 0,
+            "over_5_pct": 1,
+            "under_minus_5_pct": 0
+          }
+        },
+        "p99_over_2x": 2,
+        "quality": [
+          {
+            "block": 1,
+            "before": true,
+            "after": true
+          },
+          {
+            "block": 2,
+            "before": true,
+            "after": true
+          }
+        ]
+      },
+      "RX": {
+        "before": {
+          "median": {
+            "rps": 11995.730596808582,
+            "cpu": 23.88357544487767,
+            "p99": 5.414911,
+            "pss": 10255.5,
+            "fds": 77.0,
+            "server_cores": 0.2865009417365281,
+            "origin_cores": 0.13192553252668254,
+            "client_cores": 0.40288920496162367,
+            "server_wait_ms": 305.598459,
+            "origin_wait_ms": 109.133429,
+            "client_wait_ms": 246.04742749999997,
+            "host_sibling_busy": 0.2199681377533726,
+            "launch_p99": 2.846719,
+            "service_p99": 3.006463
+          },
+          "totals": {
+            "planned": 72000,
+            "started": 71985,
+            "ok": 71985,
+            "errors": 0,
+            "missed": 15,
+            "timeouts": 0,
+            "bad_status": 0,
+            "transport_errors": 0,
+            "invalid_response": 0,
+            "http_503": 0
+          },
+          "pass_count": 2,
+          "upstream": {
+            "ok": 71985,
+            "new": {
+              "counts": [
+                18,
+                3
+              ],
+              "total": 21,
+              "per_10k": [
+                5.001389274798555,
+                0.8334490901514099
+              ],
+              "median_per_10k": 2.9174191824749824,
+              "pooled_per_10k": 2.9172744321733695
+            },
+            "unused": {
+              "counts": [
+                0,
+                0
+              ],
+              "total": 0,
+              "per_10k": [
+                0.0,
+                0.0
+              ],
+              "median_per_10k": 0.0,
+              "pooled_per_10k": 0.0
+            }
+          },
+          "arm": "R",
+          "top": {
+            "n": 720,
+            "sum_ns": {
+              "E": 5691175302,
+              "D": 3592620080,
+              "R": 2098555222
+            },
+            "D_share": 0.6312615390247208,
+            "over10": {
+              "sum_only": 155,
+              "R_only": 0,
+              "D_only": 0,
+              "both": 0
+            }
+          },
+          "late": {
+            "n": 155,
+            "sum_ns": {
+              "E": 1698398573,
+              "D": 1066890562,
+              "R": 631508011
+            },
+            "D_share": 0.628174433822961,
+            "over10": {
+              "sum_only": 155,
+              "R_only": 0,
+              "D_only": 0,
+              "both": 0
+            }
+          }
+        },
+        "after": {
+          "median": {
+            "rps": 11995.733401853686,
+            "cpu": 24.83461604353782,
+            "p99": 1.335295,
+            "pss": 9586.5,
+            "fds": 71.0,
+            "server_cores": 0.2979094413128605,
+            "origin_cores": 0.13769721497476675,
+            "client_cores": 0.41724138516633835,
+            "server_wait_ms": 78.838428,
+            "origin_wait_ms": 24.9237245,
+            "client_wait_ms": 92.13032100000001,
+            "host_sibling_busy": 0.08552120234654964,
+            "launch_p99": 1.097727,
+            "service_p99": 0.436223
+          },
+          "totals": {
+            "planned": 72000,
+            "started": 71985,
+            "ok": 71985,
+            "errors": 0,
+            "missed": 15,
+            "timeouts": 0,
+            "bad_status": 0,
+            "transport_errors": 0,
+            "invalid_response": 0,
+            "http_503": 0
+          },
+          "pass_count": 2,
+          "upstream": {
+            "ok": 71985,
+            "new": {
+              "counts": [
+                16,
+                7
+              ],
+              "total": 23,
+              "per_10k": [
+                4.445432318292954,
+                1.9448226043952992
+              ],
+              "median_per_10k": 3.1951274613441267,
+              "pooled_per_10k": 3.195110092380357
+            },
+            "unused": {
+              "counts": [
+                0,
+                0
+              ],
+              "total": 0,
+              "per_10k": [
+                0.0,
+                0.0
+              ],
+              "median_per_10k": 0.0,
+              "pooled_per_10k": 0.0
+            }
+          },
+          "arm": "X",
+          "top": {
+            "n": 720,
+            "sum_ns": {
+              "E": 3008790159,
+              "D": 2003456537,
+              "R": 1005333622
+            },
+            "D_share": 0.6658678176698996,
+            "over10": {
+              "sum_only": 14,
+              "R_only": 32,
+              "D_only": 58,
+              "both": 0
+            }
+          },
+          "late": {
+            "n": 104,
+            "sum_ns": {
+              "E": 1362930540,
+              "D": 845605431,
+              "R": 517325109
+            },
+            "D_share": 0.6204317873748724,
+            "over10": {
+              "sum_only": 14,
+              "R_only": 32,
+              "D_only": 58,
+              "both": 0
+            }
+          }
+        },
+        "changes": {
+          "rps": {
+            "pct": [
+              -0.0002742897449064254,
+              0.0003210564530476203
+            ],
+            "median_pct": 2.338335407059747e-05,
+            "increases": 1,
+            "decreases": 1,
+            "over_5_pct": 0,
+            "under_minus_5_pct": 0
+          },
+          "cpu": {
+            "pct": [
+              4.894945641694392,
+              3.0964601913544545
+            ],
+            "median_pct": 3.995702916524423,
+            "increases": 2,
+            "decreases": 0,
+            "over_5_pct": 0,
+            "under_minus_5_pct": 0
+          },
+          "p99": {
+            "pct": [
+              -79.16667850968284,
+              -69.16997716126626
+            ],
+            "median_pct": -74.16832783547454,
+            "increases": 0,
+            "decreases": 2,
+            "over_5_pct": 0,
+            "under_minus_5_pct": 2
+          },
+          "pss": {
+            "pct": [
+              -3.013458162668227,
+              -10.032173150043873
+            ],
+            "median_pct": -6.52281565635605,
+            "increases": 0,
+            "decreases": 2,
+            "over_5_pct": 0,
+            "under_minus_5_pct": 1
+          },
+          "fds": {
+            "pct": [
+              0.0,
+              -15.584415584415584
+            ],
+            "median_pct": -7.792207792207792,
+            "increases": 0,
+            "decreases": 1,
+            "over_5_pct": 0,
+            "under_minus_5_pct": 1
+          }
+        },
+        "p99_over_2x": 0,
+        "quality": [
+          {
+            "block": 1,
+            "before": true,
+            "after": true
+          },
+          {
+            "block": 2,
+            "before": true,
+            "after": true
+          }
+        ]
+      }
+    },
+    "H": {
+      "AX": {
+        "before": {
+          "median": {
+            "rps": 94136.04436872675,
+            "cpu": 17.35134727251331,
+            "p99": 0.7024630000000001,
+            "pss": 10104.5,
+            "fds": 77.0,
+            "server_cores": 1.6332848190576956,
+            "origin_cores": 0.8635743930921631,
+            "client_cores": 2.022753351276545,
+            "server_wait_ms": 1024.115718,
+            "origin_wait_ms": 156.885177,
+            "client_wait_ms": 728.3084755,
+            "host_sibling_busy": 0.13328404049596176
+          },
+          "totals": {
+            "planned": 0,
+            "started": 564874,
+            "ok": 564874,
+            "errors": 0,
+            "missed": 0,
+            "timeouts": 0,
+            "bad_status": 0,
+            "transport_errors": 0,
+            "invalid_response": 0,
+            "http_503": 0
+          },
+          "pass_count": null,
+          "upstream": {
+            "ok": 564874,
+            "new": {
+              "counts": [
+                7,
+                0
+              ],
+              "total": 7,
+              "per_10k": [
+                0.25165824809908144,
+                0.0
+              ],
+              "median_per_10k": 0.12582912404954072,
+              "pooled_per_10k": 0.12392144088770239
+            },
+            "unused": {
+              "counts": [
+                0,
+                0
+              ],
+              "total": 0,
+              "per_10k": [
+                0.0,
+                0.0
+              ],
+              "median_per_10k": 0.0,
+              "pooled_per_10k": 0.0
+            }
+          },
+          "arm": "A"
+        },
+        "after": {
+          "median": {
+            "rps": 107052.43981267506,
+            "cpu": 17.302509791118553,
+            "p99": 0.612351,
+            "pss": 10240.5,
+            "fds": 77.0,
+            "server_cores": 1.8522595196833258,
+            "origin_cores": 0.986513235295821,
+            "client_cores": 2.219776019787677,
+            "server_wait_ms": 367.26581,
+            "origin_wait_ms": 131.187107,
+            "client_wait_ms": 713.6148585000001,
+            "host_sibling_busy": 0.157859354168079
+          },
+          "totals": {
+            "planned": 0,
+            "started": 642373,
+            "ok": 642373,
+            "errors": 0,
+            "missed": 0,
+            "timeouts": 0,
+            "bad_status": 0,
+            "transport_errors": 0,
+            "invalid_response": 0,
+            "http_503": 0
+          },
+          "pass_count": null,
+          "upstream": {
+            "ok": 642373,
+            "new": {
+              "counts": [
+                0,
+                0
+              ],
+              "total": 0,
+              "per_10k": [
+                0.0,
+                0.0
+              ],
+              "median_per_10k": 0.0,
+              "pooled_per_10k": 0.0
+            },
+            "unused": {
+              "counts": [
+                0,
+                0
+              ],
+              "total": 0,
+              "per_10k": [
+                0.0,
+                0.0
+              ],
+              "median_per_10k": 0.0,
+              "pooled_per_10k": 0.0
+            }
+          },
+          "arm": "X"
+        },
+        "changes": {
+          "rps": {
+            "pct": [
+              15.215524296456211,
+              12.271191828785042
+            ],
+            "median_pct": 13.743358062620626,
+            "increases": 2,
+            "decreases": 0,
+            "over_5_pct": 2,
+            "under_minus_5_pct": 0
+          },
+          "cpu": {
+            "pct": [
+              -0.30155124624714036,
+              -0.2612067115381562
+            ],
+            "median_pct": -0.2813789788926483,
+            "increases": 0,
+            "decreases": 2,
+            "over_5_pct": 0,
+            "under_minus_5_pct": 0
+          },
+          "p99": {
+            "pct": [
+              -18.333358199541838,
+              -6.748476365504524
+            ],
+            "median_pct": -12.54091728252318,
+            "increases": 0,
+            "decreases": 2,
+            "over_5_pct": 0,
+            "under_minus_5_pct": 2
+          },
+          "pss": {
+            "pct": [
+              -0.42385411532774764,
+              3.129968203497615
+            ],
+            "median_pct": 1.3530570440849337,
+            "increases": 1,
+            "decreases": 1,
+            "over_5_pct": 0,
+            "under_minus_5_pct": 0
+          },
+          "fds": {
+            "pct": [
+              0.0,
+              0.0
+            ],
+            "median_pct": 0.0,
+            "increases": 0,
+            "decreases": 0,
+            "over_5_pct": 0,
+            "under_minus_5_pct": 0
+          }
+        },
+        "p99_over_2x": 0
+      },
+      "AR": {
+        "before": {
+          "median": {
+            "rps": 94136.04436872675,
+            "cpu": 17.35134727251331,
+            "p99": 0.7024630000000001,
+            "pss": 10104.5,
+            "fds": 77.0,
+            "server_cores": 1.6332848190576956,
+            "origin_cores": 0.8635743930921631,
+            "client_cores": 2.022753351276545,
+            "server_wait_ms": 1024.115718,
+            "origin_wait_ms": 156.885177,
+            "client_wait_ms": 728.3084755,
+            "host_sibling_busy": 0.13328404049596176
+          },
+          "totals": {
+            "planned": 0,
+            "started": 564874,
+            "ok": 564874,
+            "errors": 0,
+            "missed": 0,
+            "timeouts": 0,
+            "bad_status": 0,
+            "transport_errors": 0,
+            "invalid_response": 0,
+            "http_503": 0
+          },
+          "pass_count": null,
+          "upstream": {
+            "ok": 564874,
+            "new": {
+              "counts": [
+                7,
+                0
+              ],
+              "total": 7,
+              "per_10k": [
+                0.25165824809908144,
+                0.0
+              ],
+              "median_per_10k": 0.12582912404954072,
+              "pooled_per_10k": 0.12392144088770239
+            },
+            "unused": {
+              "counts": [
+                0,
+                0
+              ],
+              "total": 0,
+              "per_10k": [
+                0.0,
+                0.0
+              ],
+              "median_per_10k": 0.0,
+              "pooled_per_10k": 0.0
+            }
+          },
+          "arm": "A"
+        },
+        "after": {
+          "median": {
+            "rps": 103256.37023809591,
+            "cpu": 17.548757120096028,
+            "p99": 0.6389750000000001,
+            "pss": 10317.5,
+            "fds": 77.0,
+            "server_cores": 1.8112280418349418,
+            "origin_cores": 0.9414197221062057,
+            "client_cores": 2.1684794402995085,
+            "server_wait_ms": 478.28625949999997,
+            "origin_wait_ms": 220.162662,
+            "client_wait_ms": 862.3982125,
+            "host_sibling_busy": 0.19185415754634272
+          },
+          "totals": {
+            "planned": 0,
+            "started": 619578,
+            "ok": 619578,
+            "errors": 0,
+            "missed": 0,
+            "timeouts": 0,
+            "bad_status": 0,
+            "transport_errors": 0,
+            "invalid_response": 0,
+            "http_503": 0
+          },
+          "pass_count": null,
+          "upstream": {
+            "ok": 619578,
+            "new": {
+              "counts": [
+                0,
+                0
+              ],
+              "total": 0,
+              "per_10k": [
+                0.0,
+                0.0
+              ],
+              "median_per_10k": 0.0,
+              "pooled_per_10k": 0.0
+            },
+            "unused": {
+              "counts": [
+                0,
+                0
+              ],
+              "total": 0,
+              "per_10k": [
+                0.0,
+                0.0
+              ],
+              "median_per_10k": 0.0,
+              "pooled_per_10k": 0.0
+            }
+          },
+          "arm": "R"
+        },
+        "changes": {
+          "rps": {
+            "pct": [
+              3.932023132903553,
+              15.272559193255375
+            ],
+            "median_pct": 9.602291163079464,
+            "increases": 2,
+            "decreases": 0,
+            "over_5_pct": 1,
+            "under_minus_5_pct": 0
+          },
+          "cpu": {
+            "pct": [
+              1.3812957812110445,
+              0.8921276220207716
+            ],
+            "median_pct": 1.136711701615908,
+            "increases": 2,
+            "decreases": 0,
+            "over_5_pct": 0,
+            "under_minus_5_pct": 0
+          },
+          "p99": {
+            "pct": [
+              -3.88889416353918,
+              -14.723948433828047
+            ],
+            "median_pct": -9.306421298683613,
+            "increases": 0,
+            "decreases": 2,
+            "over_5_pct": 0,
+            "under_minus_5_pct": 1
+          },
+          "pss": {
+            "pct": [
+              1.8531296205027108,
+              2.364864864864865
+            ],
+            "median_pct": 2.1089972426837877,
+            "increases": 2,
+            "decreases": 0,
+            "over_5_pct": 0,
+            "under_minus_5_pct": 0
+          },
+          "fds": {
+            "pct": [
+              0.0,
+              0.0
+            ],
+            "median_pct": 0.0,
+            "increases": 0,
+            "decreases": 0,
+            "over_5_pct": 0,
+            "under_minus_5_pct": 0
+          }
+        },
+        "p99_over_2x": 0
+      },
+      "RX": {
+        "before": {
+          "median": {
+            "rps": 103256.37023809591,
+            "cpu": 17.548757120096028,
+            "p99": 0.6389750000000001,
+            "pss": 10317.5,
+            "fds": 77.0,
+            "server_cores": 1.8112280418349418,
+            "origin_cores": 0.9414197221062057,
+            "client_cores": 2.1684794402995085,
+            "server_wait_ms": 478.28625949999997,
+            "origin_wait_ms": 220.162662,
+            "client_wait_ms": 862.3982125,
+            "host_sibling_busy": 0.19185415754634272
+          },
+          "totals": {
+            "planned": 0,
+            "started": 619578,
+            "ok": 619578,
+            "errors": 0,
+            "missed": 0,
+            "timeouts": 0,
+            "bad_status": 0,
+            "transport_errors": 0,
+            "invalid_response": 0,
+            "http_503": 0
+          },
+          "pass_count": null,
+          "upstream": {
+            "ok": 619578,
+            "new": {
+              "counts": [
+                0,
+                0
+              ],
+              "total": 0,
+              "per_10k": [
+                0.0,
+                0.0
+              ],
+              "median_per_10k": 0.0,
+              "pooled_per_10k": 0.0
+            },
+            "unused": {
+              "counts": [
+                0,
+                0
+              ],
+              "total": 0,
+              "per_10k": [
+                0.0,
+                0.0
+              ],
+              "median_per_10k": 0.0,
+              "pooled_per_10k": 0.0
+            }
+          },
+          "arm": "R"
+        },
+        "after": {
+          "median": {
+            "rps": 107052.43981267506,
+            "cpu": 17.302509791118553,
+            "p99": 0.612351,
+            "pss": 10240.5,
+            "fds": 77.0,
+            "server_cores": 1.8522595196833258,
+            "origin_cores": 0.986513235295821,
+            "client_cores": 2.219776019787677,
+            "server_wait_ms": 367.26581,
+            "origin_wait_ms": 131.187107,
+            "client_wait_ms": 713.6148585000001,
+            "host_sibling_busy": 0.157859354168079
+          },
+          "totals": {
+            "planned": 0,
+            "started": 642373,
+            "ok": 642373,
+            "errors": 0,
+            "missed": 0,
+            "timeouts": 0,
+            "bad_status": 0,
+            "transport_errors": 0,
+            "invalid_response": 0,
+            "http_503": 0
+          },
+          "pass_count": null,
+          "upstream": {
+            "ok": 642373,
+            "new": {
+              "counts": [
+                0,
+                0
+              ],
+              "total": 0,
+              "per_10k": [
+                0.0,
+                0.0
+              ],
+              "median_per_10k": 0.0,
+              "pooled_per_10k": 0.0
+            },
+            "unused": {
+              "counts": [
+                0,
+                0
+              ],
+              "total": 0,
+              "per_10k": [
+                0.0,
+                0.0
+              ],
+              "median_per_10k": 0.0,
+              "pooled_per_10k": 0.0
+            }
+          },
+          "arm": "X"
+        },
+        "changes": {
+          "rps": {
+            "pct": [
+              10.856616491650342,
+              -2.6037136552494844
+            ],
+            "median_pct": 4.126451418200429,
+            "increases": 1,
+            "decreases": 1,
+            "over_5_pct": 1,
+            "under_minus_5_pct": 0
+          },
+          "cpu": {
+            "pct": [
+              -1.6599186412944489,
+              -1.143136100647758
+            ],
+            "median_pct": -1.4015273709711034,
+            "increases": 0,
+            "decreases": 2,
+            "over_5_pct": 0,
+            "under_minus_5_pct": 0
+          },
+          "p99": {
+            "pct": [
+              -15.028922943182897,
+              9.352534412471911
+            ],
+            "median_pct": -2.838194265355493,
+            "increases": 1,
+            "decreases": 1,
+            "over_5_pct": 1,
+            "under_minus_5_pct": 1
+          },
+          "pss": {
+            "pct": [
+              -2.235555985676957,
+              0.747427683944865
+            ],
+            "median_pct": -0.744064150866046,
+            "increases": 1,
+            "decreases": 1,
+            "over_5_pct": 0,
+            "under_minus_5_pct": 0
+          },
+          "fds": {
+            "pct": [
+              0.0,
+              0.0
+            ],
+            "median_pct": 0.0,
+            "increases": 0,
+            "decreases": 0,
+            "over_5_pct": 0,
+            "under_minus_5_pct": 0
+          }
+        },
+        "p99_over_2x": 0
+      }
+    }
+  },
+  "samples": [
+    {
+      "phase": "L2",
+      "group": "aux",
+      "case": "F",
+      "arm": "A",
+      "block": 1,
+      "pos": 1,
+      "scrape": false,
+      "ledger": true,
+      "start_s": 0.16548863390926272,
+      "tokio_ms": [
+        460.480521,
+        454.462519,
+        0.0,
+        0.0
+      ],
+      "runqueue_ms": [
+        25.807169,
+        37.597723,
+        0.0,
+        0.0
+      ],
+      "host_product_busy": 0.3701457430126372,
+      "host_sibling_busy": 0.09060402684563758,
+      "throttle_us": 0,
+      "ok": 35997,
+      "errors": 0,
+      "http_503": 0,
+      "bad_status": 0,
+      "invalid_response": 0,
+      "transport_errors": 0,
+      "started": 35997,
+      "planned": 36000,
+      "missed": 3,
+      "timeouts": 0,
+      "after_window_ok": 0,
+      "after_window_errors": 0,
+      "nginx": [],
+      "nginx_ok": [],
+      "nginx_rps": [],
+      "nginx_cores": [],
+      "valid": true,
+      "seconds": 3.000806431,
+      "rps": 11995.775411613013,
+      "cpu": 25.417173653360003,
+      "p50": 0.522239,
+      "p95": 1.187839,
+      "p99": 1.294335,
+      "launch_p99": 1.089535,
+      "service_p99": 0.401407,
+      "drain_ms": 0.806431,
+      "pss": 9677,
+      "idle_pss": 7420,
+      "fds": 77,
+      "server_cores": 0.30489870674367403,
+      "client_cores": 0.41362448013228753,
+      "origin_cores": 0.1387123793457373,
+      "slo": true,
+      "new": 11,
+      "first": 11,
+      "unused": 0,
+      "closed": 0,
+      "reused": 35986,
+      "reuse": 99.96944189793594,
+      "new_per_10k": 3.0558102064060892,
+      "mib_s": 11.714624425403333,
+      "cpu_ms_gib": 26651.83828074562,
+      "sockets": 32,
+      "streams": 1,
+      "server_wait_ms": 63.404892,
+      "client_wait_ms": 58.596051,
+      "origin_wait_ms": 31.929906,
+      "top": {
+        "n": 360,
+        "over10": {
+          "sum_only": 0,
+          "R_only": 0,
+          "D_only": 0,
+          "both": 0
+        },
+        "E": {
+          "sum_ns": 683848764,
+          "ms": {
+            "p50": 1.493175,
+            "p95": 3.691379,
+            "p99": 4.355762,
+            "p100": 4.505228
+          }
+        },
+        "D": {
+          "sum_ns": 312485517,
+          "ms": {
+            "p50": 1.007636,
+            "p95": 1.223433,
+            "p99": 1.590301,
+            "p100": 1.670254
+          },
+          "share": 0.456951205369145
+        },
+        "R": {
+          "sum_ns": 371363247,
+          "ms": {
+            "p50": 0.601511,
+            "p95": 3.33653,
+            "p99": 3.389087,
+            "p100": 3.537555
+          },
+          "share": 0.543048794630855
+        }
+      },
+      "late": {
+        "n": 0,
+        "over10": {
+          "sum_only": 0,
+          "R_only": 0,
+          "D_only": 0,
+          "both": 0
+        }
+      }
+    },
+    {
+      "phase": "L2",
+      "group": "aux",
+      "case": "F",
+      "arm": "R",
+      "block": 1,
+      "pos": 2,
+      "scrape": false,
+      "ledger": true,
+      "start_s": 4.266897681984119,
+      "tokio_ms": [
+        423.480229,
+        422.97727,
+        0.0,
+        0.0
+      ],
+      "runqueue_ms": [
+        199.057774,
+        184.061457,
+        0.0,
+        0.0
+      ],
+      "host_product_busy": 0.7734658094681472,
+      "host_sibling_busy": 0.17483560436580567,
+      "throttle_us": 0,
+      "ok": 35990,
+      "errors": 0,
+      "http_503": 0,
+      "bad_status": 0,
+      "invalid_response": 0,
+      "transport_errors": 0,
+      "started": 35990,
+      "planned": 36000,
+      "missed": 10,
+      "timeouts": 0,
+      "after_window_ok": 0,
+      "after_window_errors": 0,
+      "nginx": [],
+      "nginx_ok": [],
+      "nginx_rps": [],
+      "nginx_cores": [],
+      "valid": true,
+      "seconds": 3.000237541,
+      "rps": 11995.716841808558,
+      "cpu": 23.519255348707972,
+      "p50": 0.573439,
+      "p95": 1.466367,
+      "p99": 6.684671,
+      "launch_p99": 4.030463,
+      "service_p99": 3.211263,
+      "drain_ms": 0.237541,
+      "pss": 10254,
+      "idle_pss": 7437,
+      "fds": 77,
+      "server_cores": 0.28213032749329225,
+      "client_cores": 0.40970289292170414,
+      "origin_cores": 0.13180689681930755,
+      "slo": true,
+      "new": 18,
+      "first": 18,
+      "unused": 0,
+      "closed": 0,
+      "reused": 35972,
+      "reuse": 99.94998610725202,
+      "new_per_10k": 5.001389274798555,
+      "mib_s": 11.71456722832867,
+      "cpu_ms_gib": 24661.726696526814,
+      "sockets": 32,
+      "streams": 1,
+      "server_wait_ms": 383.119231,
+      "client_wait_ms": 269.789499,
+      "origin_wait_ms": 114.445193,
+      "top": {
+        "n": 360,
+        "over10": {
+          "sum_only": 139,
+          "R_only": 0,
+          "D_only": 0,
+          "both": 0
+        },
+        "E": {
+          "sum_ns": 3358175411,
+          "ms": {
+            "p50": 9.417426,
+            "p95": 11.914157,
+            "p99": 12.552711,
+            "p100": 12.709113
+          }
+        },
+        "D": {
+          "sum_ns": 2254994812,
+          "ms": {
+            "p50": 6.875587,
+            "p95": 9.122727,
+            "p99": 9.717249,
+            "p100": 9.879523
+          },
+          "share": 0.6714940513868232
+        },
+        "R": {
+          "sum_ns": 1103180599,
+          "ms": {
+            "p50": 3.029588,
+            "p95": 7.888795,
+            "p99": 9.395133,
+            "p100": 9.486192
+          },
+          "share": 0.32850594861317683
+        }
+      },
+      "late": {
+        "n": 139,
+        "over10": {
+          "sum_only": 139,
+          "R_only": 0,
+          "D_only": 0,
+          "both": 0
+        },
+        "E": {
+          "sum_ns": 1530111700,
+          "ms": {
+            "p50": 10.877355,
+            "p95": 12.439415,
+            "p99": 12.662581,
+            "p100": 12.709113
+          }
+        },
+        "D": {
+          "sum_ns": 962019929,
+          "ms": {
+            "p50": 7.453493,
+            "p95": 9.460674,
+            "p99": 9.831258,
+            "p100": 9.879523
+          },
+          "share": 0.628725294369032
+        },
+        "R": {
+          "sum_ns": 568091771,
+          "ms": {
+            "p50": 3.673689,
+            "p95": 9.311497,
+            "p99": 9.482355,
+            "p100": 9.486192
+          },
+          "share": 0.371274705630968
+        }
+      }
+    },
+    {
+      "phase": "L2",
+      "group": "aux",
+      "case": "F",
+      "arm": "X",
+      "block": 1,
+      "pos": 3,
+      "scrape": false,
+      "ledger": true,
+      "start_s": 8.344060472911224,
+      "tokio_ms": [
+        451.25311,
+        436.688299,
+        0.0
+      ],
+      "runqueue_ms": [
+        40.994362,
+        41.033302,
+        0.0
+      ],
+      "host_product_busy": 0.3966101694915254,
+      "host_sibling_busy": 0.08067249677987935,
+      "throttle_us": 0,
+      "ok": 35992,
+      "errors": 0,
+      "http_503": 0,
+      "bad_status": 0,
+      "invalid_response": 0,
+      "transport_errors": 0,
+      "started": 35992,
+      "planned": 36000,
+      "missed": 8,
+      "timeouts": 0,
+      "after_window_ok": 0,
+      "after_window_errors": 0,
+      "nginx": [],
+      "nginx_ok": [],
+      "nginx_rps": [],
+      "nginx_cores": [],
+      "valid": true,
+      "seconds": 3.000412497,
+      "rps": 11995.683938787433,
+      "cpu": 24.670510113358528,
+      "p50": 0.532479,
+      "p95": 1.196031,
+      "p99": 1.392639,
+      "launch_p99": 1.105919,
+      "service_p99": 0.507903,
+      "drain_ms": 0.412497,
+      "pss": 9945,
+      "idle_pss": 7638,
+      "fds": 77,
+      "server_cores": 0.2959396419285078,
+      "client_cores": 0.41708631771506716,
+      "origin_cores": 0.13703015849023775,
+      "slo": true,
+      "new": 16,
+      "first": 16,
+      "unused": 0,
+      "closed": 0,
+      "reused": 35976,
+      "reuse": 99.95554567681707,
+      "new_per_10k": 4.445432318292954,
+      "mib_s": 11.714535096472103,
+      "cpu_ms_gib": 25868.90481262503,
+      "sockets": 32,
+      "streams": 1,
+      "server_wait_ms": 82.027664,
+      "client_wait_ms": 81.427103,
+      "origin_wait_ms": 29.167029,
+      "top": {
+        "n": 360,
+        "over10": {
+          "sum_only": 14,
+          "R_only": 32,
+          "D_only": 58,
+          "both": 0
+        },
+        "E": {
+          "sum_ns": 2378216562,
+          "ms": {
+            "p50": 5.123341,
+            "p95": 14.921189,
+            "p99": 16.088425,
+            "p100": 17.435147
+          }
+        },
+        "D": {
+          "sum_ns": 1632245033,
+          "ms": {
+            "p50": 2.488816,
+            "p95": 12.294936,
+            "p99": 13.148461,
+            "p100": 13.352616
+          },
+          "share": 0.6863315389694103
+        },
+        "R": {
+          "sum_ns": 745971529,
+          "ms": {
+            "p50": 0.659329,
+            "p95": 14.286791,
+            "p99": 14.856053,
+            "p100": 16.774208
+          },
+          "share": 0.3136684610305897
+        }
+      },
+      "late": {
+        "n": 104,
+        "over10": {
+          "sum_only": 14,
+          "R_only": 32,
+          "D_only": 58,
+          "both": 0
+        },
+        "E": {
+          "sum_ns": 1362930540,
+          "ms": {
+            "p50": 13.100987,
+            "p95": 16.043186,
+            "p99": 16.455651,
+            "p100": 17.435147
+          }
+        },
+        "D": {
+          "sum_ns": 845605431,
+          "ms": {
+            "p50": 10.414372,
+            "p95": 12.994037,
+            "p99": 13.248503,
+            "p100": 13.352616
+          },
+          "share": 0.6204317873748724
+        },
+        "R": {
+          "sum_ns": 517325109,
+          "ms": {
+            "p50": 0.926076,
+            "p95": 14.417976,
+            "p99": 14.928048,
+            "p100": 16.774208
+          },
+          "share": 0.37956821262512763
+        }
+      }
+    },
+    {
+      "phase": "L2",
+      "group": "aux",
+      "case": "F",
+      "arm": "X",
+      "block": 2,
+      "pos": 1,
+      "scrape": false,
+      "ledger": true,
+      "start_s": 12.41870482894592,
+      "tokio_ms": [
+        457.581483,
+        442.197603,
+        0.0,
+        0.0
+      ],
+      "runqueue_ms": [
+        32.81944,
+        42.829752,
+        0.0,
+        0.0
+      ],
+      "host_product_busy": 0.36623314640257726,
+      "host_sibling_busy": 0.09036990791321992,
+      "throttle_us": 0,
+      "ok": 35993,
+      "errors": 0,
+      "http_503": 0,
+      "bad_status": 0,
+      "invalid_response": 0,
+      "transport_errors": 0,
+      "started": 35993,
+      "planned": 36000,
+      "missed": 7,
+      "timeouts": 0,
+      "after_window_ok": 0,
+      "after_window_errors": 0,
+      "nginx": [],
+      "nginx_ok": [],
+      "nginx_rps": [],
+      "nginx_cores": [],
+      "valid": true,
+      "seconds": 3.000471116,
+      "rps": 11995.782864919936,
+      "cpu": 24.99872197371711,
+      "p50": 0.518143,
+      "p95": 1.187839,
+      "p99": 1.277951,
+      "launch_p99": 1.089535,
+      "service_p99": 0.364543,
+      "drain_ms": 0.471116,
+      "pss": 9228,
+      "idle_pss": 7206,
+      "fds": 65,
+      "server_cores": 0.2998792406972132,
+      "client_cores": 0.41739645261760955,
+      "origin_cores": 0.13836427145929575,
+      "slo": true,
+      "new": 7,
+      "first": 7,
+      "unused": 0,
+      "closed": 0,
+      "reused": 35986,
+      "reuse": 99.98055177395605,
+      "new_per_10k": 1.9448226043952992,
+      "mib_s": 11.714631704023375,
+      "cpu_ms_gib": 26213.059892312394,
+      "sockets": 32,
+      "streams": 1,
+      "server_wait_ms": 75.649192,
+      "client_wait_ms": 102.833539,
+      "origin_wait_ms": 20.68042,
+      "top": {
+        "n": 360,
+        "over10": {
+          "sum_only": 0,
+          "R_only": 0,
+          "D_only": 0,
+          "both": 0
+        },
+        "E": {
+          "sum_ns": 630573597,
+          "ms": {
+            "p50": 1.345159,
+            "p95": 4.164019,
+            "p99": 5.210578,
+            "p100": 9.560043
+          }
+        },
+        "D": {
+          "sum_ns": 371211504,
+          "ms": {
+            "p50": 1.06859,
+            "p95": 1.489111,
+            "p99": 2.314469,
+            "p100": 2.508685
+          },
+          "share": 0.5886886253501032
+        },
+        "R": {
+          "sum_ns": 259362093,
+          "ms": {
+            "p50": 0.282066,
+            "p95": 3.732938,
+            "p99": 4.440638,
+            "p100": 8.697823
+          },
+          "share": 0.41131137464989675
+        }
+      },
+      "late": {
+        "n": 0,
+        "over10": {
+          "sum_only": 0,
+          "R_only": 0,
+          "D_only": 0,
+          "both": 0
+        }
+      }
+    },
+    {
+      "phase": "L2",
+      "group": "aux",
+      "case": "F",
+      "arm": "R",
+      "block": 2,
+      "pos": 2,
+      "scrape": false,
+      "ledger": true,
+      "start_s": 16.51139002596028,
+      "tokio_ms": [
+        448.998755,
+        423.80516,
+        0.0,
+        0.0
+      ],
+      "runqueue_ms": [
+        107.47679,
+        120.600897,
+        0.0,
+        0.0
+      ],
+      "host_product_busy": 0.5399294345540079,
+      "host_sibling_busy": 0.26510067114093955,
+      "throttle_us": 0,
+      "ok": 35995,
+      "errors": 0,
+      "http_503": 0,
+      "bad_status": 0,
+      "invalid_response": 0,
+      "transport_errors": 0,
+      "started": 35995,
+      "planned": 36000,
+      "missed": 5,
+      "timeouts": 0,
+      "after_window_ok": 0,
+      "after_window_errors": 0,
+      "nginx": [],
+      "nginx_ok": [],
+      "nginx_rps": [],
+      "nginx_cores": [],
+      "valid": true,
+      "seconds": 3.000647475,
+      "rps": 11995.744351808604,
+      "cpu": 24.247895541047367,
+      "p50": 0.561151,
+      "p95": 1.310719,
+      "p99": 4.145151,
+      "launch_p99": 1.662975,
+      "service_p99": 2.801663,
+      "drain_ms": 0.647475,
+      "pss": 10257,
+      "idle_pss": 7514,
+      "fds": 77,
+      "server_cores": 0.290871555979764,
+      "client_cores": 0.3960755170015432,
+      "origin_cores": 0.13204416823405754,
+      "slo": true,
+      "new": 3,
+      "first": 3,
+      "unused": 0,
+      "closed": 0,
+      "reused": 35992,
+      "reuse": 99.99166550909848,
+      "new_per_10k": 0.8334490901514099,
+      "mib_s": 11.71459409356309,
+      "cpu_ms_gib": 25425.761314849286,
+      "sockets": 32,
+      "streams": 1,
+      "server_wait_ms": 228.077687,
+      "client_wait_ms": 222.305356,
+      "origin_wait_ms": 103.821665,
+      "top": {
+        "n": 360,
+        "over10": {
+          "sum_only": 16,
+          "R_only": 0,
+          "D_only": 0,
+          "both": 0
+        },
+        "E": {
+          "sum_ns": 2332999891,
+          "ms": {
+            "p50": 5.801195,
+            "p95": 9.832987,
+            "p99": 10.768549,
+            "p100": 11.166533
+          }
+        },
+        "D": {
+          "sum_ns": 1337625268,
+          "ms": {
+            "p50": 3.574922,
+            "p95": 7.131676,
+            "p99": 8.087814,
+            "p100": 8.320943
+          },
+          "share": 0.5733499059130475
+        },
+        "R": {
+          "sum_ns": 995374623,
+          "ms": {
+            "p50": 3.17006,
+            "p95": 4.246195,
+            "p99": 4.744725,
+            "p100": 4.829132
+          },
+          "share": 0.42665009408695254
+        }
+      },
+      "late": {
+        "n": 16,
+        "over10": {
+          "sum_only": 16,
+          "R_only": 0,
+          "D_only": 0,
+          "both": 0
+        },
+        "E": {
+          "sum_ns": 168286873,
+          "ms": {
+            "p50": 10.468399,
+            "p95": 11.166533,
+            "p99": 11.166533,
+            "p100": 11.166533
+          }
+        },
+        "D": {
+          "sum_ns": 104870633,
+          "ms": {
+            "p50": 6.536817,
+            "p95": 7.234716,
+            "p99": 7.234716,
+            "p100": 7.234716
+          },
+          "share": 0.6231658544157511
+        },
+        "R": {
+          "sum_ns": 63416240,
+          "ms": {
+            "p50": 4.04502,
+            "p95": 4.21114,
+            "p99": 4.21114,
+            "p100": 4.21114
+          },
+          "share": 0.3768341455842489
+        }
+      }
+    },
+    {
+      "phase": "L2",
+      "group": "aux",
+      "case": "F",
+      "arm": "A",
+      "block": 2,
+      "pos": 3,
+      "scrape": false,
+      "ledger": true,
+      "start_s": 20.594408592907712,
+      "tokio_ms": [
+        462.45474,
+        450.211127,
+        0.0
+      ],
+      "runqueue_ms": [
+        19.146344,
+        14.34436,
+        0.0
+      ],
+      "host_product_busy": 0.3339795681448804,
+      "host_sibling_busy": 0.1134448160535117,
+      "throttle_us": 0,
+      "ok": 35997,
+      "errors": 0,
+      "http_503": 0,
+      "bad_status": 0,
+      "invalid_response": 0,
+      "transport_errors": 0,
+      "started": 35997,
+      "planned": 36000,
+      "missed": 3,
+      "timeouts": 0,
+      "after_window_ok": 0,
+      "after_window_errors": 0,
+      "nginx": [],
+      "nginx_ok": [],
+      "nginx_rps": [],
+      "nginx_cores": [],
+      "valid": true,
+      "seconds": 3.000807453,
+      "rps": 11995.771326151795,
+      "cpu": 25.353973942272965,
+      "p50": 0.516095,
+      "p95": 1.179647,
+      "p99": 1.245183,
+      "launch_p99": 1.089535,
+      "service_p99": 0.303103,
+      "drain_ms": 0.807453,
+      "pss": 9517,
+      "idle_pss": 7432,
+      "fds": 69,
+      "server_cores": 0.3041404736207178,
+      "client_cores": 0.41045719170306255,
+      "origin_cores": 0.13442448618178635,
+      "slo": true,
+      "new": 2,
+      "first": 2,
+      "unused": 0,
+      "closed": 0,
+      "reused": 35995,
+      "reuse": 99.9944439814429,
+      "new_per_10k": 0.555601855710198,
+      "mib_s": 11.714620435695112,
+      "cpu_ms_gib": 26585.568580492818,
+      "sockets": 32,
+      "streams": 1,
+      "server_wait_ms": 33.490704,
+      "client_wait_ms": 87.128797,
+      "origin_wait_ms": 31.451445,
+      "top": {
+        "n": 360,
+        "over10": {
+          "sum_only": 0,
+          "R_only": 0,
+          "D_only": 0,
+          "both": 0
+        },
+        "E": {
+          "sum_ns": 501285031,
+          "ms": {
+            "p50": 1.287925,
+            "p95": 1.946727,
+            "p99": 2.770409,
+            "p100": 3.192807
+          }
+        },
+        "D": {
+          "sum_ns": 385121210,
+          "ms": {
+            "p50": 1.078898,
+            "p95": 1.32285,
+            "p99": 2.131259,
+            "p100": 2.40787
+          },
+          "share": 0.7682679238032145
+        },
+        "R": {
+          "sum_ns": 116163821,
+          "ms": {
+            "p50": 0.207166,
+            "p95": 0.787188,
+            "p99": 2.068516,
+            "p100": 2.135421
+          },
+          "share": 0.23173207619678554
+        }
+      },
+      "late": {
+        "n": 0,
+        "over10": {
+          "sum_only": 0,
+          "R_only": 0,
+          "D_only": 0,
+          "both": 0
+        }
+      }
+    },
+    {
+      "phase": "L2",
+      "group": "aux",
+      "case": "H",
+      "arm": "A",
+      "block": 1,
+      "pos": 1,
+      "scrape": false,
+      "ledger": false,
+      "start_s": 24.6705091339536,
+      "tokio_ms": [
+        2424.845971,
+        2421.425379,
+        0.0
+      ],
+      "runqueue_ms": [
+        537.2041,
+        538.46395,
+        0.0
+      ],
+      "host_product_busy": 1.6296296296296295,
+      "host_sibling_busy": 0.14576271186440679,
+      "throttle_us": 0,
+      "ok": 278155,
+      "errors": 0,
+      "http_503": 0,
+      "bad_status": 0,
+      "invalid_response": 0,
+      "transport_errors": 0,
+      "started": 278155,
+      "planned": 0,
+      "missed": 0,
+      "timeouts": 0,
+      "after_window_ok": 32,
+      "after_window_errors": 0,
+      "nginx": [],
+      "nginx_ok": [],
+      "nginx_rps": [],
+      "nginx_cores": [],
+      "valid": true,
+      "seconds": 3.000411355,
+      "rps": 92705.62169299617,
+      "cpu": 17.422918876166165,
+      "p50": 0.301055,
+      "p95": 0.540671,
+      "p99": 0.737279,
+      "launch_p99": 5e-05,
+      "service_p99": 0.737279,
+      "drain_ms": 0.411355,
+      "pss": 10145,
+      "idle_pss": 7464,
+      "fds": 77,
+      "server_cores": 1.6152025261216225,
+      "client_cores": 2.0033343061388327,
+      "origin_cores": 0.8505000475176512,
+      "slo": null,
+      "new": 7,
+      "first": 7,
+      "unused": 0,
+      "closed": 0,
+      "reused": 278148,
+      "reuse": 99.997483417519,
+      "new_per_10k": 0.25165824809908144,
+      "mib_s": 90.53283368456657,
+      "cpu_ms_gib": 18269.254583494814,
+      "sockets": 32,
+      "streams": 1,
+      "server_wait_ms": 1075.66805,
+      "client_wait_ms": 756.640315,
+      "origin_wait_ms": 197.916595
+    },
+    {
+      "phase": "L2",
+      "group": "aux",
+      "case": "H",
+      "arm": "R",
+      "block": 1,
+      "pos": 2,
+      "scrape": false,
+      "ledger": false,
+      "start_s": 28.74200792692136,
+      "tokio_ms": [
+        2554.49635,
+        2551.531992,
+        0.0
+      ],
+      "runqueue_ms": [
+        394.971943,
+        404.026176,
+        0.0
+      ],
+      "host_product_busy": 1.7288593678424187,
+      "host_sibling_busy": 0.2290069389147992,
+      "throttle_us": 0,
+      "ok": 289071,
+      "errors": 0,
+      "http_503": 0,
+      "bad_status": 0,
+      "invalid_response": 0,
+      "transport_errors": 0,
+      "started": 289071,
+      "planned": 0,
+      "missed": 0,
+      "timeouts": 0,
+      "after_window_ok": 32,
+      "after_window_errors": 0,
+      "nginx": [],
+      "nginx_ok": [],
+      "nginx_rps": [],
+      "nginx_cores": [],
+      "valid": true,
+      "seconds": 3.000192167,
+      "rps": 96350.82818346683,
+      "cpu": 17.66358091956647,
+      "p50": 0.299007,
+      "p95": 0.536575,
+      "p99": 0.708607,
+      "launch_p99": 5e-05,
+      "service_p99": 0.708607,
+      "drain_ms": 0.192167,
+      "pss": 10333,
+      "idle_pss": 7459,
+      "fds": 77,
+      "server_cores": 1.7019006502859122,
+      "client_cores": 2.0571638936620156,
+      "origin_cores": 0.8854802799703463,
+      "slo": null,
+      "new": 0,
+      "first": 0,
+      "unused": 0,
+      "closed": 0,
+      "reused": 289071,
+      "reuse": 100.0,
+      "new_per_10k": 0.0,
+      "mib_s": 94.09260564791683,
+      "cpu_ms_gib": 18521.607026315334,
+      "sockets": 32,
+      "streams": 1,
+      "server_wait_ms": 798.998119,
+      "client_wait_ms": 973.326485,
+      "origin_wait_ms": 147.878959
+    },
+    {
+      "phase": "L2",
+      "group": "aux",
+      "case": "H",
+      "arm": "X",
+      "block": 1,
+      "pos": 3,
+      "scrape": false,
+      "ledger": false,
+      "start_s": 32.81292665901128,
+      "tokio_ms": [
+        2788.55099,
+        2778.153137,
+        0.0
+      ],
+      "runqueue_ms": [
+        172.777933,
+        186.246619,
+        0.0
+      ],
+      "host_product_busy": 1.8754208754208752,
+      "host_sibling_busy": 0.19476645651142296,
+      "throttle_us": 0,
+      "ok": 320471,
+      "errors": 0,
+      "http_503": 0,
+      "bad_status": 0,
+      "invalid_response": 0,
+      "transport_errors": 0,
+      "started": 320471,
+      "planned": 0,
+      "missed": 0,
+      "timeouts": 0,
+      "after_window_ok": 32,
+      "after_window_errors": 0,
+      "nginx": [],
+      "nginx_ok": [],
+      "nginx_rps": [],
+      "nginx_cores": [],
+      "valid": true,
+      "seconds": 3.000348238,
+      "rps": 106811.26808587478,
+      "cpu": 17.370379847162457,
+      "p50": 0.284671,
+      "p95": 0.509951,
+      "p99": 0.602111,
+      "launch_p99": 5e-05,
+      "service_p99": 0.602111,
+      "drain_ms": 0.348238,
+      "pss": 10102,
+      "idle_pss": 7636,
+      "fds": 77,
+      "server_cores": 1.8553522986087458,
+      "client_cores": 2.2130501106185263,
+      "origin_cores": 0.9695651201938913,
+      "slo": null,
+      "new": 0,
+      "first": 0,
+      "unused": 0,
+      "closed": 0,
+      "reused": 320471,
+      "reuse": 100.0,
+      "new_per_10k": 0.0,
+      "mib_s": 104.30787899011209,
+      "cpu_ms_gib": 18214.163418618224,
+      "sockets": 32,
+      "streams": 1,
+      "server_wait_ms": 359.024552,
+      "client_wait_ms": 766.942491,
+      "origin_wait_ms": 95.157366
+    },
+    {
+      "phase": "L2",
+      "group": "aux",
+      "case": "H",
+      "arm": "X",
+      "block": 2,
+      "pos": 1,
+      "scrape": false,
+      "ledger": false,
+      "start_s": 36.87452796299476,
+      "tokio_ms": [
+        2776.689064,
+        2771.175206,
+        0.0
+      ],
+      "runqueue_ms": [
+        183.848328,
+        191.65874,
+        0.0
+      ],
+      "host_product_busy": 1.8746220797068254,
+      "host_sibling_busy": 0.12095225182473505,
+      "throttle_us": 0,
+      "ok": 321902,
+      "errors": 0,
+      "http_503": 0,
+      "bad_status": 0,
+      "invalid_response": 0,
+      "transport_errors": 0,
+      "started": 321902,
+      "planned": 0,
+      "missed": 0,
+      "timeouts": 0,
+      "after_window_ok": 32,
+      "after_window_errors": 0,
+      "nginx": [],
+      "nginx_ok": [],
+      "nginx_rps": [],
+      "nginx_cores": [],
+      "valid": true,
+      "seconds": 3.000197266,
+      "rps": 107293.61153947536,
+      "cpu": 17.23463973507465,
+      "p50": 0.282623,
+      "p95": 0.516095,
+      "p99": 0.622591,
+      "launch_p99": 5e-05,
+      "service_p99": 0.622591,
+      "drain_ms": 0.197266,
+      "pss": 10379,
+      "idle_pss": 7642,
+      "fds": 77,
+      "server_cores": 1.849166740757906,
+      "client_cores": 2.2265019289568277,
+      "origin_cores": 1.0034613503977508,
+      "slo": null,
+      "new": 0,
+      "first": 0,
+      "unused": 0,
+      "closed": 0,
+      "reused": 321902,
+      "reuse": 100.0,
+      "new_per_10k": 0.0,
+      "mib_s": 104.7789175190189,
+      "cpu_ms_gib": 18071.829594845636,
+      "sockets": 32,
+      "streams": 1,
+      "server_wait_ms": 375.507068,
+      "client_wait_ms": 660.287226,
+      "origin_wait_ms": 167.216848
+    },
+    {
+      "phase": "L2",
+      "group": "aux",
+      "case": "H",
+      "arm": "R",
+      "block": 2,
+      "pos": 2,
+      "scrape": false,
+      "ledger": false,
+      "start_s": 40.94169020198751,
+      "tokio_ms": [
+        2881.20299,
+        2880.834028,
+        0.0,
+        0.0
+      ],
+      "runqueue_ms": [
+        78.844619,
+        78.729781,
+        0.0,
+        0.0
+      ],
+      "host_product_busy": 1.9290874850196884,
+      "host_sibling_busy": 0.15470137617788624,
+      "throttle_us": 0,
+      "ok": 330507,
+      "errors": 0,
+      "http_503": 0,
+      "bad_status": 0,
+      "invalid_response": 0,
+      "transport_errors": 0,
+      "started": 330507,
+      "planned": 0,
+      "missed": 0,
+      "timeouts": 0,
+      "after_window_ok": 32,
+      "after_window_errors": 0,
+      "nginx": [],
+      "nginx_ok": [],
+      "nginx_rps": [],
+      "nginx_cores": [],
+      "valid": true,
+      "seconds": 3.000193017,
+      "rps": 110161.912292725,
+      "cpu": 17.43393332062558,
+      "p50": 0.282623,
+      "p95": 0.438271,
+      "p99": 0.569343,
+      "launch_p99": 5e-05,
+      "service_p99": 0.569343,
+      "drain_ms": 0.193017,
+      "pss": 10302,
+      "idle_pss": 7601,
+      "fds": 77,
+      "server_cores": 1.9205554333839714,
+      "client_cores": 2.2797949869370018,
+      "origin_cores": 0.9973591642420653,
+      "slo": null,
+      "new": 0,
+      "first": 0,
+      "unused": 0,
+      "closed": 0,
+      "reused": 330507,
+      "reuse": 100.0,
+      "new_per_10k": 0.0,
+      "mib_s": 107.57999247336426,
+      "cpu_ms_gib": 18280.804065608292,
+      "sockets": 32,
+      "streams": 1,
+      "server_wait_ms": 157.5744,
+      "client_wait_ms": 751.46994,
+      "origin_wait_ms": 292.446365
+    },
+    {
+      "phase": "L2",
+      "group": "aux",
+      "case": "H",
+      "arm": "A",
+      "block": 2,
+      "pos": 3,
+      "scrape": false,
+      "ledger": false,
+      "start_s": 45.008777801995166,
+      "tokio_ms": [
+        2481.256879,
+        2473.183519,
+        0.0
+      ],
+      "runqueue_ms": [
+        483.212581,
+        489.350805,
+        0.0
+      ],
+      "host_product_busy": 1.715334402198809,
+      "host_sibling_busy": 0.12080536912751677,
+      "throttle_us": 0,
+      "ok": 286719,
+      "errors": 0,
+      "http_503": 0,
+      "bad_status": 0,
+      "invalid_response": 0,
+      "transport_errors": 0,
+      "started": 286719,
+      "planned": 0,
+      "missed": 0,
+      "timeouts": 0,
+      "after_window_ok": 32,
+      "after_window_errors": 0,
+      "nginx": [],
+      "nginx_ok": [],
+      "nginx_rps": [],
+      "nginx_cores": [],
+      "valid": true,
+      "seconds": 3.000205081,
+      "rps": 95566.46704445736,
+      "cpu": 17.279775668860452,
+      "p50": 0.296959,
+      "p95": 0.544767,
+      "p99": 0.667647,
+      "launch_p99": 5e-05,
+      "service_p99": 0.667647,
+      "drain_ms": 0.205081,
+      "pss": 10064,
+      "idle_pss": 7308,
+      "fds": 77,
+      "server_cores": 1.6513671119937685,
+      "client_cores": 2.0421723964142573,
+      "origin_cores": 0.8766487386666751,
+      "slo": null,
+      "new": 0,
+      "first": 0,
+      "unused": 0,
+      "closed": 0,
+      "reused": 286719,
+      "reuse": 100.0,
+      "new_per_10k": 0.0,
+      "mib_s": 93.32662797310289,
+      "cpu_ms_gib": 18119.158051751016,
+      "sockets": 32,
+      "streams": 1,
+      "server_wait_ms": 972.563386,
+      "client_wait_ms": 699.976636,
+      "origin_wait_ms": 115.853759
+    }
+  ]
+}

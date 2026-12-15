@@ -1,6 +1,6 @@
 # Kubio
 
-[M22 결과](bench/M22.md) · [지연 산점도](bench/results/m22/latency.svg) · [Caddy 이식 판단표](docs/m22-matrix.md) · [설정 쌍](examples/m22/sites/) · [인증 스트리밍](examples/m22/streams/). 현재 일반판 X는 세 서비스 계약 46건을 통과했다. 단일 호스트 결과라 운영 전환은 보류한다. [검산 환경](bench/results/m22/reproduce.md)에서 `python3 -B bench/m22_verify.py | cmp - bench/results/m22/decision.json`을 실행하면 서버를 시작하지 않고 결과를 확인할 수 있다.
+[M22.5 갱신 결과](bench/M22_5.md) · [Caddy 이식 판단표](docs/m22-matrix.md) · [설정 쌍](examples/m22/sites/) · [인증 스트리밍](examples/m22/streams/). 일반판은 세 서비스 계약 46건을 통과했다. 고정 부하 지연을 독립 호스트에서 확인할 때까지 운영 전환은 보류한다. [검산 환경](bench/results/m22_5/reproduce.md)에서 `python3 -B bench/m22_5_verify.py | cmp - bench/results/m22_5/decision.json`으로 서버를 띄우지 않고 결과를 확인할 수 있다.
 
 Linux x86_64에서 동작하는 Rust 웹 서버와 리버스 프록시다. 기본 배포 단위는 `kubio` 실행 파일 하나다. TOML로 사이트를 구성하고 HTTP/1.1, HTTPS, HTTP/2, 선택적 HTTP/3으로 같은 경로 규칙을 사용한다. Caddy, NGINX OSS, Traefik Proxy는 비교할 때만 필요하다.
 
@@ -8,7 +8,7 @@ Linux x86_64에서 동작하는 Rust 웹 서버와 리버스 프록시다. 기�
 
 ## 첫 실행
 
-Rust stable, C 컴파일러, Python 3이 필요하다. 저장소 루트의 Bash에서 아래 명령으로 실제 백엔드와 서버를 임시 포트에 띄우고 검증한 뒤 자동으로 정리한다.
+Rust 1.100.1, C 컴파일러, CMake, Python 3이 필요하다. rustup 사용 시 [프로젝트 버전](rust-toolchain.toml)을 자동 선택한다. `rustup toolchain install --no-self-update`로 미리 설치해도 된다. 사용자 기본 채널은 변경할 필요가 없다. 저장소 루트의 Bash에서 아래 명령으로 실제 백엔드와 서버를 임시 포트에 띄우고 검증한 뒤 자동으로 정리한다.
 
 ```bash
 ./scripts/smoke.sh
@@ -38,7 +38,7 @@ wait "$server_pid"
 
 ## 배포 파일
 
-현재 작업 폴더에는 검증한 Linux x86_64 바이너리 `dist/kubio`와 체크섬이 있다. 이 파일들은 Git에서 제외한다. 새로 복제한 저장소에서는 위 release 빌드 후 다음 명령으로 같은 구조를 만든다.
+`dist/kubio`와 체크섬은 과거 로컬 빌드일 수 있다. 이번 검증에 사용한 Linux x86_64 일반판은 로컬 `dist/m22_5/kubio-X`다. 이 파일들은 Git에서 제외한다. 새로 복제한 저장소에서는 위 release 빌드 후 다음 명령으로 같은 구조를 만든다.
 
 ```bash
 install -Dm755 "$KUBIO" dist/kubio
@@ -60,7 +60,7 @@ source "$KUBIO_WORK/venv/bin/activate"
 
 기본 빌드와 `--no-default-features` 빌드를 모두 점검한다. [Pebble 준비 절차](docs/tls.md#자동-검증)에 따라 두 실행 파일의 환경 변수를 설정하면 `./scripts/check.sh --pebble`로 ACME 검증도 추가한다. 자체 로컬 CA를 시스템 신뢰 저장소에 등록할 필요가 없다. 예제 상태와 키가 생성되는 `.kubio/`는 공유하지 않는다.
 
-[M19 배포 빌드](docs/release.md)는 기존 일반 release를 유지하며 선택형 PGO를 추가한다. 일반 빌드에는 학습이나 LLVM 프로파일이 필요 없다. [측정 결과](bench/M19.md)와 [M20 산출물 해시](bench/results/m19/m20.json)에서 성능, 빌드 비용과 재현 조건을 확인할 수 있다.
+[M19 배포 빌드](docs/release.md)는 기존 일반 release를 유지하며 선택형 PGO를 추가한다. 일반 빌드에는 학습이나 LLVM 프로파일이 필요 없다. M22.5에서 선택형 PGO를 쓰려면 새 컴파일러와 잠금 파일로 다시 학습해야 한다. [측정 결과](bench/M19.md)와 [M20 산출물 해시](bench/results/m19/m20.json)에서 성능, 빌드 비용과 재현 조건을 확인할 수 있다.
 
 [M18 전송 경로 개선](bench/M18.md)을 제품에 반영했다. 공개 설정과 한도는 유지했다. [진단·주 실험·후속 원본](bench/results/m18/)에서 동시성별 CPU, 처리량, 접속 수와 짧은 시험의 변동을 확인할 수 있다. h3는 스트림별 취소와 복구를 기능 검사로 확인했다.
 

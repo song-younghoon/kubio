@@ -1,0 +1,31 @@
+Rust 1.100.1 inputs 98fe0283a7dbe5dba6dc66f8172cf2bfb88bfa26afee62c5262ab204cd0eef70
+llvm-profdata /home/andrew/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-profdata 22892532e6172845a752b066fc9a28a50933f06505c11637a6433ab6aee07760 LLVM (http://llvm.org/):
+  LLVM version 23.1.5-rust-1.100.1-stable
+  Optimized build.
+training inputs b7ff7ac2e74eab3ba277e5a23925905e8af6f90dd8f0ea3932b1870628e69b63
+Traceback (most recent call last):
+  File "/home/andrew/project/kubio/scripts/release.py", line 450, in <module>
+    main()
+    ~~~~^^
+  File "/home/andrew/project/kubio/scripts/release.py", line 433, in main
+    preflight(w, stages, args.profile_dir)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/andrew/project/kubio/scripts/release.py", line 405, in preflight
+    checked_profile(work, bundle)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/andrew/project/kubio/scripts/release.py", line 188, in checked_profile
+    validate_manifest(manifest, inputs(), path, tools)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/andrew/project/kubio/scripts/release.py", line 161, in validate_manifest
+    require(
+    ~~~~~~~^
+        record["inputs"] == current
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<6 lines>...
+        "incompatible profile or training manifest",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/andrew/project/kubio/scripts/release_build.py", line 25, in require
+    raise ValueError(reason)
+ValueError: incompatible profile or training manifest

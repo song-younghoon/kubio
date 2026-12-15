@@ -1,0 +1,127 @@
+{
+  "stage": "aux",
+  "cases": "FH",
+  "jobs": [
+    {
+      "group": "aux",
+      "case": "F",
+      "arm": "A",
+      "block": 1,
+      "pos": 1,
+      "scrape": false,
+      "ledger": true
+    },
+    {
+      "group": "aux",
+      "case": "F",
+      "arm": "R",
+      "block": 1,
+      "pos": 2,
+      "scrape": false,
+      "ledger": true
+    },
+    {
+      "group": "aux",
+      "case": "F",
+      "arm": "X",
+      "block": 1,
+      "pos": 3,
+      "scrape": false,
+      "ledger": true
+    },
+    {
+      "group": "aux",
+      "case": "F",
+      "arm": "X",
+      "block": 2,
+      "pos": 1,
+      "scrape": false,
+      "ledger": true
+    },
+    {
+      "group": "aux",
+      "case": "F",
+      "arm": "R",
+      "block": 2,
+      "pos": 2,
+      "scrape": false,
+      "ledger": true
+    },
+    {
+      "group": "aux",
+      "case": "F",
+      "arm": "A",
+      "block": 2,
+      "pos": 3,
+      "scrape": false,
+      "ledger": true
+    },
+    {
+      "group": "aux",
+      "case": "H",
+      "arm": "A",
+      "block": 1,
+      "pos": 1,
+      "scrape": false,
+      "ledger": false
+    },
+    {
+      "group": "aux",
+      "case": "H",
+      "arm": "R",
+      "block": 1,
+      "pos": 2,
+      "scrape": false,
+      "ledger": false
+    },
+    {
+      "group": "aux",
+      "case": "H",
+      "arm": "X",
+      "block": 1,
+      "pos": 3,
+      "scrape": false,
+      "ledger": false
+    },
+    {
+      "group": "aux",
+      "case": "H",
+      "arm": "X",
+      "block": 2,
+      "pos": 1,
+      "scrape": false,
+      "ledger": false
+    },
+    {
+      "group": "aux",
+      "case": "H",
+      "arm": "R",
+      "block": 2,
+      "pos": 2,
+      "scrape": false,
+      "ledger": false
+    },
+    {
+      "group": "aux",
+      "case": "H",
+      "arm": "A",
+      "block": 2,
+      "pos": 3,
+      "scrape": false,
+      "ledger": false
+    }
+  ],
+  "phase": "L2",
+  "warmup": 1,
+  "duration": 3,
+  "budget": 60,
+  "setup_cleanup_per_window_s": 0.45,
+  "prepare_s": 2,
+  "reserve_s": 4,
+  "estimate_s": 59.4,
+  "rules": [
+    "Main per condition: p99 >2x in >=2 pairs, CPU/ok >+5% or RPS <-5% in >=3 pairs",
+    "Any errors or F trial with E p99 >10 ms or (errors + missed)*1000 > planned requires review",
+    "Auxiliary comparisons are diagnostic only and never pooled with main"
+  ]
+}
