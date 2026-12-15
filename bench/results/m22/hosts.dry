@@ -1,0 +1,65 @@
+{
+  "manifest": {
+    "approved": false,
+    "run": "example-only",
+    "arm": "B",
+    "window_utc": "2000-01-01T00:00:00Z",
+    "clock_uncertainty_ms": 2,
+    "origin": {
+      "ip": "10.241.17.21",
+      "port": 19000,
+      "cpus": [
+        0,
+        1
+      ],
+      "boot_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+    },
+    "proxy": {
+      "ip": "10.241.17.22",
+      "port": 18080,
+      "cpus": [
+        0,
+        1
+      ],
+      "boot_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+    },
+    "client": {
+      "ip": "10.241.17.23",
+      "cpus": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "boot_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+      "sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+    }
+  },
+  "inputs": {
+    "m22_hosts.py": "78610a0c34e7efd6b95e94aa4d6c760b23a11c96d64457e47f284dcc71a9e3b3",
+    "m22bind.patch": "4ac893bc1876044f9fcb21481dbda827d7b4e5bc04b279ebdc63301c988b738f",
+    "m22load.patch": "45a09f48a0dc2c4a4aefc861c7d4121711fd6562f10c2cc5c7b504a97c0d2936",
+    "m11_cpu.py": "9d5395b181e8ef09a96ab9508158ff00f8186f5abf9cd86937b9f39cb1f3eeff",
+    "m10_resources.py": "3054448882f269fb2a8b422bd6a2f9ecf67a896c452c98fb92fb6baa26987c46",
+    "m20_counts.py": "afc51a0b6ea04f7f0319fc0f505ff3a14a115cc3e4668858ff12e44239587454",
+    "m22_report.py": "61b80e6eb34f6b47f8de624477c096fdd3bde12c2f31bc20a742c07347155a20"
+  },
+  "roles": [
+    "origin",
+    "proxy",
+    "client"
+  ],
+  "start_ns": 946684800000000000,
+  "setup_max_s": 18,
+  "warmup_s": 1,
+  "warmup_in_setup": true,
+  "measure_s": 3,
+  "close_s": 2,
+  "reserve_s": 2,
+  "cap_s": 25,
+  "rate": 12000,
+  "connections": 32,
+  "proxy_toml": "[server]\nhttp_listen = \"10.241.17.22:18080\"\naccess_log = false\n[server.limits]\nconnections = 2048\nrequests = 2048\nlog_buffer = 1024\n[upstream.api]\ntargets = [\"http://10.241.17.21:19000\"]\nmax_idle = 32\nmax_in_flight = 128\nmax_queue = 0\nconnect_timeout_ms = 3000\nheader_timeout_ms = 30000\nidle_timeout_ms = 30000\nretries = 0\n[[site]]\nhost = \"manual.test\"\ntls = \"off\"\n[[site.route]]\npath_prefix = \"/api\"\nupstream = \"api\"\n"
+}

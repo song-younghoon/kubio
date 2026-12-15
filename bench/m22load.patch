@@ -1,0 +1,119 @@
+--- a/main.go
++++ b/main.go
+@@ -10,6 +10,7 @@
+ 	"crypto/sha256"
+ 	"crypto/tls"
+ 	"crypto/x509"
++	"encoding/binary"
+ 	"encoding/json"
+ 	"errors"
+ 	"flag"
+@@ -198,7 +199,7 @@
+ 		MaxIdleConns: 1, MaxIdleConnsPerHost: 1, MaxConnsPerHost: 1,
+ 		IdleConnTimeout: 30 * time.Second, DisableCompression: true, MaxResponseHeaderBytes: 64 << 10,
+ 		DialContext: func(ctx context.Context, _, addr string) (net.Conn, error) {
+-			if s.dials.Add(1) != 1 || addr != fmt.Sprintf("127.0.0.1:%d", port) {
++			if s.dials.Add(1) != 1 || addr != net.JoinHostPort(peer, strconv.Itoa(port)) {
+ 				return nil, errors.New("unexpected destination or redial")
+ 			}
+ 			conn, err := (&net.Dialer{}).DialContext(ctx, "tcp4", addr)
+@@ -221,7 +222,24 @@
+ 	workers    []stats
+ }
+ 
++// Fixed-arrival, plaintext HTTP/1 only. Each ticket has exactly one owner.
++type entry struct{ T0, T1, T2, State int64 }
++
++var peer = "127.0.0.1"
++
++func inWindow(t, end time.Time) bool { return t.Before(end) }
++func (p *phase) record(due, launch, done time.Time, success bool) {
++	ns := due.Sub(p.start).Nanoseconds()
++	i := (ns*12000 + 999999999) / 1000000000
++	state := int64(1)
++	if !success {
++		state = 2
++	}
++	p.ledger[i] = entry{ns, launch.Sub(p.start).Nanoseconds(), done.Sub(p.start).Nanoseconds(), state}
++}
++
+ type phase struct {
++	ledger          []entry
+ 	start           time.Time
+ 	duration        time.Duration
+ 	count           int64
+@@ -328,7 +346,7 @@
+ 	if c.tls != nil {
+ 		scheme = "https"
+ 	}
+-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, fmt.Sprintf("%s://127.0.0.1:%d%s", scheme, s.port, path), nil)
++	req, err := http.NewRequestWithContext(ctx, http.MethodGet, fmt.Sprintf("%s://%s:%d%s", scheme, peer, s.port, path), nil)
+ 	if err != nil {
+ 		panic(err)
+ 	}
+@@ -346,7 +364,7 @@
+ 			time.Sleep(time.Until(due))
+ 		}
+ 		launch := time.Now()
+-		if !launch.Before(end) {
++		if !inWindow(launch, end) {
+ 			return
+ 		}
+ 		r, err := s.client.Do(req)
+@@ -370,6 +388,9 @@
+ 			ok = false
+ 		}
+ 		w.account(ok, !done.Before(end), r, err)
++		if p.ledger != nil {
++			p.record(due, launch, done, ok)
++		}
+ 		if !ok {
+ 			continue
+ 		}
+@@ -483,7 +504,12 @@
+ 	duration := flag.Duration("duration", 5*time.Second, "measurement window")
+ 	medium := flag.Bool("medium", false, "64 KiB response with exact byte comparison")
+ 	screen := flag.Bool("screen", false, "2 KiB screening response at concurrency 48")
++	flag.StringVar(&peer, "peer", peer, "explicit isolated test IPv4 address (loopback by default)")
+ 	flag.Parse()
++	ip := net.ParseIP(peer)
++	if ip == nil || ip.To4() == nil || ip.String() != peer || !(ip.IsPrivate() || ip.IsLoopback()) {
++		return errors.New("expected a private or loopback IPv4 literal")
++	}
+ 	if *screen != (*concurrency == 48) || (*medium && *screen) {
+ 		return errors.New("screen needs concurrency 48 without medium")
+ 	}
+@@ -510,6 +536,13 @@
+ 		defer s.client.CloseIdleConnections()
+ 	}
+ 	measure := prepare(c, sockets, *duration)
++	ledger := os.Getenv("M22_LEDGER")
++	if ledger != "" {
++		if c.rate != 12000 || c.tls != nil || *duration > 5*time.Second {
++			return errors.New("ledger requires bounded fixed plaintext load")
++		}
++		measure.ledger = make([]entry, measure.count)
++	}
+ 	w := prepare(c, sockets, *warm)
+ 	warmElapsed := w.run()
+ 	ready := w.report(c, sockets, warmElapsed, "ready")
+@@ -540,6 +573,19 @@
+ 	if err := expect(in, "stop"); err != nil {
+ 		return err
+ 	}
++	if ledger != "" {
++		f, err := os.OpenFile(ledger, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
++		if err != nil {
++			return err
++		}
++		if err = binary.Write(f, binary.LittleEndian, measure.ledger); err != nil {
++			f.Close()
++			return err
++		}
++		if err = f.Close(); err != nil {
++			return err
++		}
++	}
+ 	return checkDials(sockets)
+ }
+ 

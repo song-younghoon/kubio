@@ -1,0 +1,84 @@
+--- a/main.go
++++ b/main.go
+@@ -5,6 +5,7 @@
+ 
+ import (
+ 	"bufio"
++	"bytes"
+ 	"context"
+ 	"crypto/sha256"
+ 	"crypto/tls"
+@@ -31,7 +32,9 @@
+ 	mime = "text/plain; charset=utf-8"
+ )
+ 
+-var expected = sha256.Sum256([]byte(strings.Repeat("0123456789abcdef", 64)))
++var reference = bytes.Repeat([]byte("0123456789abcdef"), 64)
++var path = "/api"
++var expected = sha256.Sum256(reference)
+ 
+ // Same 128 subdivisions per power of two as bench/load.go. Keep integer ns
+ // upper bounds so a stored histogram can reproduce the pooled percentile.
+@@ -237,19 +240,19 @@
+ }
+ 
+ func verified(r *http.Response, alpn string, buf []byte) (bool, error) {
+-	// Require a clean end of message, including any trailers, after 1 KiB.
+-	n, err := io.ReadFull(r.Body, buf[:1024])
++	// Require a clean end of message, including any trailers, after the specified payload.
++	n, err := io.ReadFull(r.Body, buf[:len(reference)])
+ 	if err != nil {
+ 		return false, err
+ 	}
+-	extra, err := r.Body.Read(buf[1024:])
++	extra, err := r.Body.Read(buf[len(reference):])
+ 	if extra != 0 || err != io.EOF {
+ 		return false, err
+ 	}
+-	return sha256.Sum256(buf[:n]) == expected &&
++	return bytes.Equal(buf[:n], reference) &&
+ 		r.StatusCode == http.StatusOK && validProtocol(r, alpn) && !r.Uncompressed &&
+ 		r.Header.Get("Content-Encoding") == "" && strings.EqualFold(r.Header.Get("Content-Type"), mime) &&
+-		(r.ContentLength == -1 || r.ContentLength == 1024), nil
++		(r.ContentLength == -1 || r.ContentLength == int64(len(reference))), nil
+ }
+ 
+ // An overload response still counts as an error. Drain and classify only the
+@@ -287,12 +290,12 @@
+ 	if c.tls != nil {
+ 		scheme = "https"
+ 	}
+-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, fmt.Sprintf("%s://127.0.0.1:%d/api", scheme, s.port), nil)
++	req, err := http.NewRequestWithContext(ctx, http.MethodGet, fmt.Sprintf("%s://127.0.0.1:%d%s", scheme, s.port, path), nil)
+ 	if err != nil {
+ 		panic(err)
+ 	}
+ 	req.Host = host
+-	buf := make([]byte, 1025)
++	buf := make([]byte, len(reference)+1)
+ 	p.ready.Done()
+ 	<-p.begin
+ 	end := p.start.Add(p.duration)
+@@ -390,6 +393,8 @@
+ 		summary = append(summary, v)
+ 	}
+ 	out := total.report(p.count, elapsed)
++	out["sha256"] = fmt.Sprintf("%x", expected)
++	out["body_bytes"], out["verified_bytes"] = len(reference), total.ok*int64(len(reference))
+ 	out["event"], out["lanes"], out["sockets"], out["client_connections"] = event, summary, peers, len(peers)
+ 	out["protocol"], out["alpn"], out["tls_version"] = "HTTP/1.1", "", ""
+ 	if c.tls != nil {
+@@ -441,7 +446,13 @@
+ 	rate := flag.Int64("rate", 0, "0 closed loop, 12000 scheduled per second")
+ 	warm := flag.Duration("warmup", time.Second, "warmup per sample")
+ 	duration := flag.Duration("duration", 5*time.Second, "measurement window")
++	medium := flag.Bool("medium", false, "64 KiB response with exact byte comparison")
+ 	flag.Parse()
++	if *medium {
++		reference = bytes.Repeat(reference, 64)
++		expected = sha256.Sum256(reference)
++		path = "/api/medium"
++	}
+ 	if flag.NArg() != 0 {
+ 		return errors.New("unexpected arguments")
+ 	}

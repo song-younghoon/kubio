@@ -1,0 +1,43 @@
+--- a/main.go
++++ b/main.go
+@@ -1,4 +1,4 @@
+-// M13 loopback load. Every lane uses the same monotonic clock and launch gate.
++// M19 loopback load. Every lane uses the same monotonic clock and launch gate.
+ // Write "go" on stdin after ready, sample resources at done, then write "stop"
+ // after reading result. Connections remain open across the two load windows.
+ package main
+@@ -119,8 +119,8 @@
+ 		(rate != 0 && rate != 12000) || (rate > 0 && (duration.Nanoseconds()*rate%2e9 != 0 || warm.Nanoseconds()*rate%2e9 != 0)) {
+ 		return c, errors.New("require warmup <= 2s, duration <= 5s and rate 0 or 12000 with whole tickets per lane")
+ 	}
+-	if concurrency != 32 && !(concurrency == 128 && h2 == 0 && ca == "" && rate == 0) {
+-		return c, errors.New("require concurrency 32, or 128 for plaintext HTTP/1.1 closed loop")
++	if concurrency != 32 && !((concurrency == 48 || concurrency == 128) && h2 == 0 && ca == "" && rate == 0) {
++		return c, errors.New("require concurrency 32, or 48/128 for plaintext HTTP/1.1 closed loop")
+ 	}
+ 	c.concurrency = concurrency
+ 	c.rate = rate
+@@ -441,13 +441,22 @@
+ func run() error {
+ 	ports := flag.String("ports", "", "loopback ports, comma separated")
+ 	h2 := flag.Int("h2-conns", 0, "0 for HTTP/1.1, 1 or 4 total TLS connections for HTTP/2")
+-	concurrency := flag.Int("concurrency", 32, "total concurrency, 32 or 128")
++	concurrency := flag.Int("concurrency", 32, "total concurrency, 32, 48 or 128")
+ 	ca := flag.String("ca", "", "local CA to enable verified TLS")
+ 	rate := flag.Int64("rate", 0, "0 closed loop, 12000 scheduled per second")
+ 	warm := flag.Duration("warmup", time.Second, "warmup per sample")
+ 	duration := flag.Duration("duration", 5*time.Second, "measurement window")
+ 	medium := flag.Bool("medium", false, "64 KiB response with exact byte comparison")
++	screen := flag.Bool("screen", false, "2 KiB screening response at concurrency 48")
+ 	flag.Parse()
++	if *screen != (*concurrency == 48) || (*medium && *screen) {
++		return errors.New("screen needs concurrency 48 without medium")
++	}
++	if *screen {
++		reference = bytes.Repeat(reference, 2)
++		expected = sha256.Sum256(reference)
++		path = "/api?screen"
++	}
+ 	if *medium {
+ 		reference = bytes.Repeat(reference, 64)
+ 		expected = sha256.Sum256(reference)

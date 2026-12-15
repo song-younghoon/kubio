@@ -1,0 +1,20 @@
+--- a/bench/m17.py
++++ b/bench/m17.py
+@@ -283,7 +283,7 @@
+         checkpoint(out,data)
+ 
+     with exclusive():
+-        prior_alarm = signal.signal(signal.SIGALRM,expire)
++        old = signal.signal(signal.SIGALRM,expire)
+         signal.setitimer(signal.ITIMER_REAL,max(.01,cfg['budget_s']-2.5-(time.monotonic()-start)))
+         try:
+             with tempfile.TemporaryDirectory(dir=work(),prefix='m') as tmp:
+@@ -322,7 +322,7 @@
+             raise
+         finally:
+             signal.setitimer(signal.ITIMER_REAL,0)
+-            signal.signal(signal.SIGALRM,prior_alarm)
++            signal.signal(signal.SIGALRM,old)
+             save()
+             print('elapsed',round(data['elapsed_s'],3),flush=True)
+ 

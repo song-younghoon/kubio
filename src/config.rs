@@ -122,6 +122,7 @@ pub struct Config {
     pub limits: Limits,
     pub access_log: bool,
     sites: HashMap<String, Site>,
+    pub pool_names: Vec<String>,
     pub pools: Vec<Arc<proxy::Pool>>,
     pub plan: Option<tls::Plan>,
 }
@@ -140,6 +141,17 @@ pub fn domain(host: &str) -> bool {
 }
 
 impl Config {
+    // Only exact, validated, lowercase DNS or IPv4 keys prove the request
+    // is already canonical. Wildcards and bare IPv6 are not valid Host forms.
+    pub fn canonical_site(&self, host: &str) -> Option<(&str, &Site)> {
+        if host.starts_with("*.") || host.contains(':') {
+            return None;
+        }
+        self.sites
+            .get_key_value(host)
+            .map(|(name, site)| (name.as_str(), site))
+    }
+
     pub fn site(&self, host: &str) -> Option<&Site> {
         self.sites.get(host).or_else(|| {
             let (_, suffix) = host.split_once('.')?;
@@ -214,6 +226,7 @@ pub fn load(file: &Path) -> Result<Config, String> {
     }
     let mut named = HashMap::new();
     let mut pools = Vec::new();
+    let pool_names = raw.upstream.keys().cloned().collect();
     for (name, up) in raw.upstream {
         let pos = up.span().start;
         let pool = up.into_inner().prepare(base).map_err(|e| {
@@ -356,6 +369,7 @@ pub fn load(file: &Path) -> Result<Config, String> {
         limits: s.limits,
         access_log: s.access_log,
         sites,
+        pool_names,
         pools,
         plan: https.map(|_| plan),
     })

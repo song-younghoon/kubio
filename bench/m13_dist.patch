@@ -1,0 +1,82 @@
+--- a/main.go
++++ b/main.go
+@@ -62,13 +62,14 @@
+ }
+ 
+ type stats struct {
+-	ok, failed, reused, timeouts int64
+-	total, launch, service       histogram
++	ok, failed, reused, timeouts, unavailable int64
++	total, launch, service                    histogram
+ }
+ 
+ func (s *stats) merge(other *stats) {
+ 	s.ok += other.ok
+ 	s.failed += other.failed
++	s.unavailable += other.unavailable
+ 	s.reused += other.reused
+ 	s.timeouts += other.timeouts
+ 	for i := range s.total {
+@@ -93,7 +94,7 @@
+ 	}
+ 	return object{
+ 		"ok": s.ok, "errors": s.failed, "missed": missed, "timeouts": s.timeouts,
+-		"started": s.ok + s.failed, "reused": s.reused, "planned": planned, "seconds": elapsed.Seconds(),
++		"http_503": s.unavailable, "started": s.ok + s.failed, "reused": s.reused, "planned": planned, "seconds": elapsed.Seconds(),
+ 		"rps": float64(s.ok) / elapsed.Seconds(), "histogram": h,
+ 		"p50_ms": s.total.percentile(50, s.ok), "p95_ms": s.total.percentile(95, s.ok),
+ 		"p99_ms": s.total.percentile(99, s.ok), "launch_p99_ms": s.launch.percentile(99, s.ok),
+@@ -251,6 +252,19 @@
+ 		(r.ContentLength == -1 || r.ContentLength == 1024), nil
+ }
+ 
++// An overload response still counts as an error. Drain and classify only the
++// exact upstream admission failure so the diagnostic retains all its sockets.
++func unavailable(r *http.Response, buf []byte) bool {
++	const body = "upstream unavailable"
++	if r.StatusCode != http.StatusServiceUnavailable || !validProtocol(r, "") ||
++		!strings.EqualFold(r.Header.Get("Content-Type"), mime) || r.ContentLength != int64(len(body)) ||
++		r.Header.Get("Content-Encoding") != "" || r.Uncompressed {
++		return false
++	}
++	n, err := io.ReadFull(r.Body, buf[:len(body)+1])
++	return err == io.ErrUnexpectedEOF && string(buf[:n]) == body
++}
++
+ func (p *phase) drive(c config, s *socket, group *streams, w *stats) {
+ 	defer p.finished.Done()
+ 	var reused atomic.Bool
+@@ -296,7 +310,14 @@
+ 		}
+ 		r, err := s.client.Do(req)
+ 		if err == nil {
+-			ok, err = verified(r, c.alpn, buf)
++			if r.StatusCode == http.StatusServiceUnavailable && c.concurrency == 128 {
++				ok = false
++				if unavailable(r, buf) {
++					w.unavailable++
++				}
++			} else {
++				ok, err = verified(r, c.alpn, buf)
++			}
+ 			r.Body.Close()
+ 		} else {
+ 			ok = false
+@@ -360,7 +381,7 @@
+ 		}
+ 		lanes[s.lane].merge(&counts)
+ 		peers = append(peers, object{"lane": s.lane, "port": s.port, "client_port": s.local.Load(), "dials": s.dials.Load(), "ok": counts.ok,
+-			"errors": counts.failed, "reused": counts.reused, "peak": g.peak.Load(), "concurrency": s.concurrency})
++			"http_503": counts.unavailable, "errors": counts.failed, "reused": counts.reused, "peak": g.peak.Load(), "concurrency": s.concurrency})
+ 	}
+ 	for i := range lanes {
+ 		total.merge(&lanes[i])
+@@ -437,7 +458,7 @@
+ 	w := prepare(c, sockets, *warm)
+ 	warmElapsed := w.run()
+ 	ready := w.report(c, sockets, warmElapsed, "ready")
+-	if ready["errors"] != int64(0) || ready["ok"] == int64(0) {
++	if ready["errors"] != ready["http_503"] || ready["ok"] == int64(0) {
+ 		return fmt.Errorf("warmup failed (%v errors)", ready["errors"])
+ 	}
+ 	for i, s := range sockets {

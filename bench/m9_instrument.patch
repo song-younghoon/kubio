@@ -1,0 +1,250 @@
+diff --git a/src/diag.rs b/src/diag.rs
+new file mode 100644
+index 0000000..c69f31e
+--- /dev/null
++++ b/src/diag.rs
+@@ -0,0 +1,80 @@
++// Diagnostic build only. One writer per cache-aligned shard. The reader runs
++// at graceful shutdown. Relaxed counts are observational, never admission state.
++use serde_json::json;
++use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering::Relaxed};
++
++static NEXT: AtomicUsize = AtomicUsize::new(0);
++thread_local! {
++    static INDEX: usize = NEXT.fetch_add(1, Relaxed);
++}
++
++macro_rules! counters {
++    ($($key:ident),+ $(,)?) => {
++        #[repr(align(128))]
++        pub struct Shard {
++            $(pub $key: AtomicU64,)+
++        }
++
++        static SHARDS: [Shard; 64] = [const { Shard {
++            $($key: AtomicU64::new(0),)+
++        }}; 64];
++
++        fn totals() -> serde_json::Value {
++            json!({
++                $(stringify!($key): SHARDS.iter().map(|s| s.$key.load(Relaxed)).sum::<u64>(),)+
++            })
++        }
++    };
++}
++
++counters!(
++    slot_select,
++    slot_immediate,
++    slot_queued,
++    slot_rejected,
++    slot_wait_ns,
++    slot_wait_ok,
++    slot_wait_failed,
++    lease_drops,
++    client_requests,
++    client_polls,
++    dial_attempts,
++    dial_successes,
++    upload_polls,
++    response_polls,
++    response_pending,
++    stream_created,
++    stream_polls,
++    stream_resets,
++);
++
++#[inline]
++pub fn add(key: impl Fn(&Shard) -> &AtomicU64, n: u64) {
++    INDEX.with(|&i| {
++        let counter = key(&SHARDS[i]);
++        counter.store(counter.load(Relaxed) + n, Relaxed);
++    });
++}
++
++pub fn save(metrics: tokio::runtime::RuntimeMetrics) {
++    let mut out = totals();
++    out["workers"] = (0..metrics.num_workers())
++        .map(|i| {
++            json!({
++                "polls": metrics.worker_poll_count(i),
++                "local_schedules": metrics.worker_local_schedule_count(i),
++                "steals": metrics.worker_steal_count(i),
++                "steal_operations": metrics.worker_steal_operations(i),
++                "overflows": metrics.worker_overflow_count(i),
++                "parks": metrics.worker_park_count(i),
++                "busy_ns": metrics.worker_total_busy_duration(i).as_nanos(),
++            })
++        })
++        .collect();
++    out["remote_schedules"] = metrics.remote_schedule_count().into();
++    out["forced_yields"] = metrics.budget_forced_yield_count().into();
++    out["spawned"] = metrics.spawned_tasks_count().into();
++    out["io_ready"] = metrics.io_driver_ready_count().into();
++    let file = std::fs::File::create_new("diag.json").unwrap();
++    serde_json::to_writer(file, &out).unwrap();
++}
+diff --git a/src/main.rs b/src/main.rs
+index 24a77ef..f21a863 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -1,5 +1,6 @@
+ #![forbid(unsafe_code)]
+ mod config;
++mod diag;
+ mod files;
+ mod proxy;
+ #[cfg(feature = "http3")]
+@@ -67,7 +68,11 @@ fn main() -> ExitCode {
+                     println!("{} OK", file.display());
+                     Ok(())
+                 }
+-                "run" => server::run(file).await,
++                "run" => {
++                    let result = server::run(file).await;
++                    diag::save(rt.metrics());
++                    result
++                }
+                 "reload" | "status" | "metrics" | "stop" => server::command(&file, command).await,
+                 _ => Err(usage.to_string()),
+             }
+diff --git a/src/proxy/transport.rs b/src/proxy/transport.rs
+index f613ef3..d61263c 100644
+--- a/src/proxy/transport.rs
++++ b/src/proxy/transport.rs
+@@ -48,8 +48,13 @@ impl Service<Uri> for Connector {
+     }
+ 
+     fn call(&mut self, uri: Uri) -> Self::Future {
++        crate::diag::add(|s| &s.dial_attempts, 1);
+         let pending = timeout(self.1, self.0.call(uri));
+-        Box::pin(async move { pending.await? })
++        Box::pin(async move {
++            let connected = pending.await??;
++            crate::diag::add(|s| &s.dial_successes, 1);
++            Ok(connected)
++        })
+     }
+ }
+ 
+@@ -134,7 +139,13 @@ impl Clients {
+         } else {
+             &self.normal
+         };
+-        timeout(self.header_timeout, client.request(request.map(Upload)))
++        crate::diag::add(|s| &s.client_requests, 1);
++        let mut response = std::pin::pin!(client.request(request.map(Upload)));
++        let measured = std::future::poll_fn(|cx| {
++            crate::diag::add(|s| &s.client_polls, 1);
++            response.as_mut().poll(cx)
++        });
++        timeout(self.header_timeout, measured)
+             .await
+             .map_err(|_| 504u16)?
+             .map_err(|error| {
+@@ -186,6 +197,7 @@ impl HttpBody for Upload {
+         mut self: Pin<&mut Self>,
+         cx: &mut Context<'_>,
+     ) -> Poll<Option<Result<Frame<Bytes>, BoxError>>> {
++        crate::diag::add(|s| &s.upload_polls, 1);
+         Pin::new(&mut self.0)
+             .poll_frame(cx)
+             .map(|frame| frame.map(|r| r.map(filter_trailers)))
+@@ -225,12 +237,14 @@ impl HttpBody for StreamingBody {
+         mut self: Pin<&mut Self>,
+         cx: &mut Context<'_>,
+     ) -> Poll<Option<Result<Frame<Bytes>, BoxError>>> {
++        crate::diag::add(|s| &s.response_polls, 1);
+         match Pin::new(&mut self.body).poll_frame(cx) {
+             Poll::Ready(frame) => {
+                 self.timer = None;
+                 Poll::Ready(frame.map(|result| result.map(filter_trailers).map_err(Into::into)))
+             }
+             Poll::Pending => {
++                crate::diag::add(|s| &s.response_pending, 1);
+                 let idle = self.idle;
+                 let timer = self.timer.get_or_insert_with(|| Box::pin(sleep(idle)));
+                 if timer.as_mut().poll(cx).is_ready() {
+diff --git a/src/proxy.rs b/src/proxy.rs
+index 2dbbb70..f54d5d1 100644
+--- a/src/proxy.rs
++++ b/src/proxy.rs
+@@ -260,6 +260,7 @@ impl Drop for Lease {
+     fn drop(&mut self) {
+         drop(self.slot.take());
+         self.available.notify_one();
++        crate::diag::add(|s| &s.lease_drops, 1);
+     }
+ }
+ 
+@@ -304,6 +305,7 @@ impl Pool {
+     }
+ 
+     fn select(&self) -> Option<(&Target, Lease)> {
++        crate::diag::add(|s| &s.slot_select, 1);
+         let count = self.targets.len();
+         let first = self.cursor.fetch_add(1, Relaxed) % count;
+         let targets = self.targets[first..]
+@@ -332,10 +334,16 @@ impl Pool {
+ 
+     async fn acquire(&self) -> Option<(&Target, Lease)> {
+         if let Some(result) = self.select() {
++            crate::diag::add(|s| &s.slot_immediate, 1);
+             return Some(result);
+         }
+-        let _waiting = self.queue.try_acquire().ok()?;
+-        timeout(Duration::from_millis(self.config.queue_timeout_ms), async {
++        let Ok(_waiting) = self.queue.try_acquire() else {
++            crate::diag::add(|s| &s.slot_rejected, 1);
++            return None;
++        };
++        crate::diag::add(|s| &s.slot_queued, 1);
++        let wait = std::time::Instant::now();
++        let outcome = timeout(Duration::from_millis(self.config.queue_timeout_ms), async {
+             loop {
+                 let ready = self.available.notified();
+                 tokio::pin!(ready);
+@@ -351,7 +359,14 @@ impl Pool {
+         })
+         .await
+         .ok()
+-        .flatten()
++        .flatten();
++        crate::diag::add(|s| &s.slot_wait_ns, wait.elapsed().as_nanos() as u64);
++        if outcome.is_some() {
++            crate::diag::add(|s| &s.slot_wait_ok, 1);
++        } else {
++            crate::diag::add(|s| &s.slot_wait_failed, 1);
++        }
++        outcome
+     }
+ 
+     pub async fn send(&self, req: Request<Body>, peer: SocketAddr, tls: bool) -> Response<Body> {
+diff --git a/src/server/data.rs b/src/server/data.rs
+index aefb106..63f56b3 100644
+--- a/src/server/data.rs
++++ b/src/server/data.rs
+@@ -64,6 +64,7 @@ struct Stream {
+ 
+ impl Stream {
+     fn new(body: Body, limits: Limits) -> Self {
++        crate::diag::add(|s| &s.stream_created, 1);
+         let idle = Duration::from_secs(limits.body_idle_s);
+         Self {
+             body,
+@@ -89,6 +90,7 @@ impl HttpBody for Stream {
+         mut self: Pin<&mut Self>,
+         cx: &mut Context<'_>,
+     ) -> Poll<Option<Result<Frame<Bytes>, BoxError>>> {
++        crate::diag::add(|s| &s.stream_polls, 1);
+         if self.deadline.as_mut().poll(cx).is_ready()
+             || self
+                 .retired
+@@ -99,6 +101,7 @@ impl HttpBody for Stream {
+         }
+         let next = Pin::new(&mut self.body).poll_frame(cx);
+         if let Poll::Ready(Some(Ok(frame))) = &next {
++            crate::diag::add(|s| &s.stream_resets, 1);
+             let idle = self.idle;
+             self.deadline
+                 .as_mut()

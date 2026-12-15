@@ -1,0 +1,76 @@
+diff --git a/src/proxy.rs b/src/proxy.rs
+index 2dbbb70..b15afe6 100644
+--- a/src/proxy.rs
++++ b/src/proxy.rs
+@@ -502,18 +502,20 @@ fn strip_hop(headers: &mut HeaderMap) {
+     for name in nominated {
+         headers.remove(name);
+     }
+-    for name in [
+-        "connection",
+-        "keep-alive",
+-        "proxy-connection",
+-        "proxy-authentication-info",
+-        "proxy-authenticate",
+-        "proxy-authorization",
+-        "te",
+-        "transfer-encoding",
+-        "upgrade",
+-        "http2-settings",
+-    ] {
++    // A string lookup reparses each name, including fields that aren't present.
++    static HOP: [HeaderName; 10] = [
++        CONNECTION,
++        HeaderName::from_static("keep-alive"),
++        HeaderName::from_static("proxy-connection"),
++        HeaderName::from_static("proxy-authentication-info"),
++        http::header::PROXY_AUTHENTICATE,
++        http::header::PROXY_AUTHORIZATION,
++        TE,
++        http::header::TRANSFER_ENCODING,
++        UPGRADE,
++        HeaderName::from_static("http2-settings"),
++    ];
++    for name in &HOP {
+         headers.remove(name);
+     }
+ }
+@@ -583,6 +585,38 @@ mod tests {
+         assert_eq!(req.version(), Version::HTTP_2);
+     }
+ 
++    #[test]
++    fn strips_fixed_and_nominated_names_but_preserves_similar_fields() {
++        let mut headers = HeaderMap::new();
++        for name in [
++            "keep-alive",
++            "proxy-connection",
++            "proxy-authentication-info",
++            "proxy-authenticate",
++            "proxy-authorization",
++            "te",
++            "transfer-encoding",
++            "upgrade",
++            "http2-settings",
++            "x-private",
++        ] {
++            headers.append(name, HeaderValue::from_static("a"));
++            headers.append(name, HeaderValue::from_static("b"));
++        }
++        headers.append(
++            CONNECTION,
++            HeaderValue::from_static("Keep-Alive, X-Private"),
++        );
++        headers.append(CONNECTION, HeaderValue::from_static("Upgrade"));
++        headers.append("x-private-2", HeaderValue::from_static("1"));
++        headers.append("x-private-2", HeaderValue::from_static("2"));
++        strip_hop(&mut headers);
++        assert_eq!(headers.len(), 2);
++        let mut values = headers.get_all("x-private-2").iter();
++        assert_eq!(values.next().unwrap(), "1");
++        assert_eq!(values.next().unwrap(), "2");
++    }
++
+     #[test]
+     fn ignores_untrusted_forwarding_and_all_hop_header_lines() {
+         let mut req = Request::builder()

@@ -1,5 +1,6 @@
 """Short loopback-only comparison with slow readers, 1 MiB files and a small API."""
 import argparse
+from scope import LEGACY
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 import hashlib
@@ -161,6 +162,7 @@ if __name__ == '__main__':
         'kubio': Path(os.environ['KUBIO']).resolve(),
         'caddy': Path(os.environ.get('CADDY') or shutil.which('caddy')).resolve(),
     }
+    assert tuple(base.BINS) == LEGACY
     assert base.sha(base.BINS['caddy'].read_bytes()) == base.EXE_SHA
     os.sched_setaffinity(0, base.CPUS[4:5])
     with tempfile.TemporaryDirectory(dir=os.environ['TMPDIR']) as directory:

@@ -1,0 +1,122 @@
+/* Embedded by m20_present.py. Keep this report usable without a network or scripts. */
+:root {
+  --ink: #142b36; --muted: #4a606b; --paper: #fff; --line: #d6e2e2;
+  --teal: #00685d; --warm: #964217; --soft: #edf4f3; --blue: #34578a;
+  color-scheme: light;
+}
+* { box-sizing: border-box }
+body {
+  margin: 0; background: #f4f7f7; color: var(--ink);
+  font: 15px/1.62 "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums; word-break: keep-all; overflow-wrap: anywhere;
+  border-top: 5px solid var(--teal);
+}
+main { max-width: 1280px; margin: auto; padding: 0 clamp(14px,4vw,60px) 56px; background: var(--paper) }
+a { color: var(--teal); text-decoration: none }
+a:hover, a:focus-visible { text-decoration: underline; text-underline-offset: 4px }
+header, footer, nav, .brand { display: flex; flex-wrap: wrap; align-items: center }
+header { justify-content: space-between; gap: 8px 28px; padding: 14px 0; border-bottom: 1px solid var(--line) }
+.brand { font: 800 14px/1 system-ui,sans-serif; letter-spacing: .12em }
+.brand span {
+  display: inline-grid; place-items: center; width: 29px; height: 29px; margin-right: 10px;
+  border-radius: 50%; background: var(--teal); color: white; font-size: 19px; letter-spacing: 0;
+}
+nav { gap: 4px 18px; font-size: 13px; font-weight: 750 }
+h1, h2, h3 { line-height: 1.3; letter-spacing: -.035em; margin: 22px 0 6px }
+h1 { font-size: clamp(24px, 3.2vw, 36px); font-weight: 800 }
+h2 { margin: 42px 0 8px; padding-top: 22px; border-top: 2px solid var(--ink); font-size: clamp(21px, 2.3vw, 27px) }
+h2#overview { font-size: 20px; margin-top: 20px; padding-top: 0; border: none }
+h2:target { border-color: var(--teal); color: var(--teal) }
+h3 { font-size: 18px; margin-top: 28px }
+p { margin: 8px 0; max-width: 92ch }
+.muted, .eyebrow { color: var(--muted); font-size: 14px; margin: 4px 0 }
+.eyebrow { color: var(--teal); font-size: 13px; letter-spacing: .025em; font-weight: 650 }
+.scroll { width: 100%; overflow-x: auto; margin: 12px 0 18px }
+table { border-spacing: 0; width: 100%; font-size: 13px; text-align: right; white-space: nowrap }
+thead { background: var(--soft); color: #2f4a52 }
+th, td { padding: 8px 11px; border-bottom: 1px solid var(--line) }
+thead th { font-weight: 650 }
+th:first-child { text-align: left; font-weight: 700 }
+tbody th { position: sticky; left: 0; background: white }
+tbody tr:hover, tbody tr:hover th { background: #f3f8fb }
+.overview table { font-size: 15px }
+.overview thead { background: var(--ink); color: white }
+.overview th, .overview td { padding: 9px 15px }
+.overview tbody tr:first-child > * { font-weight: 750; color: var(--teal); background: #edf9f5 }
+.policy table, .identity table { text-align: left; white-space: normal }
+.policy td { min-width: 128px; vertical-align: top }
+.identity th:first-child { width: 180px }
+.identity tr:last-child td, pre { font-family: ui-monospace, monospace; font-size: 13px }
+.spot {
+  margin: 14px 0 10px; padding: 12px 18px; background: #fff6ed;
+  border-left: 4px solid var(--warm); font-size: 14px;
+}
+.spot p { margin: 0 }
+.spot .value { font-size: clamp(16px, 2vw, 22px); font-weight: 750; color: var(--warm); white-space: pre-wrap }
+.spot .caption { font-size: 13px; font-weight: 700 }
+.limit { font-size: 14px; max-width: none; margin: 8px 0; color: var(--muted) }
+.limit::before { content: "한계"; display: inline-block; color: var(--ink); font-weight: 750; margin-right: 10px }
+.charts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin: 18px 0 }
+figure { margin: 0; padding: 14px; border: 1px solid var(--line); border-radius: 6px }
+figcaption { margin-bottom: 8px; font-weight: 750 }
+.series {
+  --series: var(--blue); display: grid; grid-template-columns: 86px minmax(0,1fr) 62px;
+  gap: 8px; align-items: center; height: 34px; font-size: 12px; color: var(--series);
+}
+.K { --series: var(--teal); font-weight: 700 }
+.P { --series: var(--warm); border-top: 1px dashed #c2cdce; margin-top: 4px }
+.track {
+  position: relative; height: 24px; border-inline-start: 1px solid #acbdc3;
+  background: repeating-linear-gradient(to right, transparent 0 calc(25% - 1px), #e3ebed calc(25% - 1px) 25%);
+}
+.track i { display: block; height: 100%; background: currentColor; opacity: .16 }
+.track b {
+  position: absolute; transform: translate(-50%, -50%); width: 7px; height: 7px;
+  background: currentColor; border-radius: 50%; outline: 1px solid white;
+}
+.series strong { text-align: right }
+.scale { display: flex; justify-content: space-between; margin: 2px 70px 0 94px; color: var(--muted); font-size: 11px }
+details { border-top: 1px solid var(--line); padding: 10px 0 }
+summary { cursor: pointer; font-size: 14px; font-weight: 700; color: var(--teal) }
+pre { overflow-x: auto; background: var(--soft); padding: 12px }
+footer { gap: 10px 24px; font-size: 14px; font-weight: 650 }
+@media (max-width: 1060px) {
+  .charts { grid-template-columns: 1fr }
+  .series { font-size: 13px; grid-template-columns: 90px minmax(0,1fr) 62px }
+}
+@media (max-width: 650px) {
+  header { gap: 12px }
+  nav { gap: 4px 13px }
+  body { font-size: 14px }
+  .overview table { font-size: 12px; table-layout: fixed; white-space: normal }
+  .overview th, .overview td { padding: 7px 2px; vertical-align: middle }
+  .overview th:first-child { width: 18% }
+  .overview th:nth-child(2) { width: 18% }
+  .overview th:nth-child(3) { width: 18% }
+  .overview th:nth-child(6) { width: 11% }
+  .overview thead th { text-wrap: balance; line-height: 1.25 }
+  .overview td { white-space: nowrap }
+  .overview th { overflow-wrap: normal }
+  .overview th:first-child { word-break: normal }
+  .overview tbody th { font-size: 11.5px }
+  h1 { text-wrap: balance }
+  .identity th:first-child { width: 105px }
+  .spot { padding: 10px }
+  .spot .value { white-space: normal }
+}
+@media print {
+  body { background: white; border: 0; print-color-adjust: exact }
+  nav { display: none }
+  main { max-width: none; padding: 0 }
+  h2, h3 { break-after: avoid }
+  h2:not(#overview):not(#findings) { break-before: page }
+  .charts { grid-template-columns: repeat(3,minmax(0,1fr)) }
+  figure { padding: 5px }
+  .series { font-size: 8px; grid-template-columns: 57px minmax(0,1fr) 39px }
+  .scale { font-size: 8px; margin: 2px 47px 0 65px }
+  table, .overview table { font-size: 8px; white-space: normal }
+  td, th, .overview td, .overview th { padding: 4px }
+  .policy td { min-width: auto }
+  .identity tr:last-child td { font-size: 8px }
+  tr, figure { break-inside: avoid }
+}

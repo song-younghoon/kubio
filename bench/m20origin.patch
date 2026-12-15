@@ -1,0 +1,36 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -37,6 +37,7 @@
+     h1: u64,
+     method: String,
+     uri: String,
++    parity: Option<serde_json::Value>,
+ }
+ 
+ struct Origin {
+@@ -110,6 +111,7 @@
+                 "closed": stats.closed, "unused": stats.unused,
+                 "calls": stats.calls, "connections": stats.connections, "h1": stats.h1,
+                 "method": stats.method, "uri": stats.uri,
++                "parity": stats.parity,
+             });
+             return Response::builder()
+                 .header(header::CONTENT_TYPE, "application/json")
+@@ -122,6 +124,17 @@
+         // Reuse the same buffers across requests. Never retain complete headers.
+         parts.method.as_str().clone_into(&mut stats.method);
+         uri.clone_into(&mut stats.uri);
++        // Capture only the controlled L1 request. Keep the score path free of header copies.
++        if uri == "/api?parity" {
++            let get = |name: &str| parts.headers.get(name).and_then(|v| v.to_str().ok());
++            stats.parity = Some(json!({
++                "host": get("host"),
++                "x-forwarded-host": get("x-forwarded-host"),
++                "x-forwarded-for": get("x-forwarded-for"),
++                "x-forwarded-proto": get("x-forwarded-proto"),
++                "forwarded": get("forwarded"),
++            }));
++        }
+     }
+ 
+     text(match path.as_ref() {

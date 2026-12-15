@@ -1,0 +1,27 @@
+{
+	admin 127.0.0.1:@ADMIN@
+	auto_https off
+	grace_period 4s
+	servers {
+		protocols h1 h2
+	}
+}
+
+https://manual.test:@TLS@ {
+	bind 127.0.0.1
+	tls leaf.pem leaf.key
+	route {
+		basic_auth argon2id kubio {
+			reader $argon2id$v=19$m=8192,t=1,p=1$qh0fHutAe6mtUr5nx5SnMA$wsNFTopXrjVdKNvEaSxYjGbKA/gz5VrXWU6muUPQ+Jc
+		}
+		request_header -Authorization
+		request_header X-Generation @VERSION@
+		reverse_proxy /kubio.Local/Echo h2c://127.0.0.1:@RPC@ {
+			header_up Host {upstream_hostport}
+		}
+		reverse_proxy 127.0.0.1:@WEB@ {
+			header_up Host {upstream_hostport}
+			stream_close_delay 4s
+		}
+	}
+}

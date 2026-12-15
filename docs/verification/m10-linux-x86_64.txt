@@ -1,0 +1,57 @@
+Kubio M10 단기 검증 · 2026-12-15 KST · Preliminary
+기준 841a8b9c086c9241329c795686012fa309aa7eb6 + M7·M8·M9 작업 트리
+시작 시점과 비교 입력 bench/results/m10/start.json
+명령과 판정 bench/M10.md
+결과 루트 bench/results/m10/
+
+환경
+Linux 7.0.0-44-generic x86_64, glibc 2.43, AMD Ryzen 5 7600
+rustc 1.98.0 stable, Cargo.lock, release 기본 http3
+Go 1.26.8, Python 3.13.14, OpenSSL 3.5.7
+제품 CPU 0·1, Rust 원점 5·4, 부하 2·3·8·9
+전용 cgroup v2와 루프백, 로컬 CA 및 테스트 인증서만 사용
+
+빌드·정적 분석 시간(초)
+환경 준비 0.042, Python 의존성 0.595, 비교 제품 준비 10.826
+기준 cargo build --release --locked 33.908, 링크 맵 5.418, cmp 일치
+Rust 원점 release 5.094, Go load 4.159, load.test 1.087
+cargo test --locked --bin kubio --no-run 17.878
+cargo fmt --all -- --check 0.069, cargo clippy --locked --workspace --all-targets -- -D warnings 11.120
+워커 계측 별도 빌드 33.288, 풀 실험 두 바이너리 별도 빌드 38.033
+Go m10load 0.172, 테스트 빌드 0.544, 수정 후 0.288, go vet 0.878, 수정 후 0.067
+빌드 시간은 L1~L3에 포함하지 않았다. 부하 시험은 매번 먼저 같은 옵션으로 dry-run했다.
+
+검증 기록
+smoke.json은 os.pidfd_open 미지원으로 1.456초에 중단했다. 완료 행은 0개다.
+직접 실행한 발생기 자식만 종료하도록 바꾼 뒤 smoke-checked.json 4/4, 8.906초
+기준 Rust 단위 9개와 proxy.py, proxy_grpc.py, reload.py 11.475초
+기준 단위 9개와 풀 분리 바이너리(2 CPU) 통합 검사 11.389초
+회전·장애 격리와 복구, 제한·취소·타임아웃, POST 재시도 방지, 헤더
+32 MiB 업로드·느린 다운로드, SSE, WebSocket, gRPC 메타데이터와 트레일러
+h2c, 검증된 h2, 미신뢰 CA 및 SAN 불일치 거부, 재로드와 바인드 롤백 통과
+재로드 중 성공 721 / 734건, 실패와 잘못된 응답 모두 0건
+도구 검사 중 Go 합성 데이터의 요청 시작·처리 표본 누락(0.008초)과
+Python 음성 테스트가 p99가 같은 두 그룹을 선택한 문제(8.459초)를 수정했다.
+실측 원본에는 변경이 없다. Go 4+9개, Python 60개 통과 8.483초
+공통 CPU 측정 창, TLS 및 L3 대조 추가 후 Go 4+9개, Python 61개 통과 8.510초
+
+L2 180초 상한, 준비와 정리 포함, 각 16개 구간
+primary.json 99.246초, h2.json 98.998초, pool.json 98.900초
+각 12개 채점과 별도 4개 계측. 개별 기준 바이너리, cgroup, 설정, 소켓·히스토그램 대조
+L3 600초 상한, 567초 예상, 518.240초에 51개 완료
+기본 네 제품의 48개 시료 및 직결 3개. L2·L3 중단 및 재개 없음. L4 미실행
+
+SHA-256
+제품 소스 7e403fa9dcb6cd4d9ab881d73c705126d5b4573f731d577b4bed502a0a962f29
+load 3e9ba6a2509311e9a93b417a3aa3770aaf19de71d8445cec8d30c58e257d626d
+caddy a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf
+rust d6532af712eafff71781b5e2777a550efbd2fefd3e10ed9b1b679387e139ee10
+kubio a34e05c2f5e2565abfc1b35489130dbc911b25d2da54a276d9fb62afc8f005a6
+nginx c72385aa18a4d69f1bd98d3a8d1678ac5cb6f62b30620b6cc4dd367d070911f7
+driver 87d82c868b371a1e0934b6c576d39e7722141716110f4445b95f32d47cd48054
+workers 06df857f442a4a6df3bd976f72ae8f96bc887d528453035d126cb016949a24e0
+pools a5485a1d9941c760fa8653350eb9691dc651f0173d496621d24d82fdd067d860
+pools-workers b7681473076470a7faecd2113b97c72ad935745a8da651679fad86f494e5a3a8
+traefik aab2e9145e7693e6d097d2bd4ef4e3606292e7c569b2774e7a62f812ed53a5c8
+m10.py primary bb270b9ea7cac27ad837e8e9a37418c37607428dc86d372f394248458ede123a
+m10.py pool 53369aab0ddd26fb7171c0dac2780e4aef94223c567201c4a68c3f57d990f45d

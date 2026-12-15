@@ -1,0 +1,40 @@
+{
+  "cap_s": 6,
+  "estimate_s": {
+    "startup_checks": 1,
+    "warmup": 0,
+    "interaction": 1,
+    "cleanup": 1
+  },
+  "sha256": {
+    "B": "fa08ccdc1f3d4ac1e9269c09149b0f6bb3115c778c3fc91cde80889f3edd8453",
+    "C": "a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf"
+  },
+  "sources": {
+    "m22_streams.py": "23fccdb70bd8dceb4d9d9c4a6f9faf130cc52381e52e68615488aa99e6de85f5",
+    "tls.py": "d4eef8b89bda38abd6adf4b395c7532b28ce25468ee53ca15d43cbf8d960baeb",
+    "Caddyfile.in": "17efc15265c80a3b5e8f5e2fb91187814cd147accaa67b24721f8ac38de7e47e",
+    "kubio.toml.in": "96964d7afb20ecd94fbfc3015e8e28297c86fea626e7449b500cedc374c4a47d"
+  },
+  "paths": {
+    "sse": "/events?channel=7",
+    "ws": "/ws?channel=7",
+    "grpc": "/kubio.Local/Echo"
+  },
+  "expected": {
+    "deny": "401, empty body, Basic realm kubio, no upstream",
+    "live": "one before abort, two after new generation, one origin dispatch",
+    "cancel": "first message then downstream abort, origin closure before reload",
+    "reload": "new v2 while old v1 active, both finish independently",
+    "headers": "strip Authorization, overwrite forged generation, verified forwarding, no Location",
+    "grpc": "loopback metadata, echo frames, OK and complete trailers or CANCELLED",
+    "ws": "101 and accept, bidirectional masked echoes with 1000 close for live and reload",
+    "sse": "200 text/event-stream with separate events"
+  },
+  "not_compared": {
+    "ports, TLS identity, timestamps, request ID": "fresh isolated listeners, certificates and requests",
+    "server, date, via, framing, user-agent": "implementation and hop-specific metadata",
+    "gRPC status line, authority": "grpcio exposes status code and application metadata, not these wire fields",
+    "credentials": "disposable Basic input and secret values never recorded, presence at origin fails"
+  }
+}

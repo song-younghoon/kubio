@@ -1,0 +1,39 @@
+# Local rehearsal only. Use three dedicated loopback origins with /healthz.
+[server]
+http_listen = "127.0.0.1:18081"
+access_log = true
+
+[server.limits]
+grace_s = 2
+
+[upstream.s]
+targets = ["http://127.0.0.1:19001", "http://127.0.0.1:19002"]
+health_path = "/healthz"
+health_interval_ms = 100
+connect_timeout_ms = 150
+header_timeout_ms = 300
+retries = 1
+retry_budget_ms = 500
+
+[upstream.t]
+targets = ["http://127.0.0.1:19003"]
+health_path = "/healthz"
+health_interval_ms = 100
+connect_timeout_ms = 150
+header_timeout_ms = 300
+retries = 1
+retry_budget_ms = 500
+
+[[site]]
+host = "localhost"
+tls = "off"
+
+[[site.route]]
+path = "/s"
+upstream = "s"
+response_headers = { x-revision = "A" }
+
+[[site.route]]
+path = "/t"
+upstream = "t"
+response_headers = { x-revision = "A" }

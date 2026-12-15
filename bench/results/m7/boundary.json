@@ -1,0 +1,1805 @@
+{
+  "meta": {
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "cpu": "AMD Ryzen 5 7600 6-Core Processor",
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "fd_limit": [
+      32768,
+      32768
+    ],
+    "go": "go version go1.26.8 linux/amd64",
+    "rust": "rustc 1.98.0 (88d9e12ae 2026-08-18)",
+    "caddy": "v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=",
+    "python": "3.13.14",
+    "openssl": "OpenSSL 3.5.7 9 Jun 2026",
+    "git": "841a8b9c086c9241329c795686012fa309aa7eb6",
+    "dirty": true,
+    "production_dirty": false,
+    "production_sha256": "19a80d20afc28cb76dc3e60c91f01873f09206117ef73dabec92e52fcdf6bb87",
+    "mem_total_kib": 31422700,
+    "cgroup_limits": {
+      "cpu.max": "max 100000",
+      "memory.max": "max"
+    },
+    "executable": {
+      "kubio": {
+        "bytes": 9569176,
+        "sha256": "9f7e5803cc14800d14e4f2f2a35e0cd5f99c22aa3e417e1ae5c36784a9b4a486"
+      },
+      "caddy": {
+        "bytes": 50892960,
+        "sha256": "a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf"
+      }
+    },
+    "inputs": {
+      "connections.py": "060311108842b96efed37cd40f42b84b6c6107c7c013395b494258cf2ea17942",
+      "capacity.py": "2559dbf3d39d4c3685798ffdd9513f56a9f0ca5cadb96407fc9733fd0a6b9c86",
+      "load.go": "55490d2d4af4e5faa9f38d709f957d395097de97b81fae90eaf3d2ef4bdd496c",
+      "capacity_origin.go": "86236b7208acae767eecea5f3344898aeba852d0aa0667da81637be1b3e58fee",
+      "run.py": "3a2debc2d77bffbe8082f421f405048ea4436d7de678baadcb251c780e8ce8f2",
+      "experiment.py": "9f59ee84786b1a8db58d1096cd74ccec9cca63bbe87cc3f8df7e98b7534ec79e",
+      "tls.py": "d4eef8b89bda38abd6adf4b395c7532b28ce25468ee53ca15d43cbf8d960baeb"
+    },
+    "h2": "4.4.1",
+    "original_fd_limit": [
+      4096,
+      524288
+    ],
+    "rss_kib": {
+      "server": 1572864,
+      "holder": 1048576,
+      "origin": 786432,
+      "load": 262144
+    },
+    "somaxconn": 4096,
+    "ephemeral_range": [
+      32768,
+      60999
+    ],
+    "api_sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+    "concurrency": 32,
+    "rate": 10000,
+    "streams_per_socket": 32,
+    "deadline_s": 240,
+    "batch": 128,
+    "scaled": false,
+    "stages": {
+      "h1_idle": [
+        2016,
+        2048
+      ],
+      "h1_active": [
+        992,
+        1024
+      ],
+      "tls_idle": [
+        2016,
+        2048
+      ],
+      "h2_streams": [
+        992,
+        1024,
+        2016,
+        2048
+      ]
+    },
+    "warmup_s": 0.5,
+    "seconds": 2,
+    "repeats": 1,
+    "certificate_sha256": "7a6a51c63acbb86745329e517120cc4119f2ab2a96372e1b436b20eba7eaabeb"
+  },
+  "started_utc": "2026-12-14T18:03:20+00:00",
+  "rows": [
+    {
+      "mode": "h1_idle",
+      "count": 2016,
+      "repeat": 0,
+      "server": "kubio",
+      "budget": {
+        "front_tcp": 2016,
+        "held_upstream": 0,
+        "fd_estimate": {
+          "server": 2208,
+          "holder": 2144,
+          "load": 160,
+          "origin": 160
+        },
+        "port_estimate": 2208,
+        "min_available_kib": 4335616,
+        "kubio_slots": 2048,
+        "kubio_max_in_flight": 1024,
+        "kubio_headroom": {
+          "connections": 32,
+          "requests": 2048,
+          "upstream": 1024
+        }
+      },
+      "started_utc": "2026-12-14T18:03:21+00:00",
+      "available_kib": 23705872,
+      "certificate_sha256": "7a6a51c63acbb86745329e517120cc4119f2ab2a96372e1b436b20eba7eaabeb",
+      "idle": {
+        "front_tcp": 0,
+        "upstream_tcp": 1,
+        "front_skmem_bytes": {},
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 0,
+        "rss_kib": {
+          "server": 9488,
+          "holder": 34780,
+          "origin": 7700
+        },
+        "fds": {
+          "server": 14,
+          "holder": 10,
+          "origin": 8
+        }
+      },
+      "setup_s": 0.252,
+      "before": {
+        "front_tcp": 2016,
+        "upstream_tcp": 1,
+        "front_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 0,
+        "rss_kib": {
+          "server": 51032,
+          "holder": 36712,
+          "origin": 7700
+        },
+        "fds": {
+          "server": 2030,
+          "holder": 2026,
+          "origin": 8
+        }
+      },
+      "additional_kib_per_unit": 20.607,
+      "kubio_active": [
+        2016,
+        0
+      ],
+      "probe": {
+        "protocol": "HTTP/1.1",
+        "tls_version": "",
+        "alpn": "",
+        "reused": 0,
+        "planned": 20000,
+        "launch_p99_ms": 1.089535,
+        "service_p99_ms": 0.493567,
+        "peak_client_rss_kib": 27304,
+        "peak_client_fds": 39,
+        "rps": 9982.490135055421,
+        "p50_ms": 0.557055,
+        "p95_ms": 1.187839,
+        "p99_ms": 1.376255,
+        "ok": 19991,
+        "errors": 0,
+        "timeouts": 0,
+        "missed": 9,
+        "mib_s": 9.74852552251506,
+        "seconds": 2.002606537,
+        "cpu_s": 0.625326,
+        "server_cpu_s": 0.52,
+        "rss_kib": 52964,
+        "peak_rss_kib": 52964,
+        "fds": 2077,
+        "origin_cpu_incl_warmup_s": 0.38,
+        "error_rate": 0.00045
+      },
+      "slo": true,
+      "after": {
+        "front_tcp": 2016,
+        "upstream_tcp": 16,
+        "front_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 0,
+        "rss_kib": {
+          "server": 53196,
+          "holder": 36752,
+          "origin": 13068
+        },
+        "fds": {
+          "server": 2045,
+          "holder": 2026,
+          "origin": 23
+        }
+      },
+      "verified": 2016,
+      "oldest_lifetime_s": 3.0393,
+      "released": {
+        "front_tcp": 0,
+        "upstream_tcp": 16,
+        "front_skmem_bytes": {},
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 0,
+        "rss_kib": {
+          "server": 53356,
+          "holder": 36760,
+          "origin": 13068
+        },
+        "fds": {
+          "server": 29,
+          "holder": 10,
+          "origin": 23
+        }
+      },
+      "release_observation_s": 0.2614,
+      "reconnect_api": [
+        200,
+        200,
+        200
+      ],
+      "status": "pass",
+      "finished_utc": "2026-12-14T18:03:24+00:00"
+    },
+    {
+      "mode": "h1_idle",
+      "count": 2048,
+      "repeat": 0,
+      "server": "kubio",
+      "budget": {
+        "front_tcp": 2048,
+        "held_upstream": 0,
+        "fd_estimate": {
+          "server": 2240,
+          "holder": 2176,
+          "load": 160,
+          "origin": 160
+        },
+        "port_estimate": 2240,
+        "min_available_kib": 4337664,
+        "kubio_slots": 2048,
+        "kubio_max_in_flight": 1024,
+        "kubio_headroom": {
+          "connections": 0,
+          "requests": 2048,
+          "upstream": 1024
+        }
+      },
+      "started_utc": "2026-12-14T18:03:24+00:00",
+      "available_kib": 23801280,
+      "certificate_sha256": "7a6a51c63acbb86745329e517120cc4119f2ab2a96372e1b436b20eba7eaabeb",
+      "idle": {
+        "front_tcp": 0,
+        "upstream_tcp": 1,
+        "front_skmem_bytes": {},
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 0,
+        "rss_kib": {
+          "server": 9476,
+          "holder": 36760,
+          "origin": 7704
+        },
+        "fds": {
+          "server": 14,
+          "holder": 10,
+          "origin": 8
+        }
+      },
+      "setup_s": 0.2694,
+      "before": {
+        "front_tcp": 2048,
+        "upstream_tcp": 1,
+        "front_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 0,
+        "rss_kib": {
+          "server": 51676,
+          "holder": 36860,
+          "origin": 7704
+        },
+        "fds": {
+          "server": 2062,
+          "holder": 2058,
+          "origin": 8
+        }
+      },
+      "additional_kib_per_unit": 20.605,
+      "kubio_active": [
+        2048,
+        0
+      ],
+      "expected_limit": "connections",
+      "extra_api": [
+        "closed",
+        "closed",
+        "closed"
+      ],
+      "after": {
+        "front_tcp": 2048,
+        "upstream_tcp": 1,
+        "front_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 0,
+        "rss_kib": {
+          "server": 51788,
+          "holder": 36868,
+          "origin": 7704
+        },
+        "fds": {
+          "server": 2062,
+          "holder": 2058,
+          "origin": 8
+        }
+      },
+      "verified": 2048,
+      "oldest_lifetime_s": 0.5159,
+      "released": {
+        "front_tcp": 0,
+        "upstream_tcp": 1,
+        "front_skmem_bytes": {},
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 0,
+        "rss_kib": {
+          "server": 51964,
+          "holder": 36880,
+          "origin": 7704
+        },
+        "fds": {
+          "server": 14,
+          "holder": 10,
+          "origin": 8
+        }
+      },
+      "release_observation_s": 0.2606,
+      "reconnect_api": [
+        200,
+        200,
+        200
+      ],
+      "status": "limit_verified",
+      "finished_utc": "2026-12-14T18:03:25+00:00"
+    },
+    {
+      "mode": "h1_active",
+      "count": 992,
+      "repeat": 0,
+      "server": "kubio",
+      "budget": {
+        "front_tcp": 992,
+        "held_upstream": 992,
+        "fd_estimate": {
+          "server": 2176,
+          "holder": 1120,
+          "load": 160,
+          "origin": 1152
+        },
+        "port_estimate": 2176,
+        "min_available_kib": 4333568,
+        "kubio_slots": 2048,
+        "kubio_max_in_flight": 1024,
+        "kubio_headroom": {
+          "connections": 1056,
+          "requests": 1056,
+          "upstream": 32
+        }
+      },
+      "started_utc": "2026-12-14T18:03:25+00:00",
+      "available_kib": 23758848,
+      "certificate_sha256": "7a6a51c63acbb86745329e517120cc4119f2ab2a96372e1b436b20eba7eaabeb",
+      "idle": {
+        "front_tcp": 0,
+        "upstream_tcp": 1,
+        "front_skmem_bytes": {},
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 0,
+        "rss_kib": {
+          "server": 9300,
+          "holder": 36880,
+          "origin": 7700
+        },
+        "fds": {
+          "server": 14,
+          "holder": 10,
+          "origin": 8
+        }
+      },
+      "setup_s": 0.2062,
+      "before": {
+        "front_tcp": 992,
+        "upstream_tcp": 992,
+        "front_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 992,
+        "rss_kib": {
+          "server": 51908,
+          "holder": 36880,
+          "origin": 24736
+        },
+        "fds": {
+          "server": 1997,
+          "holder": 1002,
+          "origin": 999
+        }
+      },
+      "additional_kib_per_unit": 42.952,
+      "kubio_active": [
+        992,
+        992
+      ],
+      "probe": {
+        "protocol": "HTTP/1.1",
+        "tls_version": "",
+        "alpn": "",
+        "reused": 0,
+        "planned": 20000,
+        "launch_p99_ms": 2.801663,
+        "service_p99_ms": 0.806911,
+        "peak_client_rss_kib": 28128,
+        "peak_client_fds": 39,
+        "rps": 9986.378061033092,
+        "p50_ms": 0.565247,
+        "p95_ms": 1.204223,
+        "p99_ms": 5.963775,
+        "ok": 20000,
+        "errors": 0,
+        "timeouts": 0,
+        "missed": 0,
+        "mib_s": 9.75232232522763,
+        "seconds": 2.002728104,
+        "cpu_s": 0.645533,
+        "server_cpu_s": 0.53,
+        "rss_kib": 54040,
+        "peak_rss_kib": 54040,
+        "fds": 2045,
+        "origin_cpu_incl_warmup_s": 0.41,
+        "error_rate": 0.0
+      },
+      "slo": true,
+      "after": {
+        "front_tcp": 992,
+        "upstream_tcp": 1008,
+        "front_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 992,
+        "rss_kib": {
+          "server": 54220,
+          "holder": 36880,
+          "origin": 39928
+        },
+        "fds": {
+          "server": 2013,
+          "holder": 1002,
+          "origin": 1015
+        }
+      },
+      "verified": 992,
+      "oldest_lifetime_s": 2.9181,
+      "released": {
+        "front_tcp": 0,
+        "upstream_tcp": 16,
+        "front_skmem_bytes": {},
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 0,
+        "rss_kib": {
+          "server": 54484,
+          "holder": 36880,
+          "origin": 45664
+        },
+        "fds": {
+          "server": 29,
+          "holder": 10,
+          "origin": 23
+        }
+      },
+      "release_observation_s": 0.2627,
+      "reconnect_api": [
+        200,
+        200,
+        200
+      ],
+      "status": "pass",
+      "finished_utc": "2026-12-14T18:03:28+00:00"
+    },
+    {
+      "mode": "h1_active",
+      "count": 1024,
+      "repeat": 0,
+      "server": "kubio",
+      "budget": {
+        "front_tcp": 1024,
+        "held_upstream": 1024,
+        "fd_estimate": {
+          "server": 2240,
+          "holder": 1152,
+          "load": 160,
+          "origin": 1184
+        },
+        "port_estimate": 2240,
+        "min_available_kib": 4337664,
+        "kubio_slots": 2048,
+        "kubio_max_in_flight": 1024,
+        "kubio_headroom": {
+          "connections": 1024,
+          "requests": 1024,
+          "upstream": 0
+        }
+      },
+      "started_utc": "2026-12-14T18:03:28+00:00",
+      "available_kib": 23727208,
+      "certificate_sha256": "7a6a51c63acbb86745329e517120cc4119f2ab2a96372e1b436b20eba7eaabeb",
+      "idle": {
+        "front_tcp": 0,
+        "upstream_tcp": 1,
+        "front_skmem_bytes": {},
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 0,
+        "rss_kib": {
+          "server": 9412,
+          "holder": 36880,
+          "origin": 7700
+        },
+        "fds": {
+          "server": 14,
+          "holder": 10,
+          "origin": 8
+        }
+      },
+      "setup_s": 0.2245,
+      "before": {
+        "front_tcp": 1024,
+        "upstream_tcp": 1024,
+        "front_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 1024,
+        "rss_kib": {
+          "server": 53520,
+          "holder": 36880,
+          "origin": 25172
+        },
+        "fds": {
+          "server": 2061,
+          "holder": 1034,
+          "origin": 1031
+        }
+      },
+      "additional_kib_per_unit": 43.074,
+      "kubio_active": [
+        1024,
+        1024
+      ],
+      "expected_limit": "upstream",
+      "extra_api": [
+        503,
+        503,
+        503
+      ],
+      "extra_local": 200,
+      "after": {
+        "front_tcp": 1024,
+        "upstream_tcp": 1024,
+        "front_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 1024,
+        "rss_kib": {
+          "server": 53692,
+          "holder": 36880,
+          "origin": 25172
+        },
+        "fds": {
+          "server": 2061,
+          "holder": 1034,
+          "origin": 1031
+        }
+      },
+      "verified": 1024,
+      "oldest_lifetime_s": 0.4138,
+      "released": {
+        "front_tcp": 0,
+        "upstream_tcp": 0,
+        "front_skmem_bytes": {},
+        "upstream_skmem_bytes": {},
+        "held": 0,
+        "rss_kib": {
+          "server": 53936,
+          "holder": 36880,
+          "origin": 31092
+        },
+        "fds": {
+          "server": 13,
+          "holder": 10,
+          "origin": 7
+        }
+      },
+      "release_observation_s": 0.2625,
+      "reconnect_api": [
+        200,
+        200,
+        200
+      ],
+      "status": "limit_verified",
+      "finished_utc": "2026-12-14T18:03:29+00:00"
+    },
+    {
+      "mode": "tls_idle",
+      "count": 2016,
+      "repeat": 0,
+      "server": "kubio",
+      "budget": {
+        "front_tcp": 2016,
+        "held_upstream": 0,
+        "fd_estimate": {
+          "server": 2208,
+          "holder": 2144,
+          "load": 160,
+          "origin": 160
+        },
+        "port_estimate": 2208,
+        "min_available_kib": 4335616,
+        "kubio_slots": 2048,
+        "kubio_max_in_flight": 1024,
+        "kubio_headroom": {
+          "connections": 32,
+          "requests": 2048,
+          "upstream": 1024
+        }
+      },
+      "started_utc": "2026-12-14T18:03:29+00:00",
+      "available_kib": 23717468,
+      "certificate_sha256": "7a6a51c63acbb86745329e517120cc4119f2ab2a96372e1b436b20eba7eaabeb",
+      "idle": {
+        "front_tcp": 0,
+        "upstream_tcp": 1,
+        "front_skmem_bytes": {},
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 0,
+        "rss_kib": {
+          "server": 9440,
+          "holder": 38672,
+          "origin": 7708
+        },
+        "fds": {
+          "server": 14,
+          "holder": 10,
+          "origin": 8
+        }
+      },
+      "setup_s": 4.825,
+      "before": {
+        "front_tcp": 2016,
+        "upstream_tcp": 1,
+        "front_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 44940,
+          "w": 16500,
+          "o": 0,
+          "bl": 0
+        },
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 0,
+        "rss_kib": {
+          "server": 66392,
+          "holder": 100496,
+          "origin": 7708
+        },
+        "fds": {
+          "server": 2030,
+          "holder": 2026,
+          "origin": 8
+        }
+      },
+      "additional_kib_per_unit": 28.25,
+      "kubio_active": [
+        2016,
+        0
+      ],
+      "probe": {
+        "protocol": "HTTP/1.1",
+        "tls_version": "",
+        "alpn": "",
+        "reused": 0,
+        "planned": 20000,
+        "launch_p99_ms": 1.081343,
+        "service_p99_ms": 0.509951,
+        "peak_client_rss_kib": 27664,
+        "peak_client_fds": 39,
+        "rps": 9981.420464228751,
+        "p50_ms": 0.557055,
+        "p95_ms": 1.187839,
+        "p99_ms": 1.392639,
+        "ok": 19993,
+        "errors": 0,
+        "timeouts": 0,
+        "missed": 7,
+        "mib_s": 9.74748092209839,
+        "seconds": 2.003021521,
+        "cpu_s": 0.609395,
+        "server_cpu_s": 0.54,
+        "rss_kib": 68208,
+        "peak_rss_kib": 68208,
+        "fds": 2077,
+        "origin_cpu_incl_warmup_s": 0.38,
+        "error_rate": 0.00035
+      },
+      "slo": true,
+      "after": {
+        "front_tcp": 2016,
+        "upstream_tcp": 16,
+        "front_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 0,
+        "rss_kib": {
+          "server": 68424,
+          "holder": 100520,
+          "origin": 13324
+        },
+        "fds": {
+          "server": 2045,
+          "holder": 2026,
+          "origin": 23
+        }
+      },
+      "verified": 2016,
+      "oldest_lifetime_s": 7.6159,
+      "released": {
+        "front_tcp": 0,
+        "upstream_tcp": 16,
+        "front_skmem_bytes": {},
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 0,
+        "rss_kib": {
+          "server": 68604,
+          "holder": 100528,
+          "origin": 13324
+        },
+        "fds": {
+          "server": 29,
+          "holder": 10,
+          "origin": 23
+        }
+      },
+      "release_observation_s": 0.2625,
+      "reconnect_api": [
+        200,
+        200,
+        200
+      ],
+      "reconnect_alpn": "http/1.1",
+      "status": "pass",
+      "finished_utc": "2026-12-14T18:03:37+00:00"
+    },
+    {
+      "mode": "tls_idle",
+      "count": 2048,
+      "repeat": 0,
+      "server": "kubio",
+      "budget": {
+        "front_tcp": 2048,
+        "held_upstream": 0,
+        "fd_estimate": {
+          "server": 2240,
+          "holder": 2176,
+          "load": 160,
+          "origin": 160
+        },
+        "port_estimate": 2240,
+        "min_available_kib": 4337664,
+        "kubio_slots": 2048,
+        "kubio_max_in_flight": 1024,
+        "kubio_headroom": {
+          "connections": 0,
+          "requests": 2048,
+          "upstream": 1024
+        }
+      },
+      "started_utc": "2026-12-14T18:03:37+00:00",
+      "available_kib": 23739676,
+      "certificate_sha256": "7a6a51c63acbb86745329e517120cc4119f2ab2a96372e1b436b20eba7eaabeb",
+      "idle": {
+        "front_tcp": 0,
+        "upstream_tcp": 1,
+        "front_skmem_bytes": {},
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 0,
+        "rss_kib": {
+          "server": 9392,
+          "holder": 100528,
+          "origin": 7700
+        },
+        "fds": {
+          "server": 14,
+          "holder": 10,
+          "origin": 8
+        }
+      },
+      "setup_s": 4.7562,
+      "before": {
+        "front_tcp": 2048,
+        "upstream_tcp": 1,
+        "front_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 29960,
+          "w": 11000,
+          "o": 0,
+          "bl": 0
+        },
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 0,
+        "rss_kib": {
+          "server": 67316,
+          "holder": 101632,
+          "origin": 7700
+        },
+        "fds": {
+          "server": 2062,
+          "holder": 2058,
+          "origin": 8
+        }
+      },
+      "additional_kib_per_unit": 28.283,
+      "kubio_active": [
+        2048,
+        0
+      ],
+      "expected_limit": "connections",
+      "extra_api": [
+        "closed",
+        "closed",
+        "closed"
+      ],
+      "after": {
+        "front_tcp": 2048,
+        "upstream_tcp": 1,
+        "front_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 0,
+        "rss_kib": {
+          "server": 67400,
+          "holder": 101640,
+          "origin": 7700
+        },
+        "fds": {
+          "server": 2062,
+          "holder": 2058,
+          "origin": 8
+        }
+      },
+      "verified": 2048,
+      "oldest_lifetime_s": 5.0437,
+      "released": {
+        "front_tcp": 0,
+        "upstream_tcp": 1,
+        "front_skmem_bytes": {},
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 0,
+        "rss_kib": {
+          "server": 67552,
+          "holder": 101640,
+          "origin": 7700
+        },
+        "fds": {
+          "server": 14,
+          "holder": 10,
+          "origin": 8
+        }
+      },
+      "release_observation_s": 0.2637,
+      "reconnect_api": [
+        200,
+        200,
+        200
+      ],
+      "reconnect_alpn": "http/1.1",
+      "status": "limit_verified",
+      "finished_utc": "2026-12-14T18:03:42+00:00"
+    },
+    {
+      "mode": "h2_streams",
+      "count": 992,
+      "repeat": 0,
+      "server": "kubio",
+      "budget": {
+        "front_tcp": 31,
+        "held_upstream": 992,
+        "fd_estimate": {
+          "server": 1215,
+          "holder": 159,
+          "load": 160,
+          "origin": 1152
+        },
+        "port_estimate": 1215,
+        "min_available_kib": 4272064,
+        "kubio_slots": 2048,
+        "kubio_max_in_flight": 1024,
+        "kubio_headroom": {
+          "connections": 2017,
+          "requests": 1056,
+          "upstream": 32
+        }
+      },
+      "started_utc": "2026-12-14T18:03:42+00:00",
+      "available_kib": 23659724,
+      "certificate_sha256": "7a6a51c63acbb86745329e517120cc4119f2ab2a96372e1b436b20eba7eaabeb",
+      "idle": {
+        "front_tcp": 0,
+        "upstream_tcp": 1,
+        "front_skmem_bytes": {},
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 0,
+        "rss_kib": {
+          "server": 9520,
+          "holder": 101640,
+          "origin": 7696
+        },
+        "fds": {
+          "server": 14,
+          "holder": 10,
+          "origin": 8
+        }
+      },
+      "setup_s": 0.2841,
+      "before": {
+        "front_tcp": 31,
+        "upstream_tcp": 992,
+        "front_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 15460,
+          "w": 5020,
+          "o": 0,
+          "bl": 0
+        },
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 992,
+        "rss_kib": {
+          "server": 35076,
+          "holder": 101716,
+          "origin": 24672
+        },
+        "fds": {
+          "server": 1036,
+          "holder": 41,
+          "origin": 999
+        }
+      },
+      "additional_kib_per_unit": 25.762,
+      "kubio_active": [
+        31,
+        992
+      ],
+      "probe": {
+        "protocol": "HTTP/1.1",
+        "tls_version": "",
+        "alpn": "",
+        "reused": 0,
+        "planned": 20000,
+        "launch_p99_ms": 1.073151,
+        "service_p99_ms": 1.023999,
+        "peak_client_rss_kib": 27624,
+        "peak_client_fds": 39,
+        "rps": 9992.569080962072,
+        "p50_ms": 0.565247,
+        "p95_ms": 1.187839,
+        "p99_ms": 1.490943,
+        "ok": 20000,
+        "errors": 0,
+        "timeouts": 0,
+        "missed": 0,
+        "mib_s": 9.758368243127023,
+        "seconds": 2.001487289,
+        "cpu_s": 0.61329,
+        "server_cpu_s": 0.53,
+        "rss_kib": 37108,
+        "peak_rss_kib": 37108,
+        "fds": 1084,
+        "origin_cpu_incl_warmup_s": 0.4,
+        "error_rate": 0.0
+      },
+      "slo": true,
+      "after": {
+        "front_tcp": 31,
+        "upstream_tcp": 1008,
+        "front_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 992,
+        "rss_kib": {
+          "server": 37236,
+          "holder": 101716,
+          "origin": 41620
+        },
+        "fds": {
+          "server": 1052,
+          "holder": 41,
+          "origin": 1015
+        }
+      },
+      "verified": 992,
+      "oldest_lifetime_s": 2.988,
+      "released": {
+        "front_tcp": 0,
+        "upstream_tcp": 16,
+        "front_skmem_bytes": {},
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 0,
+        "rss_kib": {
+          "server": 37416,
+          "holder": 101784,
+          "origin": 47360
+        },
+        "fds": {
+          "server": 29,
+          "holder": 10,
+          "origin": 23
+        }
+      },
+      "release_observation_s": 0.2633,
+      "reconnect_api": [
+        200,
+        200,
+        200
+      ],
+      "reconnect_alpn": "h2",
+      "status": "pass",
+      "finished_utc": "2026-12-14T18:03:46+00:00"
+    },
+    {
+      "mode": "h2_streams",
+      "count": 1024,
+      "repeat": 0,
+      "server": "kubio",
+      "budget": {
+        "front_tcp": 32,
+        "held_upstream": 1024,
+        "fd_estimate": {
+          "server": 1248,
+          "holder": 160,
+          "load": 160,
+          "origin": 1184
+        },
+        "port_estimate": 1248,
+        "min_available_kib": 4274176,
+        "kubio_slots": 2048,
+        "kubio_max_in_flight": 1024,
+        "kubio_headroom": {
+          "connections": 2016,
+          "requests": 1024,
+          "upstream": 0
+        }
+      },
+      "started_utc": "2026-12-14T18:03:46+00:00",
+      "available_kib": 23672484,
+      "certificate_sha256": "7a6a51c63acbb86745329e517120cc4119f2ab2a96372e1b436b20eba7eaabeb",
+      "idle": {
+        "front_tcp": 0,
+        "upstream_tcp": 1,
+        "front_skmem_bytes": {},
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 0,
+        "rss_kib": {
+          "server": 9492,
+          "holder": 101784,
+          "origin": 7700
+        },
+        "fds": {
+          "server": 14,
+          "holder": 10,
+          "origin": 8
+        }
+      },
+      "setup_s": 0.26,
+      "before": {
+        "front_tcp": 32,
+        "upstream_tcp": 1024,
+        "front_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 12368,
+          "w": 4016,
+          "o": 0,
+          "bl": 0
+        },
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 1024,
+        "rss_kib": {
+          "server": 35888,
+          "holder": 101784,
+          "origin": 25100
+        },
+        "fds": {
+          "server": 1069,
+          "holder": 42,
+          "origin": 1031
+        }
+      },
+      "additional_kib_per_unit": 25.777,
+      "kubio_active": [
+        32,
+        1024
+      ],
+      "expected_limit": "upstream",
+      "extra_api": [
+        503,
+        503,
+        503
+      ],
+      "extra_local": 200,
+      "after": {
+        "front_tcp": 32,
+        "upstream_tcp": 1024,
+        "front_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 1024,
+        "rss_kib": {
+          "server": 36044,
+          "holder": 101784,
+          "origin": 25100
+        },
+        "fds": {
+          "server": 1069,
+          "holder": 42,
+          "origin": 1031
+        }
+      },
+      "verified": 1024,
+      "oldest_lifetime_s": 0.4527,
+      "released": {
+        "front_tcp": 0,
+        "upstream_tcp": 0,
+        "front_skmem_bytes": {},
+        "upstream_skmem_bytes": {},
+        "held": 0,
+        "rss_kib": {
+          "server": 36016,
+          "holder": 101784,
+          "origin": 31084
+        },
+        "fds": {
+          "server": 13,
+          "holder": 10,
+          "origin": 7
+        }
+      },
+      "release_observation_s": 0.2625,
+      "reconnect_api": [
+        200,
+        200,
+        200
+      ],
+      "reconnect_alpn": "h2",
+      "status": "limit_verified",
+      "finished_utc": "2026-12-14T18:03:46+00:00"
+    },
+    {
+      "mode": "h2_streams",
+      "count": 2016,
+      "repeat": 0,
+      "server": "kubio",
+      "budget": {
+        "front_tcp": 63,
+        "held_upstream": 2016,
+        "fd_estimate": {
+          "server": 2271,
+          "holder": 191,
+          "load": 160,
+          "origin": 2176
+        },
+        "port_estimate": 2271,
+        "min_available_kib": 4339648,
+        "kubio_slots": 2048,
+        "kubio_max_in_flight": 2080,
+        "kubio_headroom": {
+          "connections": 1985,
+          "requests": 32,
+          "upstream": 64
+        }
+      },
+      "started_utc": "2026-12-14T18:03:46+00:00",
+      "available_kib": 23700892,
+      "certificate_sha256": "7a6a51c63acbb86745329e517120cc4119f2ab2a96372e1b436b20eba7eaabeb",
+      "idle": {
+        "front_tcp": 0,
+        "upstream_tcp": 1,
+        "front_skmem_bytes": {},
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 0,
+        "rss_kib": {
+          "server": 9380,
+          "holder": 101784,
+          "origin": 7700
+        },
+        "fds": {
+          "server": 14,
+          "holder": 10,
+          "origin": 8
+        }
+      },
+      "setup_s": 0.4822,
+      "before": {
+        "front_tcp": 63,
+        "upstream_tcp": 2016,
+        "front_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 9276,
+          "w": 3012,
+          "o": 0,
+          "bl": 0
+        },
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 2016,
+        "rss_kib": {
+          "server": 60852,
+          "holder": 101784,
+          "origin": 40836
+        },
+        "fds": {
+          "server": 2092,
+          "holder": 73,
+          "origin": 2023
+        }
+      },
+      "additional_kib_per_unit": 25.532,
+      "kubio_active": [
+        63,
+        2016
+      ],
+      "probe": {
+        "protocol": "HTTP/1.1",
+        "tls_version": "",
+        "alpn": "",
+        "reused": 0,
+        "planned": 20000,
+        "launch_p99_ms": 1.081343,
+        "service_p99_ms": 0.393215,
+        "peak_client_rss_kib": 26992,
+        "peak_client_fds": 35,
+        "rps": 9979.674222638067,
+        "p50_ms": 0.561151,
+        "p95_ms": 1.187839,
+        "p99_ms": 1.286143,
+        "ok": 19991,
+        "errors": 0,
+        "timeouts": 0,
+        "missed": 9,
+        "mib_s": 9.745775608044987,
+        "seconds": 2.003171602,
+        "cpu_s": 0.6557959999999999,
+        "server_cpu_s": 0.53,
+        "rss_kib": 62520,
+        "peak_rss_kib": 62520,
+        "fds": 2136,
+        "origin_cpu_incl_warmup_s": 0.41,
+        "error_rate": 0.00045
+      },
+      "slo": true,
+      "after": {
+        "front_tcp": 63,
+        "upstream_tcp": 2032,
+        "front_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 2016,
+        "rss_kib": {
+          "server": 62732,
+          "holder": 101784,
+          "origin": 74688
+        },
+        "fds": {
+          "server": 2108,
+          "holder": 73,
+          "origin": 2039
+        }
+      },
+      "verified": 2016,
+      "oldest_lifetime_s": 3.2409,
+      "released": {
+        "front_tcp": 0,
+        "upstream_tcp": 16,
+        "front_skmem_bytes": {},
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 0,
+        "rss_kib": {
+          "server": 63024,
+          "holder": 101784,
+          "origin": 86428
+        },
+        "fds": {
+          "server": 29,
+          "holder": 10,
+          "origin": 23
+        }
+      },
+      "release_observation_s": 0.2631,
+      "reconnect_api": [
+        200,
+        200,
+        200
+      ],
+      "reconnect_alpn": "h2",
+      "status": "pass",
+      "finished_utc": "2026-12-14T18:03:50+00:00"
+    },
+    {
+      "mode": "h2_streams",
+      "count": 2048,
+      "repeat": 0,
+      "server": "kubio",
+      "budget": {
+        "front_tcp": 64,
+        "held_upstream": 2048,
+        "fd_estimate": {
+          "server": 2304,
+          "holder": 192,
+          "load": 160,
+          "origin": 2208
+        },
+        "port_estimate": 2304,
+        "min_available_kib": 4341760,
+        "kubio_slots": 2048,
+        "kubio_max_in_flight": 2080,
+        "kubio_headroom": {
+          "connections": 1984,
+          "requests": 0,
+          "upstream": 32
+        }
+      },
+      "started_utc": "2026-12-14T18:03:50+00:00",
+      "available_kib": 23509044,
+      "certificate_sha256": "7a6a51c63acbb86745329e517120cc4119f2ab2a96372e1b436b20eba7eaabeb",
+      "idle": {
+        "front_tcp": 0,
+        "upstream_tcp": 1,
+        "front_skmem_bytes": {},
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 0,
+        "rss_kib": {
+          "server": 9376,
+          "holder": 101784,
+          "origin": 7704
+        },
+        "fds": {
+          "server": 14,
+          "holder": 10,
+          "origin": 8
+        }
+      },
+      "setup_s": 0.5223,
+      "before": {
+        "front_tcp": 64,
+        "upstream_tcp": 2048,
+        "front_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 3092,
+          "w": 1004,
+          "o": 0,
+          "bl": 0
+        },
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 2048,
+        "rss_kib": {
+          "server": 61780,
+          "holder": 101784,
+          "origin": 41332
+        },
+        "fds": {
+          "server": 2125,
+          "holder": 74,
+          "origin": 2055
+        }
+      },
+      "additional_kib_per_unit": 25.588,
+      "kubio_active": [
+        64,
+        2048
+      ],
+      "expected_limit": "requests",
+      "extra_api": [
+        503,
+        503,
+        503
+      ],
+      "extra_local": 503,
+      "after": {
+        "front_tcp": 64,
+        "upstream_tcp": 2048,
+        "front_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "upstream_skmem_bytes": {
+          "r": 0,
+          "t": 0,
+          "f": 0,
+          "w": 0,
+          "o": 0,
+          "bl": 0
+        },
+        "held": 2048,
+        "rss_kib": {
+          "server": 61880,
+          "holder": 101784,
+          "origin": 41332
+        },
+        "fds": {
+          "server": 2125,
+          "holder": 74,
+          "origin": 2055
+        }
+      },
+      "verified": 2048,
+      "oldest_lifetime_s": 0.7717,
+      "released": {
+        "front_tcp": 0,
+        "upstream_tcp": 0,
+        "front_skmem_bytes": {},
+        "upstream_skmem_bytes": {},
+        "held": 0,
+        "rss_kib": {
+          "server": 62188,
+          "holder": 101784,
+          "origin": 53412
+        },
+        "fds": {
+          "server": 13,
+          "holder": 10,
+          "origin": 7
+        }
+      },
+      "release_observation_s": 0.264,
+      "reconnect_api": [
+        200,
+        200,
+        200
+      ],
+      "reconnect_alpn": "h2",
+      "status": "limit_verified",
+      "finished_utc": "2026-12-14T18:03:51+00:00"
+    }
+  ],
+  "complete": true
+}

@@ -1,0 +1,110 @@
+# Kubio 장애 대응과 설정 복구
+
+## M22 전환 전 점검
+
+[일반판과 채점 해시](../bench/results/m22/decision.json) 및 [이식 판단표](m22-matrix.md)를 확인한다. 세 서비스의 계약은 로컬에서 통과했다. 현재 운영 전환은 보류한다.
+
+1. `check` 후 API 접두어, 대소문자, 누락 리소스, 인증 거절, 원점 수신 횟수와 Host 포트, Set-Cookie 개수를 확인한다. 알려진 정상 설정과 실행 파일을 한 쌍으로 유지한다.
+2. 설정 교체 시 기존 스트림의 끝과 새 요청의 세대를 구분한다. 세대·종결·허가를 아래 지표로 대조한다. 구버전으로 돌아가면 M22 전용 키가 없는 TOML을 사용한다.
+3. 지연 경보는 예정부터 본문 확인까지의 p99와 예약 누락을 함께 본다. 10ms를 넘긴 요청에 대해 같은 표본에서 D와 R을 확인한다. 서버의 요청 시간 히스토그램에는 예약 지연이 없다. OS 실행 대기 합계를 개별 요청 시간으로 쓰지 않는다. 수집 간격, 발생기와 원점 CPU, SMT 형제 활동을 함께 남긴다.
+4. [분리 호스트 절차](m22-hosts.md)로 독립 검증하기 전에는 한 장비의 단기 결과만으로 운영 전환을 승인하지 않는다. [연기 목록](deferred-validation.md)을 참조한다.
+
+[로컬 2원점 S와 대조 서비스 T](../examples/operations.toml) · [장애 리허설](../bench/M21.md) · [실행과 검산](../bench/results/m21/reproduce.md) · [원점 정책](proxy.md) · [설정](config.md)
+
+## 안전한 변경 순서
+
+서비스 사용자로 같은 파일 경로와 같은 실행 파일을 사용한다. 설정 디렉터리의 소유권과 접근 권한을 먼저 확인한다. `.kubio`는 0700, 제어 소켓은 0600이다. 같은 계정에는 변경 권한도 있다. 별도 계정에 수집을 맡길 때 이 소켓이나 설정 파일을 공유하지 않는다. 공개 HTTP 관리 경로는 없다.
+
+1. 부하를 받기 전에 현재 PID, `status`의 세대와 대상 배열, 인증서 지문, S와 T의 응답 헤더·본문, `metrics` 원문을 기록한다. 마지막 정상 설정과 인증서·신뢰 루트·참조 파일을 접근 제한된 기존 버전 관리 수단에서 복원할 수 있어야 한다. Kubio는 롤백용 비밀 사본을 만들지 않는다.
+2. 후보 파일은 같은 디렉터리에서 검사한다. 상대 경로 의미가 유지돼야 한다. `check`는 포트 확보나 인증서 발급을 보장하지 않는다. 검사를 통과한 버전을 해당 설정 관리 수단으로 한 번에 교체한 다음 실행 중인 서버에 원래 경로로 `reload`한다. 여러 게시자가 파일을 동시에 쓰지 않도록 한다.
+3. 명령 응답, 세대 증가, 실제 응답과 대상 상태를 함께 확인한다. 포트는 유지하고 기존 연결의 다음 요청과 새 TLS 연결을 모두 시험한다. 예제의 S와 T 응답에는 `x-revision`이 있다. 리허설은 TLS 지문까지 비교한다. 로컬 명령의 30초 시한이 지났거나 제어 연결이 끊기면 적용 여부가 불명확하다. 먼저 세대와 응답을 확인한다.
+4. 적용 실패 시 이전 세대가 계속 동작한다. 잘못된 파일을 그대로 두고 재시작하지 않는다. 이미 적용한 설정에서 장애가 나도 같은 복구 절차를 쓴다. 마지막 정상 버전을 모든 참조 파일과 함께 복원하고 다시 검사·적용한다. 정상 롤백도 세대가 증가한다.
+5. 종료는 `stop`, SIGTERM 또는 SIGINT로 요청한다. 준비 해제와 신규 수락 중지 후 유한 요청을 기다리고 유예가 지나면 잔여 작업을 정리한다. 진행 중에는 `status`가 응답할 수 있다. 종료 로그의 `pending`, `tasks`, 스트림 종류별 `pending`과 실제 PID 종료, 소켓 삭제를 확인한다. 종료 명령의 성공은 종료 시작을 의미한다.
+
+다음은 [재현 환경](../bench/results/m21/reproduce.md)에서 **시험용 원점 3개와 포트를 직접 확보한 경우에만** 쓰는 명령이다. Caddy와 병행할 때는 별도 루프백 포트를 사용한다. 실제 요청과 인증 정보는 복제하지 않는다. 예제 원점은 각 전용 셸에서 `"$KUBIO_WORK/origin20-target/release/rust-origin" -port 19001`처럼 19001부터 19003까지 실행할 수 있다. 시작 실패 시 중단한다. 시험 후 직접 띄운 PID만 종료한다.
+
+```bash
+cfg=examples/operations.toml
+"$KUBIO" check -c "$cfg"
+"$KUBIO" run -c "$cfg" &
+pid=$!
+# 제어 소켓이 생기고 ready=1인지 확인한다.
+"$KUBIO" status -c "$cfg"
+"$KUBIO" metrics -c "$cfg"
+# 정상 설정을 게시하거나 이전 버전을 복원할 때마다 반복한다.
+"$KUBIO" check -c "$cfg" && "$KUBIO" reload -c "$cfg"
+"$KUBIO" status -c "$cfg"
+for service in s t; do
+  curl -q --noproxy '*' -fsS --max-time 2 -D - -H 'Host: localhost' \
+    "http://127.0.0.1:18081/$service" -o /dev/null
+done
+"$KUBIO" stop -c "$cfg"
+wait "$pid"
+```
+
+자동 리허설에서는 테스트 전용 인증서와 동적 포트로 같은 순서를 실행한다. 실행 명령은 [재현 절차](../bench/results/m21/reproduce.md)에 있다. 고정 예제의 짧은 점검 간격과 유예 시간을 운영 기본값으로 쓰지 않는다.
+
+## 무엇부터 확인할까
+
+| 증상 | 확인할 증거 | 대응 |
+|---|---|---|
+| 502 또는 연결 거절 | 접근 로그의 generation, pool, target과 health 이벤트, connect_refused, connect, transport 증가 | 실제 원점 PID, 리스너, 주소, 인증서와 이름을 확인한다. 쓰기가 이미 처리됐을 수 있으니 원점 원장을 먼저 대조한다. |
+| 503 | no_healthy, limit, queue_timeout, rejected와 대상 배열 | 원점이 모두 빠졌으면 정상 대상 하나부터 복구한다. 한도가 찼으면 점유·대기와 긴 요청을 찾아 해당 서비스의 유입을 줄인다. 독립 T에도 요청을 보낸다. |
+| 504 또는 본문 단절 | header_timeout, retry_budget, body_error, body_timeout, aborted와 전송 바이트 | 응답 헤더 전 지연과 전송 중 단절을 분리한다. 200 헤더 뒤 손상된 본문은 실패로 처리한다. 원점과 클라이언트의 흐름 제어 및 시간 제한을 확인한다. |
+| 원점 5xx | upstream_5xx와 해당 대상의 처리 원장 | 원점 오류부터 해결한다. 2xx 점검, 사용자 요청의 실제 수신과 성공, 연속 성공을 모두 확인한다. |
+| 재로드 실패 | 마지막 성공 세대, CLI 오류와 reload 이벤트 | 형식·참조 파일·키 쌍·충돌 포트·재시작 전용 한도·이전 세대 잔류 순으로 본다. 정상 버전을 다시 검증한다. |
+| 잔류 또는 종료 지연 | active_requests, retired_generations, upstream_in_use, active_websocket, FD와 종료 로그 | SSE·gRPC·터널 재연결을 준비한다. 유예가 지나도 pending이 남으면 추가 배포를 멈추고 PID 상태와 작업 수를 확인한다. |
+
+## 생존, 준비, 라우팅
+
+`status`의 `state`는 기동 중 starting, 수락 가능 ready, 일부 대상 제외 degraded, 모든 원점 제외 unavailable, 종료 중 draining이다. 초기 기동에는 최소 필드만 존재한다. `live=1`은 제어 루프 응답, `ready=1`은 요청 수락 단계다. 전체 원점이 빠져도 로컬 파일과 다른 경로는 서비스할 수 있어 준비를 내리지 않는다. `targets` 배열과 실제 서비스별 합성 요청으로 가용성을 판단한다. 검사 직후 또는 복구 직후의 상태 조회에는 폴링 지연이 있다.
+
+## 지표 사전
+
+아래는 모두 `kubio_` 접두사다. 단위 표기가 없으면 건수다. counter는 프로세스 시작 이후 누계로, 재로드를 지나 유지되고 재시작 때 초기화된다. gauge는 조회 시점의 값이다. 샘플은 원자적 전체 스냅샷이 아니므로 요청이 멎은 경계에서 원장과 맞춘다. 대상 번호는 이름순 명시 풀 다음에 구성 순서의 인라인 풀, 풀 안에서는 선언 순서로 0부터 시작한다. 번호의 의미가 바뀔 수 있어 세대별로 매핑한다.
+
+| 타입 | 이름 | 해석 |
+|---|---|---|
+| gauge | live, ready, draining, generation, retired_generations, last_reload_seconds | 현재 세대는 1부터, 마지막 성공 재로드는 Unix 초이며 최초 0 |
+| counter | reload_success_total, reload_failure_total, log_dropped_total | 종료 중 거절 포함. 로그 버퍼 초과 등으로 버린 이벤트 |
+| counter | requests_total, completed_total, aborted, 1xx, 2xx, 3xx, 4xx, 5xx, bytes_total | 전역 허가를 얻은 요청과 모든 종결. completed는 aborted 포함 6개 합계. 바이트는 전송 계층으로 넘긴 본문 |
+| histogram | request_duration_microseconds | 허가부터 응답 본문 반환 또는 중단까지 µs. 100, 500, 1000, 5000, 10000, 100000, 1000000, +Inf 상한 |
+| counter | rejected_total, connection_refused_total, cancelled_total, body_errors_total, retired_aborted_total, timeouts_total, ws_timeout_total | 요청 허가 거절·드레인 중 거절, 연결 한도, 미완료 드롭, 응답 오류, 구세대 만료, 계측한 요청 시한과 터널 유휴 시한 |
+| gauge | connections, busy_connections, idle_connections, active_requests, runtime_tasks, pools, upstream_in_use, upstream_waiting | 하류 TCP+QUIC, 요청·터널이 있는 연결, 나머지 연결(협상 포함), 전역 요청 허가, 런타임 작업, 살아 있는 풀, 구세대 포함 대상 허가와 대기 |
+| gauge | healthy_targets, target_count, target_healthy{pool,target}, active_probes, certificate_expires_seconds | 현 세대 가용 수와 전체 수, 대상별 0/1, 점검 중인 수, 가장 이른 인증서 만료 Unix 초(없으면 0) |
+| counter | probes_total, probe_failures_total, health_down_total, health_up_total, health_inherited_total, health_log_suppressed_total | 점검·실패, 제외·복귀, 인계한 제외, 생략된 전이 로그 |
+| counter | attempts_total, retries_total, upstream_queued_total | 실제 원점 시도와 그중 재시도, 큐 진입. 인증 하위 요청 포함, 능동 점검 별도 |
+| counter | upstream_no_healthy_total, upstream_limit_total, upstream_queue_timeout_total, upstream_retry_budget_total | 무가용, 포화, 대기 만료, 공통 예산 만료 |
+| counter | upstream_connect_refused_total, upstream_connect_total, upstream_transport_total, upstream_header_timeout_total | 연결 거절, 기타 연결 실패, 헤더 전 통신 오류, 헤더 시한 |
+| counter | upstream_upload_total, upstream_upload_timeout_total, upstream_5xx_total, upstream_invalid_upgrade_total, upstream_body_error_total, upstream_body_timeout_total | 업로드 오류와 시한, 원점 5xx, 잘못된 업그레이드, 본문 중단과 읽기 시한 |
+| gauge | upstream_open_connections | 연결 수립 후 아직 닫히지 않은 전송 수 |
+| counter | upstream_opened_total, upstream_closed_total, upstream_dial_skipped_total, upstream_first_headers_total, upstream_reused_total, upstream_no_headers_total | 수립·해제, 접속 전 취소, 최초·후속 헤더 수신, 헤더 수신 없이 폐기. 점검·인증·업그레이드 포함 |
+| gauge | drain_pending, active_http2, active_http3, active_sse, active_grpc, active_websocket | 종료 대기 HTTP 요청과 종류별 진행 수. 터널은 101 이후 별도 |
+| counter | drain_completed_total, drain_forced_total, drain_KIND_completed_total, drain_KIND_forced_total | 드레인 중 정상 완료와 강제 정리. KIND는 http2, http3, sse, grpc, websocket. 한 스트림이 여러 종류에 속하므로 합산 금지 |
+
+예를 들어 이번 리허설의 롤백 후 요청을 멈춘 시점에는 다음처럼 읽는다. 종료 후에는 소켓이 사라져 마지막 상태는 로그로 남는다.
+
+```text
+# TYPE kubio_generation gauge
+kubio_generation 3
+# TYPE kubio_completed_total counter
+kubio_completed_total 452
+kubio_2xx 397
+kubio_5xx 55
+kubio_aborted 0
+kubio_target_healthy{pool="0",target="0"} 1
+```
+
+Prometheus에 수집한다면 다음 식으로 같은 인스턴스의 최근 5분을 본다. 순서대로 종결 중 5xx와 중단의 비율, 히스토그램 추정 p99(밀리초), 진행 중인 드레인의 강제 정리 증가량이다. 측정 창에 재시작이 있는지 함께 확인한다.
+
+```promql
+(rate(kubio_5xx[5m]) + rate(kubio_aborted[5m])) / rate(kubio_completed_total[5m])
+histogram_quantile(0.99, sum by(instance,le) (rate(kubio_request_duration_microseconds_bucket[5m]))) / 1000
+increase(kubio_drain_forced_total[5m])
+```
+
+- `requests_total`의 증가량에서 `completed_total` 증가량을 빼면 진행 중 수의 변화다. 허가 전 거절은 따로 더한다. TLS 협상이나 요청 파싱 단계의 실패는 요청 원장 밖이다. 전송 계층 인계 시점을 기준으로 세므로 최종 바이트의 상대방 수신 여부는 모른다.
+- 헤더 기준 재사용률은 `reused / (first_headers + reused)`의 같은 구간 델타로 계산한다. HTTP/2는 한 연결에서 여러 응답이 가능하다. 헤더 없이 끝난 연결에도 이미 원점이 처리한 요청이 있을 수 있다. Hyper 내부의 정확한 유휴 수와 폐기 사유를 이 수치로 추론하지 않는다.
+- `access_log=true`일 때 stderr의 JSON 한 줄에 event=access, request_id, generation, status, elapsed_us, bytes, pool, target, retries, failure, outcome이 담긴다. 응답의 `x-request-id`와 PID로 찾는다. ID는 재시작마다 다시 시작한다. 인증과 본 요청이 겹치면 마지막으로 선택한 대상과 누적 재시도, 최근 오류를 본다. 재시도가 성공해도 이전 실패가 남는다. status는 헤더 코드(헤더 전 취소는 0), outcome은 response, upgrade, forced, retired, body_error, cancelled 중 하나다. 101 응답 후 터널 생애는 별도로 본다.
+- health는 generation, pool, target, healthy, reason을 남긴다. 대상별 방향마다 초당 한 번, 프로세스당 초당 32건까지 기록한다. reload는 success와 reason, 현재 generation을 남긴다. shutdown은 completed, forced, pending, tasks, streams를 포함한다. 이 세 이벤트의 uptime_us는 로그 처리 스레드의 시작 기준 마이크로초다. 출력 지연이 있을 수 있다. 접근 로그가 꺼져도 운영 이벤트는 남는다. 버퍼가 차거나 출력이 막히면 유실될 수 있다.
+- SSE는 응답 Content-Type, gRPC는 요청 Content-Type 접두사로 관측한다. 취소는 종결 프레임을 넘기지 못한 채 해제된 관측치로, 하류 연결 장애도 섞일 수 있다. 강제 종료 집계는 프로세스 드레인에서 기한이 지난 요청에 해당한다. 종료 요약의 pending과 로그 누락도 함께 본다.

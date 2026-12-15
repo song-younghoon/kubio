@@ -1,0 +1,926 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>Kubio M20 · 리버스 프록시 성능 결산</title><style>/* Embedded by m20_present.py. Keep this report usable without a network or scripts. */
+:root {
+  --ink: #142b36; --muted: #4a606b; --paper: #fff; --line: #d6e2e2;
+  --teal: #00685d; --warm: #964217; --soft: #edf4f3; --blue: #34578a;
+  color-scheme: light;
+}
+* { box-sizing: border-box }
+body {
+  margin: 0; background: #f4f7f7; color: var(--ink);
+  font: 15px/1.62 "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums; word-break: keep-all; overflow-wrap: anywhere;
+  border-top: 5px solid var(--teal);
+}
+main { max-width: 1280px; margin: auto; padding: 0 clamp(14px,4vw,60px) 56px; background: var(--paper) }
+a { color: var(--teal); text-decoration: none }
+a:hover, a:focus-visible { text-decoration: underline; text-underline-offset: 4px }
+header, footer, nav, .brand { display: flex; flex-wrap: wrap; align-items: center }
+header { justify-content: space-between; gap: 8px 28px; padding: 14px 0; border-bottom: 1px solid var(--line) }
+.brand { font: 800 14px/1 system-ui,sans-serif; letter-spacing: .12em }
+.brand span {
+  display: inline-grid; place-items: center; width: 29px; height: 29px; margin-right: 10px;
+  border-radius: 50%; background: var(--teal); color: white; font-size: 19px; letter-spacing: 0;
+}
+nav { gap: 4px 18px; font-size: 13px; font-weight: 750 }
+h1, h2, h3 { line-height: 1.3; letter-spacing: -.035em; margin: 22px 0 6px }
+h1 { font-size: clamp(24px, 3.2vw, 36px); font-weight: 800 }
+h2 { margin: 42px 0 8px; padding-top: 22px; border-top: 2px solid var(--ink); font-size: clamp(21px, 2.3vw, 27px) }
+h2#overview { font-size: 20px; margin-top: 20px; padding-top: 0; border: none }
+h2:target { border-color: var(--teal); color: var(--teal) }
+h3 { font-size: 18px; margin-top: 28px }
+p { margin: 8px 0; max-width: 92ch }
+.muted, .eyebrow { color: var(--muted); font-size: 14px; margin: 4px 0 }
+.eyebrow { color: var(--teal); font-size: 13px; letter-spacing: .025em; font-weight: 650 }
+.scroll { width: 100%; overflow-x: auto; margin: 12px 0 18px }
+table { border-spacing: 0; width: 100%; font-size: 13px; text-align: right; white-space: nowrap }
+thead { background: var(--soft); color: #2f4a52 }
+th, td { padding: 8px 11px; border-bottom: 1px solid var(--line) }
+thead th { font-weight: 650 }
+th:first-child { text-align: left; font-weight: 700 }
+tbody th { position: sticky; left: 0; background: white }
+tbody tr:hover, tbody tr:hover th { background: #f3f8fb }
+.overview table { font-size: 15px }
+.overview thead { background: var(--ink); color: white }
+.overview th, .overview td { padding: 9px 15px }
+.overview tbody tr:first-child > * { font-weight: 750; color: var(--teal); background: #edf9f5 }
+.policy table, .identity table { text-align: left; white-space: normal }
+.policy td { min-width: 128px; vertical-align: top }
+.identity th:first-child { width: 180px }
+.identity tr:last-child td, pre { font-family: ui-monospace, monospace; font-size: 13px }
+.spot {
+  margin: 14px 0 10px; padding: 12px 18px; background: #fff6ed;
+  border-left: 4px solid var(--warm); font-size: 14px;
+}
+.spot p { margin: 0 }
+.spot .value { font-size: clamp(16px, 2vw, 22px); font-weight: 750; color: var(--warm); white-space: pre-wrap }
+.spot .caption { font-size: 13px; font-weight: 700 }
+.limit { font-size: 14px; max-width: none; margin: 8px 0; color: var(--muted) }
+.limit::before { content: "한계"; display: inline-block; color: var(--ink); font-weight: 750; margin-right: 10px }
+.charts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin: 18px 0 }
+figure { margin: 0; padding: 14px; border: 1px solid var(--line); border-radius: 6px }
+figcaption { margin-bottom: 8px; font-weight: 750 }
+.series {
+  --series: var(--blue); display: grid; grid-template-columns: 86px minmax(0,1fr) 62px;
+  gap: 8px; align-items: center; height: 34px; font-size: 12px; color: var(--series);
+}
+.K { --series: var(--teal); font-weight: 700 }
+.P { --series: var(--warm); border-top: 1px dashed #c2cdce; margin-top: 4px }
+.track {
+  position: relative; height: 24px; border-inline-start: 1px solid #acbdc3;
+  background: repeating-linear-gradient(to right, transparent 0 calc(25% - 1px), #e3ebed calc(25% - 1px) 25%);
+}
+.track i { display: block; height: 100%; background: currentColor; opacity: .16 }
+.track b {
+  position: absolute; transform: translate(-50%, -50%); width: 7px; height: 7px;
+  background: currentColor; border-radius: 50%; outline: 1px solid white;
+}
+.series strong { text-align: right }
+.scale { display: flex; justify-content: space-between; margin: 2px 70px 0 94px; color: var(--muted); font-size: 11px }
+details { border-top: 1px solid var(--line); padding: 10px 0 }
+summary { cursor: pointer; font-size: 14px; font-weight: 700; color: var(--teal) }
+pre { overflow-x: auto; background: var(--soft); padding: 12px }
+footer { gap: 10px 24px; font-size: 14px; font-weight: 650 }
+@media (max-width: 1060px) {
+  .charts { grid-template-columns: 1fr }
+  .series { font-size: 13px; grid-template-columns: 90px minmax(0,1fr) 62px }
+}
+@media (max-width: 650px) {
+  header { gap: 12px }
+  nav { gap: 4px 13px }
+  body { font-size: 14px }
+  .overview table { font-size: 12px; table-layout: fixed; white-space: normal }
+  .overview th, .overview td { padding: 7px 2px; vertical-align: middle }
+  .overview th:first-child { width: 18% }
+  .overview th:nth-child(2) { width: 18% }
+  .overview th:nth-child(3) { width: 18% }
+  .overview th:nth-child(6) { width: 11% }
+  .overview thead th { text-wrap: balance; line-height: 1.25 }
+  .overview td { white-space: nowrap }
+  .overview th { overflow-wrap: normal }
+  .overview th:first-child { word-break: normal }
+  .overview tbody th { font-size: 11.5px }
+  h1 { text-wrap: balance }
+  .identity th:first-child { width: 105px }
+  .spot { padding: 10px }
+  .spot .value { white-space: normal }
+}
+@media print {
+  body { background: white; border: 0; print-color-adjust: exact }
+  nav { display: none }
+  main { max-width: none; padding: 0 }
+  h2, h3 { break-after: avoid }
+  h2:not(#overview):not(#findings) { break-before: page }
+  .charts { grid-template-columns: repeat(3,minmax(0,1fr)) }
+  figure { padding: 5px }
+  .series { font-size: 8px; grid-template-columns: 57px minmax(0,1fr) 39px }
+  .scale { font-size: 8px; margin: 2px 47px 0 65px }
+  table, .overview table { font-size: 8px; white-space: normal }
+  td, th, .overview td, .overview th { padding: 4px }
+  .policy td { min-width: auto }
+  .identity tr:last-child td { font-size: 8px }
+  tr, figure { break-inside: avoid }
+}
+</style></head><body id="top"><main>
+<header><div class="brand"><span aria-hidden="true">K</span> KUBIO &nbsp; / &nbsp; 20</div>
+<nav aria-label="보고서 바로가기"><a href="#findings">판단</a><a href="#targets">목표</a><a href="#H" title="HTTP/1.1 · 1 KiB · 동시성 32">H</a><a href="#F" title="HTTP/1.1 · 1 KiB · 초당 12,000건 예약">F</a><a href="#S" title="HTTPS · HTTP/2 · 1 KiB · 1연결 × 32스트림">S</a><a href="#W" title="HTTP/1.1 · 1 KiB · 동시성 128">W</a><a href="#M" title="HTTPS · HTTP/2 · 1 KiB · 4연결 × 8스트림">M</a><a href="#D" title="HTTP/1.1 · 64 KiB · 동시성 32">D</a><a href="#T" title="HTTPS · HTTP/1.1 · 1 KiB · 동시성 32">T</a><a href="#direct">직결</a><a href="#source">근거</a></nav></header>
+<h1>Kubio M20 · 리버스 프록시 성능 결산</h1>
+<p class="eyebrow">2026-12-15 KST  ·  로컬 단기 관측  /  일반 배포판 4종과 선택형 PGO 1종</p>
+<h2 id="overview">H · 일반 배포판 4종</h2>
+<p class="muted">HTTP/1.1 · 1 KiB · 동시성 32  /  H는 3회 측정의 중앙값, F는 초당 12,000건 예약 시 품질 통과 횟수</p>
+<div class="scroll overview" tabindex="0"><table><thead><tr><th scope="col">일반 배포판</th><th scope="col">성공 RPS ↑</th><th scope="col">CPU µs/성공 ↓</th><th scope="col">p99 ms ↓</th><th scope="col">부하 PSS MiB ↓</th><th scope="col">F 통과</th></tr></thead><tbody><tr><th scope="row">Kubio</th><td>108,156</td><td>17.15</td><td>0.696</td><td>9.5</td><td>3/3</td></tr><tr><th scope="row">Caddy</th><td>35,508</td><td>48.37</td><td>4.391</td><td>35.9</td><td>3/3</td></tr><tr><th scope="row">NGINX OSS</th><td>138,776</td><td>13.57</td><td>0.750</td><td>5.9</td><td>3/3</td></tr><tr><th scope="row">Traefik Proxy</th><td>45,059</td><td>36.06</td><td>3.981</td><td>129.8</td><td>3/3</td></tr></tbody></table></div>
+<div class="spot">
+<p class="caption">H · 선택형 PGO의 일반판 대비 변화 · 블록별 변화율 중앙값</p>
+<p class="value">RPS +15.75%   /   CPU/성공 -10.86%   /   p99 -15.29%</p>
+<p class="">Kubio PGO의 H 중앙값은 119,386 RPS, F 통과는 3/3회다.</p>
+</div>
+<p class="limit">1 KiB 직결 여유는 동시성 32에서 1.42배, 128에서 1.53배다. 목표 2배에 못 미쳐 최고 수용량 판정은 유보한다. PGO도 두 조건 모두 중앙값이 12만 RPS에 미달했다.</p>
+<h2 id="findings">관측 결과와 다음 과제</h2>
+<p class="">H에서 일반판의 NGINX OSS 대비 처리량 차이는 -22.08%다. 일반판을 분모로 계산한 동등 처리량까지의 추가 개선율은 28.33%다. 성공당 CPU 차이는 +25.19%, p99 차이는 -19.67%다. 각 수치는 같은 블록에서 계산한 변화율의 중앙값이다.</p>
+<p class="">일반판은 평문 1 KiB에서 NGINX보다 처리량이 낮고, Caddy와 Traefik보다 처리량이 높고 성공당 CPU가 적었다. H에서 NGINX와 일반판의 p99 범위는 겹치고 블록에 따라 방향도 바뀌었다. NGINX는 일곱 조건 모두 부하 중 PSS 중앙값이 가장 작았다.</p>
+<p class="">고정 부하 F는 다섯 실행 파일 모두 3회 전부 통과했다. 144만 건을 예약해 58건을 시작하지 못했고 시작한 요청은 모두 성공했다. Caddy는 유일하게 이 조건에서 누락이 없었다. NGINX는 CPU와 PSS가 가장 작았다. 일반판의 p99는 1.262~4.424 ms로 흔들렸다. 일부 시료에서는 요청을 시작하기 전부터 지연이 컸다.</p>
+<p class="">PGO는 H에서 성공당 CPU를 세 번 모두 줄였다. 동시성 128에서도 같은 방향이었지만 p99와 신규 원점 연결은 두 번 모두 늘었다. P의 신규 접속은 2,714·6,292개, 일반판은 1,878·3,601개다. 요청 없이 종료한 접속은 P가 33·177개, 일반판이 46·135개다. 장기 자원 회복은 확인하지 않았다.</p>
+<p class="">P는 M19의 일반판에 ThinLTO·코드 생성 단위 조정과 PGO를 함께 적용한 결과다. PGO만 분리한 과거 M19 선별 비교(P/L, 2 KiB·동시성 48)는 성공당 CPU −7.56%였다. 조건이 다른 그 효과를 이번 결과에 더하지 않았다.</p>
+<p class="">단일 TLS 연결의 HTTP/2에서는 일반판이 세 경쟁 제품보다 높은 처리량을 기록했다. NGINX는 세 번 모두 한 워커에 집중돼 해당 워커의 유휴 풀 16개를 썼다. 원점 재사용률 중앙값은 80.28%였다. 4연결에서는 2대 2로 분산될 때 90,935 RPS와 재사용률 100%, 4대 0일 때 39,748 RPS와 81.56%였다. 같은 설정에서도 일반판과의 순서가 바뀌어 우열을 유보한다.</p>
+<p class="">64 KiB에서는 일반판이 3,306 MiB/s를 처리했다. Traefik은 이 조건에서 다른 두 경쟁 제품보다 처리량이 높았고 PSS도 컸다. NGINX의 프록시 버퍼링을 끈 공통 경로에 한정된 관측이다. HTTPS HTTP/1.1은 일반판과 NGINX의 관측 범위가 겹쳤다. TLS 설정과 연결 분포가 달라지는 환경에 그대로 적용하기 어렵다.</p>
+<p class="">직결 1 KiB에서 발생기는 최대 3.88 논리 코어를 사용했다. 물리 코어 6개를 모두 배정해 원점이나 발생기에 더 줄 독립 코어가 없었다. 프록시 경유 시 발생기와 원점 최대는 2.69·1.20코어였다. 측정 도구나 원점만이 병목이라는 근거는 부족하다. 서버의 SMT 형제도 비어 있지 않았고 TLS 직결 상한은 미측정이다.</p>
+<p class="">운영 전환은 같은 경로와 부하에서 재검증하고 즉시 되돌릴 수 있는 소규모 카나리 후보까지 권한다. HTTP/3·장기 스트림·인증 경로의 성능과 장애 후 회복은 이 비교의 범위 밖이다. P는 선택형으로 유지한다.</p>
+<p class="">M21에서는 원점 장애와 재로드 중 요청 복구를 하나의 과제로 다룬다. 연결·요청 허가·이전 설정 세대가 언제 반환되는지 관측하고, 중복 전달과 지연, FD·메모리 회복을 같은 장애 시나리오에서 확인한다. 이번에는 제품 변경이나 L4 실행·예약이 없었다.</p>
+<p class="">H·F·S는 2초 예열 후 8초씩 최대 3블록, W·M·D·T는 1초 예열 후 2초씩 최대 2블록이다. 화살표는 유리한 방향을, 괄호는 관측 최솟값과 최댓값을 뜻한다. — 는 미측정 또는 계산 불가다. 빈 블록에 과거 수치를 채우지 않았다. 단기 관측으로 지속 수용량이나 통계적 유의성을 판단할 수 없다.</p>
+<h3>폐쇄형 부하에서 일반판의 처리량 차이</h3>
+<p class="">각 경쟁 제품을 분모로 삼은 블록별 RPS 변화율의 중앙값이다. 양수면 Kubio가 더 많은 요청을 처리했다. 마지막 열은 Kubio를 분모로 삼아 NGINX OSS와 동등해질 때까지 필요한 개선율을 표시한다. 고정 도착률 F는 별도로 품질과 비용을 평가했다.</p>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">조건</th><th scope="col">대 Caddy</th><th scope="col">대 NGINX OSS</th><th scope="col">대 Traefik Proxy</th><th scope="col">NGINX OSS까지</th></tr></thead><tbody><tr><th scope="row">H · HTTP/1.1 · 1 KiB · 동시성 32</th><td>+204.60%</td><td>-22.08%</td><td>+139.40%</td><td>28.33%</td></tr><tr><th scope="row">S · HTTPS · HTTP/2 · 1 KiB · 1연결 × 32스트림</th><td>+203.46%</td><td>+71.01%</td><td>+146.38%</td><td>0.00%</td></tr><tr><th scope="row">W · HTTP/1.1 · 1 KiB · 동시성 128</th><td>+271.80%</td><td>-13.31%</td><td>+193.90%</td><td>15.69%</td></tr><tr><th scope="row">M · HTTPS · HTTP/2 · 1 KiB · 4연결 × 8스트림</th><td>+257.84%</td><td>+59.58%</td><td>+204.60%</td><td>0.00%</td></tr><tr><th scope="row">D · HTTP/1.1 · 64 KiB · 동시성 32</th><td>+176.90%</td><td>+218.49%</td><td>+108.08%</td><td>0.00%</td></tr><tr><th scope="row">T · HTTPS · HTTP/1.1 · 1 KiB · 동시성 32</th><td>+183.64%</td><td>-6.68%</td><td>+144.74%</td><td>7.54%</td></tr></tbody></table></div>
+<h2 id="targets">12만·15만 RPS 도달 여부</h2>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">동시성 H 32 / W 128</th><th scope="col">중앙 RPS</th><th scope="col">최고 RPS</th><th scope="col">≥12만</th><th scope="col">≥15만</th><th scope="col">15만까지 RPS</th><th scope="col">필요 개선율</th></tr></thead><tbody><tr><th scope="row">H · Kubio</th><td>108,156</td><td>108,409</td><td>0/3</td><td>0/3</td><td>41,844</td><td>38.69%</td></tr><tr><th scope="row">H · Kubio PGO</th><td>119,386</td><td>125,195</td><td>1/3</td><td>0/3</td><td>30,614</td><td>25.64%</td></tr><tr><th scope="row">W · Kubio</th><td>108,459</td><td>114,332</td><td>0/2</td><td>0/2</td><td>41,541</td><td>38.30%</td></tr><tr><th scope="row">W · Kubio PGO</th><td>114,023</td><td>121,219</td><td>1/2</td><td>0/2</td><td>35,977</td><td>31.55%</td></tr></tbody></table></div>
+<p class="">도달 횟수는 반올림 전 값으로 판정했다. 필요 개선율의 분모는 해당 조건·빌드의 중앙값이다. 선택형 빌드에는 ThinLTO와 코드 생성 설정, PGO의 효과가 함께 들어 있다.</p>
+<p class="muted">이전 M19의 선택형 배포판은 3초씩 4블록에서 동시성 32일 때 123,185 RPS, 128일 때 121,421 RPS를 기록했다. 이번 표와 도달 횟수는 M20에서 새로 측정한 시료로 계산했다.</p>
+<h3>선택형 배포판과 일반판의 차이</h3>
+<p class="">각 값은 블록별 100 × (P/K − 1)의 중앙값이다. H·W의 P/N은 선택형 빌드와 일반 NGINX OSS의 참고 비교다.</p>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">P/K</th><th scope="col">쌍</th><th scope="col">RPS ↑</th><th scope="col">CPU/성공 ↓</th><th scope="col">p99 ↓</th><th scope="col">부하 PSS ↓</th></tr></thead><tbody><tr><th scope="row">H</th><td>3</td><td>+15.75%</td><td>-10.86%</td><td>-15.29%</td><td>-6.73%</td></tr><tr><th scope="row">F</th><td>3</td><td>0.00%</td><td>-15.18%</td><td>+19.70%</td><td>-4.22%</td></tr><tr><th scope="row">S</th><td>3</td><td>+9.07%</td><td>-9.64%</td><td>-16.04%</td><td>-3.76%</td></tr><tr><th scope="row">W</th><td>2</td><td>+5.08%</td><td>-8.82%</td><td>+45.97%</td><td>-5.14%</td></tr><tr><th scope="row">M</th><td>2</td><td>+19.31%</td><td>-17.97%</td><td>-6.44%</td><td>-2.06%</td></tr><tr><th scope="row">D</th><td>2</td><td>+6.13%</td><td>-8.15%</td><td>+30.98%</td><td>-4.58%</td></tr><tr><th scope="row">T</th><td>2</td><td>+4.18%</td><td>-13.71%</td><td>-7.14%</td><td>-1.57%</td></tr></tbody></table></div>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">P/N 참고</th><th scope="col">쌍</th><th scope="col">RPS ↑</th><th scope="col">CPU/성공 ↓</th><th scope="col">p99 ↓</th><th scope="col">부하 PSS ↓</th></tr></thead><tbody><tr><th scope="row">H</th><td>3</td><td>-10.13%</td><td>+12.42%</td><td>-18.03%</td><td>+49.15%</td></tr><tr><th scope="row">W</th><td>2</td><td>-8.87%</td><td>+13.57%</td><td>+5.83%</td><td>+115.41%</td></tr></tbody></table></div>
+<h3>S · HTTP/2 단일 연결에서 반복된 이상이 있는가</h3>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">블록</th><th scope="col">K RPS</th><th scope="col">P RPS</th><th scope="col">P/K 변화</th><th scope="col">K p99 ms</th><th scope="col">P p99 ms</th><th scope="col">P/K 배수</th></tr></thead><tbody><tr><th scope="row">1</th><td>65,699</td><td>70,624</td><td>+7.50%</td><td>1.098</td><td>1.036</td><td>0.944</td></tr><tr><th scope="row">2</th><td>64,644</td><td>73,372</td><td>+13.50%</td><td>1.130</td><td>0.897</td><td>0.793</td></tr><tr><th scope="row">3</th><td>67,016</td><td>73,096</td><td>+9.07%</td><td>1.098</td><td>0.922</td><td>0.840</td></tr></tbody></table></div>
+<p class="">최저 처리량 변화는 +7.50%, 최대 p99 배수는 0.944배다. M19 마지막 S의 두 조건(−11.27% 이하, 2.19배 이상)이 함께 나타난 블록은 0/3개다.</p>
+<h2 id="reading">조건별 관측값을 읽는 법</h2>
+<p class="">HTML 그래프는 각 단위별로 0부터 시작한다. 막대는 중앙값, 점은 개별 시료다. K는 Kubio 일반판, P는 선택형 PGO다. CPU와 지연은 낮을수록, 처리량은 높을수록 유리하다. 지연 표에는 각 시료의 성공 요청 히스토그램에서 구한 백분위수를 요약했다. 성공 RPS와 성공당 CPU에는 마감 후 진행 중인 요청을 처리한 시간도 포함했다.</p>
+<p class="">일반판 비교표는 같은 블록에서 100 × (K/Y − 1)을 계산한 뒤 중앙값을 표시한다. 최고 경쟁 제품 대비 중앙값 비율 95%와 100%는 근접과 동등의 실무 기준이다. 범위 겹침, 방향 반전, 오류·누락 또는 자원 제약이 있으면 우열을 판단하지 않는다.</p>
+<p class="">부하 PSS와 FD는 각 시료에서 관측한 최댓값이다. 원점 연결은 예열이 끝난 뒤 서버 측정 직전과 직후에 읽은 계수의 차이다. 창 밖에서 열린 연결의 첫 요청이나 창을 넘긴 종료 때문에 신규·첫 요청·요청 없는 종료가 일치하지 않을 수 있다. 신규/1만은 신규 TCP 연결 수 × 10,000 / 성공 수다.</p>
+<h2 id="H">H · HTTP/1.1 · 1 KiB · 동시성 32</h2>
+<p class="eyebrow">L3  /  일반 4종 완전 블록 3개  /  P 포함 완전 블록 3개</p>
+<div class="charts">
+<figure><figcaption>성공 RPS ↑</figcaption>
+<div class="series K"><span>Kubio</span><div class="track"><i style="width:77.92416%"></i>
+<b title="Kubio · 1회 · 108,409" style="left:78.10618%;top:4px"></b>
+<b title="Kubio · 2회 · 108,156" style="left:77.92416%;top:12px"></b>
+<b title="Kubio · 3회 · 101,099" style="left:72.83948%;top:20px"></b>
+</div><strong>108,156</strong></div>
+<div class="series C"><span>Caddy</span><div class="track"><i style="width:25.58282%"></i>
+<b title="Caddy · 1회 · 36,013" style="left:25.94677%;top:4px"></b>
+<b title="Caddy · 2회 · 35,508" style="left:25.58282%;top:12px"></b>
+<b title="Caddy · 3회 · 33,120" style="left:23.86250%;top:20px"></b>
+</div><strong>35,508</strong></div>
+<div class="series N"><span>NGINX OSS</span><div class="track"><i style="width:99.98461%"></i>
+<b title="NGINX OSS · 1회 · 138,776" style="left:99.98461%;top:4px"></b>
+<b title="NGINX OSS · 2회 · 138,797" style="left:100.00000%;top:12px"></b>
+<b title="NGINX OSS · 3회 · 130,704" style="left:94.16905%;top:20px"></b>
+</div><strong>138,776</strong></div>
+<div class="series T"><span>Traefik Proxy</span><div class="track"><i style="width:32.46411%"></i>
+<b title="Traefik Proxy · 1회 · 44,780" style="left:32.26266%;top:4px"></b>
+<b title="Traefik Proxy · 2회 · 45,179" style="left:32.55026%;top:12px"></b>
+<b title="Traefik Proxy · 3회 · 45,059" style="left:32.46411%;top:20px"></b>
+</div><strong>45,059</strong></div>
+<div class="series P"><span>Kubio PGO</span><div class="track"><i style="width:86.01513%"></i>
+<b title="Kubio PGO · 1회 · 119,386" style="left:86.01513%;top:4px"></b>
+<b title="Kubio PGO · 2회 · 125,195" style="left:90.19996%;top:12px"></b>
+<b title="Kubio PGO · 3회 · 117,468" style="left:84.63308%;top:20px"></b>
+</div><strong>119,386</strong></div>
+<div class="scale"><span>0</span><span>138,797</span></div></figure>
+<figure><figcaption>CPU µs/성공 ↓</figcaption>
+<div class="series K"><span>Kubio</span><div class="track"><i style="width:34.94872%"></i>
+<b title="Kubio · 1회 · 16.99" style="left:34.60812%;top:4px"></b>
+<b title="Kubio · 2회 · 17.16" style="left:34.96558%;top:12px"></b>
+<b title="Kubio · 3회 · 17.15" style="left:34.94872%;top:20px"></b>
+</div><strong>17.15</strong></div>
+<div class="series C"><span>Caddy</span><div class="track"><i style="width:98.54260%"></i>
+<b title="Caddy · 1회 · 48.37" style="left:98.54260%;top:4px"></b>
+<b title="Caddy · 2회 · 48.23" style="left:98.26550%;top:12px"></b>
+<b title="Caddy · 3회 · 49.08" style="left:100.00000%;top:20px"></b>
+</div><strong>48.37</strong></div>
+<div class="series N"><span>NGINX OSS</span><div class="track"><i style="width:27.64366%"></i>
+<b title="NGINX OSS · 1회 · 13.57" style="left:27.64366%;top:4px"></b>
+<b title="NGINX OSS · 2회 · 13.53" style="left:27.55971%;top:12px"></b>
+<b title="NGINX OSS · 3회 · 13.77" style="left:28.05511%;top:20px"></b>
+</div><strong>13.57</strong></div>
+<div class="series T"><span>Traefik Proxy</span><div class="track"><i style="width:73.45892%"></i>
+<b title="Traefik Proxy · 1회 · 36.06" style="left:73.45892%;top:4px"></b>
+<b title="Traefik Proxy · 2회 · 37.03" style="left:75.44290%;top:12px"></b>
+<b title="Traefik Proxy · 3회 · 35.90" style="left:73.13803%;top:20px"></b>
+</div><strong>36.06</strong></div>
+<div class="series P"><span>Kubio PGO</span><div class="track"><i style="width:31.07694%"></i>
+<b title="Kubio PGO · 1회 · 15.25" style="left:31.07694%;top:4px"></b>
+<b title="Kubio PGO · 2회 · 15.30" style="left:31.16829%;top:12px"></b>
+<b title="Kubio PGO · 3회 · 15.24" style="left:31.05036%;top:20px"></b>
+</div><strong>15.25</strong></div>
+<div class="scale"><span>0</span><span>49.08</span></div></figure>
+<figure><figcaption>p99 ms ↓</figcaption>
+<div class="series K"><span>Kubio</span><div class="track"><i style="width:14.16665%"></i>
+<b title="Kubio · 1회 · 0.602" style="left:12.24998%;top:4px"></b>
+<b title="Kubio · 2회 · 0.733" style="left:14.91665%;top:12px"></b>
+<b title="Kubio · 3회 · 0.696" style="left:14.16665%;top:20px"></b>
+</div><strong>0.696</strong></div>
+<div class="series C"><span>Caddy</span><div class="track"><i style="width:89.33333%"></i>
+<b title="Caddy · 1회 · 4.293" style="left:87.33333%;top:4px"></b>
+<b title="Caddy · 2회 · 4.391" style="left:89.33333%;top:12px"></b>
+<b title="Caddy · 3회 · 4.915" style="left:100.00000%;top:20px"></b>
+</div><strong>4.391</strong></div>
+<div class="series N"><span>NGINX OSS</span><div class="track"><i style="width:15.24998%"></i>
+<b title="NGINX OSS · 1회 · 0.750" style="left:15.24998%;top:4px"></b>
+<b title="NGINX OSS · 2회 · 0.614" style="left:12.49998%;top:12px"></b>
+<b title="NGINX OSS · 3회 · 0.922" style="left:18.74998%;top:20px"></b>
+</div><strong>0.750</strong></div>
+<div class="series T"><span>Traefik Proxy</span><div class="track"><i style="width:81.00000%"></i>
+<b title="Traefik Proxy · 1회 · 3.998" style="left:81.33333%;top:4px"></b>
+<b title="Traefik Proxy · 2회 · 3.916" style="left:79.66666%;top:12px"></b>
+<b title="Traefik Proxy · 3회 · 3.981" style="left:81.00000%;top:20px"></b>
+</div><strong>3.981</strong></div>
+<div class="series P"><span>Kubio PGO</span><div class="track"><i style="width:11.99998%"></i>
+<b title="Kubio PGO · 1회 · 0.614" style="left:12.49998%;top:4px"></b>
+<b title="Kubio PGO · 2회 · 0.565" style="left:11.49998%;top:12px"></b>
+<b title="Kubio PGO · 3회 · 0.590" style="left:11.99998%;top:20px"></b>
+</div><strong>0.590</strong></div>
+<div class="scale"><span>0</span><span>4.915</span></div></figure>
+</div>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">일반 배포판</th><th scope="col">회</th><th scope="col">성공 RPS ↑</th><th scope="col">CPU µs/성공 ↓</th><th scope="col">p99 ms ↓</th><th scope="col">총 오류</th><th scope="col">총 누락</th></tr></thead><tbody><tr><th scope="row">Kubio</th><td>3</td><td>108,156 (101,099–108,409)</td><td>17.15 (16.99–17.16)</td><td>0.696 (0.602–0.733)</td><td>0</td><td>0</td></tr><tr><th scope="row">Caddy</th><td>3</td><td>35,508 (33,120–36,013)</td><td>48.37 (48.23–49.08)</td><td>4.391 (4.293–4.915)</td><td>0</td><td>0</td></tr><tr><th scope="row">NGINX OSS</th><td>3</td><td>138,776 (130,704–138,797)</td><td>13.57 (13.53–13.77)</td><td>0.750 (0.614–0.922)</td><td>0</td><td>0</td></tr><tr><th scope="row">Traefik Proxy</th><td>3</td><td>45,059 (44,780–45,179)</td><td>36.06 (35.90–37.03)</td><td>3.981 (3.916–3.998)</td><td>0</td><td>0</td></tr></tbody></table></div>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">선택형 배포판</th><th scope="col">회</th><th scope="col">성공 RPS ↑</th><th scope="col">CPU µs/성공 ↓</th><th scope="col">p99 ms ↓</th><th scope="col">총 오류</th><th scope="col">총 누락</th></tr></thead><tbody><tr><th scope="row">Kubio PGO</th><td>3</td><td>119,386 (117,468–125,195)</td><td>15.25 (15.24–15.30)</td><td>0.590 (0.565–0.614)</td><td>0</td><td>0</td></tr></tbody></table></div>
+<details><summary>반복 전체의 지연 분포</summary>
+<p class="">같은 조건과 실행 파일에서 성공 요청의 지연 히스토그램을 버킷별로 더했다. 요청이 많은 시료에 가중치가 더 실린다. 위 표는 각 시료에서 구한 백분위수의 중앙값과 범위다.</p>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">제품</th><th scope="col">합산 성공</th><th scope="col">p50 ms</th><th scope="col">p95 ms</th><th scope="col">p99 ms</th></tr></thead><tbody><tr><th scope="row">Kubio</th><td>2,541,410</td><td>0.281</td><td>0.512</td><td>0.676</td></tr><tr><th scope="row">Caddy</th><td>837,224</td><td>0.700</td><td>2.392</td><td>4.522</td></tr><tr><th scope="row">NGINX OSS</th><td>3,266,284</td><td>0.212</td><td>0.328</td><td>0.733</td></tr><tr><th scope="row">Traefik Proxy</th><td>1,080,266</td><td>0.553</td><td>1.745</td><td>3.965</td></tr><tr><th scope="row">Kubio PGO</th><td>2,896,740</td><td>0.249</td><td>0.455</td><td>0.590</td></tr></tbody></table></div>
+</details>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">일반판의 비교 대상 Y</th><th scope="col">쌍</th><th scope="col">RPS ↑</th><th scope="col">CPU/성공 ↓</th><th scope="col">p99 ↓</th><th scope="col">부하 PSS ↓</th><th scope="col">주의</th></tr></thead><tbody><tr><th scope="row">Caddy</th><td>3</td><td>+204.60%</td><td>-64.88%</td><td>-85.83%</td><td>-73.64%</td><td>—</td></tr><tr><th scope="row">NGINX OSS</th><td>3</td><td>-22.08%</td><td>+25.19%</td><td>-19.67%</td><td>+60.80%</td><td>p99 방향 반전</td></tr><tr><th scope="row">Traefik Proxy</th><td>3</td><td>+139.40%</td><td>-52.89%</td><td>-82.51%</td><td>-92.70%</td><td>—</td></tr></tbody></table></div>
+<p class="muted">일반판 RPS 중앙값은 경쟁 제품 중 중앙값이 가장 높은 NGINX OSS의 77.94%다(근접 기준 미달). 표의 블록별 변화율과 계산 방식이 다르다.</p>
+<p class="">원점 직결 여유가 1.42배여서 이 조건의 최고 수용량 판정을 유보한다.</p>
+<p class="">NGINX OSS를 분모로 본 일반판 처리량 변화는 -22.08%, 일반판을 분모로 본 동등 처리량까지의 추가 개선율은 28.33%다. 블록별 변화율의 중앙값을 썼다.</p>
+<details><summary>같은 블록의 변화율과 두 시료의 시작 시각 차이</summary>
+<p class="">각 행의 분모는 오른쪽 제품이다. 시간 차이는 왼쪽 시료의 시작 시각에서 오른쪽 시료의 시작 시각을 뺀 값이다.</p>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">비교</th><th scope="col">블록</th><th scope="col">시간 차이 s</th><th scope="col">RPS ↑</th><th scope="col">CPU/성공 ↓</th><th scope="col">p99 ↓</th><th scope="col">부하 PSS ↓</th></tr></thead><tbody><tr><th scope="row">Kubio / Caddy</th><td>1</td><td>+10.11</td><td>+201.02%</td><td>-64.88%</td><td>-85.97%</td><td>-72.90%</td></tr><tr><th scope="row">Kubio / Caddy</th><td>2</td><td>-20.24</td><td>+204.60%</td><td>-64.42%</td><td>-83.30%</td><td>-73.64%</td></tr><tr><th scope="row">Kubio / Caddy</th><td>3</td><td>+10.12</td><td>+205.25%</td><td>-65.05%</td><td>-85.83%</td><td>-74.72%</td></tr><tr><th scope="row">Kubio / NGINX OSS</th><td>1</td><td>-10.06</td><td>-21.88%</td><td>+25.19%</td><td>-19.67%</td><td>+63.46%</td></tr><tr><th scope="row">Kubio / NGINX OSS</th><td>2</td><td>+20.23</td><td>-22.08%</td><td>+26.87%</td><td>+19.33%</td><td>+60.80%</td></tr><tr><th scope="row">Kubio / NGINX OSS</th><td>3</td><td>-10.08</td><td>-22.65%</td><td>+24.57%</td><td>-24.44%</td><td>+58.18%</td></tr><tr><th scope="row">Kubio / Traefik Proxy</th><td>1</td><td>+30.30</td><td>+142.09%</td><td>-52.89%</td><td>-84.94%</td><td>-92.60%</td></tr><tr><th scope="row">Kubio / Traefik Proxy</th><td>2</td><td>-10.07</td><td>+139.40%</td><td>-53.65%</td><td>-81.28%</td><td>-92.70%</td></tr><tr><th scope="row">Kubio / Traefik Proxy</th><td>3</td><td>-20.24</td><td>+124.37%</td><td>-52.22%</td><td>-82.51%</td><td>-92.72%</td></tr><tr><th scope="row">Kubio PGO / Kubio</th><td>1</td><td>-20.18</td><td>+10.13%</td><td>-10.20%</td><td>+2.04%</td><td>-8.76%</td></tr><tr><th scope="row">Kubio PGO / Kubio</th><td>2</td><td>-10.07</td><td>+15.75%</td><td>-10.86%</td><td>-22.91%</td><td>-6.73%</td></tr><tr><th scope="row">Kubio PGO / Kubio</th><td>3</td><td>+30.47</td><td>+16.19%</td><td>-11.15%</td><td>-15.29%</td><td>-6.18%</td></tr><tr><th scope="row">Kubio PGO / NGINX OSS (참고)</th><td>1</td><td>-30.24</td><td>-13.97%</td><td>+12.42%</td><td>-18.03%</td><td>+49.15%</td></tr><tr><th scope="row">Kubio PGO / NGINX OSS (참고)</th><td>2</td><td>+10.16</td><td>-9.80%</td><td>+13.09%</td><td>-8.00%</td><td>+49.98%</td></tr><tr><th scope="row">Kubio PGO / NGINX OSS (참고)</th><td>3</td><td>+20.39</td><td>-10.13%</td><td>+10.68%</td><td>-36.00%</td><td>+48.40%</td></tr></tbody></table></div>
+</details>
+<h3>자원과 원점 연결</h3>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">제품</th><th scope="col">유휴 PSS MiB</th><th scope="col">부하 PSS MiB ↓</th><th scope="col">FD</th><th scope="col">신규 TCP</th><th scope="col">신규/1만 ↓</th><th scope="col">재사용률 % ↑</th></tr></thead><tbody><tr><th scope="row">Kubio</th><td>6.9 (6.8–7.0)</td><td>9.5 (9.4–9.7)</td><td>77.0 (77.0–77.0)</td><td>0.0 (0.0–0.0)</td><td>0.000 (0.000–0.000)</td><td>100.0000 (100.0000–100.0000)</td></tr><tr><th scope="row">Caddy</th><td>26.5 (26.4–26.6)</td><td>35.9 (35.6–37.3)</td><td>72.0 (72.0–72.0)</td><td>0.0 (0.0–0.0)</td><td>0.000 (0.000–0.000)</td><td>100.0000 (99.9996–100.0000)</td></tr><tr><th scope="row">NGINX OSS</th><td>5.5 (5.5–5.6)</td><td>5.9 (5.9–6.0)</td><td>93.0 (93.0–93.0)</td><td>165.0 (0.0–220.0)</td><td>1.486 (0.000–2.104)</td><td>99.9851 (99.9790–100.0000)</td></tr><tr><th scope="row">Traefik Proxy</th><td>106.1 (104.6–106.6)</td><td>129.8 (129.6–130.5)</td><td>72.0 (72.0–72.0)</td><td>0.0 (0.0–0.0)</td><td>0.000 (0.000–0.000)</td><td>100.0000 (100.0000–100.0000)</td></tr><tr><th scope="row">Kubio PGO</th><td>6.2 (6.2–6.2)</td><td>8.8 (8.8–8.9)</td><td>77.0 (77.0–77.0)</td><td>0.0 (0.0–0.0)</td><td>0.000 (0.000–0.000)</td><td>100.0000 (100.0000–100.0000)</td></tr></tbody></table></div>
+<details><summary>시료별 처리량과 지연 시간</summary>
+<p class="">블록.순서와 단계 시작 후 경과 초를 표시했다. 오류와 누락은 성공 수에서 제외했다.</p>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">시료</th><th scope="col">시작 s</th><th scope="col">성공</th><th scope="col">오류</th><th scope="col">누락</th><th scope="col">RPS ↑</th><th scope="col">CPU µs/성공 ↓</th><th scope="col">p50 ms</th><th scope="col">p95 ms</th><th scope="col">p99 ms ↓</th></tr></thead><tbody><tr><th scope="row">1.1 · Traefik Proxy</th><td>0.64</td><td>358,275</td><td>0</td><td>0</td><td>44,780</td><td>36.06</td><td>0.549</td><td>1.769</td><td>3.998</td></tr><tr><th scope="row">1.2 · Kubio PGO</th><td>10.76</td><td>955,387</td><td>0</td><td>0</td><td>119,386</td><td>15.25</td><td>0.249</td><td>0.459</td><td>0.614</td></tr><tr><th scope="row">1.3 · Caddy</th><td>20.83</td><td>288,124</td><td>0</td><td>0</td><td>36,013</td><td>48.37</td><td>0.692</td><td>2.277</td><td>4.293</td></tr><tr><th scope="row">1.4 · Kubio</th><td>30.94</td><td>867,294</td><td>0</td><td>0</td><td>108,409</td><td>16.99</td><td>0.279</td><td>0.506</td><td>0.602</td></tr><tr><th scope="row">1.5 · NGINX OSS</th><td>41.00</td><td>1,110,229</td><td>0</td><td>0</td><td>138,776</td><td>13.57</td><td>0.213</td><td>0.350</td><td>0.750</td></tr><tr><th scope="row">2.1 · NGINX OSS</th><td>253.38</td><td>1,110,400</td><td>0</td><td>0</td><td>138,797</td><td>13.53</td><td>0.209</td><td>0.303</td><td>0.614</td></tr><tr><th scope="row">2.2 · Kubio PGO</th><td>263.53</td><td>1,001,583</td><td>0</td><td>0</td><td>125,195</td><td>15.30</td><td>0.247</td><td>0.381</td><td>0.565</td></tr><tr><th scope="row">2.3 · Kubio</th><td>273.60</td><td>865,302</td><td>0</td><td>0</td><td>108,156</td><td>17.16</td><td>0.279</td><td>0.500</td><td>0.733</td></tr><tr><th scope="row">2.4 · Traefik Proxy</th><td>283.68</td><td>361,470</td><td>0</td><td>0</td><td>45,179</td><td>37.03</td><td>0.561</td><td>1.696</td><td>3.916</td></tr><tr><th scope="row">2.5 · Caddy</th><td>293.85</td><td>284,082</td><td>0</td><td>0</td><td>35,508</td><td>48.23</td><td>0.692</td><td>2.327</td><td>4.391</td></tr><tr><th scope="row">3.1 · Caddy</th><td>354.52</td><td>265,018</td><td>0</td><td>0</td><td>33,120</td><td>49.08</td><td>0.713</td><td>2.671</td><td>4.915</td></tr><tr><th scope="row">3.2 · Kubio</th><td>364.64</td><td>808,814</td><td>0</td><td>0</td><td>101,099</td><td>17.15</td><td>0.287</td><td>0.522</td><td>0.696</td></tr><tr><th scope="row">3.3 · NGINX OSS</th><td>374.72</td><td>1,045,655</td><td>0</td><td>0</td><td>130,704</td><td>13.77</td><td>0.223</td><td>0.332</td><td>0.922</td></tr><tr><th scope="row">3.4 · Traefik Proxy</th><td>384.88</td><td>360,521</td><td>0</td><td>0</td><td>45,059</td><td>35.90</td><td>0.549</td><td>1.778</td><td>3.981</td></tr><tr><th scope="row">3.5 · Kubio PGO</th><td>395.11</td><td>939,770</td><td>0</td><td>0</td><td>117,468</td><td>15.24</td><td>0.252</td><td>0.461</td><td>0.590</td></tr></tbody></table></div>
+</details>
+<details><summary>시료별 자원과 원점 연결</summary>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">시료</th><th scope="col">서버 코어</th><th scope="col">원점 코어</th><th scope="col">발생기 코어</th><th scope="col">유휴 MiB</th><th scope="col">부하 MiB</th><th scope="col">FD</th><th scope="col">클라이언트 연결</th></tr></thead><tbody><tr><th scope="row">1.1 · Traefik Proxy</th><td>1.615</td><td>0.481</td><td>1.264</td><td>104.59</td><td>130.47</td><td>72</td><td>32</td></tr><tr><th scope="row">1.2 · Kubio PGO</th><td>1.821</td><td>1.070</td><td>2.402</td><td>6.18</td><td>8.81</td><td>77</td><td>32</td></tr><tr><th scope="row">1.3 · Caddy</th><td>1.742</td><td>0.404</td><td>1.077</td><td>26.59</td><td>35.65</td><td>72</td><td>32</td></tr><tr><th scope="row">1.4 · Kubio</th><td>1.842</td><td>0.981</td><td>2.263</td><td>6.88</td><td>9.66</td><td>77</td><td>32</td></tr><tr><th scope="row">1.5 · NGINX OSS</th><td>1.883</td><td>1.162</td><td>2.685</td><td>5.51</td><td>5.91</td><td>93</td><td>32</td></tr><tr><th scope="row">2.1 · NGINX OSS</th><td>1.878</td><td>1.190</td><td>2.689</td><td>5.50</td><td>5.89</td><td>93</td><td>32</td></tr><tr><th scope="row">2.2 · Kubio PGO</th><td>1.915</td><td>1.123</td><td>2.507</td><td>6.21</td><td>8.83</td><td>77</td><td>32</td></tr><tr><th scope="row">2.3 · Kubio</th><td>1.856</td><td>0.984</td><td>2.265</td><td>6.99</td><td>9.47</td><td>77</td><td>32</td></tr><tr><th scope="row">2.4 · Traefik Proxy</th><td>1.673</td><td>0.483</td><td>1.254</td><td>106.13</td><td>129.80</td><td>72</td><td>32</td></tr><tr><th scope="row">2.5 · Caddy</th><td>1.713</td><td>0.399</td><td>1.074</td><td>26.40</td><td>35.93</td><td>72</td><td>32</td></tr><tr><th scope="row">3.1 · Caddy</th><td>1.626</td><td>0.372</td><td>1.009</td><td>26.47</td><td>37.31</td><td>72</td><td>32</td></tr><tr><th scope="row">3.2 · Kubio</th><td>1.734</td><td>0.925</td><td>2.168</td><td>6.82</td><td>9.43</td><td>77</td><td>32</td></tr><tr><th scope="row">3.3 · NGINX OSS</th><td>1.800</td><td>1.116</td><td>2.556</td><td>5.57</td><td>5.96</td><td>93</td><td>32</td></tr><tr><th scope="row">3.4 · Traefik Proxy</th><td>1.618</td><td>0.477</td><td>1.255</td><td>106.56</td><td>129.57</td><td>72</td><td>32</td></tr><tr><th scope="row">3.5 · Kubio PGO</th><td>1.790</td><td>1.052</td><td>2.381</td><td>6.21</td><td>8.85</td><td>77</td><td>32</td></tr></tbody></table></div>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">시료</th><th scope="col">신규 TCP</th><th scope="col">첫 요청</th><th scope="col">요청 없이 종료</th><th scope="col">재사용 요청</th><th scope="col">재사용률 % ↑</th><th scope="col">신규/1만 ↓</th></tr></thead><tbody><tr><th scope="row">1.1 · Traefik Proxy</th><td>0</td><td>0</td><td>0</td><td>358,275</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">1.2 · Kubio PGO</th><td>0</td><td>0</td><td>0</td><td>955,387</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">1.3 · Caddy</th><td>0</td><td>0</td><td>0</td><td>288,124</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">1.4 · Kubio</th><td>0</td><td>0</td><td>0</td><td>867,294</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">1.5 · NGINX OSS</th><td>165</td><td>165</td><td>0</td><td>1,110,064</td><td>99.98514</td><td>1.4862</td></tr><tr><th scope="row">2.1 · NGINX OSS</th><td>0</td><td>0</td><td>0</td><td>1,110,400</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">2.2 · Kubio PGO</th><td>0</td><td>0</td><td>0</td><td>1,001,583</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">2.3 · Kubio</th><td>0</td><td>0</td><td>0</td><td>865,302</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">2.4 · Traefik Proxy</th><td>0</td><td>0</td><td>0</td><td>361,470</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">2.5 · Caddy</th><td>0</td><td>0</td><td>0</td><td>284,082</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">3.1 · Caddy</th><td>0</td><td>1</td><td>0</td><td>265,017</td><td>99.99962</td><td>0.0000</td></tr><tr><th scope="row">3.2 · Kubio</th><td>0</td><td>0</td><td>0</td><td>808,814</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">3.3 · NGINX OSS</th><td>220</td><td>220</td><td>0</td><td>1,045,435</td><td>99.97896</td><td>2.1039</td></tr><tr><th scope="row">3.4 · Traefik Proxy</th><td>0</td><td>0</td><td>0</td><td>360,521</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">3.5 · Kubio PGO</th><td>0</td><td>0</td><td>0</td><td>939,770</td><td>100.00000</td><td>0.0000</td></tr></tbody></table></div>
+</details>
+<h2 id="F">F · HTTP/1.1 · 1 KiB · 초당 12,000건 예약</h2>
+<p class="eyebrow">L3  /  일반 4종 완전 블록 3개  /  P 포함 완전 블록 3개</p>
+<div class="charts">
+<figure><figcaption>성공 RPS ↑</figcaption>
+<div class="series K"><span>Kubio</span><div class="track"><i style="width:99.98706%"></i>
+<b title="Kubio · 1회 · 11,998" style="left:99.98693%;top:4px"></b>
+<b title="Kubio · 2회 · 11,998" style="left:99.98706%;top:12px"></b>
+<b title="Kubio · 3회 · 11,998" style="left:99.98728%;top:20px"></b>
+</div><strong>11,998</strong></div>
+<div class="series C"><span>Caddy</span><div class="track"><i style="width:99.99988%"></i>
+<b title="Caddy · 1회 · 12,000" style="left:100.00000%;top:4px"></b>
+<b title="Caddy · 2회 · 12,000" style="left:99.99921%;top:12px"></b>
+<b title="Caddy · 3회 · 12,000" style="left:99.99988%;top:20px"></b>
+</div><strong>12,000</strong></div>
+<div class="series N"><span>NGINX OSS</span><div class="track"><i style="width:99.98711%"></i>
+<b title="NGINX OSS · 1회 · 11,998" style="left:99.98711%;top:4px"></b>
+<b title="NGINX OSS · 2회 · 11,998" style="left:99.98725%;top:12px"></b>
+<b title="NGINX OSS · 3회 · 11,998" style="left:99.98701%;top:20px"></b>
+</div><strong>11,998</strong></div>
+<div class="series T"><span>Traefik Proxy</span><div class="track"><i style="width:99.99469%"></i>
+<b title="Traefik Proxy · 1회 · 11,999" style="left:99.99469%;top:4px"></b>
+<b title="Traefik Proxy · 2회 · 12,000" style="left:99.99827%;top:12px"></b>
+<b title="Traefik Proxy · 3회 · 11,998" style="left:99.98697%;top:20px"></b>
+</div><strong>11,999</strong></div>
+<div class="series P"><span>Kubio PGO</span><div class="track"><i style="width:99.98702%"></i>
+<b title="Kubio PGO · 1회 · 11,998" style="left:99.98688%;top:4px"></b>
+<b title="Kubio PGO · 2회 · 11,998" style="left:99.98760%;top:12px"></b>
+<b title="Kubio PGO · 3회 · 11,998" style="left:99.98702%;top:20px"></b>
+</div><strong>11,998</strong></div>
+<div class="scale"><span>0</span><span>12,000</span></div></figure>
+<figure><figcaption>CPU µs/성공 ↓</figcaption>
+<div class="series K"><span>Kubio</span><div class="track"><i style="width:29.37268%"></i>
+<b title="Kubio · 1회 · 24.28" style="left:29.24775%;top:4px"></b>
+<b title="Kubio · 2회 · 24.83" style="left:29.91991%;top:12px"></b>
+<b title="Kubio · 3회 · 24.38" style="left:29.37268%;top:20px"></b>
+</div><strong>24.38</strong></div>
+<div class="series C"><span>Caddy</span><div class="track"><i style="width:99.65753%"></i>
+<b title="Caddy · 1회 · 82.72" style="left:99.65753%;top:4px"></b>
+<b title="Caddy · 2회 · 83.00" style="left:100.00000%;top:12px"></b>
+<b title="Caddy · 3회 · 82.14" style="left:98.96723%;top:20px"></b>
+</div><strong>82.72</strong></div>
+<div class="series N"><span>NGINX OSS</span><div class="track"><i style="width:22.74129%"></i>
+<b title="NGINX OSS · 1회 · 19.24" style="left:23.18587%;top:4px"></b>
+<b title="NGINX OSS · 2회 · 18.76" style="left:22.60699%;top:12px"></b>
+<b title="NGINX OSS · 3회 · 18.88" style="left:22.74129%;top:20px"></b>
+</div><strong>18.88</strong></div>
+<div class="series T"><span>Traefik Proxy</span><div class="track"><i style="width:71.29687%"></i>
+<b title="Traefik Proxy · 1회 · 59.28" style="left:71.41731%;top:4px"></b>
+<b title="Traefik Proxy · 2회 · 57.55" style="left:69.34001%;top:12px"></b>
+<b title="Traefik Proxy · 3회 · 59.18" style="left:71.29687%;top:20px"></b>
+</div><strong>59.18</strong></div>
+<div class="series P"><span>Kubio PGO</span><div class="track"><i style="width:25.26877%"></i>
+<b title="Kubio PGO · 1회 · 21.01" style="left:25.31434%;top:4px"></b>
+<b title="Kubio PGO · 2회 · 20.97" style="left:25.26877%;top:12px"></b>
+<b title="Kubio PGO · 3회 · 20.68" style="left:24.91444%;top:20px"></b>
+</div><strong>20.97</strong></div>
+<div class="scale"><span>0</span><span>83.00</span></div></figure>
+<figure><figcaption>p99 ms ↓</figcaption>
+<div class="series K"><span>Kubio</span><div class="track"><i style="width:40.90908%"></i>
+<b title="Kubio · 1회 · 4.424" style="left:55.78512%;top:4px"></b>
+<b title="Kubio · 2회 · 1.262" style="left:15.90908%;top:12px"></b>
+<b title="Kubio · 3회 · 3.244" style="left:40.90908%;top:20px"></b>
+</div><strong>3.244</strong></div>
+<div class="series C"><span>Caddy</span><div class="track"><i style="width:87.60330%"></i>
+<b title="Caddy · 1회 · 7.930" style="left:100.00000%;top:4px"></b>
+<b title="Caddy · 2회 · 6.947" style="left:87.60330%;top:12px"></b>
+<b title="Caddy · 3회 · 3.588" style="left:45.24793%;top:20px"></b>
+</div><strong>6.947</strong></div>
+<div class="series N"><span>NGINX OSS</span><div class="track"><i style="width:16.11569%"></i>
+<b title="NGINX OSS · 1회 · 2.277" style="left:28.71900%;top:4px"></b>
+<b title="NGINX OSS · 2회 · 1.278" style="left:16.11569%;top:12px"></b>
+<b title="NGINX OSS · 3회 · 1.262" style="left:15.90908%;top:20px"></b>
+</div><strong>1.278</strong></div>
+<div class="series T"><span>Traefik Proxy</span><div class="track"><i style="width:79.33884%"></i>
+<b title="Traefik Proxy · 1회 · 5.865" style="left:73.96694%;top:4px"></b>
+<b title="Traefik Proxy · 2회 · 6.652" style="left:83.88430%;top:12px"></b>
+<b title="Traefik Proxy · 3회 · 6.291" style="left:79.33884%;top:20px"></b>
+</div><strong>6.291</strong></div>
+<div class="series P"><span>Kubio PGO</span><div class="track"><i style="width:38.22313%"></i>
+<b title="Kubio PGO · 1회 · 1.253" style="left:15.80577%;top:4px"></b>
+<b title="Kubio PGO · 2회 · 3.031" style="left:38.22313%;top:12px"></b>
+<b title="Kubio PGO · 3회 · 3.883" style="left:48.96694%;top:20px"></b>
+</div><strong>3.031</strong></div>
+<div class="scale"><span>0</span><span>7.930</span></div></figure>
+</div>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">일반 배포판</th><th scope="col">회</th><th scope="col">성공 RPS ↑</th><th scope="col">CPU µs/성공 ↓</th><th scope="col">p99 ms ↓</th><th scope="col">총 오류</th><th scope="col">총 누락</th></tr></thead><tbody><tr><th scope="row">Kubio</th><td>3</td><td>11,998 (11,998–11,998)</td><td>24.38 (24.28–24.83)</td><td>3.244 (1.262–4.424)</td><td>0</td><td>5</td></tr><tr><th scope="row">Caddy</th><td>3</td><td>12,000 (12,000–12,000)</td><td>82.72 (82.14–83.00)</td><td>6.947 (3.588–7.930)</td><td>0</td><td>0</td></tr><tr><th scope="row">NGINX OSS</th><td>3</td><td>11,998 (11,998–11,998)</td><td>18.88 (18.76–19.24)</td><td>1.278 (1.262–2.277)</td><td>0</td><td>19</td></tr><tr><th scope="row">Traefik Proxy</th><td>3</td><td>11,999 (11,998–12,000)</td><td>59.18 (57.55–59.28)</td><td>6.291 (5.865–6.652)</td><td>0</td><td>14</td></tr></tbody></table></div>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">선택형 배포판</th><th scope="col">회</th><th scope="col">성공 RPS ↑</th><th scope="col">CPU µs/성공 ↓</th><th scope="col">p99 ms ↓</th><th scope="col">총 오류</th><th scope="col">총 누락</th></tr></thead><tbody><tr><th scope="row">Kubio PGO</th><td>3</td><td>11,998 (11,998–11,998)</td><td>20.97 (20.68–21.01)</td><td>3.031 (1.253–3.883)</td><td>0</td><td>20</td></tr></tbody></table></div>
+<details><summary>반복 전체의 지연 분포</summary>
+<p class="">같은 조건과 실행 파일에서 성공 요청의 지연 히스토그램을 버킷별로 더했다. 요청이 많은 시료에 가중치가 더 실린다. 위 표는 각 시료에서 구한 백분위수의 중앙값과 범위다.</p>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">제품</th><th scope="col">합산 성공</th><th scope="col">p50 ms</th><th scope="col">p95 ms</th><th scope="col">p99 ms</th></tr></thead><tbody><tr><th scope="row">Kubio</th><td>287,995</td><td>0.537</td><td>1.204</td><td>2.523</td></tr><tr><th scope="row">Caddy</th><td>288,000</td><td>0.145</td><td>1.221</td><td>5.669</td></tr><tr><th scope="row">NGINX OSS</th><td>287,981</td><td>0.553</td><td>1.171</td><td>1.352</td></tr><tr><th scope="row">Traefik Proxy</th><td>287,986</td><td>0.162</td><td>1.303</td><td>6.193</td></tr><tr><th scope="row">Kubio PGO</th><td>287,980</td><td>0.557</td><td>1.188</td><td>2.146</td></tr></tbody></table></div>
+</details>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">일반판의 비교 대상 Y</th><th scope="col">쌍</th><th scope="col">RPS ↑</th><th scope="col">CPU/성공 ↓</th><th scope="col">p99 ↓</th><th scope="col">부하 PSS ↓</th><th scope="col">주의</th></tr></thead><tbody><tr><th scope="row">Caddy</th><td>3</td><td>-0.01%</td><td>-70.32%</td><td>-44.21%</td><td>-73.35%</td><td>오류·누락</td></tr><tr><th scope="row">NGINX OSS</th><td>3</td><td>0.00%</td><td>+29.16%</td><td>+94.24%</td><td>+60.71%</td><td>RPS 범위 겹침 / RPS 방향 반전 / p99 방향 반전 / 오류·누락</td></tr><tr><th scope="row">Traefik Proxy</th><td>3</td><td>-0.01%</td><td>-58.80%</td><td>-48.44%</td><td>-92.47%</td><td>RPS 범위 겹침 / RPS 방향 반전 / 오류·누락</td></tr></tbody></table></div>
+<p class="">고정 도착률에서는 RPS 순위를 매기지 않는다. 품질 기준을 충족한 시료끼리 비용을 비교한다.</p>
+<details><summary>같은 블록의 변화율과 두 시료의 시작 시각 차이</summary>
+<p class="">각 행의 분모는 오른쪽 제품이다. 시간 차이는 왼쪽 시료의 시작 시각에서 오른쪽 시료의 시작 시각을 뺀 값이다.</p>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">비교</th><th scope="col">블록</th><th scope="col">시간 차이 s</th><th scope="col">RPS ↑</th><th scope="col">CPU/성공 ↓</th><th scope="col">p99 ↓</th><th scope="col">부하 PSS ↓</th></tr></thead><tbody><tr><th scope="row">Kubio / Caddy</th><td>1</td><td>+10.11</td><td>-0.01%</td><td>-70.65%</td><td>-44.21%</td><td>-73.35%</td></tr><tr><th scope="row">Kubio / Caddy</th><td>2</td><td>-20.24</td><td>-0.01%</td><td>-70.08%</td><td>-81.84%</td><td>-73.43%</td></tr><tr><th scope="row">Kubio / Caddy</th><td>3</td><td>+10.12</td><td>-0.01%</td><td>-70.32%</td><td>-9.59%</td><td>-73.21%</td></tr><tr><th scope="row">Kubio / NGINX OSS</th><td>1</td><td>-20.21</td><td>0.00%</td><td>+26.14%</td><td>+94.24%</td><td>+60.71%</td></tr><tr><th scope="row">Kubio / NGINX OSS</th><td>2</td><td>-10.07</td><td>0.00%</td><td>+32.35%</td><td>-1.28%</td><td>+57.21%</td></tr><tr><th scope="row">Kubio / NGINX OSS</th><td>3</td><td>+30.35</td><td>0.00%</td><td>+29.16%</td><td>+157.14%</td><td>+61.80%</td></tr><tr><th scope="row">Kubio / Traefik Proxy</th><td>1</td><td>-10.07</td><td>-0.01%</td><td>-59.05%</td><td>-24.58%</td><td>-92.47%</td></tr><tr><th scope="row">Kubio / Traefik Proxy</th><td>2</td><td>+20.31</td><td>-0.01%</td><td>-56.85%</td><td>-81.03%</td><td>-92.79%</td></tr><tr><th scope="row">Kubio / Traefik Proxy</th><td>3</td><td>-10.09</td><td>0.00%</td><td>-58.80%</td><td>-48.44%</td><td>-92.34%</td></tr><tr><th scope="row">Kubio PGO / Kubio</th><td>1</td><td>+30.34</td><td>0.00%</td><td>-13.45%</td><td>-71.67%</td><td>-11.24%</td></tr><tr><th scope="row">Kubio PGO / Kubio</th><td>2</td><td>-10.07</td><td>0.00%</td><td>-15.55%</td><td>+140.26%</td><td>-3.53%</td></tr><tr><th scope="row">Kubio PGO / Kubio</th><td>3</td><td>-20.20</td><td>0.00%</td><td>-15.18%</td><td>+19.70%</td><td>-4.22%</td></tr></tbody></table></div>
+</details>
+<p class="">예약 시각부터 본문 검증 완료까지 p99가 10 ms 이내이고 실패와 누락의 합이 예약의 0.1% 이하면 통과다. 예약 = 시작 + 누락, 시작 = 성공 + 실패다. 타임아웃은 실패에 포함했다. 마감 후 완료한 성공·실패 건수도 각각 성공·실패에 한 번씩만 포함했다.</p>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">통과 시료만 집계</th><th scope="col">통과/측정</th><th scope="col">CPU µs/성공 ↓</th><th scope="col">p99 ms ↓</th><th scope="col">부하 PSS MiB ↓</th></tr></thead><tbody><tr><th scope="row">Kubio</th><td>3/3</td><td>24.38 (24.28–24.83)</td><td>3.244 (1.262–4.424)</td><td>9.5 (9.3–9.6)</td></tr><tr><th scope="row">Caddy</th><td>3/3</td><td>82.72 (82.14–83.00)</td><td>6.947 (3.588–7.930)</td><td>35.6 (34.9–35.9)</td></tr><tr><th scope="row">NGINX OSS</th><td>3/3</td><td>18.88 (18.76–19.24)</td><td>1.278 (1.262–2.277)</td><td>5.9 (5.9–5.9)</td></tr><tr><th scope="row">Traefik Proxy</th><td>3/3</td><td>59.18 (57.55–59.28)</td><td>6.291 (5.865–6.652)</td><td>126.1 (125.6–128.7)</td></tr><tr><th scope="row">Kubio PGO</th><td>3/3</td><td>20.97 (20.68–21.01)</td><td>3.031 (1.253–3.883)</td><td>9.0 (8.4–9.2)</td></tr></tbody></table></div>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">블록 · 제품</th><th scope="col">예약</th><th scope="col">시작</th><th scope="col">성공</th><th scope="col">실패</th><th scope="col">누락</th><th scope="col">타임아웃</th><th scope="col">마감 후 성공/실패</th><th scope="col">손실률</th><th scope="col">p99 ms ↓</th><th scope="col">판정</th></tr></thead><tbody><tr><th scope="row">1 · Caddy</th><td>96,000</td><td>96,000</td><td>96,000</td><td>0</td><td>0</td><td>0</td><td>1/0</td><td>0.0000%</td><td>7.930</td><td>통과</td></tr><tr><th scope="row">1 · Kubio</th><td>96,000</td><td>95,998</td><td>95,998</td><td>0</td><td>2</td><td>0</td><td>0/0</td><td>0.0021%</td><td>4.424</td><td>통과</td></tr><tr><th scope="row">1 · Traefik Proxy</th><td>96,000</td><td>95,997</td><td>95,997</td><td>0</td><td>3</td><td>0</td><td>10/0</td><td>0.0031%</td><td>5.865</td><td>통과</td></tr><tr><th scope="row">1 · NGINX OSS</th><td>96,000</td><td>95,990</td><td>95,990</td><td>0</td><td>10</td><td>0</td><td>0/0</td><td>0.0104%</td><td>2.277</td><td>통과</td></tr><tr><th scope="row">1 · Kubio PGO</th><td>96,000</td><td>95,991</td><td>95,991</td><td>0</td><td>9</td><td>0</td><td>0/0</td><td>0.0094%</td><td>1.253</td><td>통과</td></tr><tr><th scope="row">2 · Traefik Proxy</th><td>96,000</td><td>96,000</td><td>96,000</td><td>0</td><td>0</td><td>0</td><td>11/0</td><td>0.0000%</td><td>6.652</td><td>통과</td></tr><tr><th scope="row">2 · Kubio PGO</th><td>96,000</td><td>95,990</td><td>95,990</td><td>0</td><td>10</td><td>0</td><td>19/0</td><td>0.0104%</td><td>3.031</td><td>통과</td></tr><tr><th scope="row">2 · Kubio</th><td>96,000</td><td>95,998</td><td>95,998</td><td>0</td><td>2</td><td>0</td><td>0/0</td><td>0.0021%</td><td>1.262</td><td>통과</td></tr><tr><th scope="row">2 · NGINX OSS</th><td>96,000</td><td>96,000</td><td>96,000</td><td>0</td><td>0</td><td>0</td><td>0/0</td><td>0.0000%</td><td>1.278</td><td>통과</td></tr><tr><th scope="row">2 · Caddy</th><td>96,000</td><td>96,000</td><td>96,000</td><td>0</td><td>0</td><td>0</td><td>1/0</td><td>0.0000%</td><td>6.947</td><td>통과</td></tr><tr><th scope="row">3 · NGINX OSS</th><td>96,000</td><td>95,991</td><td>95,991</td><td>0</td><td>9</td><td>0</td><td>0/0</td><td>0.0094%</td><td>1.262</td><td>통과</td></tr><tr><th scope="row">3 · Kubio PGO</th><td>96,000</td><td>95,999</td><td>95,999</td><td>0</td><td>1</td><td>0</td><td>0/0</td><td>0.0010%</td><td>3.883</td><td>통과</td></tr><tr><th scope="row">3 · Caddy</th><td>96,000</td><td>96,000</td><td>96,000</td><td>0</td><td>0</td><td>0</td><td>1/0</td><td>0.0000%</td><td>3.588</td><td>통과</td></tr><tr><th scope="row">3 · Kubio</th><td>96,000</td><td>95,999</td><td>95,999</td><td>0</td><td>1</td><td>0</td><td>0/0</td><td>0.0010%</td><td>3.244</td><td>통과</td></tr><tr><th scope="row">3 · Traefik Proxy</th><td>96,000</td><td>95,989</td><td>95,989</td><td>0</td><td>11</td><td>0</td><td>0/0</td><td>0.0115%</td><td>6.291</td><td>통과</td></tr></tbody></table></div>
+<details><summary>예약 후 시작 지연과 요청 처리 시간</summary>
+<p class="">각 구간의 p99는 별도로 구했다. 두 구간의 p99를 더하면 전체 p99와 다를 수 있다. 시작 후 처리 시간에는 전송과 응답 검증도 포함된다.</p>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">블록 · 제품</th><th scope="col">예약 → 시작 p99 ms</th><th scope="col">시작 → 검증 p99 ms</th><th scope="col">예약 → 검증 p99 ms</th></tr></thead><tbody><tr><th scope="row">1 · Caddy</th><td>5.079</td><td>3.228</td><td>7.930</td></tr><tr><th scope="row">1 · Kubio</th><td>1.884</td><td>2.261</td><td>4.424</td></tr><tr><th scope="row">1 · Traefik Proxy</th><td>3.342</td><td>2.753</td><td>5.865</td></tr><tr><th scope="row">1 · NGINX OSS</th><td>1.098</td><td>1.712</td><td>2.277</td></tr><tr><th scope="row">1 · Kubio PGO</th><td>1.090</td><td>0.315</td><td>1.253</td></tr><tr><th scope="row">2 · Traefik Proxy</th><td>3.916</td><td>2.867</td><td>6.652</td></tr><tr><th scope="row">2 · Kubio PGO</th><td>1.139</td><td>1.335</td><td>3.031</td></tr><tr><th scope="row">2 · Kubio</th><td>1.090</td><td>0.315</td><td>1.262</td></tr><tr><th scope="row">2 · NGINX OSS</th><td>1.090</td><td>0.371</td><td>1.278</td></tr><tr><th scope="row">2 · Caddy</th><td>4.260</td><td>3.031</td><td>6.947</td></tr><tr><th scope="row">3 · NGINX OSS</th><td>1.090</td><td>0.342</td><td>1.262</td></tr><tr><th scope="row">3 · Kubio PGO</th><td>1.466</td><td>2.040</td><td>3.883</td></tr><tr><th scope="row">3 · Caddy</th><td>1.065</td><td>2.703</td><td>3.588</td></tr><tr><th scope="row">3 · Kubio</th><td>1.147</td><td>2.179</td><td>3.244</td></tr><tr><th scope="row">3 · Traefik Proxy</th><td>3.752</td><td>2.572</td><td>6.291</td></tr></tbody></table></div>
+</details>
+<h3>자원과 원점 연결</h3>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">제품</th><th scope="col">유휴 PSS MiB</th><th scope="col">부하 PSS MiB ↓</th><th scope="col">FD</th><th scope="col">신규 TCP</th><th scope="col">신규/1만 ↓</th><th scope="col">재사용률 % ↑</th></tr></thead><tbody><tr><th scope="row">Kubio</th><td>6.9 (6.8–6.9)</td><td>9.5 (9.3–9.6)</td><td>77.0 (71.0–77.0)</td><td>12.0 (6.0–18.0)</td><td>1.250 (0.625–1.875)</td><td>99.9875 (99.9812–99.9937)</td></tr><tr><th scope="row">Caddy</th><td>26.4 (26.0–26.9)</td><td>35.6 (34.9–35.9)</td><td>72.0 (72.0–72.0)</td><td>2.0 (1.0–3.0)</td><td>0.208 (0.104–0.312)</td><td>99.9969 (99.9969–99.9990)</td></tr><tr><th scope="row">NGINX OSS</th><td>5.5 (5.5–5.6)</td><td>5.9 (5.9–5.9)</td><td>90.0 (90.0–91.0)</td><td>29.0 (3.0–45.0)</td><td>3.021 (0.313–4.688)</td><td>99.9698 (99.9531–99.9969)</td></tr><tr><th scope="row">Traefik Proxy</th><td>104.6 (104.4–107.5)</td><td>126.1 (125.6–128.7)</td><td>72.0 (72.0–72.0)</td><td>0.0 (0.0–0.0)</td><td>0.000 (0.000–0.000)</td><td>100.0000 (99.9958–100.0000)</td></tr><tr><th scope="row">Kubio PGO</th><td>6.3 (6.2–6.3)</td><td>9.0 (8.4–9.2)</td><td>77.0 (74.0–77.0)</td><td>8.0 (0.0–19.0)</td><td>0.833 (0.000–1.979)</td><td>99.9917 (99.9812–99.9990)</td></tr></tbody></table></div>
+<details><summary>시료별 처리량과 지연 시간</summary>
+<p class="">블록.순서와 단계 시작 후 경과 초를 표시했다. 오류와 누락은 성공 수에서 제외했다.</p>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">시료</th><th scope="col">시작 s</th><th scope="col">성공</th><th scope="col">오류</th><th scope="col">누락</th><th scope="col">RPS ↑</th><th scope="col">CPU µs/성공 ↓</th><th scope="col">p50 ms</th><th scope="col">p95 ms</th><th scope="col">p99 ms ↓</th></tr></thead><tbody><tr><th scope="row">1.1 · Caddy</th><td>51.14</td><td>96,000</td><td>0</td><td>0</td><td>12,000</td><td>82.72</td><td>0.145</td><td>1.270</td><td>7.930</td></tr><tr><th scope="row">1.2 · Kubio</th><td>61.25</td><td>95,998</td><td>0</td><td>2</td><td>11,998</td><td>24.28</td><td>0.541</td><td>1.212</td><td>4.424</td></tr><tr><th scope="row">1.3 · Traefik Proxy</th><td>71.33</td><td>95,997</td><td>0</td><td>3</td><td>11,999</td><td>59.28</td><td>0.156</td><td>1.286</td><td>5.865</td></tr><tr><th scope="row">1.4 · NGINX OSS</th><td>81.46</td><td>95,990</td><td>0</td><td>10</td><td>11,998</td><td>19.24</td><td>0.561</td><td>1.188</td><td>2.277</td></tr><tr><th scope="row">1.5 · Kubio PGO</th><td>91.59</td><td>95,991</td><td>0</td><td>9</td><td>11,998</td><td>21.01</td><td>0.549</td><td>1.171</td><td>1.253</td></tr><tr><th scope="row">2.1 · Traefik Proxy</th><td>152.17</td><td>96,000</td><td>0</td><td>0</td><td>12,000</td><td>57.55</td><td>0.170</td><td>1.319</td><td>6.652</td></tr><tr><th scope="row">2.2 · Kubio PGO</th><td>162.40</td><td>95,990</td><td>0</td><td>10</td><td>11,998</td><td>20.97</td><td>0.557</td><td>1.196</td><td>3.031</td></tr><tr><th scope="row">2.3 · Kubio</th><td>172.47</td><td>95,998</td><td>0</td><td>2</td><td>11,998</td><td>24.83</td><td>0.528</td><td>1.188</td><td>1.262</td></tr><tr><th scope="row">2.4 · NGINX OSS</th><td>182.55</td><td>96,000</td><td>0</td><td>0</td><td>11,998</td><td>18.76</td><td>0.553</td><td>1.163</td><td>1.278</td></tr><tr><th scope="row">2.5 · Caddy</th><td>192.71</td><td>96,000</td><td>0</td><td>0</td><td>12,000</td><td>83.00</td><td>0.144</td><td>1.081</td><td>6.947</td></tr><tr><th scope="row">3.1 · NGINX OSS</th><td>405.20</td><td>95,991</td><td>0</td><td>9</td><td>11,998</td><td>18.88</td><td>0.549</td><td>1.163</td><td>1.262</td></tr><tr><th scope="row">3.2 · Kubio PGO</th><td>415.35</td><td>95,999</td><td>0</td><td>1</td><td>11,998</td><td>20.68</td><td>0.561</td><td>1.204</td><td>3.883</td></tr><tr><th scope="row">3.3 · Caddy</th><td>425.43</td><td>96,000</td><td>0</td><td>0</td><td>12,000</td><td>82.14</td><td>0.145</td><td>1.270</td><td>3.588</td></tr><tr><th scope="row">3.4 · Kubio</th><td>435.54</td><td>95,999</td><td>0</td><td>1</td><td>11,998</td><td>24.38</td><td>0.537</td><td>1.212</td><td>3.244</td></tr><tr><th scope="row">3.5 · Traefik Proxy</th><td>445.63</td><td>95,989</td><td>0</td><td>11</td><td>11,998</td><td>59.18</td><td>0.161</td><td>1.294</td><td>6.291</td></tr></tbody></table></div>
+</details>
+<details><summary>시료별 자원과 원점 연결</summary>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">시료</th><th scope="col">서버 코어</th><th scope="col">원점 코어</th><th scope="col">발생기 코어</th><th scope="col">유휴 MiB</th><th scope="col">부하 MiB</th><th scope="col">FD</th><th scope="col">클라이언트 연결</th></tr></thead><tbody><tr><th scope="row">1.1 · Caddy</th><td>0.993</td><td>0.156</td><td>0.619</td><td>26.39</td><td>35.63</td><td>72</td><td>32</td></tr><tr><th scope="row">1.2 · Kubio</th><td>0.291</td><td>0.135</td><td>0.408</td><td>6.88</td><td>9.50</td><td>77</td><td>32</td></tr><tr><th scope="row">1.3 · Traefik Proxy</th><td>0.711</td><td>0.148</td><td>0.534</td><td>104.39</td><td>126.08</td><td>72</td><td>32</td></tr><tr><th scope="row">1.4 · NGINX OSS</th><td>0.231</td><td>0.133</td><td>0.403</td><td>5.52</td><td>5.91</td><td>90</td><td>32</td></tr><tr><th scope="row">1.5 · Kubio PGO</th><td>0.252</td><td>0.134</td><td>0.398</td><td>6.16</td><td>8.43</td><td>74</td><td>32</td></tr><tr><th scope="row">2.1 · Traefik Proxy</th><td>0.691</td><td>0.148</td><td>0.521</td><td>107.51</td><td>128.70</td><td>72</td><td>32</td></tr><tr><th scope="row">2.2 · Kubio PGO</th><td>0.252</td><td>0.132</td><td>0.397</td><td>6.28</td><td>8.95</td><td>77</td><td>32</td></tr><tr><th scope="row">2.3 · Kubio</th><td>0.298</td><td>0.135</td><td>0.409</td><td>6.81</td><td>9.28</td><td>71</td><td>32</td></tr><tr><th scope="row">2.4 · NGINX OSS</th><td>0.225</td><td>0.130</td><td>0.392</td><td>5.51</td><td>5.90</td><td>90</td><td>32</td></tr><tr><th scope="row">2.5 · Caddy</th><td>0.996</td><td>0.158</td><td>0.621</td><td>26.00</td><td>34.92</td><td>72</td><td>32</td></tr><tr><th scope="row">3.1 · NGINX OSS</th><td>0.226</td><td>0.131</td><td>0.397</td><td>5.56</td><td>5.95</td><td>91</td><td>32</td></tr><tr><th scope="row">3.2 · Kubio PGO</th><td>0.248</td><td>0.132</td><td>0.394</td><td>6.35</td><td>9.22</td><td>77</td><td>32</td></tr><tr><th scope="row">3.3 · Caddy</th><td>0.986</td><td>0.158</td><td>0.608</td><td>26.85</td><td>35.93</td><td>72</td><td>32</td></tr><tr><th scope="row">3.4 · Kubio</th><td>0.293</td><td>0.136</td><td>0.410</td><td>6.88</td><td>9.63</td><td>77</td><td>32</td></tr><tr><th scope="row">3.5 · Traefik Proxy</th><td>0.710</td><td>0.149</td><td>0.529</td><td>104.56</td><td>125.61</td><td>72</td><td>32</td></tr></tbody></table></div>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">시료</th><th scope="col">신규 TCP</th><th scope="col">첫 요청</th><th scope="col">요청 없이 종료</th><th scope="col">재사용 요청</th><th scope="col">재사용률 % ↑</th><th scope="col">신규/1만 ↓</th></tr></thead><tbody><tr><th scope="row">1.1 · Caddy</th><td>3</td><td>3</td><td>0</td><td>95,997</td><td>99.99688</td><td>0.3125</td></tr><tr><th scope="row">1.2 · Kubio</th><td>6</td><td>6</td><td>0</td><td>95,992</td><td>99.99375</td><td>0.6250</td></tr><tr><th scope="row">1.3 · Traefik Proxy</th><td>0</td><td>0</td><td>0</td><td>95,997</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">1.4 · NGINX OSS</th><td>45</td><td>45</td><td>0</td><td>95,945</td><td>99.95312</td><td>4.6880</td></tr><tr><th scope="row">1.5 · Kubio PGO</th><td>8</td><td>8</td><td>0</td><td>95,983</td><td>99.99167</td><td>0.8334</td></tr><tr><th scope="row">2.1 · Traefik Proxy</th><td>0</td><td>4</td><td>0</td><td>95,996</td><td>99.99583</td><td>0.0000</td></tr><tr><th scope="row">2.2 · Kubio PGO</th><td>19</td><td>18</td><td>1</td><td>95,972</td><td>99.98125</td><td>1.9794</td></tr><tr><th scope="row">2.3 · Kubio</th><td>12</td><td>12</td><td>0</td><td>95,986</td><td>99.98750</td><td>1.2500</td></tr><tr><th scope="row">2.4 · NGINX OSS</th><td>29</td><td>29</td><td>0</td><td>95,971</td><td>99.96979</td><td>3.0208</td></tr><tr><th scope="row">2.5 · Caddy</th><td>2</td><td>3</td><td>0</td><td>95,997</td><td>99.99688</td><td>0.2083</td></tr><tr><th scope="row">3.1 · NGINX OSS</th><td>3</td><td>3</td><td>0</td><td>95,988</td><td>99.99687</td><td>0.3125</td></tr><tr><th scope="row">3.2 · Kubio PGO</th><td>0</td><td>1</td><td>0</td><td>95,998</td><td>99.99896</td><td>0.0000</td></tr><tr><th scope="row">3.3 · Caddy</th><td>1</td><td>1</td><td>1</td><td>95,999</td><td>99.99896</td><td>0.1042</td></tr><tr><th scope="row">3.4 · Kubio</th><td>18</td><td>18</td><td>0</td><td>95,981</td><td>99.98125</td><td>1.8750</td></tr><tr><th scope="row">3.5 · Traefik Proxy</th><td>0</td><td>0</td><td>0</td><td>95,989</td><td>100.00000</td><td>0.0000</td></tr></tbody></table></div>
+</details>
+<h2 id="S">S · HTTPS · HTTP/2 · 1 KiB · 1연결 × 32스트림</h2>
+<p class="eyebrow">L3  /  일반 4종 완전 블록 3개  /  P 포함 완전 블록 3개</p>
+<div class="charts">
+<figure><figcaption>성공 RPS ↑</figcaption>
+<div class="series K"><span>Kubio</span><div class="track"><i style="width:89.54237%"></i>
+<b title="Kubio · 1회 · 65,699" style="left:89.54237%;top:4px"></b>
+<b title="Kubio · 2회 · 64,644" style="left:88.10514%;top:12px"></b>
+<b title="Kubio · 3회 · 67,016" style="left:91.33799%;top:20px"></b>
+</div><strong>65,699</strong></div>
+<div class="series C"><span>Caddy</span><div class="track"><i style="width:29.50672%"></i>
+<b title="Caddy · 1회 · 21,650" style="left:29.50672%;top:4px"></b>
+<b title="Caddy · 2회 · 22,176" style="left:30.22421%;top:12px"></b>
+<b title="Caddy · 3회 · 21,529" style="left:29.34185%;top:20px"></b>
+</div><strong>21,650</strong></div>
+<div class="series N"><span>NGINX OSS</span><div class="track"><i style="width:52.35963%"></i>
+<b title="NGINX OSS · 1회 · 38,417" style="left:52.35963%;top:4px"></b>
+<b title="NGINX OSS · 2회 · 39,785" style="left:54.22312%;top:12px"></b>
+<b title="NGINX OSS · 3회 · 38,317" style="left:52.22265%;top:20px"></b>
+</div><strong>38,417</strong></div>
+<div class="series T"><span>Traefik Proxy</span><div class="track"><i style="width:36.78294%"></i>
+<b title="Traefik Proxy · 1회 · 26,988" style="left:36.78294%;top:4px"></b>
+<b title="Traefik Proxy · 2회 · 26,191" style="left:35.69628%;top:12px"></b>
+<b title="Traefik Proxy · 3회 · 27,200" style="left:37.07159%;top:20px"></b>
+</div><strong>26,988</strong></div>
+<div class="series P"><span>Kubio PGO</span><div class="track"><i style="width:99.62425%"></i>
+<b title="Kubio PGO · 1회 · 70,624" style="left:96.25500%;top:4px"></b>
+<b title="Kubio PGO · 2회 · 73,372" style="left:100.00000%;top:12px"></b>
+<b title="Kubio PGO · 3회 · 73,096" style="left:99.62425%;top:20px"></b>
+</div><strong>73,096</strong></div>
+<div class="scale"><span>0</span><span>73,372</span></div></figure>
+<figure><figcaption>CPU µs/성공 ↓</figcaption>
+<div class="series K"><span>Kubio</span><div class="track"><i style="width:33.46958%"></i>
+<b title="Kubio · 1회 · 22.65" style="left:33.32141%;top:4px"></b>
+<b title="Kubio · 2회 · 22.75" style="left:33.46958%;top:12px"></b>
+<b title="Kubio · 3회 · 22.81" style="left:33.54674%;top:20px"></b>
+</div><strong>22.75</strong></div>
+<div class="series C"><span>Caddy</span><div class="track"><i style="width:99.81074%"></i>
+<b title="Caddy · 1회 · 67.85" style="left:99.81074%;top:4px"></b>
+<b title="Caddy · 2회 · 67.50" style="left:99.28554%;top:12px"></b>
+<b title="Caddy · 3회 · 67.98" style="left:100.00000%;top:20px"></b>
+</div><strong>67.85</strong></div>
+<div class="series N"><span>NGINX OSS</span><div class="track"><i style="width:37.74632%"></i>
+<b title="NGINX OSS · 1회 · 25.66" style="left:37.74632%;top:4px"></b>
+<b title="NGINX OSS · 2회 · 24.87" style="left:36.58613%;top:12px"></b>
+<b title="NGINX OSS · 3회 · 26.01" style="left:38.25641%;top:20px"></b>
+</div><strong>25.66</strong></div>
+<div class="series T"><span>Traefik Proxy</span><div class="track"><i style="width:76.93381%"></i>
+<b title="Traefik Proxy · 1회 · 52.30" style="left:76.93381%;top:4px"></b>
+<b title="Traefik Proxy · 2회 · 52.44" style="left:77.14509%;top:12px"></b>
+<b title="Traefik Proxy · 3회 · 52.12" style="left:76.67223%;top:20px"></b>
+</div><strong>52.30</strong></div>
+<div class="series P"><span>Kubio PGO</span><div class="track"><i style="width:30.24176%"></i>
+<b title="Kubio PGO · 1회 · 20.22" style="left:29.73749%;top:4px"></b>
+<b title="Kubio PGO · 2회 · 20.56" style="left:30.24176%;top:12px"></b>
+<b title="Kubio PGO · 3회 · 20.84" style="left:30.65911%;top:20px"></b>
+</div><strong>20.56</strong></div>
+<div class="scale"><span>0</span><span>67.98</span></div></figure>
+<figure><figcaption>p99 ms ↓</figcaption>
+<div class="series K"><span>Kubio</span><div class="track"><i style="width:20.30302%"></i>
+<b title="Kubio · 1회 · 1.098" style="left:20.30302%;top:4px"></b>
+<b title="Kubio · 2회 · 1.130" style="left:20.90908%;top:12px"></b>
+<b title="Kubio · 3회 · 1.098" style="left:20.30302%;top:20px"></b>
+</div><strong>1.098</strong></div>
+<div class="series C"><span>Caddy</span><div class="track"><i style="width:95.75757%"></i>
+<b title="Caddy · 1회 · 5.177" style="left:95.75757%;top:4px"></b>
+<b title="Caddy · 2회 · 5.079" style="left:93.93939%;top:12px"></b>
+<b title="Caddy · 3회 · 5.407" style="left:100.00000%;top:20px"></b>
+</div><strong>5.177</strong></div>
+<div class="series N"><span>NGINX OSS</span><div class="track"><i style="width:28.18180%"></i>
+<b title="NGINX OSS · 1회 · 1.524" style="left:28.18180%;top:4px"></b>
+<b title="NGINX OSS · 2회 · 1.589" style="left:29.39393%;top:12px"></b>
+<b title="NGINX OSS · 3회 · 1.352" style="left:24.99999%;top:20px"></b>
+</div><strong>1.524</strong></div>
+<div class="series T"><span>Traefik Proxy</span><div class="track"><i style="width:86.66666%"></i>
+<b title="Traefik Proxy · 1회 · 4.620" style="left:85.45454%;top:4px"></b>
+<b title="Traefik Proxy · 2회 · 4.915" style="left:90.90909%;top:12px"></b>
+<b title="Traefik Proxy · 3회 · 4.686" style="left:86.66666%;top:20px"></b>
+</div><strong>4.686</strong></div>
+<div class="series P"><span>Kubio PGO</span><div class="track"><i style="width:17.04544%"></i>
+<b title="Kubio PGO · 1회 · 1.036" style="left:19.16665%;top:4px"></b>
+<b title="Kubio PGO · 2회 · 0.897" style="left:16.59089%;top:12px"></b>
+<b title="Kubio PGO · 3회 · 0.922" style="left:17.04544%;top:20px"></b>
+</div><strong>0.922</strong></div>
+<div class="scale"><span>0</span><span>5.407</span></div></figure>
+</div>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">일반 배포판</th><th scope="col">회</th><th scope="col">성공 RPS ↑</th><th scope="col">CPU µs/성공 ↓</th><th scope="col">p99 ms ↓</th><th scope="col">총 오류</th><th scope="col">총 누락</th></tr></thead><tbody><tr><th scope="row">Kubio</th><td>3</td><td>65,699 (64,644–67,016)</td><td>22.75 (22.65–22.81)</td><td>1.098 (1.098–1.130)</td><td>0</td><td>0</td></tr><tr><th scope="row">Caddy</th><td>3</td><td>21,650 (21,529–22,176)</td><td>67.85 (67.50–67.98)</td><td>5.177 (5.079–5.407)</td><td>0</td><td>0</td></tr><tr><th scope="row">NGINX OSS</th><td>3</td><td>38,417 (38,317–39,785)</td><td>25.66 (24.87–26.01)</td><td>1.524 (1.352–1.589)</td><td>0</td><td>0</td></tr><tr><th scope="row">Traefik Proxy</th><td>3</td><td>26,988 (26,191–27,200)</td><td>52.30 (52.12–52.44)</td><td>4.686 (4.620–4.915)</td><td>0</td><td>0</td></tr></tbody></table></div>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">선택형 배포판</th><th scope="col">회</th><th scope="col">성공 RPS ↑</th><th scope="col">CPU µs/성공 ↓</th><th scope="col">p99 ms ↓</th><th scope="col">총 오류</th><th scope="col">총 누락</th></tr></thead><tbody><tr><th scope="row">Kubio PGO</th><td>3</td><td>73,096 (70,624–73,372)</td><td>20.56 (20.22–20.84)</td><td>0.922 (0.897–1.036)</td><td>0</td><td>0</td></tr></tbody></table></div>
+<details><summary>반복 전체의 지연 분포</summary>
+<p class="">같은 조건과 실행 파일에서 성공 요청의 지연 히스토그램을 버킷별로 더했다. 요청이 많은 시료에 가중치가 더 실린다. 위 표는 각 시료에서 구한 백분위수의 중앙값과 범위다.</p>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">제품</th><th scope="col">합산 성공</th><th scope="col">p50 ms</th><th scope="col">p95 ms</th><th scope="col">p99 ms</th></tr></thead><tbody><tr><th scope="row">Kubio</th><td>1,578,961</td><td>0.455</td><td>0.754</td><td>1.114</td></tr><tr><th scope="row">Caddy</th><td>522,890</td><td>1.286</td><td>3.031</td><td>5.210</td></tr><tr><th scope="row">NGINX OSS</th><td>932,216</td><td>0.766</td><td>1.188</td><td>1.491</td></tr><tr><th scope="row">Traefik Proxy</th><td>643,116</td><td>1.040</td><td>2.245</td><td>4.719</td></tr><tr><th scope="row">Kubio PGO</th><td>1,736,812</td><td>0.424</td><td>0.680</td><td>0.946</td></tr></tbody></table></div>
+</details>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">일반판의 비교 대상 Y</th><th scope="col">쌍</th><th scope="col">RPS ↑</th><th scope="col">CPU/성공 ↓</th><th scope="col">p99 ↓</th><th scope="col">부하 PSS ↓</th><th scope="col">주의</th></tr></thead><tbody><tr><th scope="row">Caddy</th><td>3</td><td>+203.46%</td><td>-66.45%</td><td>-78.80%</td><td>-75.87%</td><td>—</td></tr><tr><th scope="row">NGINX OSS</th><td>3</td><td>+71.01%</td><td>-11.72%</td><td>-27.96%</td><td>+56.87%</td><td>—</td></tr><tr><th scope="row">Traefik Proxy</th><td>3</td><td>+146.38%</td><td>-56.61%</td><td>-76.57%</td><td>-91.82%</td><td>—</td></tr></tbody></table></div>
+<p class="muted">일반판 RPS 중앙값은 경쟁 제품 중 중앙값이 가장 높은 NGINX OSS의 171.01%다(관측상 동등 이상). 표의 블록별 변화율과 계산 방식이 다르다.</p>
+<p class="">NGINX OSS를 분모로 본 일반판 처리량 변화는 +71.01%, 일반판을 분모로 본 동등 처리량까지의 추가 개선율은 0.00%다. 블록별 변화율의 중앙값을 썼다.</p>
+<details><summary>같은 블록의 변화율과 두 시료의 시작 시각 차이</summary>
+<p class="">각 행의 분모는 오른쪽 제품이다. 시간 차이는 왼쪽 시료의 시작 시각에서 오른쪽 시료의 시작 시각을 뺀 값이다.</p>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">비교</th><th scope="col">블록</th><th scope="col">시간 차이 s</th><th scope="col">RPS ↑</th><th scope="col">CPU/성공 ↓</th><th scope="col">p99 ↓</th><th scope="col">부하 PSS ↓</th></tr></thead><tbody><tr><th scope="row">Kubio / Caddy</th><td>1</td><td>+30.33</td><td>+203.46%</td><td>-66.62%</td><td>-78.80%</td><td>-76.00%</td></tr><tr><th scope="row">Kubio / Caddy</th><td>2</td><td>-20.20</td><td>+191.51%</td><td>-66.29%</td><td>-77.74%</td><td>-75.87%</td></tr><tr><th scope="row">Kubio / Caddy</th><td>3</td><td>-10.08</td><td>+211.29%</td><td>-66.45%</td><td>-79.70%</td><td>-75.06%</td></tr><tr><th scope="row">Kubio / NGINX OSS</th><td>1</td><td>+10.15</td><td>+71.01%</td><td>-11.72%</td><td>-27.96%</td><td>+56.78%</td></tr><tr><th scope="row">Kubio / NGINX OSS</th><td>2</td><td>+10.15</td><td>+62.49%</td><td>-8.52%</td><td>-28.87%</td><td>+56.87%</td></tr><tr><th scope="row">Kubio / NGINX OSS</th><td>3</td><td>-20.22</td><td>+74.90%</td><td>-12.31%</td><td>-18.79%</td><td>+59.19%</td></tr><tr><th scope="row">Kubio / Traefik Proxy</th><td>1</td><td>+40.45</td><td>+143.43%</td><td>-56.69%</td><td>-76.24%</td><td>-91.82%</td></tr><tr><th scope="row">Kubio / Traefik Proxy</th><td>2</td><td>-10.08</td><td>+146.82%</td><td>-56.61%</td><td>-77.00%</td><td>-91.84%</td></tr><tr><th scope="row">Kubio / Traefik Proxy</th><td>3</td><td>-30.34</td><td>+146.38%</td><td>-56.25%</td><td>-76.57%</td><td>-91.73%</td></tr><tr><th scope="row">Kubio PGO / Kubio</th><td>1</td><td>-20.22</td><td>+7.50%</td><td>-10.76%</td><td>-5.60%</td><td>-2.96%</td></tr><tr><th scope="row">Kubio PGO / Kubio</th><td>2</td><td>-20.24</td><td>+13.50%</td><td>-9.64%</td><td>-20.65%</td><td>-3.76%</td></tr><tr><th scope="row">Kubio PGO / Kubio</th><td>3</td><td>+40.49</td><td>+9.07%</td><td>-8.61%</td><td>-16.04%</td><td>-4.47%</td></tr></tbody></table></div>
+</details>
+<p class="">연결당 최대 스트림은 부하 발생기가 관측한 동시 요청 수다. 네트워크 프레임 동시성은 미측정이다. NGINX OSS의 클라이언트 소켓 수는 워커 PID 순서다. 워커별 처리량과 CPU는 직결 진단 아래에 정리했다.</p>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">블록 · 제품</th><th scope="col">TLS 연결</th><th scope="col">연결당 최대 스트림</th><th scope="col">워커별 소켓</th><th scope="col">원점 신규 TCP</th><th scope="col">재사용률 % ↑</th></tr></thead><tbody><tr><th scope="row">1 · Traefik Proxy</th><td>1</td><td>32</td><td>—</td><td>0</td><td>100.00000</td></tr><tr><th scope="row">1 · Caddy</th><td>1</td><td>32</td><td>—</td><td>0</td><td>100.00000</td></tr><tr><th scope="row">1 · Kubio PGO</th><td>1</td><td>32</td><td>—</td><td>0</td><td>100.00000</td></tr><tr><th scope="row">1 · NGINX OSS</th><td>1</td><td>32</td><td>1 / 0</td><td>60,599</td><td>80.28435</td></tr><tr><th scope="row">1 · Kubio</th><td>1</td><td>32</td><td>—</td><td>0</td><td>100.00000</td></tr><tr><th scope="row">2 · Kubio PGO</th><td>1</td><td>32</td><td>—</td><td>0</td><td>100.00000</td></tr><tr><th scope="row">2 · NGINX OSS</th><td>1</td><td>32</td><td>1 / 0</td><td>55,390</td><td>82.59801</td></tr><tr><th scope="row">2 · Kubio</th><td>1</td><td>32</td><td>—</td><td>0</td><td>100.00000</td></tr><tr><th scope="row">2 · Traefik Proxy</th><td>1</td><td>32</td><td>—</td><td>0</td><td>100.00000</td></tr><tr><th scope="row">2 · Caddy</th><td>1</td><td>32</td><td>—</td><td>0</td><td>100.00000</td></tr><tr><th scope="row">3 · Kubio</th><td>1</td><td>32</td><td>—</td><td>0</td><td>100.00000</td></tr><tr><th scope="row">3 · Caddy</th><td>1</td><td>32</td><td>—</td><td>0</td><td>100.00000</td></tr><tr><th scope="row">3 · NGINX OSS</th><td>1</td><td>32</td><td>0 / 1</td><td>65,104</td><td>78.76263</td></tr><tr><th scope="row">3 · Traefik Proxy</th><td>1</td><td>32</td><td>—</td><td>0</td><td>100.00000</td></tr><tr><th scope="row">3 · Kubio PGO</th><td>1</td><td>32</td><td>—</td><td>2</td><td>99.99966</td></tr></tbody></table></div>
+<h3>자원과 원점 연결</h3>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">제품</th><th scope="col">유휴 PSS MiB</th><th scope="col">부하 PSS MiB ↓</th><th scope="col">FD</th><th scope="col">신규 TCP</th><th scope="col">신규/1만 ↓</th><th scope="col">재사용률 % ↑</th></tr></thead><tbody><tr><th scope="row">Kubio</th><td>6.8 (6.7–6.9)</td><td>10.4 (10.4–10.5)</td><td>46.0 (46.0–46.0)</td><td>0.0 (0.0–0.0)</td><td>0.000 (0.000–0.000)</td><td>100.0000 (100.0000–100.0000)</td></tr><tr><th scope="row">Caddy</th><td>26.2 (26.1–26.5)</td><td>43.3 (42.3–43.5)</td><td>42.0 (42.0–42.0)</td><td>0.0 (0.0–0.0)</td><td>0.000 (0.000–0.000)</td><td>100.0000 (100.0000–100.0000)</td></tr><tr><th scope="row">NGINX OSS</th><td>5.5 (5.5–5.6)</td><td>6.7 (6.6–6.7)</td><td>62.0 (62.0–62.0)</td><td>60,599.0 (55,390.0–65,104.0)</td><td>1,971.565 (1,740.199–2,123.737)</td><td>80.2844 (78.7626–82.5980)</td></tr><tr><th scope="row">Traefik Proxy</th><td>105.0 (104.3–105.7)</td><td>127.6 (127.6–127.9)</td><td>41.0 (41.0–41.0)</td><td>0.0 (0.0–0.0)</td><td>0.000 (0.000–0.000)</td><td>100.0000 (100.0000–100.0000)</td></tr><tr><th scope="row">Kubio PGO</th><td>6.3 (6.1–6.3)</td><td>10.1 (10.0–10.1)</td><td>46.0 (46.0–46.0)</td><td>0.0 (0.0–2.0)</td><td>0.000 (0.000–0.034)</td><td>100.0000 (99.9997–100.0000)</td></tr></tbody></table></div>
+<details><summary>시료별 처리량과 지연 시간</summary>
+<p class="">블록.순서와 단계 시작 후 경과 초를 표시했다. 오류와 누락은 성공 수에서 제외했다.</p>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">시료</th><th scope="col">시작 s</th><th scope="col">성공</th><th scope="col">오류</th><th scope="col">누락</th><th scope="col">RPS ↑</th><th scope="col">CPU µs/성공 ↓</th><th scope="col">p50 ms</th><th scope="col">p95 ms</th><th scope="col">p99 ms ↓</th></tr></thead><tbody><tr><th scope="row">1.1 · Traefik Proxy</th><td>101.66</td><td>215,914</td><td>0</td><td>0</td><td>26,988</td><td>52.30</td><td>1.036</td><td>2.245</td><td>4.620</td></tr><tr><th scope="row">1.2 · Caddy</th><td>111.77</td><td>173,217</td><td>0</td><td>0</td><td>21,650</td><td>67.85</td><td>1.294</td><td>3.047</td><td>5.177</td></tr><tr><th scope="row">1.3 · Kubio PGO</th><td>121.89</td><td>565,030</td><td>0</td><td>0</td><td>70,624</td><td>20.22</td><td>0.434</td><td>0.696</td><td>1.036</td></tr><tr><th scope="row">1.4 · NGINX OSS</th><td>131.96</td><td>307,365</td><td>0</td><td>0</td><td>38,417</td><td>25.66</td><td>0.774</td><td>1.196</td><td>1.524</td></tr><tr><th scope="row">1.5 · Kubio</th><td>142.11</td><td>525,623</td><td>0</td><td>0</td><td>65,699</td><td>22.65</td><td>0.457</td><td>0.754</td><td>1.098</td></tr><tr><th scope="row">2.1 · Kubio PGO</th><td>202.83</td><td>586,993</td><td>0</td><td>0</td><td>73,372</td><td>20.56</td><td>0.416</td><td>0.668</td><td>0.897</td></tr><tr><th scope="row">2.2 · NGINX OSS</th><td>212.91</td><td>318,297</td><td>0</td><td>0</td><td>39,785</td><td>24.87</td><td>0.741</td><td>1.171</td><td>1.589</td></tr><tr><th scope="row">2.3 · Kubio</th><td>223.07</td><td>517,188</td><td>0</td><td>0</td><td>64,644</td><td>22.75</td><td>0.463</td><td>0.766</td><td>1.130</td></tr><tr><th scope="row">2.4 · Traefik Proxy</th><td>233.14</td><td>209,569</td><td>0</td><td>0</td><td>26,191</td><td>52.44</td><td>1.049</td><td>2.343</td><td>4.915</td></tr><tr><th scope="row">2.5 · Caddy</th><td>243.26</td><td>177,413</td><td>0</td><td>0</td><td>22,176</td><td>67.50</td><td>1.278</td><td>2.966</td><td>5.079</td></tr><tr><th scope="row">3.1 · Kubio</th><td>303.95</td><td>536,150</td><td>0</td><td>0</td><td>67,016</td><td>22.81</td><td>0.449</td><td>0.733</td><td>1.098</td></tr><tr><th scope="row">3.2 · Caddy</th><td>314.03</td><td>172,260</td><td>0</td><td>0</td><td>21,529</td><td>67.98</td><td>1.286</td><td>3.129</td><td>5.407</td></tr><tr><th scope="row">3.3 · NGINX OSS</th><td>324.17</td><td>306,554</td><td>0</td><td>0</td><td>38,317</td><td>26.01</td><td>0.786</td><td>1.180</td><td>1.352</td></tr><tr><th scope="row">3.4 · Traefik Proxy</th><td>334.30</td><td>217,633</td><td>0</td><td>0</td><td>27,200</td><td>52.12</td><td>1.032</td><td>2.163</td><td>4.686</td></tr><tr><th scope="row">3.5 · Kubio PGO</th><td>344.45</td><td>584,789</td><td>0</td><td>0</td><td>73,096</td><td>20.84</td><td>0.420</td><td>0.680</td><td>0.922</td></tr></tbody></table></div>
+</details>
+<details><summary>시료별 자원과 원점 연결</summary>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">시료</th><th scope="col">서버 코어</th><th scope="col">원점 코어</th><th scope="col">발생기 코어</th><th scope="col">유휴 MiB</th><th scope="col">부하 MiB</th><th scope="col">FD</th><th scope="col">클라이언트 연결</th></tr></thead><tbody><tr><th scope="row">1.1 · Traefik Proxy</th><td>1.412</td><td>0.326</td><td>0.989</td><td>104.96</td><td>127.58</td><td>41</td><td>1</td></tr><tr><th scope="row">1.2 · Caddy</th><td>1.469</td><td>0.261</td><td>0.848</td><td>26.14</td><td>43.48</td><td>42</td><td>1</td></tr><tr><th scope="row">1.3 · Kubio PGO</th><td>1.428</td><td>0.672</td><td>1.842</td><td>6.12</td><td>10.12</td><td>46</td><td>1</td></tr><tr><th scope="row">1.4 · NGINX OSS</th><td>0.986</td><td>0.716</td><td>1.325</td><td>5.49</td><td>6.65</td><td>62</td><td>1</td></tr><tr><th scope="row">1.5 · Kubio</th><td>1.488</td><td>0.617</td><td>1.697</td><td>6.73</td><td>10.43</td><td>46</td><td>1</td></tr><tr><th scope="row">2.1 · Kubio PGO</th><td>1.508</td><td>0.683</td><td>1.903</td><td>6.32</td><td>10.05</td><td>46</td><td>1</td></tr><tr><th scope="row">2.2 · NGINX OSS</th><td>0.990</td><td>0.706</td><td>1.369</td><td>5.58</td><td>6.65</td><td>62</td><td>1</td></tr><tr><th scope="row">2.3 · Kubio</th><td>1.471</td><td>0.605</td><td>1.670</td><td>6.82</td><td>10.44</td><td>46</td><td>1</td></tr><tr><th scope="row">2.4 · Traefik Proxy</th><td>1.374</td><td>0.313</td><td>0.965</td><td>104.31</td><td>127.90</td><td>41</td><td>1</td></tr><tr><th scope="row">2.5 · Caddy</th><td>1.497</td><td>0.270</td><td>0.869</td><td>26.48</td><td>43.26</td><td>42</td><td>1</td></tr><tr><th scope="row">3.1 · Kubio</th><td>1.528</td><td>0.630</td><td>1.725</td><td>6.90</td><td>10.55</td><td>46</td><td>1</td></tr><tr><th scope="row">3.2 · Caddy</th><td>1.464</td><td>0.260</td><td>0.845</td><td>26.22</td><td>42.30</td><td>42</td><td>1</td></tr><tr><th scope="row">3.3 · NGINX OSS</th><td>0.997</td><td>0.738</td><td>1.331</td><td>5.51</td><td>6.63</td><td>62</td><td>1</td></tr><tr><th scope="row">3.4 · Traefik Proxy</th><td>1.418</td><td>0.326</td><td>0.988</td><td>105.71</td><td>127.59</td><td>41</td><td>1</td></tr><tr><th scope="row">3.5 · Kubio PGO</th><td>1.524</td><td>0.679</td><td>1.919</td><td>6.28</td><td>10.08</td><td>46</td><td>1</td></tr></tbody></table></div>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">시료</th><th scope="col">신규 TCP</th><th scope="col">첫 요청</th><th scope="col">요청 없이 종료</th><th scope="col">재사용 요청</th><th scope="col">재사용률 % ↑</th><th scope="col">신규/1만 ↓</th></tr></thead><tbody><tr><th scope="row">1.1 · Traefik Proxy</th><td>0</td><td>0</td><td>0</td><td>215,914</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">1.2 · Caddy</th><td>0</td><td>0</td><td>0</td><td>173,217</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">1.3 · Kubio PGO</th><td>0</td><td>0</td><td>0</td><td>565,030</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">1.4 · NGINX OSS</th><td>60,599</td><td>60,599</td><td>0</td><td>246,766</td><td>80.28435</td><td>1,971.5648</td></tr><tr><th scope="row">1.5 · Kubio</th><td>0</td><td>0</td><td>0</td><td>525,623</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">2.1 · Kubio PGO</th><td>0</td><td>0</td><td>0</td><td>586,993</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">2.2 · NGINX OSS</th><td>55,390</td><td>55,390</td><td>0</td><td>262,907</td><td>82.59801</td><td>1,740.1986</td></tr><tr><th scope="row">2.3 · Kubio</th><td>0</td><td>0</td><td>0</td><td>517,188</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">2.4 · Traefik Proxy</th><td>0</td><td>0</td><td>0</td><td>209,569</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">2.5 · Caddy</th><td>0</td><td>0</td><td>0</td><td>177,413</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">3.1 · Kubio</th><td>0</td><td>0</td><td>0</td><td>536,150</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">3.2 · Caddy</th><td>0</td><td>0</td><td>0</td><td>172,260</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">3.3 · NGINX OSS</th><td>65,104</td><td>65,104</td><td>0</td><td>241,450</td><td>78.76263</td><td>2,123.7368</td></tr><tr><th scope="row">3.4 · Traefik Proxy</th><td>0</td><td>0</td><td>0</td><td>217,633</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">3.5 · Kubio PGO</th><td>2</td><td>2</td><td>0</td><td>584,787</td><td>99.99966</td><td>0.0342</td></tr></tbody></table></div>
+</details>
+<h2 id="W">W · HTTP/1.1 · 1 KiB · 동시성 128</h2>
+<p class="eyebrow">L2  /  일반 4종 완전 블록 2개  /  P 포함 완전 블록 2개</p>
+<div class="charts">
+<figure><figcaption>성공 RPS ↑</figcaption>
+<div class="series K"><span>Kubio</span><div class="track"><i style="width:86.66351%"></i>
+<b title="Kubio · 1회 · 114,332" style="left:91.35608%;top:4px"></b>
+<b title="Kubio · 2회 · 102,586" style="left:81.97093%;top:12px"></b>
+</div><strong>108,459</strong></div>
+<div class="series C"><span>Caddy</span><div class="track"><i style="width:23.43979%"></i>
+<b title="Caddy · 1회 · 27,796" style="left:22.21054%;top:4px"></b>
+<b title="Caddy · 2회 · 30,873" style="left:24.66904%;top:12px"></b>
+</div><strong>29,335</strong></div>
+<div class="series N"><span>NGINX OSS</span><div class="track"><i style="width:99.97275%"></i>
+<b title="NGINX OSS · 1회 · 125,150" style="left:100.00000%;top:4px"></b>
+<b title="NGINX OSS · 2회 · 125,081" style="left:99.94549%;top:12px"></b>
+</div><strong>125,116</strong></div>
+<div class="series T"><span>Traefik Proxy</span><div class="track"><i style="width:29.47222%"></i>
+<b title="Traefik Proxy · 1회 · 37,357" style="left:29.85020%;top:4px"></b>
+<b title="Traefik Proxy · 2회 · 36,411" style="left:29.09424%;top:12px"></b>
+</div><strong>36,884</strong></div>
+<div class="series P"><span>Kubio PGO</span><div class="track"><i style="width:91.10925%"></i>
+<b title="Kubio PGO · 1회 · 121,219" style="left:96.85963%;top:4px"></b>
+<b title="Kubio PGO · 2회 · 106,826" style="left:85.35886%;top:12px"></b>
+</div><strong>114,023</strong></div>
+<div class="scale"><span>0</span><span>125,150</span></div></figure>
+<figure><figcaption>CPU µs/성공 ↓</figcaption>
+<div class="series K"><span>Kubio</span><div class="track"><i style="width:30.14467%"></i>
+<b title="Kubio · 1회 · 17.46" style="left:29.03779%;top:4px"></b>
+<b title="Kubio · 2회 · 18.79" style="left:31.25156%;top:12px"></b>
+</div><strong>18.12</strong></div>
+<div class="series C"><span>Caddy</span><div class="track"><i style="width:98.58790%"></i>
+<b title="Caddy · 1회 · 60.11" style="left:100.00000%;top:4px"></b>
+<b title="Caddy · 2회 · 58.42" style="left:97.17581%;top:12px"></b>
+</div><strong>59.26</strong></div>
+<div class="series N"><span>NGINX OSS</span><div class="track"><i style="width:24.19774%"></i>
+<b title="NGINX OSS · 1회 · 14.36" style="left:23.88070%;top:4px"></b>
+<b title="NGINX OSS · 2회 · 14.74" style="left:24.51478%;top:12px"></b>
+</div><strong>14.55</strong></div>
+<div class="series T"><span>Traefik Proxy</span><div class="track"><i style="width:81.45809%"></i>
+<b title="Traefik Proxy · 1회 · 48.01" style="left:79.86895%;top:4px"></b>
+<b title="Traefik Proxy · 2회 · 49.92" style="left:83.04724%;top:12px"></b>
+</div><strong>48.97</strong></div>
+<div class="series P"><span>Kubio PGO</span><div class="track"><i style="width:27.49146%"></i>
+<b title="Kubio PGO · 1회 · 15.84" style="left:26.35224%;top:4px"></b>
+<b title="Kubio PGO · 2회 · 17.21" style="left:28.63068%;top:12px"></b>
+</div><strong>16.53</strong></div>
+<div class="scale"><span>0</span><span>60.11</span></div></figure>
+<figure><figcaption>p99 ms ↓</figcaption>
+<div class="series K"><span>Kubio</span><div class="track"><i style="width:17.65939%"></i>
+<b title="Kubio · 1회 · 2.015" style="left:10.31879%;top:4px"></b>
+<b title="Kubio · 2회 · 4.882" style="left:25.00000%;top:12px"></b>
+</div><strong>3.449</strong></div>
+<div class="series C"><span>Caddy</span><div class="track"><i style="width:83.55705%"></i>
+<b title="Caddy · 1회 · 19.530" style="left:100.00000%;top:4px"></b>
+<b title="Caddy · 2회 · 13.107" style="left:67.11409%;top:12px"></b>
+</div><strong>16.318</strong></div>
+<div class="series N"><span>NGINX OSS</span><div class="track"><i style="width:21.60234%"></i>
+<b title="NGINX OSS · 1회 · 4.112" style="left:21.05704%;top:4px"></b>
+<b title="NGINX OSS · 2회 · 4.325" style="left:22.14765%;top:12px"></b>
+</div><strong>4.219</strong></div>
+<div class="series T"><span>Traefik Proxy</span><div class="track"><i style="width:69.96644%"></i>
+<b title="Traefik Proxy · 1회 · 13.566" style="left:69.46309%;top:4px"></b>
+<b title="Traefik Proxy · 2회 · 13.763" style="left:70.46980%;top:12px"></b>
+</div><strong>13.664</strong></div>
+<div class="series P"><span>Kubio PGO</span><div class="track"><i style="width:22.94463%"></i>
+<b title="Kubio PGO · 1회 · 3.719" style="left:19.04362%;top:4px"></b>
+<b title="Kubio PGO · 2회 · 5.243" style="left:26.84563%;top:12px"></b>
+</div><strong>4.481</strong></div>
+<div class="scale"><span>0</span><span>19.530</span></div></figure>
+</div>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">일반 배포판</th><th scope="col">회</th><th scope="col">성공 RPS ↑</th><th scope="col">CPU µs/성공 ↓</th><th scope="col">p99 ms ↓</th><th scope="col">총 오류</th><th scope="col">총 누락</th></tr></thead><tbody><tr><th scope="row">Kubio</th><td>2</td><td>108,459 (102,586–114,332)</td><td>18.12 (17.46–18.79)</td><td>3.449 (2.015–4.882)</td><td>0</td><td>0</td></tr><tr><th scope="row">Caddy</th><td>2</td><td>29,335 (27,796–30,873)</td><td>59.26 (58.42–60.11)</td><td>16.318 (13.107–19.530)</td><td>0</td><td>0</td></tr><tr><th scope="row">NGINX OSS</th><td>2</td><td>125,116 (125,081–125,150)</td><td>14.55 (14.36–14.74)</td><td>4.219 (4.112–4.325)</td><td>0</td><td>0</td></tr><tr><th scope="row">Traefik Proxy</th><td>2</td><td>36,884 (36,411–37,357)</td><td>48.97 (48.01–49.92)</td><td>13.664 (13.566–13.763)</td><td>0</td><td>0</td></tr></tbody></table></div>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">선택형 배포판</th><th scope="col">회</th><th scope="col">성공 RPS ↑</th><th scope="col">CPU µs/성공 ↓</th><th scope="col">p99 ms ↓</th><th scope="col">총 오류</th><th scope="col">총 누락</th></tr></thead><tbody><tr><th scope="row">Kubio PGO</th><td>2</td><td>114,023 (106,826–121,219)</td><td>16.53 (15.84–17.21)</td><td>4.481 (3.719–5.243)</td><td>0</td><td>0</td></tr></tbody></table></div>
+<details><summary>반복 전체의 지연 분포</summary>
+<p class="">같은 조건과 실행 파일에서 성공 요청의 지연 히스토그램을 버킷별로 더했다. 요청이 많은 시료에 가중치가 더 실린다. 위 표는 각 시료에서 구한 백분위수의 중앙값과 범위다.</p>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">제품</th><th scope="col">합산 성공</th><th scope="col">p50 ms</th><th scope="col">p95 ms</th><th scope="col">p99 ms</th></tr></thead><tbody><tr><th scope="row">Kubio</th><td>434,073</td><td>1.130</td><td>1.761</td><td>3.293</td></tr><tr><th scope="row">Caddy</th><td>117,677</td><td>3.588</td><td>10.158</td><td>15.663</td></tr><tr><th scope="row">NGINX OSS</th><td>500,690</td><td>0.864</td><td>1.688</td><td>4.227</td></tr><tr><th scope="row">Traefik Proxy</th><td>147,767</td><td>2.687</td><td>9.241</td><td>13.697</td></tr><tr><th scope="row">Kubio PGO</th><td>456,302</td><td>1.016</td><td>2.007</td><td>4.522</td></tr></tbody></table></div>
+</details>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">일반판의 비교 대상 Y</th><th scope="col">쌍</th><th scope="col">RPS ↑</th><th scope="col">CPU/성공 ↓</th><th scope="col">p99 ↓</th><th scope="col">부하 PSS ↓</th><th scope="col">주의</th></tr></thead><tbody><tr><th scope="row">Caddy</th><td>2</td><td>+271.80%</td><td>-69.40%</td><td>-76.22%</td><td>-68.95%</td><td>—</td></tr><tr><th scope="row">NGINX OSS</th><td>2</td><td>-13.31%</td><td>+24.54%</td><td>-19.06%</td><td>+127.07%</td><td>p99 방향 반전</td></tr><tr><th scope="row">Traefik Proxy</th><td>2</td><td>+193.90%</td><td>-63.01%</td><td>-74.83%</td><td>-89.84%</td><td>—</td></tr></tbody></table></div>
+<p class="muted">일반판 RPS 중앙값은 경쟁 제품 중 중앙값이 가장 높은 NGINX OSS의 86.69%다(근접 기준 미달). 표의 블록별 변화율과 계산 방식이 다르다.</p>
+<p class="">원점 직결 여유가 1.53배여서 이 조건의 최고 수용량 판정을 유보한다.</p>
+<p class="">NGINX OSS를 분모로 본 일반판 처리량 변화는 -13.31%, 일반판을 분모로 본 동등 처리량까지의 추가 개선율은 15.69%다. 블록별 변화율의 중앙값을 썼다.</p>
+<details><summary>같은 블록의 변화율과 두 시료의 시작 시각 차이</summary>
+<p class="">각 행의 분모는 오른쪽 제품이다. 시간 차이는 왼쪽 시료의 시작 시각에서 오른쪽 시료의 시작 시각을 뺀 값이다.</p>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">비교</th><th scope="col">블록</th><th scope="col">시간 차이 s</th><th scope="col">RPS ↑</th><th scope="col">CPU/성공 ↓</th><th scope="col">p99 ↓</th><th scope="col">부하 PSS ↓</th></tr></thead><tbody><tr><th scope="row">Kubio / Caddy</th><td>1</td><td>-3.09</td><td>+311.32%</td><td>-70.96%</td><td>-89.68%</td><td>-69.49%</td></tr><tr><th scope="row">Kubio / Caddy</th><td>2</td><td>+3.13</td><td>+232.28%</td><td>-67.84%</td><td>-62.75%</td><td>-68.40%</td></tr><tr><th scope="row">Kubio / NGINX OSS</th><td>1</td><td>-6.23</td><td>-8.64%</td><td>+21.60%</td><td>-51.00%</td><td>+125.70%</td></tr><tr><th scope="row">Kubio / NGINX OSS</th><td>2</td><td>+6.34</td><td>-17.98%</td><td>+27.48%</td><td>+12.88%</td><td>+128.45%</td></tr><tr><th scope="row">Kubio / Traefik Proxy</th><td>1</td><td>-9.44</td><td>+206.05%</td><td>-63.64%</td><td>-85.14%</td><td>-89.92%</td></tr><tr><th scope="row">Kubio / Traefik Proxy</th><td>2</td><td>+9.50</td><td>+181.74%</td><td>-62.37%</td><td>-64.52%</td><td>-89.76%</td></tr><tr><th scope="row">Kubio PGO / Kubio</th><td>1</td><td>+12.64</td><td>+6.02%</td><td>-9.25%</td><td>+84.55%</td><td>-5.97%</td></tr><tr><th scope="row">Kubio PGO / Kubio</th><td>2</td><td>-12.59</td><td>+4.13%</td><td>-8.39%</td><td>+7.38%</td><td>-4.31%</td></tr><tr><th scope="row">Kubio PGO / NGINX OSS (참고)</th><td>1</td><td>+6.41</td><td>-3.14%</td><td>+10.35%</td><td>-9.56%</td><td>+112.22%</td></tr><tr><th scope="row">Kubio PGO / NGINX OSS (참고)</th><td>2</td><td>-6.25</td><td>-14.59%</td><td>+16.79%</td><td>+21.21%</td><td>+118.60%</td></tr></tbody></table></div>
+</details>
+<h3>자원과 원점 연결</h3>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">제품</th><th scope="col">유휴 PSS MiB</th><th scope="col">부하 PSS MiB ↓</th><th scope="col">FD</th><th scope="col">신규 TCP</th><th scope="col">신규/1만 ↓</th><th scope="col">재사용률 % ↑</th></tr></thead><tbody><tr><th scope="row">Kubio</th><td>6.8 (6.7–6.8)</td><td>15.7 (15.5–15.8)</td><td>224.0 (221.0–227.0)</td><td>2,739.5 (1,878.0–3,601.0)</td><td>128.751 (82.083–175.418)</td><td>98.7554 (98.3116–99.1993)</td></tr><tr><th scope="row">Caddy</th><td>26.5 (26.4–26.7)</td><td>50.5 (50.1–50.9)</td><td>262.0 (252.0–272.0)</td><td>5,236.5 (5,168.0–5,305.0)</td><td>892.931 (835.435–950.427)</td><td>91.6628 (91.1998–92.1258)</td></tr><tr><th scope="row">NGINX OSS</th><td>5.6 (5.6–5.6)</td><td>6.9 (6.9–6.9)</td><td>250.0 (246.0–254.0)</td><td>6,799.5 (6,782.0–6,817.0)</td><td>271.605 (270.819–272.392)</td><td>97.2839 (97.2761–97.2918)</td></tr><tr><th scope="row">Traefik Proxy</th><td>105.2 (104.9–105.6)</td><td>154.2 (154.0–154.5)</td><td>258.0 (248.0–268.0)</td><td>8,211.0 (7,942.0–8,480.0)</td><td>1,112.041 (1,060.574–1,163.509)</td><td>90.0737 (89.5874–90.5601)</td></tr><tr><th scope="row">Kubio PGO</th><td>6.2 (6.1–6.4)</td><td>14.9 (14.6–15.1)</td><td>241.5 (225.0–258.0)</td><td>4,503.0 (2,714.0–6,292.0)</td><td>203.126 (111.896–294.356)</td><td>98.0169 (97.1392–98.8946)</td></tr></tbody></table></div>
+<details><summary>시료별 처리량과 지연 시간</summary>
+<p class="">블록.순서와 단계 시작 후 경과 초를 표시했다. 오류와 누락은 성공 수에서 제외했다.</p>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">시료</th><th scope="col">시작 s</th><th scope="col">성공</th><th scope="col">오류</th><th scope="col">누락</th><th scope="col">RPS ↑</th><th scope="col">CPU µs/성공 ↓</th><th scope="col">p50 ms</th><th scope="col">p95 ms</th><th scope="col">p99 ms ↓</th></tr></thead><tbody><tr><th scope="row">1.1 · Kubio</th><td>18.96</td><td>228,792</td><td>0</td><td>0</td><td>114,332</td><td>17.46</td><td>1.114</td><td>1.548</td><td>2.015</td></tr><tr><th scope="row">1.2 · Caddy</th><td>22.04</td><td>55,817</td><td>0</td><td>0</td><td>27,796</td><td>60.11</td><td>3.703</td><td>11.010</td><td>19.530</td></tr><tr><th scope="row">1.3 · NGINX OSS</th><td>25.18</td><td>250,426</td><td>0</td><td>0</td><td>125,150</td><td>14.36</td><td>0.877</td><td>1.712</td><td>4.112</td></tr><tr><th scope="row">1.4 · Traefik Proxy</th><td>28.39</td><td>74,884</td><td>0</td><td>0</td><td>37,357</td><td>48.01</td><td>2.638</td><td>9.175</td><td>13.566</td></tr><tr><th scope="row">1.5 · Kubio PGO</th><td>31.59</td><td>242,547</td><td>0</td><td>0</td><td>121,219</td><td>15.84</td><td>1.008</td><td>1.606</td><td>3.719</td></tr><tr><th scope="row">2.1 · Kubio PGO</th><td>34.68</td><td>213,755</td><td>0</td><td>0</td><td>106,826</td><td>17.21</td><td>1.024</td><td>2.638</td><td>5.243</td></tr><tr><th scope="row">2.2 · Traefik Proxy</th><td>37.78</td><td>72,883</td><td>0</td><td>0</td><td>36,411</td><td>49.92</td><td>2.736</td><td>9.372</td><td>13.763</td></tr><tr><th scope="row">2.3 · NGINX OSS</th><td>40.93</td><td>250,264</td><td>0</td><td>0</td><td>125,081</td><td>14.74</td><td>0.856</td><td>1.671</td><td>4.325</td></tr><tr><th scope="row">2.4 · Caddy</th><td>44.15</td><td>61,860</td><td>0</td><td>0</td><td>30,873</td><td>58.42</td><td>3.490</td><td>9.437</td><td>13.107</td></tr><tr><th scope="row">2.5 · Kubio</th><td>47.27</td><td>205,281</td><td>0</td><td>0</td><td>102,586</td><td>18.79</td><td>1.155</td><td>2.064</td><td>4.882</td></tr></tbody></table></div>
+</details>
+<details><summary>시료별 자원과 원점 연결</summary>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">시료</th><th scope="col">서버 코어</th><th scope="col">원점 코어</th><th scope="col">발생기 코어</th><th scope="col">유휴 MiB</th><th scope="col">부하 MiB</th><th scope="col">FD</th><th scope="col">클라이언트 연결</th></tr></thead><tbody><tr><th scope="row">1.1 · Kubio</th><td>1.996</td><td>1.084</td><td>2.443</td><td>6.81</td><td>15.53</td><td>227</td><td>128</td></tr><tr><th scope="row">1.2 · Caddy</th><td>1.671</td><td>0.451</td><td>0.918</td><td>26.41</td><td>50.91</td><td>252</td><td>128</td></tr><tr><th scope="row">1.3 · NGINX OSS</th><td>1.797</td><td>1.200</td><td>2.571</td><td>5.56</td><td>6.88</td><td>246</td><td>128</td></tr><tr><th scope="row">1.4 · Traefik Proxy</th><td>1.794</td><td>0.602</td><td>1.117</td><td>105.56</td><td>154.03</td><td>268</td><td>128</td></tr><tr><th scope="row">1.5 · Kubio PGO</th><td>1.920</td><td>1.143</td><td>2.519</td><td>6.06</td><td>14.60</td><td>225</td><td>128</td></tr><tr><th scope="row">2.1 · Kubio PGO</th><td>1.839</td><td>1.088</td><td>2.179</td><td>6.39</td><td>15.14</td><td>258</td><td>128</td></tr><tr><th scope="row">2.2 · Traefik Proxy</th><td>1.818</td><td>0.606</td><td>1.095</td><td>104.90</td><td>154.46</td><td>248</td><td>128</td></tr><tr><th scope="row">2.3 · NGINX OSS</th><td>1.843</td><td>1.149</td><td>2.541</td><td>5.61</td><td>6.92</td><td>254</td><td>128</td></tr><tr><th scope="row">2.4 · Caddy</th><td>1.803</td><td>0.486</td><td>1.005</td><td>26.67</td><td>50.06</td><td>272</td><td>128</td></tr><tr><th scope="row">2.5 · Kubio</th><td>1.927</td><td>1.012</td><td>2.200</td><td>6.74</td><td>15.82</td><td>221</td><td>128</td></tr></tbody></table></div>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">시료</th><th scope="col">신규 TCP</th><th scope="col">첫 요청</th><th scope="col">요청 없이 종료</th><th scope="col">재사용 요청</th><th scope="col">재사용률 % ↑</th><th scope="col">신규/1만 ↓</th></tr></thead><tbody><tr><th scope="row">1.1 · Kubio</th><td>1,878</td><td>1,832</td><td>46</td><td>226,960</td><td>99.19927</td><td>82.0833</td></tr><tr><th scope="row">1.2 · Caddy</th><td>5,305</td><td>4,912</td><td>389</td><td>50,905</td><td>91.19981</td><td>950.4273</td></tr><tr><th scope="row">1.3 · NGINX OSS</th><td>6,782</td><td>6,782</td><td>0</td><td>243,644</td><td>97.29181</td><td>270.8185</td></tr><tr><th scope="row">1.4 · Traefik Proxy</th><td>7,942</td><td>7,069</td><td>866</td><td>67,815</td><td>90.56007</td><td>1,060.5737</td></tr><tr><th scope="row">1.5 · Kubio PGO</th><td>2,714</td><td>2,681</td><td>33</td><td>239,866</td><td>98.89465</td><td>111.8958</td></tr><tr><th scope="row">2.1 · Kubio PGO</th><td>6,292</td><td>6,115</td><td>177</td><td>207,640</td><td>97.13925</td><td>294.3557</td></tr><tr><th scope="row">2.2 · Traefik Proxy</th><td>8,480</td><td>7,589</td><td>883</td><td>65,294</td><td>89.58742</td><td>1,163.5086</td></tr><tr><th scope="row">2.3 · NGINX OSS</th><td>6,817</td><td>6,817</td><td>0</td><td>243,447</td><td>97.27608</td><td>272.3924</td></tr><tr><th scope="row">2.4 · Caddy</th><td>5,168</td><td>4,871</td><td>298</td><td>56,989</td><td>92.12577</td><td>835.4349</td></tr><tr><th scope="row">2.5 · Kubio</th><td>3,601</td><td>3,466</td><td>135</td><td>201,815</td><td>98.31158</td><td>175.4181</td></tr></tbody></table></div>
+</details>
+<h2 id="M">M · HTTPS · HTTP/2 · 1 KiB · 4연결 × 8스트림</h2>
+<p class="eyebrow">L2  /  일반 4종 완전 블록 2개  /  P 포함 완전 블록 2개</p>
+<div class="charts">
+<figure><figcaption>성공 RPS ↑</figcaption>
+<div class="series K"><span>Kubio</span><div class="track"><i style="width:83.69405%"></i>
+<b title="Kubio · 1회 · 88,015" style="left:83.51856%;top:4px"></b>
+<b title="Kubio · 2회 · 88,385" style="left:83.86954%;top:12px"></b>
+</div><strong>88,200</strong></div>
+<div class="series C"><span>Caddy</span><div class="track"><i style="width:23.41485%"></i>
+<b title="Caddy · 1회 · 23,827" style="left:22.60945%;top:4px"></b>
+<b title="Caddy · 2회 · 25,524" style="left:24.22025%;top:12px"></b>
+</div><strong>24,675</strong></div>
+<div class="series N"><span>NGINX OSS</span><div class="track"><i style="width:62.00339%"></i>
+<b title="NGINX OSS · 1회 · 90,935" style="left:86.28955%;top:4px"></b>
+<b title="NGINX OSS · 2회 · 39,748" style="left:37.71723%;top:12px"></b>
+</div><strong>65,342</strong></div>
+<div class="series T"><span>Traefik Proxy</span><div class="track"><i style="width:27.62285%"></i>
+<b title="Traefik Proxy · 1회 · 31,196" style="left:29.60206%;top:4px"></b>
+<b title="Traefik Proxy · 2회 · 27,024" style="left:25.64364%;top:12px"></b>
+</div><strong>29,110</strong></div>
+<div class="series P"><span>Kubio PGO</span><div class="track"><i style="width:99.85824%"></i>
+<b title="Kubio PGO · 1회 · 105,085" style="left:99.71647%;top:4px"></b>
+<b title="Kubio PGO · 2회 · 105,384" style="left:100.00000%;top:12px"></b>
+</div><strong>105,234</strong></div>
+<div class="scale"><span>0</span><span>105,384</span></div></figure>
+<figure><figcaption>CPU µs/성공 ↓</figcaption>
+<div class="series K"><span>Kubio</span><div class="track"><i style="width:30.88325%"></i>
+<b title="Kubio · 1회 · 22.06" style="left:30.65931%;top:4px"></b>
+<b title="Kubio · 2회 · 22.38" style="left:31.10719%;top:12px"></b>
+</div><strong>22.22</strong></div>
+<div class="series C"><span>Caddy</span><div class="track"><i style="width:98.85307%"></i>
+<b title="Caddy · 1회 · 71.95" style="left:100.00000%;top:4px"></b>
+<b title="Caddy · 2회 · 70.30" style="left:97.70615%;top:12px"></b>
+</div><strong>71.13</strong></div>
+<div class="series N"><span>NGINX OSS</span><div class="track"><i style="width:31.35144%"></i>
+<b title="NGINX OSS · 1회 · 19.98" style="left:27.76842%;top:4px"></b>
+<b title="NGINX OSS · 2회 · 25.14" style="left:34.93446%;top:12px"></b>
+</div><strong>22.56</strong></div>
+<div class="series T"><span>Traefik Proxy</span><div class="track"><i style="width:77.46508%"></i>
+<b title="Traefik Proxy · 1회 · 56.19" style="left:78.09529%;top:4px"></b>
+<b title="Traefik Proxy · 2회 · 55.29" style="left:76.83486%;top:12px"></b>
+</div><strong>55.74</strong></div>
+<div class="series P"><span>Kubio PGO</span><div class="track"><i style="width:25.32983%"></i>
+<b title="Kubio PGO · 1회 · 18.39" style="left:25.56270%;top:4px"></b>
+<b title="Kubio PGO · 2회 · 18.06" style="left:25.09696%;top:12px"></b>
+</div><strong>18.23</strong></div>
+<div class="scale"><span>0</span><span>71.95</span></div></figure>
+<figure><figcaption>p99 ms ↓</figcaption>
+<div class="series K"><span>Kubio</span><div class="track"><i style="width:11.62708%"></i>
+<b title="Kubio · 1회 · 0.705" style="left:12.01116%;top:4px"></b>
+<b title="Kubio · 2회 · 0.659" style="left:11.24300%;top:12px"></b>
+</div><strong>0.682</strong></div>
+<div class="series C"><span>Caddy</span><div class="track"><i style="width:95.81006%"></i>
+<b title="Caddy · 1회 · 5.865" style="left:100.00000%;top:4px"></b>
+<b title="Caddy · 2회 · 5.374" style="left:91.62011%;top:12px"></b>
+</div><strong>5.620</strong></div>
+<div class="series N"><span>NGINX OSS</span><div class="track"><i style="width:23.04468%"></i>
+<b title="NGINX OSS · 1회 · 1.417" style="left:24.16200%;top:4px"></b>
+<b title="NGINX OSS · 2회 · 1.286" style="left:21.92736%;top:12px"></b>
+</div><strong>1.352</strong></div>
+<div class="series T"><span>Traefik Proxy</span><div class="track"><i style="width:80.44692%"></i>
+<b title="Traefik Proxy · 1회 · 4.456" style="left:75.97765%;top:4px"></b>
+<b title="Traefik Proxy · 2회 · 4.981" style="left:84.91620%;top:12px"></b>
+</div><strong>4.719</strong></div>
+<div class="series P"><span>Kubio PGO</span><div class="track"><i style="width:10.85892%"></i>
+<b title="Kubio PGO · 1회 · 0.623" style="left:10.61451%;top:4px"></b>
+<b title="Kubio PGO · 2회 · 0.651" style="left:11.10334%;top:12px"></b>
+</div><strong>0.637</strong></div>
+<div class="scale"><span>0</span><span>5.865</span></div></figure>
+</div>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">일반 배포판</th><th scope="col">회</th><th scope="col">성공 RPS ↑</th><th scope="col">CPU µs/성공 ↓</th><th scope="col">p99 ms ↓</th><th scope="col">총 오류</th><th scope="col">총 누락</th></tr></thead><tbody><tr><th scope="row">Kubio</th><td>2</td><td>88,200 (88,015–88,385)</td><td>22.22 (22.06–22.38)</td><td>0.682 (0.659–0.705)</td><td>0</td><td>0</td></tr><tr><th scope="row">Caddy</th><td>2</td><td>24,675 (23,827–25,524)</td><td>71.13 (70.30–71.95)</td><td>5.620 (5.374–5.865)</td><td>0</td><td>0</td></tr><tr><th scope="row">NGINX OSS</th><td>2</td><td>65,342 (39,748–90,935)</td><td>22.56 (19.98–25.14)</td><td>1.352 (1.286–1.417)</td><td>0</td><td>0</td></tr><tr><th scope="row">Traefik Proxy</th><td>2</td><td>29,110 (27,024–31,196)</td><td>55.74 (55.29–56.19)</td><td>4.719 (4.456–4.981)</td><td>0</td><td>0</td></tr></tbody></table></div>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">선택형 배포판</th><th scope="col">회</th><th scope="col">성공 RPS ↑</th><th scope="col">CPU µs/성공 ↓</th><th scope="col">p99 ms ↓</th><th scope="col">총 오류</th><th scope="col">총 누락</th></tr></thead><tbody><tr><th scope="row">Kubio PGO</th><td>2</td><td>105,234 (105,085–105,384)</td><td>18.23 (18.06–18.39)</td><td>0.637 (0.623–0.651)</td><td>0</td><td>0</td></tr></tbody></table></div>
+<details><summary>반복 전체의 지연 분포</summary>
+<p class="">같은 조건과 실행 파일에서 성공 요청의 지연 히스토그램을 버킷별로 더했다. 요청이 많은 시료에 가중치가 더 실린다. 위 표는 각 시료에서 구한 백분위수의 중앙값과 범위다.</p>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">제품</th><th scope="col">합산 성공</th><th scope="col">p50 ms</th><th scope="col">p95 ms</th><th scope="col">p99 ms</th></tr></thead><tbody><tr><th scope="row">Kubio</th><td>352,839</td><td>0.352</td><td>0.537</td><td>0.684</td></tr><tr><th scope="row">Caddy</th><td>98,739</td><td>1.057</td><td>2.933</td><td>5.636</td></tr><tr><th scope="row">NGINX OSS</th><td>261,414</td><td>0.332</td><td>1.163</td><td>1.286</td></tr><tr><th scope="row">Traefik Proxy</th><td>116,532</td><td>0.885</td><td>3.211</td><td>4.719</td></tr><tr><th scope="row">Kubio PGO</th><td>420,976</td><td>0.291</td><td>0.459</td><td>0.639</td></tr></tbody></table></div>
+</details>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">일반판의 비교 대상 Y</th><th scope="col">쌍</th><th scope="col">RPS ↑</th><th scope="col">CPU/성공 ↓</th><th scope="col">p99 ↓</th><th scope="col">부하 PSS ↓</th><th scope="col">주의</th></tr></thead><tbody><tr><th scope="row">Caddy</th><td>2</td><td>+257.84%</td><td>-68.75%</td><td>-87.86%</td><td>-70.53%</td><td>—</td></tr><tr><th scope="row">NGINX OSS</th><td>2</td><td>+59.58%</td><td>-0.27%</td><td>-49.51%</td><td>+45.77%</td><td>RPS 범위 겹침 / RPS 방향 반전</td></tr><tr><th scope="row">Traefik Proxy</th><td>2</td><td>+204.60%</td><td>-60.13%</td><td>-85.48%</td><td>-91.82%</td><td>—</td></tr></tbody></table></div>
+<p class="muted">일반판 RPS 중앙값은 경쟁 제품 중 중앙값이 가장 높은 NGINX OSS의 134.98%다(관측상 동등 이상). 표의 블록별 변화율과 계산 방식이 다르다.</p>
+<p class="">워커별 연결 분포에 따라 일반판과 NGINX의 처리량 순서가 바뀌었다. 관측 비율만으로 우열을 정하지 않는다.</p>
+<p class="">NGINX OSS를 분모로 본 일반판 처리량 변화는 +59.58%, 일반판을 분모로 본 동등 처리량까지의 추가 개선율은 0.00%다. 블록별 변화율의 중앙값을 썼다.</p>
+<details><summary>같은 블록의 변화율과 두 시료의 시작 시각 차이</summary>
+<p class="">각 행의 분모는 오른쪽 제품이다. 시간 차이는 왼쪽 시료의 시작 시각에서 오른쪽 시료의 시작 시각을 뺀 값이다.</p>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">비교</th><th scope="col">블록</th><th scope="col">시간 차이 s</th><th scope="col">RPS ↑</th><th scope="col">CPU/성공 ↓</th><th scope="col">p99 ↓</th><th scope="col">부하 PSS ↓</th></tr></thead><tbody><tr><th scope="row">Kubio / Caddy</th><td>1</td><td>+12.56</td><td>+269.40%</td><td>-69.34%</td><td>-87.99%</td><td>-70.59%</td></tr><tr><th scope="row">Kubio / Caddy</th><td>2</td><td>-12.59</td><td>+246.28%</td><td>-68.16%</td><td>-87.73%</td><td>-70.46%</td></tr><tr><th scope="row">Kubio / NGINX OSS</th><td>1</td><td>+9.45</td><td>-3.21%</td><td>+10.41%</td><td>-50.29%</td><td>+43.26%</td></tr><tr><th scope="row">Kubio / NGINX OSS</th><td>2</td><td>-9.34</td><td>+122.36%</td><td>-10.96%</td><td>-48.73%</td><td>+48.29%</td></tr><tr><th scope="row">Kubio / Traefik Proxy</th><td>1</td><td>+6.23</td><td>+182.14%</td><td>-60.74%</td><td>-84.19%</td><td>-91.74%</td></tr><tr><th scope="row">Kubio / Traefik Proxy</th><td>2</td><td>-6.15</td><td>+227.06%</td><td>-59.51%</td><td>-86.76%</td><td>-91.90%</td></tr><tr><th scope="row">Kubio PGO / Kubio</th><td>1</td><td>-3.08</td><td>+19.39%</td><td>-16.62%</td><td>-11.63%</td><td>-3.43%</td></tr><tr><th scope="row">Kubio PGO / Kubio</th><td>2</td><td>+3.08</td><td>+19.23%</td><td>-19.32%</td><td>-1.24%</td><td>-0.69%</td></tr></tbody></table></div>
+</details>
+<p class="">연결당 최대 스트림은 부하 발생기가 관측한 동시 요청 수다. 네트워크 프레임 동시성은 미측정이다. NGINX OSS의 클라이언트 소켓 수는 워커 PID 순서다. 워커별 처리량과 CPU는 직결 진단 아래에 정리했다.</p>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">블록 · 제품</th><th scope="col">TLS 연결</th><th scope="col">연결당 최대 스트림</th><th scope="col">워커별 소켓</th><th scope="col">원점 신규 TCP</th><th scope="col">재사용률 % ↑</th></tr></thead><tbody><tr><th scope="row">1 · Caddy</th><td>4</td><td>8</td><td>—</td><td>0</td><td>100.00000</td></tr><tr><th scope="row">1 · NGINX OSS</th><td>4</td><td>8</td><td>2 / 2</td><td>0</td><td>100.00000</td></tr><tr><th scope="row">1 · Traefik Proxy</th><td>4</td><td>8</td><td>—</td><td>1</td><td>99.99840</td></tr><tr><th scope="row">1 · Kubio PGO</th><td>4</td><td>8</td><td>—</td><td>0</td><td>100.00000</td></tr><tr><th scope="row">1 · Kubio</th><td>4</td><td>8</td><td>—</td><td>0</td><td>100.00000</td></tr><tr><th scope="row">2 · Kubio</th><td>4</td><td>8</td><td>—</td><td>3</td><td>99.99830</td></tr><tr><th scope="row">2 · Kubio PGO</th><td>4</td><td>8</td><td>—</td><td>0</td><td>100.00000</td></tr><tr><th scope="row">2 · Traefik Proxy</th><td>4</td><td>8</td><td>—</td><td>0</td><td>100.00000</td></tr><tr><th scope="row">2 · NGINX OSS</th><td>4</td><td>8</td><td>4 / 0</td><td>14,666</td><td>81.55730</td></tr><tr><th scope="row">2 · Caddy</th><td>4</td><td>8</td><td>—</td><td>0</td><td>100.00000</td></tr></tbody></table></div>
+<h3>자원과 원점 연결</h3>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">제품</th><th scope="col">유휴 PSS MiB</th><th scope="col">부하 PSS MiB ↓</th><th scope="col">FD</th><th scope="col">신규 TCP</th><th scope="col">신규/1만 ↓</th><th scope="col">재사용률 % ↑</th></tr></thead><tbody><tr><th scope="row">Kubio</th><td>6.9 (6.7–7.0)</td><td>10.4 (10.3–10.5)</td><td>49.0 (49.0–49.0)</td><td>1.5 (0.0–3.0)</td><td>0.085 (0.000–0.170)</td><td>99.9992 (99.9983–100.0000)</td></tr><tr><th scope="row">Caddy</th><td>26.2 (25.9–26.4)</td><td>35.2 (34.7–35.7)</td><td>45.0 (45.0–45.0)</td><td>0.0 (0.0–0.0)</td><td>0.000 (0.000–0.000)</td><td>100.0000 (100.0000–100.0000)</td></tr><tr><th scope="row">NGINX OSS</th><td>5.6 (5.6–5.6)</td><td>7.1 (6.9–7.3)</td><td>65.0 (65.0–65.0)</td><td>7,333.0 (0.0–14,666.0)</td><td>922.135 (0.000–1,844.270)</td><td>90.7787 (81.5573–100.0000)</td></tr><tr><th scope="row">Traefik Proxy</th><td>105.5 (105.4–105.7)</td><td>126.9 (126.7–127.1)</td><td>44.0 (44.0–44.0)</td><td>0.5 (0.0–1.0)</td><td>0.080 (0.000–0.160)</td><td>99.9992 (99.9984–100.0000)</td></tr><tr><th scope="row">Kubio PGO</th><td>6.2 (6.1–6.2)</td><td>10.2 (10.1–10.2)</td><td>49.0 (49.0–49.0)</td><td>0.0 (0.0–0.0)</td><td>0.000 (0.000–0.000)</td><td>100.0000 (100.0000–100.0000)</td></tr></tbody></table></div>
+<details><summary>시료별 처리량과 지연 시간</summary>
+<p class="">블록.순서와 단계 시작 후 경과 초를 표시했다. 오류와 누락은 성공 수에서 제외했다.</p>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">시료</th><th scope="col">시작 s</th><th scope="col">성공</th><th scope="col">오류</th><th scope="col">누락</th><th scope="col">RPS ↑</th><th scope="col">CPU µs/성공 ↓</th><th scope="col">p50 ms</th><th scope="col">p95 ms</th><th scope="col">p99 ms ↓</th></tr></thead><tbody><tr><th scope="row">1.1 · Caddy</th><td>50.36</td><td>47,673</td><td>0</td><td>0</td><td>23,827</td><td>71.95</td><td>1.081</td><td>3.195</td><td>5.865</td></tr><tr><th scope="row">1.2 · NGINX OSS</th><td>53.47</td><td>181,892</td><td>0</td><td>0</td><td>90,935</td><td>19.98</td><td>0.313</td><td>0.432</td><td>1.417</td></tr><tr><th scope="row">1.3 · Traefik Proxy</th><td>56.69</td><td>62,468</td><td>0</td><td>0</td><td>31,196</td><td>56.19</td><td>0.864</td><td>2.163</td><td>4.456</td></tr><tr><th scope="row">1.4 · Kubio PGO</th><td>59.84</td><td>210,190</td><td>0</td><td>0</td><td>105,085</td><td>18.39</td><td>0.293</td><td>0.457</td><td>0.623</td></tr><tr><th scope="row">1.5 · Kubio</th><td>62.92</td><td>176,049</td><td>0</td><td>0</td><td>88,015</td><td>22.06</td><td>0.350</td><td>0.541</td><td>0.705</td></tr><tr><th scope="row">2.1 · Kubio</th><td>66.00</td><td>176,790</td><td>0</td><td>0</td><td>88,385</td><td>22.38</td><td>0.354</td><td>0.537</td><td>0.659</td></tr><tr><th scope="row">2.2 · Kubio PGO</th><td>69.08</td><td>210,786</td><td>0</td><td>0</td><td>105,384</td><td>18.06</td><td>0.289</td><td>0.461</td><td>0.651</td></tr><tr><th scope="row">2.3 · Traefik Proxy</th><td>72.15</td><td>54,064</td><td>0</td><td>0</td><td>27,024</td><td>55.29</td><td>0.918</td><td>3.932</td><td>4.981</td></tr><tr><th scope="row">2.4 · NGINX OSS</th><td>75.34</td><td>79,522</td><td>0</td><td>0</td><td>39,748</td><td>25.14</td><td>0.758</td><td>1.212</td><td>1.286</td></tr><tr><th scope="row">2.5 · Caddy</th><td>78.59</td><td>51,066</td><td>0</td><td>0</td><td>25,524</td><td>70.30</td><td>1.036</td><td>2.753</td><td>5.374</td></tr></tbody></table></div>
+</details>
+<details><summary>시료별 자원과 원점 연결</summary>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">시료</th><th scope="col">서버 코어</th><th scope="col">원점 코어</th><th scope="col">발생기 코어</th><th scope="col">유휴 MiB</th><th scope="col">부하 MiB</th><th scope="col">FD</th><th scope="col">클라이언트 연결</th></tr></thead><tbody><tr><th scope="row">1.1 · Caddy</th><td>1.714</td><td>0.284</td><td>1.061</td><td>26.41</td><td>35.71</td><td>45</td><td>4</td></tr><tr><th scope="row">1.2 · NGINX OSS</th><td>1.817</td><td>0.782</td><td>2.553</td><td>5.56</td><td>7.33</td><td>65</td><td>4</td></tr><tr><th scope="row">1.3 · Traefik Proxy</th><td>1.753</td><td>0.365</td><td>1.279</td><td>105.41</td><td>127.11</td><td>44</td><td>4</td></tr><tr><th scope="row">1.4 · Kubio PGO</th><td>1.933</td><td>0.906</td><td>2.423</td><td>6.15</td><td>10.14</td><td>49</td><td>4</td></tr><tr><th scope="row">1.5 · Kubio</th><td>1.942</td><td>0.776</td><td>2.153</td><td>7.02</td><td>10.50</td><td>49</td><td>4</td></tr><tr><th scope="row">2.1 · Kubio</th><td>1.978</td><td>0.786</td><td>2.152</td><td>6.72</td><td>10.26</td><td>49</td><td>4</td></tr><tr><th scope="row">2.2 · Kubio PGO</th><td>1.903</td><td>0.902</td><td>2.431</td><td>6.18</td><td>10.19</td><td>49</td><td>4</td></tr><tr><th scope="row">2.3 · Traefik Proxy</th><td>1.494</td><td>0.323</td><td>1.156</td><td>105.67</td><td>126.66</td><td>44</td><td>4</td></tr><tr><th scope="row">2.4 · NGINX OSS</th><td>0.999</td><td>0.720</td><td>1.373</td><td>5.62</td><td>6.92</td><td>65</td><td>4</td></tr><tr><th scope="row">2.5 · Caddy</th><td>1.794</td><td>0.301</td><td>1.110</td><td>25.93</td><td>34.75</td><td>45</td><td>4</td></tr></tbody></table></div>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">시료</th><th scope="col">신규 TCP</th><th scope="col">첫 요청</th><th scope="col">요청 없이 종료</th><th scope="col">재사용 요청</th><th scope="col">재사용률 % ↑</th><th scope="col">신규/1만 ↓</th></tr></thead><tbody><tr><th scope="row">1.1 · Caddy</th><td>0</td><td>0</td><td>0</td><td>47,673</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">1.2 · NGINX OSS</th><td>0</td><td>0</td><td>0</td><td>181,892</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">1.3 · Traefik Proxy</th><td>1</td><td>1</td><td>0</td><td>62,467</td><td>99.99840</td><td>0.1601</td></tr><tr><th scope="row">1.4 · Kubio PGO</th><td>0</td><td>0</td><td>0</td><td>210,190</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">1.5 · Kubio</th><td>0</td><td>0</td><td>0</td><td>176,049</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">2.1 · Kubio</th><td>3</td><td>3</td><td>0</td><td>176,787</td><td>99.99830</td><td>0.1697</td></tr><tr><th scope="row">2.2 · Kubio PGO</th><td>0</td><td>0</td><td>0</td><td>210,786</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">2.3 · Traefik Proxy</th><td>0</td><td>0</td><td>0</td><td>54,064</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">2.4 · NGINX OSS</th><td>14,666</td><td>14,666</td><td>0</td><td>64,856</td><td>81.55730</td><td>1,844.2695</td></tr><tr><th scope="row">2.5 · Caddy</th><td>0</td><td>0</td><td>0</td><td>51,066</td><td>100.00000</td><td>0.0000</td></tr></tbody></table></div>
+</details>
+<h2 id="D">D · HTTP/1.1 · 64 KiB · 동시성 32</h2>
+<p class="eyebrow">L2  /  일반 4종 완전 블록 2개  /  P 포함 완전 블록 2개</p>
+<div class="charts">
+<figure><figcaption>성공 RPS ↑</figcaption>
+<div class="series K"><span>Kubio</span><div class="track"><i style="width:93.94695%"></i>
+<b title="Kubio · 1회 · 53,887" style="left:95.71172%;top:4px"></b>
+<b title="Kubio · 2회 · 51,900" style="left:92.18217%;top:12px"></b>
+</div><strong>52,894</strong></div>
+<div class="series C"><span>Caddy</span><div class="track"><i style="width:34.42074%"></i>
+<b title="Caddy · 1회 · 17,233" style="left:30.60808%;top:4px"></b>
+<b title="Caddy · 2회 · 21,526" style="left:38.23340%;top:12px"></b>
+</div><strong>19,379</strong></div>
+<div class="series N"><span>NGINX OSS</span><div class="track"><i style="width:29.53435%"></i>
+<b title="NGINX OSS · 1회 · 16,174" style="left:28.72732%;top:4px"></b>
+<b title="NGINX OSS · 2회 · 17,083" style="left:30.34138%;top:12px"></b>
+</div><strong>16,628</strong></div>
+<div class="series T"><span>Traefik Proxy</span><div class="track"><i style="width:45.14573%"></i>
+<b title="Traefik Proxy · 1회 · 25,715" style="left:45.67379%;top:4px"></b>
+<b title="Traefik Proxy · 2회 · 25,120" style="left:44.61767%;top:12px"></b>
+</div><strong>25,418</strong></div>
+<div class="series P"><span>Kubio PGO</span><div class="track"><i style="width:99.67821%"></i>
+<b title="Kubio PGO · 1회 · 56,302" style="left:100.00000%;top:4px"></b>
+<b title="Kubio PGO · 2회 · 55,939" style="left:99.35641%;top:12px"></b>
+</div><strong>56,120</strong></div>
+<div class="scale"><span>0</span><span>56,302</span></div></figure>
+<figure><figcaption>CPU µs/성공 ↓</figcaption>
+<div class="series K"><span>Kubio</span><div class="track"><i style="width:31.51704%"></i>
+<b title="Kubio · 1회 · 36.92" style="left:30.91203%;top:4px"></b>
+<b title="Kubio · 2회 · 38.37" style="left:32.12205%;top:12px"></b>
+</div><strong>37.65</strong></div>
+<div class="series C"><span>Caddy</span><div class="track"><i style="width:68.94147%"></i>
+<b title="Caddy · 1회 · 83.69" style="left:70.05967%;top:4px"></b>
+<b title="Caddy · 2회 · 81.01" style="left:67.82327%;top:12px"></b>
+</div><strong>82.35</strong></div>
+<div class="series N"><span>NGINX OSS</span><div class="track"><i style="width:98.91335%"></i>
+<b title="NGINX OSS · 1회 · 119.45" style="left:100.00000%;top:4px"></b>
+<b title="NGINX OSS · 2회 · 116.85" style="left:97.82670%;top:12px"></b>
+</div><strong>118.15</strong></div>
+<div class="series T"><span>Traefik Proxy</span><div class="track"><i style="width:54.42700%"></i>
+<b title="Traefik Proxy · 1회 · 64.65" style="left:54.12053%;top:4px"></b>
+<b title="Traefik Proxy · 2회 · 65.38" style="left:54.73346%;top:12px"></b>
+</div><strong>65.01</strong></div>
+<div class="series P"><span>Kubio PGO</span><div class="track"><i style="width:28.94187%"></i>
+<b title="Kubio PGO · 1회 · 34.35" style="left:28.76083%;top:4px"></b>
+<b title="Kubio PGO · 2회 · 34.79" style="left:29.12290%;top:12px"></b>
+</div><strong>34.57</strong></div>
+<div class="scale"><span>0</span><span>119.45</span></div></figure>
+<figure><figcaption>p99 ms ↓</figcaption>
+<div class="series K"><span>Kubio</span><div class="track"><i style="width:12.47258%"></i>
+<b title="Kubio · 1회 · 0.922" style="left:12.33551%;top:4px"></b>
+<b title="Kubio · 2회 · 0.942" style="left:12.60964%;top:12px"></b>
+</div><strong>0.932</strong></div>
+<div class="series C"><span>Caddy</span><div class="track"><i style="width:87.93859%"></i>
+<b title="Caddy · 1회 · 7.471" style="left:100.00000%;top:4px"></b>
+<b title="Caddy · 2회 · 5.669" style="left:75.87719%;top:12px"></b>
+</div><strong>6.570</strong></div>
+<div class="series N"><span>NGINX OSS</span><div class="track"><i style="width:44.95613%"></i>
+<b title="NGINX OSS · 1회 · 4.293" style="left:57.45613%;top:4px"></b>
+<b title="NGINX OSS · 2회 · 2.425" style="left:32.45613%;top:12px"></b>
+</div><strong>3.359</strong></div>
+<div class="series T"><span>Traefik Proxy</span><div class="track"><i style="width:68.20175%"></i>
+<b title="Traefik Proxy · 1회 · 5.046" style="left:67.54386%;top:4px"></b>
+<b title="Traefik Proxy · 2회 · 5.145" style="left:68.85964%;top:12px"></b>
+</div><strong>5.095</strong></div>
+<div class="series P"><span>Kubio PGO</span><div class="track"><i style="width:16.33771%"></i>
+<b title="Kubio PGO · 1회 · 1.196" style="left:16.00876%;top:4px"></b>
+<b title="Kubio PGO · 2회 · 1.245" style="left:16.66666%;top:12px"></b>
+</div><strong>1.221</strong></div>
+<div class="scale"><span>0</span><span>7.471</span></div></figure>
+</div>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">일반 배포판</th><th scope="col">회</th><th scope="col">성공 RPS ↑</th><th scope="col">CPU µs/성공 ↓</th><th scope="col">p99 ms ↓</th><th scope="col">총 오류</th><th scope="col">총 누락</th></tr></thead><tbody><tr><th scope="row">Kubio</th><td>2</td><td>52,894 (51,900–53,887)</td><td>37.65 (36.92–38.37)</td><td>0.932 (0.922–0.942)</td><td>0</td><td>0</td></tr><tr><th scope="row">Caddy</th><td>2</td><td>19,379 (17,233–21,526)</td><td>82.35 (81.01–83.69)</td><td>6.570 (5.669–7.471)</td><td>0</td><td>0</td></tr><tr><th scope="row">NGINX OSS</th><td>2</td><td>16,628 (16,174–17,083)</td><td>118.15 (116.85–119.45)</td><td>3.359 (2.425–4.293)</td><td>0</td><td>0</td></tr><tr><th scope="row">Traefik Proxy</th><td>2</td><td>25,418 (25,120–25,715)</td><td>65.01 (64.65–65.38)</td><td>5.095 (5.046–5.145)</td><td>0</td><td>0</td></tr></tbody></table></div>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">선택형 배포판</th><th scope="col">회</th><th scope="col">성공 RPS ↑</th><th scope="col">CPU µs/성공 ↓</th><th scope="col">p99 ms ↓</th><th scope="col">총 오류</th><th scope="col">총 누락</th></tr></thead><tbody><tr><th scope="row">Kubio PGO</th><td>2</td><td>56,120 (55,939–56,302)</td><td>34.57 (34.35–34.79)</td><td>1.221 (1.196–1.245)</td><td>0</td><td>0</td></tr></tbody></table></div>
+<details><summary>반복 전체의 지연 분포</summary>
+<p class="">같은 조건과 실행 파일에서 성공 요청의 지연 히스토그램을 버킷별로 더했다. 요청이 많은 시료에 가중치가 더 실린다. 위 표는 각 시료에서 구한 백분위수의 중앙값과 범위다.</p>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">제품</th><th scope="col">합산 성공</th><th scope="col">p50 ms</th><th scope="col">p95 ms</th><th scope="col">p99 ms</th></tr></thead><tbody><tr><th scope="row">Kubio</th><td>211,636</td><td>0.610</td><td>0.811</td><td>0.934</td></tr><tr><th scope="row">Caddy</th><td>77,597</td><td>1.319</td><td>4.489</td><td>6.554</td></tr><tr><th scope="row">NGINX OSS</th><td>66,577</td><td>1.933</td><td>2.343</td><td>3.342</td></tr><tr><th scope="row">Traefik Proxy</th><td>101,713</td><td>1.040</td><td>3.408</td><td>5.112</td></tr><tr><th scope="row">Kubio PGO</th><td>224,534</td><td>0.561</td><td>0.799</td><td>1.221</td></tr></tbody></table></div>
+</details>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">일반판의 비교 대상 Y</th><th scope="col">쌍</th><th scope="col">RPS ↑</th><th scope="col">CPU/성공 ↓</th><th scope="col">p99 ↓</th><th scope="col">부하 PSS ↓</th><th scope="col">주의</th></tr></thead><tbody><tr><th scope="row">Caddy</th><td>2</td><td>+176.90%</td><td>-54.26%</td><td>-85.52%</td><td>-67.05%</td><td>—</td></tr><tr><th scope="row">NGINX OSS</th><td>2</td><td>+218.49%</td><td>-68.13%</td><td>-69.84%</td><td>+94.25%</td><td>—</td></tr><tr><th scope="row">Traefik Proxy</th><td>2</td><td>+108.08%</td><td>-42.10%</td><td>-81.71%</td><td>-90.90%</td><td>—</td></tr></tbody></table></div>
+<p class="muted">일반판 RPS 중앙값은 경쟁 제품 중 중앙값이 가장 높은 Traefik Proxy의 208.10%다(관측상 동등 이상). 표의 블록별 변화율과 계산 방식이 다르다.</p>
+<p class="">NGINX OSS를 분모로 본 일반판 처리량 변화는 +218.49%, 일반판을 분모로 본 동등 처리량까지의 추가 개선율은 0.00%다. 블록별 변화율의 중앙값을 썼다.</p>
+<details><summary>같은 블록의 변화율과 두 시료의 시작 시각 차이</summary>
+<p class="">각 행의 분모는 오른쪽 제품이다. 시간 차이는 왼쪽 시료의 시작 시각에서 오른쪽 시료의 시작 시각을 뺀 값이다.</p>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">비교</th><th scope="col">블록</th><th scope="col">시간 차이 s</th><th scope="col">RPS ↑</th><th scope="col">CPU/성공 ↓</th><th scope="col">p99 ↓</th><th scope="col">부하 PSS ↓</th></tr></thead><tbody><tr><th scope="row">Kubio / Caddy</th><td>1</td><td>-3.08</td><td>+212.70%</td><td>-55.88%</td><td>-87.66%</td><td>-66.21%</td></tr><tr><th scope="row">Kubio / Caddy</th><td>2</td><td>+3.12</td><td>+141.10%</td><td>-52.64%</td><td>-83.38%</td><td>-67.89%</td></tr><tr><th scope="row">Kubio / NGINX OSS</th><td>1</td><td>+9.45</td><td>+233.17%</td><td>-69.09%</td><td>-78.53%</td><td>+98.83%</td></tr><tr><th scope="row">Kubio / NGINX OSS</th><td>2</td><td>-9.30</td><td>+203.82%</td><td>-67.16%</td><td>-61.15%</td><td>+89.67%</td></tr><tr><th scope="row">Kubio / Traefik Proxy</th><td>1</td><td>+6.21</td><td>+109.56%</td><td>-42.88%</td><td>-81.74%</td><td>-90.71%</td></tr><tr><th scope="row">Kubio / Traefik Proxy</th><td>2</td><td>-6.16</td><td>+106.60%</td><td>-41.31%</td><td>-81.69%</td><td>-91.08%</td></tr><tr><th scope="row">Kubio PGO / Kubio</th><td>1</td><td>-3.08</td><td>+4.48%</td><td>-6.96%</td><td>+29.78%</td><td>-8.61%</td></tr><tr><th scope="row">Kubio PGO / Kubio</th><td>2</td><td>+3.08</td><td>+7.78%</td><td>-9.34%</td><td>+32.17%</td><td>-0.55%</td></tr></tbody></table></div>
+</details>
+<p class="">검증한 응답 본문 바이트로 유효 처리량과 GiB당 서버 CPU 시간을 계산했다.</p>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">제품</th><th scope="col">유효 MiB/s ↑</th><th scope="col">CPU ms/GiB ↓</th></tr></thead><tbody><tr><th scope="row">Kubio</th><td>3,305.85 (3,243.75–3,367.95)</td><td>616.81 (604.97–628.65)</td></tr><tr><th scope="row">Caddy</th><td>1,211.21 (1,077.05–1,345.37)</td><td>1,349.23 (1,327.35–1,371.12)</td></tr><tr><th scope="row">NGINX OSS</th><td>1,039.27 (1,010.87–1,067.67)</td><td>1,935.80 (1,914.54–1,957.07)</td></tr><tr><th scope="row">Traefik Proxy</th><td>1,588.61 (1,570.03–1,607.19)</td><td>1,065.17 (1,059.18–1,071.17)</td></tr><tr><th scope="row">Kubio PGO</th><td>3,507.52 (3,496.20–3,518.84)</td><td>566.41 (562.87–569.96)</td></tr></tbody></table></div>
+<h3>자원과 원점 연결</h3>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">제품</th><th scope="col">유휴 PSS MiB</th><th scope="col">부하 PSS MiB ↓</th><th scope="col">FD</th><th scope="col">신규 TCP</th><th scope="col">신규/1만 ↓</th><th scope="col">재사용률 % ↑</th></tr></thead><tbody><tr><th scope="row">Kubio</th><td>6.9 (6.8–6.9)</td><td>11.7 (11.4–11.9)</td><td>77.0 (77.0–77.0)</td><td>0.5 (0.0–1.0)</td><td>0.048 (0.000–0.096)</td><td>99.9995 (99.9990–100.0000)</td></tr><tr><th scope="row">Caddy</th><td>26.5 (26.1–26.8)</td><td>35.4 (35.3–35.5)</td><td>72.0 (72.0–72.0)</td><td>0.0 (0.0–0.0)</td><td>0.000 (0.000–0.000)</td><td>100.0000 (100.0000–100.0000)</td></tr><tr><th scope="row">NGINX OSS</th><td>5.6 (5.6–5.6)</td><td>6.0 (6.0–6.0)</td><td>93.0 (93.0–93.0)</td><td>27.5 (4.0–51.0)</td><td>8.460 (1.170–15.750)</td><td>99.9154 (99.8425–99.9883)</td></tr><tr><th scope="row">Traefik Proxy</th><td>105.2 (105.2–105.3)</td><td>128.1 (127.6–128.5)</td><td>72.0 (72.0–72.0)</td><td>0.0 (0.0–0.0)</td><td>0.000 (0.000–0.000)</td><td>100.0000 (100.0000–100.0000)</td></tr><tr><th scope="row">Kubio PGO</th><td>6.3 (6.1–6.4)</td><td>11.1 (10.9–11.3)</td><td>77.0 (77.0–77.0)</td><td>0.0 (0.0–0.0)</td><td>0.000 (0.000–0.000)</td><td>100.0000 (100.0000–100.0000)</td></tr></tbody></table></div>
+<details><summary>시료별 처리량과 지연 시간</summary>
+<p class="">블록.순서와 단계 시작 후 경과 초를 표시했다. 오류와 누락은 성공 수에서 제외했다.</p>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">시료</th><th scope="col">시작 s</th><th scope="col">성공</th><th scope="col">오류</th><th scope="col">누락</th><th scope="col">RPS ↑</th><th scope="col">CPU µs/성공 ↓</th><th scope="col">p50 ms</th><th scope="col">p95 ms</th><th scope="col">p99 ms ↓</th></tr></thead><tbody><tr><th scope="row">1.1 · NGINX OSS</th><td>81.71</td><td>32,380</td><td>0</td><td>0</td><td>16,174</td><td>119.45</td><td>2.032</td><td>2.654</td><td>4.293</td></tr><tr><th scope="row">1.2 · Traefik Proxy</th><td>84.96</td><td>51,452</td><td>0</td><td>0</td><td>25,715</td><td>64.65</td><td>1.032</td><td>3.359</td><td>5.046</td></tr><tr><th scope="row">1.3 · Kubio PGO</th><td>88.09</td><td>112,630</td><td>0</td><td>0</td><td>56,302</td><td>34.35</td><td>0.561</td><td>0.778</td><td>1.196</td></tr><tr><th scope="row">1.4 · Kubio</th><td>91.17</td><td>107,808</td><td>0</td><td>0</td><td>53,887</td><td>36.92</td><td>0.598</td><td>0.791</td><td>0.922</td></tr><tr><th scope="row">1.5 · Caddy</th><td>94.25</td><td>34,482</td><td>0</td><td>0</td><td>17,233</td><td>83.69</td><td>1.417</td><td>5.079</td><td>7.471</td></tr><tr><th scope="row">2.1 · Caddy</th><td>97.38</td><td>43,115</td><td>0</td><td>0</td><td>21,526</td><td>81.01</td><td>1.245</td><td>3.588</td><td>5.669</td></tr><tr><th scope="row">2.2 · Kubio</th><td>100.49</td><td>103,828</td><td>0</td><td>0</td><td>51,900</td><td>38.37</td><td>0.623</td><td>0.827</td><td>0.942</td></tr><tr><th scope="row">2.3 · Kubio PGO</th><td>103.57</td><td>111,904</td><td>0</td><td>0</td><td>55,939</td><td>34.79</td><td>0.561</td><td>0.819</td><td>1.245</td></tr><tr><th scope="row">2.4 · Traefik Proxy</th><td>106.65</td><td>50,261</td><td>0</td><td>0</td><td>25,120</td><td>65.38</td><td>1.057</td><td>3.457</td><td>5.145</td></tr><tr><th scope="row">2.5 · NGINX OSS</th><td>109.79</td><td>34,197</td><td>0</td><td>0</td><td>17,083</td><td>116.85</td><td>1.860</td><td>2.179</td><td>2.425</td></tr></tbody></table></div>
+</details>
+<details><summary>시료별 자원과 원점 연결</summary>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">시료</th><th scope="col">서버 코어</th><th scope="col">원점 코어</th><th scope="col">발생기 코어</th><th scope="col">유휴 MiB</th><th scope="col">부하 MiB</th><th scope="col">FD</th><th scope="col">클라이언트 연결</th></tr></thead><tbody><tr><th scope="row">1.1 · NGINX OSS</th><td>1.932</td><td>0.326</td><td>1.772</td><td>5.61</td><td>6.00</td><td>93</td><td>32</td></tr><tr><th scope="row">1.2 · Traefik Proxy</th><td>1.662</td><td>0.493</td><td>1.379</td><td>105.32</td><td>128.52</td><td>72</td><td>32</td></tr><tr><th scope="row">1.3 · Kubio PGO</th><td>1.934</td><td>0.929</td><td>2.121</td><td>6.14</td><td>10.91</td><td>77</td><td>32</td></tr><tr><th scope="row">1.4 · Kubio</th><td>1.990</td><td>0.881</td><td>2.037</td><td>6.91</td><td>11.93</td><td>77</td><td>32</td></tr><tr><th scope="row">1.5 · Caddy</th><td>1.442</td><td>0.334</td><td>1.051</td><td>26.13</td><td>35.31</td><td>72</td><td>32</td></tr><tr><th scope="row">2.1 · Caddy</th><td>1.744</td><td>0.417</td><td>1.270</td><td>26.84</td><td>35.45</td><td>72</td><td>32</td></tr><tr><th scope="row">2.2 · Kubio</th><td>1.991</td><td>0.876</td><td>1.973</td><td>6.81</td><td>11.38</td><td>77</td><td>32</td></tr><tr><th scope="row">2.3 · Kubio PGO</th><td>1.946</td><td>0.909</td><td>2.097</td><td>6.40</td><td>11.32</td><td>77</td><td>32</td></tr><tr><th scope="row">2.4 · Traefik Proxy</th><td>1.642</td><td>0.478</td><td>1.365</td><td>105.18</td><td>127.60</td><td>72</td><td>32</td></tr><tr><th scope="row">2.5 · NGINX OSS</th><td>1.996</td><td>0.340</td><td>1.912</td><td>5.62</td><td>6.00</td><td>93</td><td>32</td></tr></tbody></table></div>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">시료</th><th scope="col">신규 TCP</th><th scope="col">첫 요청</th><th scope="col">요청 없이 종료</th><th scope="col">재사용 요청</th><th scope="col">재사용률 % ↑</th><th scope="col">신규/1만 ↓</th></tr></thead><tbody><tr><th scope="row">1.1 · NGINX OSS</th><td>51</td><td>51</td><td>0</td><td>32,329</td><td>99.84250</td><td>15.7505</td></tr><tr><th scope="row">1.2 · Traefik Proxy</th><td>0</td><td>0</td><td>0</td><td>51,452</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">1.3 · Kubio PGO</th><td>0</td><td>0</td><td>0</td><td>112,630</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">1.4 · Kubio</th><td>0</td><td>0</td><td>0</td><td>107,808</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">1.5 · Caddy</th><td>0</td><td>0</td><td>0</td><td>34,482</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">2.1 · Caddy</th><td>0</td><td>0</td><td>1</td><td>43,115</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">2.2 · Kubio</th><td>1</td><td>1</td><td>0</td><td>103,827</td><td>99.99904</td><td>0.0963</td></tr><tr><th scope="row">2.3 · Kubio PGO</th><td>0</td><td>0</td><td>0</td><td>111,904</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">2.4 · Traefik Proxy</th><td>0</td><td>0</td><td>0</td><td>50,261</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">2.5 · NGINX OSS</th><td>4</td><td>4</td><td>0</td><td>34,193</td><td>99.98830</td><td>1.1697</td></tr></tbody></table></div>
+</details>
+<h2 id="T">T · HTTPS · HTTP/1.1 · 1 KiB · 동시성 32</h2>
+<p class="eyebrow">L2  /  일반 4종 완전 블록 2개  /  P 포함 완전 블록 2개</p>
+<div class="charts">
+<figure><figcaption>성공 RPS ↑</figcaption>
+<div class="series K"><span>Kubio</span><div class="track"><i style="width:86.68797%"></i>
+<b title="Kubio · 1회 · 102,202" style="left:87.63930%;top:4px"></b>
+<b title="Kubio · 2회 · 99,983" style="left:85.73664%;top:12px"></b>
+</div><strong>101,093</strong></div>
+<div class="series C"><span>Caddy</span><div class="track"><i style="width:30.56304%"></i>
+<b title="Caddy · 1회 · 36,028" style="left:30.89462%;top:4px"></b>
+<b title="Caddy · 2회 · 35,255" style="left:30.23145%;top:12px"></b>
+</div><strong>35,642</strong></div>
+<div class="series N"><span>NGINX OSS</span><div class="track"><i style="width:93.28202%"></i>
+<b title="NGINX OSS · 1회 · 116,460" style="left:99.86567%;top:4px"></b>
+<b title="NGINX OSS · 2회 · 101,105" style="left:86.69838%;top:12px"></b>
+</div><strong>108,782</strong></div>
+<div class="series T"><span>Traefik Proxy</span><div class="track"><i style="width:35.44414%"></i>
+<b title="Traefik Proxy · 1회 · 42,647" style="left:36.57062%;top:4px"></b>
+<b title="Traefik Proxy · 2회 · 40,020" style="left:34.31766%;top:12px"></b>
+</div><strong>41,334</strong></div>
+<div class="series P"><span>Kubio PGO</span><div class="track"><i style="width:90.18956%"></i>
+<b title="Kubio PGO · 1회 · 93,735" style="left:80.37911%;top:4px"></b>
+<b title="Kubio PGO · 2회 · 116,617" style="left:100.00000%;top:12px"></b>
+</div><strong>105,176</strong></div>
+<div class="scale"><span>0</span><span>116,617</span></div></figure>
+<figure><figcaption>CPU µs/성공 ↓</figcaption>
+<div class="series K"><span>Kubio</span><div class="track"><i style="width:35.96456%"></i>
+<b title="Kubio · 1회 · 18.00" style="left:35.85558%;top:4px"></b>
+<b title="Kubio · 2회 · 18.11" style="left:36.07355%;top:12px"></b>
+</div><strong>18.06</strong></div>
+<div class="series C"><span>Caddy</span><div class="track"><i style="width:99.88821%"></i>
+<b title="Caddy · 1회 · 50.09" style="left:99.77643%;top:4px"></b>
+<b title="Caddy · 2회 · 50.20" style="left:100.00000%;top:12px"></b>
+</div><strong>50.15</strong></div>
+<div class="series N"><span>NGINX OSS</span><div class="track"><i style="width:31.84567%"></i>
+<b title="NGINX OSS · 1회 · 15.76" style="left:31.38789%;top:4px"></b>
+<b title="NGINX OSS · 2회 · 16.22" style="left:32.30346%;top:12px"></b>
+</div><strong>15.99</strong></div>
+<div class="series T"><span>Traefik Proxy</span><div class="track"><i style="width:80.84657%"></i>
+<b title="Traefik Proxy · 1회 · 37.96" style="left:75.61680%;top:4px"></b>
+<b title="Traefik Proxy · 2회 · 43.21" style="left:86.07633%;top:12px"></b>
+</div><strong>40.59</strong></div>
+<div class="series P"><span>Kubio PGO</span><div class="track"><i style="width:31.03453%"></i>
+<b title="Kubio PGO · 1회 · 15.55" style="left:30.98045%;top:4px"></b>
+<b title="Kubio PGO · 2회 · 15.61" style="left:31.08860%;top:12px"></b>
+</div><strong>15.58</strong></div>
+<div class="scale"><span>0</span><span>50.20</span></div></figure>
+<figure><figcaption>p99 ms ↓</figcaption>
+<div class="series K"><span>Kubio</span><div class="track"><i style="width:16.37595%"></i>
+<b title="Kubio · 1회 · 0.696" style="left:16.47285%;top:4px"></b>
+<b title="Kubio · 2회 · 0.688" style="left:16.27905%;top:12px"></b>
+</div><strong>0.692</strong></div>
+<div class="series C"><span>Caddy</span><div class="track"><i style="width:96.51163%"></i>
+<b title="Caddy · 1회 · 3.932" style="left:93.02325%;top:4px"></b>
+<b title="Caddy · 2회 · 4.227" style="left:100.00000%;top:12px"></b>
+</div><strong>4.080</strong></div>
+<div class="series N"><span>NGINX OSS</span><div class="track"><i style="width:47.86820%"></i>
+<b title="NGINX OSS · 1회 · 0.819" style="left:19.37983%;top:4px"></b>
+<b title="NGINX OSS · 2회 · 3.228" style="left:76.35658%;top:12px"></b>
+</div><strong>2.023</strong></div>
+<div class="series T"><span>Traefik Proxy</span><div class="track"><i style="width:95.34884%"></i>
+<b title="Traefik Proxy · 1회 · 3.998" style="left:94.57364%;top:4px"></b>
+<b title="Traefik Proxy · 2회 · 4.063" style="left:96.12403%;top:12px"></b>
+</div><strong>4.030</strong></div>
+<div class="series P"><span>Kubio PGO</span><div class="track"><i style="width:15.21316%"></i>
+<b title="Kubio PGO · 1회 · 0.692" style="left:16.37595%;top:4px"></b>
+<b title="Kubio PGO · 2회 · 0.594" style="left:14.05037%;top:12px"></b>
+</div><strong>0.643</strong></div>
+<div class="scale"><span>0</span><span>4.227</span></div></figure>
+</div>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">일반 배포판</th><th scope="col">회</th><th scope="col">성공 RPS ↑</th><th scope="col">CPU µs/성공 ↓</th><th scope="col">p99 ms ↓</th><th scope="col">총 오류</th><th scope="col">총 누락</th></tr></thead><tbody><tr><th scope="row">Kubio</th><td>2</td><td>101,093 (99,983–102,202)</td><td>18.06 (18.00–18.11)</td><td>0.692 (0.688–0.696)</td><td>0</td><td>0</td></tr><tr><th scope="row">Caddy</th><td>2</td><td>35,642 (35,255–36,028)</td><td>50.15 (50.09–50.20)</td><td>4.080 (3.932–4.227)</td><td>0</td><td>0</td></tr><tr><th scope="row">NGINX OSS</th><td>2</td><td>108,782 (101,105–116,460)</td><td>15.99 (15.76–16.22)</td><td>2.023 (0.819–3.228)</td><td>0</td><td>0</td></tr><tr><th scope="row">Traefik Proxy</th><td>2</td><td>41,334 (40,020–42,647)</td><td>40.59 (37.96–43.21)</td><td>4.030 (3.998–4.063)</td><td>0</td><td>0</td></tr></tbody></table></div>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">선택형 배포판</th><th scope="col">회</th><th scope="col">성공 RPS ↑</th><th scope="col">CPU µs/성공 ↓</th><th scope="col">p99 ms ↓</th><th scope="col">총 오류</th><th scope="col">총 누락</th></tr></thead><tbody><tr><th scope="row">Kubio PGO</th><td>2</td><td>105,176 (93,735–116,617)</td><td>15.58 (15.55–15.61)</td><td>0.643 (0.594–0.692)</td><td>0</td><td>0</td></tr></tbody></table></div>
+<details><summary>반복 전체의 지연 분포</summary>
+<p class="">같은 조건과 실행 파일에서 성공 요청의 지연 히스토그램을 버킷별로 더했다. 요청이 많은 시료에 가중치가 더 실린다. 위 표는 각 시료에서 구한 백분위수의 중앙값과 범위다.</p>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">제품</th><th scope="col">합산 성공</th><th scope="col">p50 ms</th><th scope="col">p95 ms</th><th scope="col">p99 ms</th></tr></thead><tbody><tr><th scope="row">Kubio</th><td>404,416</td><td>0.297</td><td>0.549</td><td>0.692</td></tr><tr><th scope="row">Caddy</th><td>142,598</td><td>0.713</td><td>2.277</td><td>4.112</td></tr><tr><th scope="row">NGINX OSS</th><td>435,273</td><td>0.247</td><td>0.406</td><td>2.294</td></tr><tr><th scope="row">Traefik Proxy</th><td>165,360</td><td>0.610</td><td>1.917</td><td>4.030</td></tr><tr><th scope="row">Kubio PGO</th><td>420,779</td><td>0.268</td><td>0.489</td><td>0.655</td></tr></tbody></table></div>
+</details>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">일반판의 비교 대상 Y</th><th scope="col">쌍</th><th scope="col">RPS ↑</th><th scope="col">CPU/성공 ↓</th><th scope="col">p99 ↓</th><th scope="col">부하 PSS ↓</th><th scope="col">주의</th></tr></thead><tbody><tr><th scope="row">Caddy</th><td>2</td><td>+183.64%</td><td>-64.00%</td><td>-83.01%</td><td>-70.73%</td><td>—</td></tr><tr><th scope="row">NGINX OSS</th><td>2</td><td>-6.68%</td><td>+12.95%</td><td>-46.84%</td><td>+27.91%</td><td>RPS 범위 겹침</td></tr><tr><th scope="row">Traefik Proxy</th><td>2</td><td>+144.74%</td><td>-55.34%</td><td>-82.82%</td><td>-91.73%</td><td>—</td></tr></tbody></table></div>
+<p class="muted">일반판 RPS 중앙값은 경쟁 제품 중 중앙값이 가장 높은 NGINX OSS의 92.93%다(근접 기준 미달). 표의 블록별 변화율과 계산 방식이 다르다.</p>
+<p class="">NGINX OSS를 분모로 본 일반판 처리량 변화는 -6.68%, 일반판을 분모로 본 동등 처리량까지의 추가 개선율은 7.54%다. 블록별 변화율의 중앙값을 썼다.</p>
+<details><summary>같은 블록의 변화율과 두 시료의 시작 시각 차이</summary>
+<p class="">각 행의 분모는 오른쪽 제품이다. 시간 차이는 왼쪽 시료의 시작 시각에서 오른쪽 시료의 시작 시각을 뺀 값이다.</p>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">비교</th><th scope="col">블록</th><th scope="col">시간 차이 s</th><th scope="col">RPS ↑</th><th scope="col">CPU/성공 ↓</th><th scope="col">p99 ↓</th><th scope="col">부하 PSS ↓</th></tr></thead><tbody><tr><th scope="row">Kubio / Caddy</th><td>1</td><td>-3.12</td><td>+183.67%</td><td>-64.06%</td><td>-82.29%</td><td>-70.92%</td></tr><tr><th scope="row">Kubio / Caddy</th><td>2</td><td>+3.12</td><td>+183.60%</td><td>-63.93%</td><td>-83.72%</td><td>-70.55%</td></tr><tr><th scope="row">Kubio / NGINX OSS</th><td>1</td><td>-6.25</td><td>-12.24%</td><td>+14.23%</td><td>-15.00%</td><td>+27.53%</td></tr><tr><th scope="row">Kubio / NGINX OSS</th><td>2</td><td>+6.29</td><td>-1.11%</td><td>+11.67%</td><td>-78.68%</td><td>+28.29%</td></tr><tr><th scope="row">Kubio / Traefik Proxy</th><td>1</td><td>+6.27</td><td>+139.64%</td><td>-52.58%</td><td>-82.58%</td><td>-91.81%</td></tr><tr><th scope="row">Kubio / Traefik Proxy</th><td>2</td><td>-6.18</td><td>+149.83%</td><td>-58.09%</td><td>-83.06%</td><td>-91.65%</td></tr><tr><th scope="row">Kubio PGO / Kubio</th><td>1</td><td>-3.09</td><td>-8.28%</td><td>-13.60%</td><td>-0.59%</td><td>+0.22%</td></tr><tr><th scope="row">Kubio PGO / Kubio</th><td>2</td><td>+3.09</td><td>+16.64%</td><td>-13.82%</td><td>-13.69%</td><td>-3.37%</td></tr></tbody></table></div>
+</details>
+<h3>자원과 원점 연결</h3>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">제품</th><th scope="col">유휴 PSS MiB</th><th scope="col">부하 PSS MiB ↓</th><th scope="col">FD</th><th scope="col">신규 TCP</th><th scope="col">신규/1만 ↓</th><th scope="col">재사용률 % ↑</th></tr></thead><tbody><tr><th scope="row">Kubio</th><td>6.9 (6.8–7.0)</td><td>10.7 (10.6–10.7)</td><td>77.0 (77.0–77.0)</td><td>0.0 (0.0–0.0)</td><td>0.000 (0.000–0.000)</td><td>100.0000 (100.0000–100.0000)</td></tr><tr><th scope="row">Caddy</th><td>26.2 (26.0–26.3)</td><td>36.4 (36.3–36.6)</td><td>73.0 (73.0–73.0)</td><td>0.0 (0.0–0.0)</td><td>0.000 (0.000–0.000)</td><td>100.0000 (100.0000–100.0000)</td></tr><tr><th scope="row">NGINX OSS</th><td>5.6 (5.6–5.6)</td><td>8.3 (8.3–8.3)</td><td>92.5 (92.0–93.0)</td><td>64.0 (0.0–128.0)</td><td>3.163 (0.000–6.326)</td><td>99.9684 (99.9367–100.0000)</td></tr><tr><th scope="row">Traefik Proxy</th><td>105.2 (104.9–105.6)</td><td>129.0 (128.0–129.9)</td><td>72.0 (72.0–72.0)</td><td>0.0 (0.0–0.0)</td><td>0.000 (0.000–0.000)</td><td>100.0000 (100.0000–100.0000)</td></tr><tr><th scope="row">Kubio PGO</th><td>6.4 (6.4–6.4)</td><td>10.5 (10.3–10.7)</td><td>77.0 (77.0–77.0)</td><td>0.0 (0.0–0.0)</td><td>0.000 (0.000–0.000)</td><td>100.0000 (100.0000–100.0000)</td></tr></tbody></table></div>
+<details><summary>시료별 처리량과 지연 시간</summary>
+<p class="">블록.순서와 단계 시작 후 경과 초를 표시했다. 오류와 누락은 성공 수에서 제외했다.</p>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">시료</th><th scope="col">시작 s</th><th scope="col">성공</th><th scope="col">오류</th><th scope="col">누락</th><th scope="col">RPS ↑</th><th scope="col">CPU µs/성공 ↓</th><th scope="col">p50 ms</th><th scope="col">p95 ms</th><th scope="col">p99 ms ↓</th></tr></thead><tbody><tr><th scope="row">1.1 · Traefik Proxy</th><td>112.95</td><td>85,311</td><td>0</td><td>0</td><td>42,647</td><td>37.96</td><td>0.586</td><td>1.868</td><td>3.998</td></tr><tr><th scope="row">1.2 · Kubio PGO</th><td>116.13</td><td>187,504</td><td>0</td><td>0</td><td>93,735</td><td>15.55</td><td>0.289</td><td>0.502</td><td>0.692</td></tr><tr><th scope="row">1.3 · Kubio</th><td>119.22</td><td>204,424</td><td>0</td><td>0</td><td>102,202</td><td>18.00</td><td>0.295</td><td>0.545</td><td>0.696</td></tr><tr><th scope="row">1.4 · Caddy</th><td>122.34</td><td>72,074</td><td>0</td><td>0</td><td>36,028</td><td>50.09</td><td>0.713</td><td>2.245</td><td>3.932</td></tr><tr><th scope="row">1.5 · NGINX OSS</th><td>125.47</td><td>232,941</td><td>0</td><td>0</td><td>116,460</td><td>15.76</td><td>0.246</td><td>0.340</td><td>0.819</td></tr><tr><th scope="row">2.1 · NGINX OSS</th><td>128.63</td><td>202,332</td><td>0</td><td>0</td><td>101,105</td><td>16.22</td><td>0.258</td><td>0.471</td><td>3.228</td></tr><tr><th scope="row">2.2 · Caddy</th><td>131.81</td><td>70,524</td><td>0</td><td>0</td><td>35,255</td><td>50.20</td><td>0.713</td><td>2.310</td><td>4.227</td></tr><tr><th scope="row">2.3 · Kubio</th><td>134.93</td><td>199,992</td><td>0</td><td>0</td><td>99,983</td><td>18.11</td><td>0.299</td><td>0.557</td><td>0.688</td></tr><tr><th scope="row">2.4 · Kubio PGO</th><td>138.02</td><td>233,275</td><td>0</td><td>0</td><td>116,617</td><td>15.61</td><td>0.257</td><td>0.473</td><td>0.594</td></tr><tr><th scope="row">2.5 · Traefik Proxy</th><td>141.11</td><td>80,049</td><td>0</td><td>0</td><td>40,020</td><td>43.21</td><td>0.639</td><td>1.950</td><td>4.063</td></tr></tbody></table></div>
+</details>
+<details><summary>시료별 자원과 원점 연결</summary>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">시료</th><th scope="col">서버 코어</th><th scope="col">원점 코어</th><th scope="col">발생기 코어</th><th scope="col">유휴 MiB</th><th scope="col">부하 MiB</th><th scope="col">FD</th><th scope="col">클라이언트 연결</th></tr></thead><tbody><tr><th scope="row">1.1 · Traefik Proxy</th><td>1.619</td><td>0.463</td><td>1.292</td><td>105.59</td><td>129.93</td><td>72</td><td>32</td></tr><tr><th scope="row">1.2 · Kubio PGO</th><td>1.458</td><td>0.848</td><td>2.163</td><td>6.35</td><td>10.66</td><td>77</td><td>32</td></tr><tr><th scope="row">1.3 · Kubio</th><td>1.840</td><td>0.942</td><td>2.335</td><td>6.81</td><td>10.64</td><td>77</td><td>32</td></tr><tr><th scope="row">1.4 · Caddy</th><td>1.805</td><td>0.410</td><td>1.150</td><td>26.32</td><td>36.58</td><td>73</td><td>32</td></tr><tr><th scope="row">1.5 · NGINX OSS</th><td>1.835</td><td>1.032</td><td>2.547</td><td>5.63</td><td>8.34</td><td>93</td><td>32</td></tr><tr><th scope="row">2.1 · NGINX OSS</th><td>1.640</td><td>0.914</td><td>2.255</td><td>5.62</td><td>8.34</td><td>92</td><td>32</td></tr><tr><th scope="row">2.2 · Caddy</th><td>1.770</td><td>0.395</td><td>1.124</td><td>26.04</td><td>36.31</td><td>73</td><td>32</td></tr><tr><th scope="row">2.3 · Kubio</th><td>1.811</td><td>0.935</td><td>2.301</td><td>6.96</td><td>10.69</td><td>77</td><td>32</td></tr><tr><th scope="row">2.4 · Kubio PGO</th><td>1.820</td><td>1.042</td><td>2.514</td><td>6.35</td><td>10.33</td><td>77</td><td>32</td></tr><tr><th scope="row">2.5 · Traefik Proxy</th><td>1.729</td><td>0.438</td><td>1.204</td><td>104.86</td><td>128.00</td><td>72</td><td>32</td></tr></tbody></table></div>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">시료</th><th scope="col">신규 TCP</th><th scope="col">첫 요청</th><th scope="col">요청 없이 종료</th><th scope="col">재사용 요청</th><th scope="col">재사용률 % ↑</th><th scope="col">신규/1만 ↓</th></tr></thead><tbody><tr><th scope="row">1.1 · Traefik Proxy</th><td>0</td><td>0</td><td>0</td><td>85,311</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">1.2 · Kubio PGO</th><td>0</td><td>0</td><td>0</td><td>187,504</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">1.3 · Kubio</th><td>0</td><td>0</td><td>0</td><td>204,424</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">1.4 · Caddy</th><td>0</td><td>0</td><td>0</td><td>72,074</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">1.5 · NGINX OSS</th><td>0</td><td>0</td><td>0</td><td>232,941</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">2.1 · NGINX OSS</th><td>128</td><td>128</td><td>0</td><td>202,204</td><td>99.93674</td><td>6.3262</td></tr><tr><th scope="row">2.2 · Caddy</th><td>0</td><td>0</td><td>0</td><td>70,524</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">2.3 · Kubio</th><td>0</td><td>0</td><td>0</td><td>199,992</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">2.4 · Kubio PGO</th><td>0</td><td>0</td><td>0</td><td>233,275</td><td>100.00000</td><td>0.0000</td></tr><tr><th scope="row">2.5 · Traefik Proxy</th><td>0</td><td>0</td><td>0</td><td>80,049</td><td>100.00000</td><td>0.0000</td></tr></tbody></table></div>
+</details>
+<h2 id="direct">원점 직결과 측정 한계</h2>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">조건</th><th scope="col">직결 RPS</th><th scope="col">원점 코어</th><th scope="col">발생기 코어</th><th scope="col">직결/프록시</th><th scope="col">2배 목표</th></tr></thead><tbody><tr><th scope="row">H</th><td>196,718 (181,924–211,513)</td><td>1.57 (1.49–1.66)</td><td>3.62 (3.37–3.88)</td><td>1.417</td><td>미달</td></tr><tr><th scope="row">W</th><td>191,995 (191,138–192,851)</td><td>1.48 (1.46–1.50)</td><td>3.62 (3.61–3.62)</td><td>1.534</td><td>미달</td></tr><tr><th scope="row">D</th><td>124,971 (119,662–130,281)</td><td>1.80 (1.72–1.87)</td><td>3.70 (3.54–3.86)</td><td>2.220</td><td>충족</td></tr></tbody></table></div>
+<p class="">직결 여유는 같은 응답 크기·동시성에서 L2 직결 RPS 중앙값을 P 포함 최고 단일 프록시 RPS로 나눈 값이다. 직결 여유가 2배에 미달하면 최고 용량 판정을 유보한다. 이 비율 하나로 원점이나 발생기의 포화를 확정할 수 없다. H는 L3의 프록시와 비교한다.</p>
+<p class="">직결 진단은 폐쇄형이다. 직결 경로의 본문 처리량과 CPU는 루프백 전송과 바이트 검증을 포함한다. 고정 도착률 달성은 F의 예약·시작·검증 장부에서만 확인한다.</p>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">조건 · 블록</th><th scope="col">직결 RPS</th><th scope="col">성공</th><th scope="col">실패</th><th scope="col">원점 코어</th><th scope="col">발생기 코어</th><th scope="col">MiB/s</th><th scope="col">p99 ms</th></tr></thead><tbody><tr><th scope="row">H · 1</th><td>211,513</td><td>423,038</td><td>0</td><td>1.661</td><td>3.881</td><td>206.56</td><td>0.492</td></tr><tr><th scope="row">W · 1</th><td>192,851</td><td>385,762</td><td>0</td><td>1.501</td><td>3.621</td><td>188.33</td><td>3.490</td></tr><tr><th scope="row">D · 1</th><td>119,662</td><td>239,375</td><td>0</td><td>1.723</td><td>3.537</td><td>7,478.88</td><td>0.786</td></tr><tr><th scope="row">H · 2</th><td>181,924</td><td>363,860</td><td>0</td><td>1.485</td><td>3.367</td><td>177.66</td><td>0.766</td></tr><tr><th scope="row">W · 2</th><td>191,138</td><td>382,448</td><td>0</td><td>1.459</td><td>3.612</td><td>186.66</td><td>3.490</td></tr><tr><th scope="row">D · 2</th><td>130,281</td><td>260,581</td><td>0</td><td>1.870</td><td>3.861</td><td>8,142.55</td><td>0.750</td></tr></tbody></table></div>
+<h3>제품별 측정 중 CPU 사용량</h3>
+<p class="">아래 값은 시료별 평균 코어 사용량의 중앙값과 범위다. 서버 관련 프로세스의 user와 system 시간을 합산했다.</p>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">조건 · 제품</th><th scope="col">서버 코어</th><th scope="col">원점 코어</th><th scope="col">발생기 코어</th></tr></thead><tbody><tr><th scope="row">H · Kubio</th><td>1.84 (1.73–1.86)</td><td>0.98 (0.93–0.98)</td><td>2.26 (2.17–2.27)</td></tr><tr><th scope="row">H · Caddy</th><td>1.71 (1.63–1.74)</td><td>0.40 (0.37–0.40)</td><td>1.07 (1.01–1.08)</td></tr><tr><th scope="row">H · NGINX OSS</th><td>1.88 (1.80–1.88)</td><td>1.16 (1.12–1.19)</td><td>2.68 (2.56–2.69)</td></tr><tr><th scope="row">H · Traefik Proxy</th><td>1.62 (1.61–1.67)</td><td>0.48 (0.48–0.48)</td><td>1.26 (1.25–1.26)</td></tr><tr><th scope="row">H · Kubio PGO</th><td>1.82 (1.79–1.92)</td><td>1.07 (1.05–1.12)</td><td>2.40 (2.38–2.51)</td></tr><tr><th scope="row">F · Kubio</th><td>0.29 (0.29–0.30)</td><td>0.14 (0.14–0.14)</td><td>0.41 (0.41–0.41)</td></tr><tr><th scope="row">F · Caddy</th><td>0.99 (0.99–1.00)</td><td>0.16 (0.16–0.16)</td><td>0.62 (0.61–0.62)</td></tr><tr><th scope="row">F · NGINX OSS</th><td>0.23 (0.23–0.23)</td><td>0.13 (0.13–0.13)</td><td>0.40 (0.39–0.40)</td></tr><tr><th scope="row">F · Traefik Proxy</th><td>0.71 (0.69–0.71)</td><td>0.15 (0.15–0.15)</td><td>0.53 (0.52–0.53)</td></tr><tr><th scope="row">F · Kubio PGO</th><td>0.25 (0.25–0.25)</td><td>0.13 (0.13–0.13)</td><td>0.40 (0.39–0.40)</td></tr><tr><th scope="row">S · Kubio</th><td>1.49 (1.47–1.53)</td><td>0.62 (0.60–0.63)</td><td>1.70 (1.67–1.73)</td></tr><tr><th scope="row">S · Caddy</th><td>1.47 (1.46–1.50)</td><td>0.26 (0.26–0.27)</td><td>0.85 (0.84–0.87)</td></tr><tr><th scope="row">S · NGINX OSS</th><td>0.99 (0.99–1.00)</td><td>0.72 (0.71–0.74)</td><td>1.33 (1.33–1.37)</td></tr><tr><th scope="row">S · Traefik Proxy</th><td>1.41 (1.37–1.42)</td><td>0.33 (0.31–0.33)</td><td>0.99 (0.97–0.99)</td></tr><tr><th scope="row">S · Kubio PGO</th><td>1.51 (1.43–1.52)</td><td>0.68 (0.67–0.68)</td><td>1.90 (1.84–1.92)</td></tr><tr><th scope="row">W · Kubio</th><td>1.96 (1.93–2.00)</td><td>1.05 (1.01–1.08)</td><td>2.32 (2.20–2.44)</td></tr><tr><th scope="row">W · Caddy</th><td>1.74 (1.67–1.80)</td><td>0.47 (0.45–0.49)</td><td>0.96 (0.92–1.01)</td></tr><tr><th scope="row">W · NGINX OSS</th><td>1.82 (1.80–1.84)</td><td>1.17 (1.15–1.20)</td><td>2.56 (2.54–2.57)</td></tr><tr><th scope="row">W · Traefik Proxy</th><td>1.81 (1.79–1.82)</td><td>0.60 (0.60–0.61)</td><td>1.11 (1.09–1.12)</td></tr><tr><th scope="row">W · Kubio PGO</th><td>1.88 (1.84–1.92)</td><td>1.12 (1.09–1.14)</td><td>2.35 (2.18–2.52)</td></tr><tr><th scope="row">M · Kubio</th><td>1.96 (1.94–1.98)</td><td>0.78 (0.78–0.79)</td><td>2.15 (2.15–2.15)</td></tr><tr><th scope="row">M · Caddy</th><td>1.75 (1.71–1.79)</td><td>0.29 (0.28–0.30)</td><td>1.09 (1.06–1.11)</td></tr><tr><th scope="row">M · NGINX OSS</th><td>1.41 (1.00–1.82)</td><td>0.75 (0.72–0.78)</td><td>1.96 (1.37–2.55)</td></tr><tr><th scope="row">M · Traefik Proxy</th><td>1.62 (1.49–1.75)</td><td>0.34 (0.32–0.37)</td><td>1.22 (1.16–1.28)</td></tr><tr><th scope="row">M · Kubio PGO</th><td>1.92 (1.90–1.93)</td><td>0.90 (0.90–0.91)</td><td>2.43 (2.42–2.43)</td></tr><tr><th scope="row">D · Kubio</th><td>1.99 (1.99–1.99)</td><td>0.88 (0.88–0.88)</td><td>2.01 (1.97–2.04)</td></tr><tr><th scope="row">D · Caddy</th><td>1.59 (1.44–1.74)</td><td>0.38 (0.33–0.42)</td><td>1.16 (1.05–1.27)</td></tr><tr><th scope="row">D · NGINX OSS</th><td>1.96 (1.93–2.00)</td><td>0.33 (0.33–0.34)</td><td>1.84 (1.77–1.91)</td></tr><tr><th scope="row">D · Traefik Proxy</th><td>1.65 (1.64–1.66)</td><td>0.49 (0.48–0.49)</td><td>1.37 (1.37–1.38)</td></tr><tr><th scope="row">D · Kubio PGO</th><td>1.94 (1.93–1.95)</td><td>0.92 (0.91–0.93)</td><td>2.11 (2.10–2.12)</td></tr><tr><th scope="row">T · Kubio</th><td>1.83 (1.81–1.84)</td><td>0.94 (0.93–0.94)</td><td>2.32 (2.30–2.33)</td></tr><tr><th scope="row">T · Caddy</th><td>1.79 (1.77–1.80)</td><td>0.40 (0.40–0.41)</td><td>1.14 (1.12–1.15)</td></tr><tr><th scope="row">T · NGINX OSS</th><td>1.74 (1.64–1.84)</td><td>0.97 (0.91–1.03)</td><td>2.40 (2.26–2.55)</td></tr><tr><th scope="row">T · Traefik Proxy</th><td>1.67 (1.62–1.73)</td><td>0.45 (0.44–0.46)</td><td>1.25 (1.20–1.29)</td></tr><tr><th scope="row">T · Kubio PGO</th><td>1.64 (1.46–1.82)</td><td>0.94 (0.85–1.04)</td><td>2.34 (2.16–2.51)</td></tr></tbody></table></div>
+<h3>호스트 부하와 스케줄링</h3>
+<p class="">시료별 /proc/stat에서 서버 CPU 0·1과 그 SMT 형제 6·7의 전체 사용량을 각각 두 CPU에 걸쳐 합산했다. 다른 프로세스와 인터럽트를 포함한다. 스로틀링은 세 역할의 cgroup 증가량을 합친 값이다.</p>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">조건</th><th scope="col">서버 CPU 사용 코어</th><th scope="col">SMT 형제 사용 코어</th><th scope="col">스로틀링 µs</th></tr></thead><tbody><tr><th scope="row">H</th><td>1.84 (1.72–1.93)</td><td>0.19 (0.11–0.31)</td><td>0</td></tr><tr><th scope="row">F</th><td>0.42 (0.29–1.23)</td><td>0.14 (0.09–0.19)</td><td>0</td></tr><tr><th scope="row">S</th><td>1.57 (1.06–1.70)</td><td>0.13 (0.07–0.20)</td><td>0</td></tr><tr><th scope="row">W</th><td>1.88 (1.80–2.00)</td><td>0.17 (0.09–0.40)</td><td>0</td></tr><tr><th scope="row">M</th><td>1.85 (1.05–1.99)</td><td>0.13 (0.05–0.21)</td><td>0</td></tr><tr><th scope="row">D</th><td>1.95 (1.67–2.00)</td><td>0.14 (0.06–0.35)</td><td>0</td></tr><tr><th scope="row">T</th><td>1.83 (1.63–1.92)</td><td>0.12 (0.06–0.85)</td><td>0</td></tr></tbody></table></div>
+<details><summary>Kubio 스레드별 실행 시간과 실행 대기</summary>
+<p class="">시료 시작과 종료에 모두 관측된 tokio-rt-worker 스레드를 실행 시간 내림차순으로 나열했다. 같은 이름의 blocking 스레드도 있다. OS 실행 대기는 태스크 또는 원점 풀 대기와 구분한다.</p>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">조건 · 블록 · 빌드</th><th scope="col">실행 ms</th><th scope="col">실행 대기 ms</th></tr></thead><tbody><tr><th scope="row">H · 1 · P</th><td>7,294.2 / 7,278.6</td><td>523.7 / 539.3</td></tr><tr><th scope="row">H · 1 · K</th><td>7,369.2 / 7,363.2</td><td>519.1 / 524.3</td></tr><tr><th scope="row">H · 2 · P</th><td>7,662.7 / 7,659.7</td><td>202.2 / 205.4</td></tr><tr><th scope="row">H · 2 · K</th><td>7,427.0 / 7,423.3</td><td>352.2 / 352.0</td></tr><tr><th scope="row">H · 3 · K</th><td>6,944.8 / 6,929.4</td><td>875.6 / 890.9</td></tr><tr><th scope="row">H · 3 · P</th><td>7,169.8 / 7,152.6</td><td>706.2 / 726.7</td></tr><tr><th scope="row">F · 1 · K</th><td>1,189.7 / 1,140.7</td><td>165.6 / 158.2</td></tr><tr><th scope="row">F · 1 · P</th><td>1,014.2 / 1,002.7</td><td>97.7 / 95.8</td></tr><tr><th scope="row">F · 2 · P</th><td>1,006.8 / 1,006.4</td><td>160.2 / 162.0</td></tr><tr><th scope="row">F · 2 · K</th><td>1,196.4 / 1,187.5</td><td>54.5 / 70.5</td></tr><tr><th scope="row">F · 3 · P</th><td>992.6 / 992.5</td><td>179.9 / 206.5</td></tr><tr><th scope="row">F · 3 · K</th><td>1,184.6 / 1,155.7</td><td>147.1 / 138.3</td></tr><tr><th scope="row">S · 1 · P</th><td>5,737.5 / 5,685.0</td><td>1,118.2 / 1,177.4</td></tr><tr><th scope="row">S · 1 · K</th><td>5,966.1 / 5,940.4</td><td>1,028.5 / 1,058.5</td></tr><tr><th scope="row">S · 2 · P</th><td>6,043.6 / 6,024.1</td><td>728.4 / 731.5</td></tr><tr><th scope="row">S · 2 · K</th><td>5,898.1 / 5,869.5</td><td>1,184.4 / 1,202.2</td></tr><tr><th scope="row">S · 3 · K</th><td>6,132.4 / 6,094.7</td><td>830.6 / 803.7</td></tr><tr><th scope="row">S · 3 · P</th><td>6,101.3 / 6,087.0</td><td>546.5 / 564.1</td></tr><tr><th scope="row">W · 1 · K</th><td>1,997.4 / 1,996.3 / 0.0</td><td>0.1 / 1.1 / 0.0</td></tr><tr><th scope="row">W · 1 · P</th><td>1,921.9 / 1,920.3 / 0.0</td><td>70.7 / 72.3 / 0.0</td></tr><tr><th scope="row">W · 2 · P</th><td>1,842.1 / 1,836.8 / 0.0</td><td>122.7 / 123.1 / 0.0</td></tr><tr><th scope="row">W · 2 · K</th><td>1,931.8 / 1,924.7 / 0.0</td><td>30.4 / 39.2 / 0.0</td></tr><tr><th scope="row">M · 1 · P</th><td>1,933.3 / 1,932.8 / 0.0</td><td>47.2 / 48.0 / 0.0</td></tr><tr><th scope="row">M · 1 · K</th><td>1,942.9 / 1,940.9 / 0.0</td><td>43.3 / 44.8 / 0.0</td></tr><tr><th scope="row">M · 2 · K</th><td>1,979.1 / 1,978.0 / 0.0</td><td>4.5 / 7.6 / 0.0</td></tr><tr><th scope="row">M · 2 · P</th><td>1,907.1 / 1,899.4 / 0.0</td><td>71.2 / 79.2 / 0.0</td></tr><tr><th scope="row">D · 1 · P</th><td>1,935.1 / 1,934.2 / 0.0</td><td>55.0 / 55.1 / 0.0</td></tr><tr><th scope="row">D · 1 · K</th><td>1,990.7 / 1,990.0 / 0.0</td><td>4.0 / 3.8 / 0.0</td></tr><tr><th scope="row">D · 2 · K</th><td>1,992.6 / 1,991.3 / 0.0</td><td>0.1 / 1.5 / 0.0</td></tr><tr><th scope="row">D · 2 · P</th><td>1,949.2 / 1,943.6 / 0.0</td><td>43.0 / 47.8 / 0.0</td></tr><tr><th scope="row">T · 1 · P</th><td>1,459.6 / 1,456.7 / 0.0</td><td>504.9 / 506.7 / 0.0</td></tr><tr><th scope="row">T · 1 · K</th><td>1,843.5 / 1,836.3 / 0.0</td><td>124.7 / 131.3 / 0.0</td></tr><tr><th scope="row">T · 2 · K</th><td>1,813.4 / 1,808.6 / 0.0</td><td>151.8 / 155.1 / 0.0</td></tr><tr><th scope="row">T · 2 · P</th><td>1,825.7 / 1,815.2 / 0.0</td><td>144.5 / 152.0 / 0.0</td></tr></tbody></table></div>
+</details>
+<h3>NGINX OSS 워커별 분포</h3>
+<p class="">각 칸을 시료 내 워커 PID 오름차순으로 읽는다. 소유한 클라이언트 소켓별 성공 수를 워커마다 합산했다. 코어 수는 schedstat 실행 시간을 측정 시간으로 나눈 값이다. 이 진단값은 서버 CPU에 다시 더하지 않았다.</p>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">조건 · 블록</th><th scope="col">소켓</th><th scope="col">성공</th><th scope="col">성공 RPS</th><th scope="col">코어</th></tr></thead><tbody><tr><th scope="row">H · 1</th><td>18 / 14</td><td>562,360 / 547,869</td><td>70,293.5 / 68,482.2</td><td>0.951 / 0.932</td></tr><tr><th scope="row">H · 2</th><td>16 / 16</td><td>556,042 / 554,358</td><td>69,503.8 / 69,293.3</td><td>0.939 / 0.939</td></tr><tr><th scope="row">H · 3</th><td>18 / 14</td><td>536,208 / 509,447</td><td>67,024.4 / 63,679.4</td><td>0.908 / 0.892</td></tr><tr><th scope="row">F · 1</th><td>19 / 13</td><td>56,748 / 39,242</td><td>7,093.3 / 4,905.1</td><td>0.134 / 0.097</td></tr><tr><th scope="row">F · 2</th><td>19 / 13</td><td>56,608 / 39,392</td><td>7,075.1 / 4,923.4</td><td>0.131 / 0.094</td></tr><tr><th scope="row">F · 3</th><td>18 / 14</td><td>53,835 / 42,156</td><td>6,729.1 / 5,269.3</td><td>0.126 / 0.101</td></tr><tr><th scope="row">S · 1</th><td>1 / 0</td><td>307,365 / 0</td><td>38,417.2 / 0.0</td><td>0.986 / 0.000</td></tr><tr><th scope="row">S · 2</th><td>1 / 0</td><td>318,297 / 0</td><td>39,784.5 / 0.0</td><td>0.990 / 0.000</td></tr><tr><th scope="row">S · 3</th><td>0 / 1</td><td>0 / 306,554</td><td>0.0 / 38,316.7</td><td>0.000 / 0.997</td></tr><tr><th scope="row">W · 1</th><td>61 / 67</td><td>124,908 / 125,518</td><td>62,422.4 / 62,727.2</td><td>0.897 / 0.899</td></tr><tr><th scope="row">W · 2</th><td>64 / 64</td><td>121,955 / 128,309</td><td>60,952.9 / 64,128.6</td><td>0.922 / 0.921</td></tr><tr><th scope="row">M · 1</th><td>2 / 2</td><td>91,247 / 90,645</td><td>45,618.1 / 45,317.2</td><td>0.915 / 0.902</td></tr><tr><th scope="row">M · 2</th><td>4 / 0</td><td>79,522 / 0</td><td>39,747.9 / 0.0</td><td>0.999 / 0.000</td></tr><tr><th scope="row">D · 1</th><td>18 / 14</td><td>16,565 / 15,815</td><td>8,274.3 / 7,899.6</td><td>0.975 / 0.957</td></tr><tr><th scope="row">D · 2</th><td>15 / 17</td><td>17,005 / 17,192</td><td>8,494.6 / 8,588.0</td><td>0.998 / 0.999</td></tr><tr><th scope="row">T · 1</th><td>16 / 16</td><td>116,299 / 116,642</td><td>58,144.3 / 58,315.8</td><td>0.917 / 0.918</td></tr><tr><th scope="row">T · 2</th><td>18 / 14</td><td>101,827 / 100,505</td><td>50,882.7 / 50,222.1</td><td>0.828 / 0.812</td></tr></tbody></table></div>
+<h2 id="source">실행 환경과 재현 근거</h2>
+<div class="scroll " tabindex="0"><table><thead><tr><th scope="col">단계</th><th scope="col">실측 초</th><th scope="col">예산 초</th></tr></thead><tbody><tr><th scope="row">L1</th><td>10.990</td><td>30</td></tr><tr><th scope="row">L2</th><td>144.420</td><td>180</td></tr><tr><th scope="row">L3</th><td>455.900</td><td>600</td></tr></tbody></table></div>
+<p class="">Linux 7.0.0-44-generic x86_64, glibc 2.43, AMD Ryzen 5 7600, 물리 6코어, 메모리 30 GiB. Rust 1.98.0, Go 1.26.8 발생기, Python 3.13.14. 외부 네트워크 없이 이 호스트의 루프백에서만 측정했다.</p>
+<p class="">M10의 물리 코어 배치를 유지했다. 서버 0·1, 원점 5·4, 발생기 2·3·8·9로 기동 전에 고정했다. SMT 형제는 0/6, 1/7, 2/8, 3/9, 4/10, 5/11이다. 발생기의 논리 CPU 4개는 물리 코어 2개를 공유한다. 다른 호스트 작업을 강제로 중지하거나 코어를 독점하지 않았다.</p>
+<p class="">매 시료마다 동일 Rust 원점과 발생기, 해당 제품 하나를 별도 cgroup v2 scope로 새로 띄웠다. 서버 HTTP 준비 요청 1건과 설정 검증을 거쳐 예열했다. 직결은 서버를 생략했다. 경로·Affinity·scope·프로세스 구성·클라이언트 포트·종료를 대조했다. L3는 시드 20261215, 조건 순서 HFS / FSH / SHF다. 조건마다 실행 파일별 평균 위치는 세 번째다.</p>
+<p class="">cgroup CPU quota는 무제한이다. 서버·원점은 각 256 MiB, 발생기는 512 MiB에서 표본 감시로 중단한다. 서버 FD 상한은 프로세스당 4,096이다. 유휴 PSS는 준비 GET 뒤의 값이다. 부하 PSS와 FD는 시작·약 200 ms 간격·종료 표본에서 서버 역할 전체를 동시에 합산한 뒤 최댓값을 구했다. 표본 사이의 짧은 피크는 놓칠 수 있다.</p>
+<p class="">서버 CPU는 측정 시작 신호 직전부터 진행 중 요청의 검증을 마친 완료 신호 직후까지 cgroup user와 system 증가량을 더했다. NGINX의 마스터와 워커 둘을 포함한다. 스레드별 schedstat은 진단에만 사용한다. 비동기 작업의 이동 횟수를 뜻하지 않는다.</p>
+<p class="">Kubio는 실행 시 사용할 수 있는 CPU 수로 Tokio 워커를 정한다. 이 구성은 2개다. 원점은 TOKIO_WORKER_THREADS=2다. Caddy와 Traefik은 프로세스 환경의 GOMAXPROCS=2와 마스크를 확인했다. 내부 런타임이 값을 다시 바꿨는지는 계측하지 않았다. Go 발생기는 런타임에서도 4를 확인했다.</p>
+<p class="">각 시료에서 검증된 성공 수를 발생기의 실제 본 측정 경과로 나눴다. 새 요청은 마감 전에만 시작하고 진행 중인 요청의 완료 시간까지 반영했다. 1 KiB와 64 KiB 응답을 끝까지 읽어 길이·바이트·헤더·프로토콜을 검사했다. 잘못된 상태와 본문, 전송 실패는 구분하며 타임아웃은 실패의 부분집합이다. 성공 지연은 2배 구간당 128개 세부 버킷 상한으로 기록했다.</p>
+<p class="">L1에서 GET과 POST, 쿼리 보존, 1 MiB, 4,096바이트 경계, 4,097바이트 원점 413과 원점 미방문 404를 확인했다. 404 자체 본문은 제품마다 다를 수 있다. /api?parity에서 Host는 실제 원점 주소, X-Forwarded-Host는 manual.test, X-Forwarded-For는 127.0.0.1, X-Forwarded-Proto는 http로 일치했다. Forwarded는 없었다. HTTPS의 전달 헤더는 별도 덤프하지 않았다.</p>
+<p class="">클라이언트는 TLS 연결마다 검증한 로컬 인증서와 ALPN을 사용했다. S와 M의 스트림 수는 실제 소켓별 연결 획득부터 본문 검증까지 동시에 진행한 최대 요청 수다. 프레임 단위의 와이어 동시성은 측정하지 않았다. 최초 연결은 예열에 포함한다. 본 측정은 동일한 소켓에서 진행하므로 TLS 핸드셰이크나 세션 재개의 성능을 판정할 수 없다.</p>
+<p class="">원점의 accepted는 stats 조회를 제외한 TCP 수락 수, first는 첫 일반 요청을 받은 소켓 수, unused는 일반 요청 없이 닫힌 소켓 수다. 재사용률은 (원점 호출 − first) / 원점 호출이다. 분모가 없는 경우 비율로 판정하지 않는다. 발생기 CPU는 루프백 I/O와 본문 검증, TLS, 스케줄링을 포함한다. 이 구성에서 네트워크 비용만 분리하지 않았다.</p>
+<p class="">아래 표는 공통 프록시를 위한 명시적 설정과 유지한 제품 동작을 구분한다. 출고 상태 전체를 그대로 비교한 결과로 해석할 수 없다. K와 P의 차이는 빌드뿐이다. M19의 A와 P를 고정했고 재빌드·학습·개별 제품 튜닝은 하지 않았다. 빌드 세부 정보와 실제 설정은 단계 원본의 meta.products, meta.templates, rows[].files에 있다.</p>
+<h3>비교 구성</h3>
+<div class="scroll policy" tabindex="0"><table><thead><tr><th scope="col">설정</th><th scope="col">Kubio · PGO</th><th scope="col">Caddy</th><th scope="col">NGINX OSS</th><th scope="col">Traefik Proxy</th></tr></thead><tbody><tr><th scope="row">원점 HTTP · 경로</th><td>HTTP/1.1 · /api 계열</td><td>1.1 지정 · 경로 유지</td><td>1.1 지정 · 경로 유지</td><td>HTTP/2 비활성 · 경로 유지</td></tr><tr><th scope="row">Host · 전달</th><td>원점 · 기본 전달</td><td>원점 지정 · 기본 전달</td><td>원점 · X-Forwarded 3종 지정</td><td>passHostHeader=false</td></tr><tr><th scope="row">캐시 · 압축 · 액세스 로그</th><td>미사용</td><td>미사용 · 원점 압축 off</td><td>미사용 · gzip off</td><td>미사용</td></tr><tr><th scope="row">리다이렉트</th><td>측정 경로 예외 지정</td><td>auto_https off</td><td>미구성</td><td>미구성</td></tr><tr><th scope="row">TLS 라이브러리</th><td>rustls 0.23.49</td><td>Go 1.27.3</td><td>OpenSSL 3.5.5 빌드</td><td>Go 1.27.5</td></tr><tr><th scope="row">TLS · ALPN · 인증서</th><td>1.3 · h1/h2 · 공통 leaf</td><td>동일</td><td>동일</td><td>동일</td></tr><tr><th scope="row">세션 재개</th><td>클라이언트 세션 캐시 없음</td><td>동일</td><td>동일</td><td>동일</td></tr><tr><th scope="row">원점 연결 · 응답 시한</th><td>3초 · 헤더 30초</td><td>3초 · 헤더 30초</td><td>3초 · 읽기 간격 30초</td><td>3초 · 헤더 30초</td></tr><tr><th scope="row">원점 유휴 · 한도</th><td>30초 · 공유 32</td><td>30초 · 호스트당 32</td><td>30초 · 워커당 16</td><td>30초 · 호스트당 32</td></tr><tr><th scope="row">클라이언트 연결 유지</th><td>제품 기본 · 재사용</td><td>제품 기본 · 재사용</td><td>30초 · 요청 100만</td><td>제품 기본 · 재사용</td></tr><tr><th scope="row">응답 처리</th><td>스트리밍 기본</td><td>기본 전송</td><td>요청·응답 버퍼링 off</td><td>flushInterval 100 ms</td></tr><tr><th scope="row">명시적인 재시도</th><td>0</td><td>추가 설정 없음</td><td>next_upstream off</td><td>미들웨어 없음</td></tr><tr><th scope="row">연결 · 요청 한도</th><td>각 2,048 · 원점 128 · 대기 0</td><td>추가 제한 없음</td><td>워커당 연결 2,048</td><td>추가 제한 없음</td></tr><tr><th scope="row">실행 배치</th><td>Tokio 2개 · 프로세스 1개</td><td>Go · 프로세스 1개</td><td>마스터 1개 · 워커 2개</td><td>Go · 프로세스 1개</td></tr></tbody></table></div>
+<h3>실행 파일</h3>
+<p class="">제품별 기능은 비교에 사용한 범위다. 전체 컴파일 정보는 단계 원본의 meta.products에 보관했다.</p>
+<p class="">파일 크기에는 기능 구성과 링크 방식이 영향을 준다. 메모리 사용량은 별도로 측정했다.</p>
+<div class="scroll identity" tabindex="0"><table><thead><tr><th scope="col">K · Kubio</th><th scope="col">12,243,800 bytes</th></tr></thead><tbody><tr><th scope="row">버전</th><td>0.1.0</td></tr><tr><th scope="row">플랫폼</th><td>linux/amd64</td></tr><tr><th scope="row">기능</th><td>default, http3 포함 · 일반 release</td></tr><tr><th scope="row">경로</th><td>/home/andrew/project/kubio/dist/m19/general/kubio</td></tr><tr><th scope="row">출처</th><td>M19 general / A.json</td></tr><tr><th scope="row">SHA-256</th><td>48027a62b0d82a27e89fb0235016715d8cc2092b36957074c236a2c059afb5b1</td></tr></tbody></table></div>
+<div class="scroll identity" tabindex="0"><table><thead><tr><th scope="col">C · Caddy</th><th scope="col">50,892,960 bytes</th></tr></thead><tbody><tr><th scope="row">버전</th><td>2.11.9</td></tr><tr><th scope="row">플랫폼</th><td>linux/amd64</td></tr><tr><th scope="row">기능</th><td>공식 Go 빌드 · reverse_proxy, h1/h2, TLS</td></tr><tr><th scope="row">경로</th><td>/usr/bin/caddy</td></tr><tr><th scope="row">출처</th><td>https://github.com/caddyserver/caddy/releases/download/v2.11.9/caddy_2.11.9_linux_amd64.tar.gz</td></tr><tr><th scope="row">SHA-256</th><td>a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf</td></tr></tbody></table></div>
+<div class="scroll identity" tabindex="0"><table><thead><tr><th scope="col">N · NGINX OSS</th><th scope="col">1,791,920 bytes</th></tr></thead><tbody><tr><th scope="row">버전</th><td>1.30.9</td></tr><tr><th scope="row">플랫폼</th><td>linux/amd64</td></tr><tr><th scope="row">기능</th><td>OSS · http_proxy, http_ssl, http_v2 · 마스터와 워커</td></tr><tr><th scope="row">경로</th><td>/home/andrew/.codex/tmp/storage/kubio.6OmqnE1a/nginx</td></tr><tr><th scope="row">출처</th><td>https://nginx.org/packages/ubuntu/pool/nginx/n/nginx/nginx_1.30.9-1~resolute_amd64.deb</td></tr><tr><th scope="row">SHA-256</th><td>c72385aa18a4d69f1bd98d3a8d1678ac5cb6f62b30620b6cc4dd367d070911f7</td></tr></tbody></table></div>
+<div class="scroll identity" tabindex="0"><table><thead><tr><th scope="col">T · Traefik Proxy</th><th scope="col">217,329,824 bytes</th></tr></thead><tbody><tr><th scope="row">버전</th><td>3.8.2</td></tr><tr><th scope="row">플랫폼</th><td>linux/amd64</td></tr><tr><th scope="row">기능</th><td>공식 Go 빌드 · file provider, h1/h2, TLS</td></tr><tr><th scope="row">경로</th><td>/home/andrew/.codex/tmp/storage/kubio.6OmqnE1a/traefik</td></tr><tr><th scope="row">출처</th><td>https://github.com/traefik/traefik/releases/download/v3.8.2/traefik_v3.8.2_linux_amd64.tar.gz</td></tr><tr><th scope="row">SHA-256</th><td>aab2e9145e7693e6d097d2bd4ef4e3606292e7c569b2774e7a62f812ed53a5c8</td></tr></tbody></table></div>
+<div class="scroll identity" tabindex="0"><table><thead><tr><th scope="col">P · Kubio PGO</th><th scope="col">11,743,176 bytes</th></tr></thead><tbody><tr><th scope="row">버전</th><td>0.1.0</td></tr><tr><th scope="row">플랫폼</th><td>linux/amd64</td></tr><tr><th scope="row">기능</th><td>default, http3 포함 · ThinLTO, 단일 코드 생성 단위, PGO</td></tr><tr><th scope="row">경로</th><td>/home/andrew/project/kubio/dist/m19/pgo/kubio</td></tr><tr><th scope="row">출처</th><td>M19 pgo / P.json</td></tr><tr><th scope="row">SHA-256</th><td>73c2a8c06fe1f2751b2ce85452c328713949fe76d6fb4a8d128c357a49f6f238</td></tr></tbody></table></div>
+<h3>원본과 오프라인 재생성</h3>
+<p class="">저장소 루트에서 첫 명령으로 단계별 원본을 검산하고, 두 번째 명령으로 두 보고서를 재생성한다. 두 번째 명령에 --check를 추가하면 기존 보고서와 계산 결과를 대조한다. 두 명령 모두 부하를 발생시키지 않는다.</p>
+<pre><code>python3 -B bench/m20_audit.py --check
+python3 -B bench/m20_present.py bench/results/m20/summary.json --output bench</code></pre>
+<footer><a href="results/m20/summary.json">summary.json</a><a href="results/m20/samples.csv">samples.csv</a><a href="results/m20/L1.json">L1.json</a><a href="results/m20/L2.json">L2.json</a><a href="results/m20/L3.json">L3.json</a><a href="results/m20/reproduce.md">reproduce.md</a><a href="M19.md">이전 M19</a><a href="#top">맨 위로 ↑</a></footer></main></body></html>

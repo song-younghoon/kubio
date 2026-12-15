@@ -1,5 +1,6 @@
 """Bounded Linux loopback connection, stream, and HTTPS cost comparison."""
 import argparse
+from scope import legacy, guard
 import contextlib
 import http.client as http_client
 import json
@@ -34,10 +35,14 @@ OK = b"ok"
 RESPONSE = (b"HTTP/1.1 200 OK\r\nContent-Type: text/plain; charset=utf-8\r\n"
             b"Content-Length: 2\r\nConnection: close\r\n\r\nok")
 CLOCK = time.perf_counter
+P256 = False
 
 
-def config(server, http, https, upstream):
+def config(server, http, https, upstream, *, capacity=False, slots=None, max_in_flight=1024):
+    legacy("kubio" if server == "kubio_lean" else server)
     if server == "caddy":
+        proxy = (f"@origin path /hold /api\n    reverse_proxy @origin {IP}:{upstream}"
+                 if capacity else f"reverse_proxy /hold {IP}:{upstream}")
         return "Caddyfile", f"""{{
     admin off
     auto_https off
@@ -53,28 +58,31 @@ def config(server, http, https, upstream):
 http://{HOST}:{http} {{
     bind {IP}
     respond /probe "ok" 200
-    reverse_proxy /hold {IP}:{upstream}
+    {proxy}
 }}
 https://{HOST}:{https} {{
     bind {IP}
     tls leaf.pem leaf.key
     respond /probe "ok" 200
-    reverse_proxy /hold {IP}:{upstream}
+    {proxy}
 }}
 """
+    limits = f"connections = {slots}\nrequests = {slots}\n" if slots else ""
+    api = ', "/api"' if capacity else ""
+    route = '[[site.route]]\npath = "/api"\nupstream = "test"\n' if capacity else ""
     return "kubio.toml", f"""[server]
 http_listen = "{IP}:{http}"
 https_listen = "{IP}:{https}"
 [server.limits]
-header_timeout_s = 600
+{limits}header_timeout_s = 600
 body_idle_s = 600
 [upstream.test]
 targets = ["http://{IP}:{upstream}"]
-max_in_flight = 1024
+max_in_flight = {max_in_flight}
 header_timeout_ms = 600000
 [[site]]
 host = "{HOST}"
-http_exceptions = ["/probe", "/hold"]
+http_exceptions = ["/probe", "/hold"{api}]
 tls = {{ cert = "leaf.pem", key = "leaf.key" }}
 [[site.route]]
 path = "/probe"
@@ -82,7 +90,7 @@ respond = {{ status = 200, body = "ok" }}
 [[site.route]]
 path = "/hold"
 upstream = "test"
-"""
+{route}"""
 
 
 def context(folder, protocol):
@@ -127,12 +135,12 @@ def probe(client):
 
 
 class Multiplex:
-    def __init__(self, sock):
+    def __init__(self, sock, count=PER_H2_SOCKET):
         self.sock = sock
         self.h2 = h2.connection.H2Connection()
         self.h2.initiate_connection()
         self.pending = {}
-        for _ in range(PER_H2_SOCKET):
+        for _ in range(count):
             stream = self.h2.get_next_available_stream_id()
             self.h2.send_headers(stream, [
                 (":method", "GET"), (":scheme", "https"), (":authority", HOST), (":path", "/hold")
@@ -177,17 +185,23 @@ def check(pid):
         raise TimeoutError("benchmark deadline exceeded")
 
 
-def snapshot(pid, port):
-    check(pid)
+def socket_info(port, direction="sport"):
     sockets = subprocess.check_output(
-        ["ss", "-Htnm", "state", "established", "sport", "=", f":{port}"], text=True, timeout=4)
+        ["ss", "-Htnm4", "state", "established", "src", IP, "dst", IP, direction, "=", f":{port}"],
+        text=True, timeout=4)
     memory = re.findall(r"skmem:\(([^)]+)\)", sockets)
     stats = {}
     for row in memory:
         for key, value in re.findall(r"(\w+?)(\d+)(?:,|$)", row):
             if key in ("r", "t", "f", "w", "o", "bl"):
                 stats[key] = stats.get(key, 0) + int(value)
-    return dict(front_connections=len(memory), kernel_skmem_bytes=stats, rss_kib=rss(pid),
+    return len(memory), stats
+
+
+def snapshot(pid, port):
+    check(pid)
+    count, stats = socket_info(port)
+    return dict(front_connections=count, kernel_skmem_bytes=stats, rss_kib=rss(pid),
                 fds=len(os.listdir(f"/proc/{pid}/fd")))
 
 
@@ -378,7 +392,19 @@ if __name__ == "__main__":
     parser.add_argument("--formal", action="store_true")
     parser.add_argument("--lean", type=Path)
     parser.add_argument("--handshake-p256", action="store_true")
-    options = parser.parse_args()
+    parser.add_argument("--capacity", choices=("boundary", "scaled"))
+    parser.add_argument("--steps", nargs="+", type=int, help="independent scaled stages, 1..10000")
+    parser.add_argument("--modes", nargs="+", choices=("h1_idle", "h1_active", "tls_idle", "h2_streams"))
+    parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--probe-rate", type=int, help="capacity API requests/s, 1..20000")
+    parser.add_argument("--fd-limit", type=int, help="capacity run only, process soft limit up to 32768")
+    options = guard(parser)
+    if options.capacity:
+        from capacity import main
+        main(options, parser)
+        sys.exit()
+    if options.steps or options.modes or options.resume or options.fd_limit is not None or options.probe_rate is not None:
+        parser.error("--steps, --modes, --resume --fd-limit and --probe-rate need --capacity")
     P256 = options.handshake_p256
     if options.output.exists():
         parser.error("choose a new output file")

@@ -1,0 +1,344 @@
+diff --git P/src/proxy/transport.rs PQ/src/proxy/transport.rs
+index f613ef3..5b3d039 100644
+--- P/src/proxy/transport.rs
++++ PQ/src/proxy/transport.rs
+@@ -155,23 +155,7 @@ impl Clients {
+ 
+ fn filter_trailers(mut frame: Frame<Bytes>) -> Frame<Bytes> {
+     if let Some(headers) = frame.trailers_mut() {
+-        super::strip_hop(headers);
+-        headers.retain(|name, _| {
+-            !name.as_str().starts_with("x-forwarded-")
+-                && !matches!(
+-                    name.as_str(),
+-                    "host"
+-                        | "content-length"
+-                        | "authorization"
+-                        | "cookie"
+-                        | "set-cookie"
+-                        | "trailer"
+-                        | "forwarded"
+-                        | "x-real-ip"
+-                        | "true-client-ip"
+-                        | "cf-connecting-ip"
+-                )
+-        });
++        super::Fields::Trailers.filter(headers);
+     }
+     frame
+ }
+diff --git P/src/proxy.rs PQ/src/proxy.rs
+index 2dbbb70..57bbdc2 100644
+--- P/src/proxy.rs
++++ PQ/src/proxy.rs
+@@ -2,6 +2,7 @@
+ mod transport;
+ 
+ use std::{
++    fmt::Write,
+     net::SocketAddr,
+     path::{Path, PathBuf},
+     sync::{
+@@ -222,8 +223,9 @@ impl Target {
+             req.headers_mut()
+                 .insert(CONNECTION, HeaderValue::from_static("TE"));
+         }
+-        let mut parts = self.origin.clone().into_parts();
+-        parts.path_and_query = req.uri().path_and_query().cloned();
++        let mut parts = std::mem::take(req.uri_mut()).into_parts();
++        parts.scheme = self.origin.scheme().cloned();
++        parts.authority = self.origin.authority().cloned();
+         *req.uri_mut() = Uri::from_parts(parts).expect("validated origin and path");
+         *req.version_mut() = if self.h2c {
+             Version::HTTP_2
+@@ -304,12 +306,6 @@ impl Pool {
+     }
+ 
+     fn select(&self) -> Option<(&Target, Lease)> {
+-        let count = self.targets.len();
+-        let first = self.cursor.fetch_add(1, Relaxed) % count;
+-        let targets = self.targets[first..]
+-            .iter()
+-            .chain(&self.targets[..first])
+-            .filter(|t| t.healthy());
+         let acquire = |target: &Arc<Target>| {
+             let slot = target.slots.clone().try_acquire_owned().ok()?;
+             Some(Lease {
+@@ -317,6 +313,20 @@ impl Pool {
+                 available: self.available.clone(),
+             })
+         };
++        // Singleton pools have no balancing state to update. Health and
++        // the actual transfer permit still have to be checked on every try.
++        if let [target] = self.targets.as_slice() {
++            if !target.healthy() {
++                return None;
++            }
++            return acquire(target).map(|lease| (target.as_ref(), lease));
++        }
++        let count = self.targets.len();
++        let first = self.cursor.fetch_add(1, Relaxed) % count;
++        let targets = self.targets[first..]
++            .iter()
++            .chain(&self.targets[..first])
++            .filter(|t| t.healthy());
+         if matches!(self.config.balance, Balance::LeastConn) {
+             let best = targets
+                 .clone()
+@@ -401,7 +411,8 @@ impl Pool {
+             && !ws
+             && req.body().is_end_stream()
+             && matches!(*req.method(), Method::GET | Method::HEAD | Method::OPTIONS);
+-        let deadline = Instant::now() + Duration::from_millis(self.config.retry_budget_ms);
++        let deadline =
++            retry.then(|| Instant::now() + Duration::from_millis(self.config.retry_budget_ms));
+         let (replay, mut request) = if retry {
+             let (parts, body) = req.into_parts();
+             let first = Request::from_parts(parts.clone(), body);
+@@ -428,7 +439,7 @@ impl Pool {
+                 }
+                 result.map(|response| (response, lease))
+             };
+-            let result = if retry {
++            let result = if let Some(deadline) = deadline {
+                 timeout_at(deadline, run).await.unwrap_or(Err(504))
+             } else {
+                 run.await
+@@ -445,18 +456,18 @@ impl Pool {
+                         };
+                         let upstream = hyper::upgrade::on(&mut res);
+                         transport::relay(downstream, upstream, lease, idle, lifetime);
+-                        strip_hop(res.headers_mut());
++                        Fields::Response.filter(res.headers_mut());
+                         set_upgrade(res.headers_mut());
+                         return res.map(|_| empty());
+                     }
+-                    strip_hop(res.headers_mut());
++                    Fields::Response.filter(res.headers_mut());
+                     return res.map(|body| StreamingBody::wrap(body, lease, idle));
+                 }
+                 Err(code) => {
+                     if let Some(parts) = &replay
+                         && attempt < self.config.retries
+                         && matches!(code, 502 | 504)
+-                        && Instant::now() < deadline
++                        && deadline.is_some_and(|end| Instant::now() < end)
+                     {
+                         request = Request::from_parts(parts.clone(), empty());
+                         continue;
+@@ -491,58 +502,96 @@ fn set_upgrade(headers: &mut HeaderMap) {
+     headers.insert(UPGRADE, HeaderValue::from_static("websocket"));
+ }
+ 
+-fn strip_hop(headers: &mut HeaderMap) {
+-    // RFC 9110 §7.6.1 requires handling every Connection field line.
+-    let nominated: Vec<_> = headers
+-        .get_all(CONNECTION)
+-        .iter()
+-        .flat_map(|v| v.as_bytes().split(|b| *b == b','))
+-        .filter_map(|field| HeaderName::from_bytes(field.trim_ascii()).ok())
+-        .collect();
+-    for name in nominated {
+-        headers.remove(name);
++#[derive(Clone, Copy)]
++enum Fields {
++    Request { auth: bool },
++    Response,
++    Trailers,
++}
++
++impl Fields {
++    fn discard(self, name: &str) -> bool {
++        if matches!(
++            name,
++            "connection"
++                | "keep-alive"
++                | "proxy-connection"
++                | "proxy-authentication-info"
++                | "proxy-authenticate"
++                | "proxy-authorization"
++                | "te"
++                | "transfer-encoding"
++                | "upgrade"
++                | "http2-settings"
++        ) {
++            return true;
++        }
++        if matches!(self, Self::Response) {
++            return false;
++        }
++        if name.starts_with("x-forwarded-") {
++            return !(matches!(self, Self::Request { auth: true })
++                && matches!(name, "x-forwarded-uri" | "x-forwarded-method"));
++        }
++        matches!(
++            name,
++            "x-real-ip" | "forwarded" | "true-client-ip" | "cf-connecting-ip"
++        ) || (matches!(self, Self::Trailers)
++            && matches!(
++                name,
++                "host" | "content-length" | "authorization" | "cookie" | "set-cookie" | "trailer"
++            ))
+     }
+-    for name in [
+-        "connection",
+-        "keep-alive",
+-        "proxy-connection",
+-        "proxy-authentication-info",
+-        "proxy-authenticate",
+-        "proxy-authorization",
+-        "te",
+-        "transfer-encoding",
+-        "upgrade",
+-        "http2-settings",
+-    ] {
+-        headers.remove(name);
++
++    fn filter(self, headers: &mut HeaderMap) {
++        // Classify each distinct key once. Do not mutate until every
++        // Connection field line has been examined, even if self-nominated.
++        let mut discard = Vec::new();
++        for name in headers.keys() {
++            if name == CONNECTION {
++                discard.extend(
++                    headers
++                        .get_all(CONNECTION)
++                        .iter()
++                        .flat_map(|v| v.as_bytes().split(|b| *b == b','))
++                        .filter_map(|field| HeaderName::from_bytes(field.trim_ascii()).ok()),
++                );
++            }
++            if self.discard(name.as_str()) {
++                discard.push(name.clone());
++            }
++        }
++        for name in discard {
++            headers.remove(name);
++        }
+     }
+ }
+ 
+ fn forward_headers(req: &mut Request<Body>, peer: SocketAddr, tls: bool, ws: bool, auth: bool) {
++    const FORWARDED_HOST: HeaderName = HeaderName::from_static("x-forwarded-host");
++    const FORWARDED_FOR: HeaderName = HeaderName::from_static("x-forwarded-for");
++    const FORWARDED_PROTO: HeaderName = HeaderName::from_static("x-forwarded-proto");
++
++    // Move the inbound Host out before removing Connection nominations.
++    // Hyper will supply the target authority when it sends the request.
++    let field = req.headers_mut().remove(HOST);
+     let host = req
+         .uri()
+         .authority()
+         .and_then(|h| HeaderValue::from_str(h.as_str()).ok())
+-        .or_else(|| req.headers().get(HOST).cloned());
++        .or(field);
+     let headers = req.headers_mut();
+     let trailers = has_token(headers, TE, "trailers");
+-    strip_hop(headers);
+-    // hyper supplies the target's authority. Never forward untrusted address hints.
+-    headers.remove(HOST);
+-    headers.retain(|k, _| {
+-        (auth && matches!(k.as_str(), "x-forwarded-uri" | "x-forwarded-method")
+-            || !k.as_str().starts_with("x-forwarded-"))
+-            && !matches!(
+-                k.as_str(),
+-                "x-real-ip" | "forwarded" | "true-client-ip" | "cf-connecting-ip"
+-            )
+-    });
++    Fields::Request { auth }.filter(headers);
+     if let Some(host) = host {
+-        headers.insert("x-forwarded-host", host);
++        headers.insert(FORWARDED_HOST, host);
+     }
+-    headers.insert("x-forwarded-for", peer.ip().to_string().parse().unwrap());
++    // The request owns its IP string. Give that same storage to HeaderValue.
++    let mut ip = String::with_capacity(if peer.is_ipv4() { 15 } else { 39 });
++    write!(ip, "{}", peer.ip()).unwrap();
++    headers.insert(FORWARDED_FOR, HeaderValue::try_from(ip).unwrap());
+     headers.insert(
+-        "x-forwarded-proto",
++        FORWARDED_PROTO,
+         HeaderValue::from_static(if tls { "https" } else { "http" }),
+     );
+     if ws {
+@@ -613,6 +662,80 @@ mod tests {
+         assert_eq!(headers[TE], "trailers");
+     }
+ 
++    #[test]
++    fn filter_all_lines_with_different_scopes() {
++        for scope in [
++            Fields::Request { auth: false },
++            Fields::Request { auth: true },
++            Fields::Response,
++            Fields::Trailers,
++        ] {
++            let mut h = HeaderMap::new();
++            for key in [
++                "x-forwarded-uri",
++                "x-forwarded-method",
++                "x-forwarded-host",
++                "x-real-ip",
++                "proxy-authentication-info",
++                "keep-alive",
++                "http2-settings",
++                "cookie",
++                "authorization",
++                "x-first",
++                "x-last",
++                "x-preserve",
++            ] {
++                h.append(key, HeaderValue::from_static("one"));
++                h.append(key, HeaderValue::from_static("two"));
++            }
++            h.append(CONNECTION, HeaderValue::from_static("Connection, X-First"));
++            h.append(CONNECTION, HeaderValue::from_static("x-LAST, te"));
++            scope.filter(&mut h);
++            for key in [
++                "connection",
++                "x-first",
++                "x-last",
++                "keep-alive",
++                "proxy-authentication-info",
++                "http2-settings",
++            ] {
++                assert!(!h.contains_key(key));
++            }
++            assert_eq!(h.get_all("x-preserve").iter().count(), 2);
++            assert_eq!(
++                h.contains_key("x-real-ip"),
++                matches!(scope, Fields::Response)
++            );
++            assert_eq!(h.contains_key("cookie"), !matches!(scope, Fields::Trailers));
++            assert_eq!(
++                h.contains_key("x-forwarded-uri"),
++                matches!(scope, Fields::Response | Fields::Request { auth: true })
++            );
++        }
++    }
++
++    #[test]
++    fn address_is_per_request_and_uses_original_authority() {
++        for addr in [
++            "[2001:db8::a]:513",
++            "[::ffff:192.0.2.5]:443",
++            "192.0.2.33:8000",
++        ] {
++            let peer = addr.parse::<SocketAddr>().unwrap();
++            let mut req = Request::builder()
++                .uri("https://example.test:8443/abc?x=2")
++                .header("host", "example.test:8443")
++                .header(CONNECTION, "Host")
++                .header("x-forwarded-for", "untrusted")
++                .body(empty())
++                .unwrap();
++            forward_headers(&mut req, peer, true, false, false);
++            assert_eq!(req.headers()["x-forwarded-host"], "example.test:8443");
++            assert_eq!(req.headers()["x-forwarded-for"], peer.ip().to_string());
++            assert!(!req.headers().contains_key(HOST));
++        }
++    }
++
+     #[tokio::test]
+     async fn least_busy_and_queue_recovery() {
+         let pool = Config {

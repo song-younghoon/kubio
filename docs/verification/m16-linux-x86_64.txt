@@ -1,0 +1,64 @@
+Kubio M16 · 2026-12-15 KST · 단기 관측(Preliminary)
+통합 채택. 상용 배포, 커밋, 푸시는 하지 않았다.
+지시문 docs/Kubio_M16_Codex_Prompt.md는 첨부 원문과 cmp 일치
+보고서 및 재현 bench/M16.md, 원본 및 검산표 bench/results/m16/, 명령 출력과 경과 verification.log
+HEAD 841a8b9c086c9241329c795686012fa309aa7eb6
+A는 HEAD에 당시의 미커밋·미추적 작업을 포함한다. start.json에 상태 324항목, 파일 377개 SHA-256을 보관했다.
+M8~M15 SHA256SUMS, M15 primary-summary 재계산과 M14 판정 확인. M7~M15 기존 원본은 변경하지 않았다.
+
+제품 동일성
+Cargo.toml + Cargo.lock + 정렬한 src/**/*.rs 연결 SHA-256 (bench/experiment.py의 순서)
+A 7e403fa9dcb6cd4d9ab881d73c705126d5b4573f731d577b4bed502a0a962f29
+B 4b0a1130df4228120b2958d069910a93f35d9e04b026026570da9422d9f6f79e
+A release 12,229,456 B  c8394ce23752d76ef622b995bece4b18bc799e0d5b64bed2ac90b02bb7bdcfcb
+B release 12,230,224 B  93635c10e5637c0f6f6bc4ef9c9c374ed18ed5c2ce7431fc80443ea99d4dba54
+현재 제품 == 검증한 B. 빌드 전후 8개 변경 파일 및 나머지 제품 파일의 개별 해시를 applied.json에 저장했다.
+독립된 임시 복사본에서 A + candidate.patch 및 A + route.patch + forward.patch + body.patch를 각각 B와 대조했다.
+제품 작업 트리에서 git apply --check 후 통합 패치만 반영했다. diff -qr src, cmp Cargo.toml 및 Cargo.lock 일치.
+재빌드한 실행 파일과 측정 B를 cmp로 확인했다. m16_verify.py --binary로 해시, 역적용 A, 분할 패치 B도 확인했다.
+기존 Cargo.lock 패키지 버전을 유지하고 pin-project-lite 0.2.19를 루트 의존성에 명시했다.
+최종 follow의 입력 해시 55개를 시험용 인증서 제거 전에 대조했다. probe-pre.patch와 drain-pre.patch로 초기 진단 도구 해시도 확인했다.
+
+환경
+Ubuntu 26.04.1 LTS, Linux 7.0.0-44-generic x86_64, glibc 2.43, AMD Ryzen 5 7600, 6코어 SMT
+제품 0·1, 원점 5·4, 발생기 2·3·8·9, cgroup v2 사용자 scope, CPU quota 없음
+Rust/Cargo 1.98.0, LLVM 22.1.8, Go 1.26.8, cc 15.2.0, Python 3.13.14, OpenSSL 3.5.7
+각 단계별 환경과 CPU 배치, 실행 파일, 소스 및 설정 SHA-256은 phase.json의 meta, instances와 phase-plan.json 참조
+기본 release 및 Cargo.lock 고정. 별도 진단에서만 glibc 진입 계수 또는 로컬 Hyper 1.13.1 복사본의 스레드별 계수 사용.
+Hyper 소스 계측 시 cargo tree --offline 전후 lock 차이는 해당 패키지의 경로 의존 전환만 허용했다.
+작업 디스크 경로와 독립된 Cargo·Go·uv 캐시, 사용자 루프백 프로세스, 임시 로컬 인증서 사용. 시스템 전역 설정 변경 없음.
+
+개발, 빌드 및 정적·단위 검사 (초, 벽시계, 중첩 항목은 합산하지 않음)
+Python 가상환경과 의존성 0.052 + 0.413. 검증 문서 예제 TOML 9개 및 Caddyfile 5개 0.212.
+Go m13dist 패치 적용, gofmt 검사, 빌드 4.165, 테스트 빌드 1.059, go vet 4.407 묶음 9.658. 테스트 10개 0.011.
+Go 재빌드 0.540 후 발생기 및 테스트 실행 파일 cmp 일치. Rust 원점 release --locked 5.347, fmt 0.030, Clippy 3.316.
+Rust 원점은 바이너리 전용으로 라이브러리 테스트 대상이 없다. --bin rust-origin은 테스트 0개. 직결과 프록시 실측에서 검증했다.
+A 빌드 묶음 67.587 (release 33.082, lld 맵·cmp 5.372, fmt 0.070, Clippy 12.593, 단위 9개 16.436).
+B 사전 검사 1.026. B 빌드 묶음 15.571 (release 5.653, 맵·cmp 5.695, fmt 0.070, Clippy 0.110, 단위 13개 4.012).
+B --no-default-features check 3.665. 계측 A 8.633, B 5.758. 동일 glibc 계수기 공유 라이브러리 사용.
+반영 후 fmt 0.081, cargo clippy --workspace --locked --all-targets -- -D warnings 1.042,
+cargo test --workspace --locked --no-run 4.688, 단위 13개 0.086, --no-default-features check 0.757, release 5.505.
+Python 부하 전 검사 25개 0.167, M12~M16 오프라인 105개 4.635, M16 31개 0.954, 시스템 Python M16 31개 0.966.
+Python 13개 파일 AST 및 컴파일, 진단 Rust rustfmt, 빌드·재현 명령 bash -n, git diff --check 통과.
+대조 CPU를 cgroup user와 system 원시 값으로 재계산했다. 전 단계 재생, samples.csv와 요약의 바이트 대조 통과.
+검증 명령과 빌드 시간은 verification.log에서 확인한다. 임시 경로는 $KUBIO_WORK로 축약했다.
+
+부하 예산 (초, 외부 time 기준, 준비·직결·기동·예열·측정·종료 포함)
+각 phase-plan.json 작성 후 동일 인자의 본 실행만 한 번 수행했다. 빌드와 부하를 겹치지 않았다.
+프로파일 A 24.882 + B 16.756 = 41.638 / 60. A 로컬 발생기 CPU 3.81/4로 해당 수치는 경계 비교에만 사용.
+L1 최초 13.872 + FD 반환 0.416 + 익명 PSS 추적 1.216 + 제품 반영 후 1.505 = 17.009 / 30.
+L1에는 원점 및 클라이언트 양방향 동등성, 128/129 경계·취소, proxy, proxy_grpc, reload, tls --h2, http3, core 포함.
+추가 L1은 각 실행 시점의 잔여 시간 안에 계획했다. files.py 0.594와 빌드가 끝난 cargo test --workspace --locked --offline 0.906도 포함.
+L2 주 실험 110.802 / 150. 직결 2 + 채점 24구간. 성공 7,203,941건, 오류·누락·타임아웃 0건.
+L2 통과 후속 50.214 / 90. 12구간. 성공 1,950,200건. 고정 부하에만 A 7건, B 9건 누락. 실패·타임아웃 0건.
+합계 219.663 / 330. 중단·재시도·폐기 0구간. B′ 분기, 새 L3 및 L4 미실행.
+시작 15:43:26 KST. 설계, 구현, 빌드, 측정, 검산 및 문서 작업을 포함한 전체 경과는 아래에 별도 기록한다.
+
+판정
+32 CPU −6.64% (A/A 4.60%), RPS +9.76% (A/A 10.85%). CPU 기준 통과, 처리량 입증 및 동시 10% 목표 미달.
+128 CPU −6.92%, RPS +5.74%. p99 +10.02%, 신규 원점 연결 +19.34%는 추가 관찰 대상이다.
+12,000 RPS의 예약 기준 품질 통과. h2 1×32 첫 순서 악화가 역순에서는 재현되지 않았다. h2 4×8 두 순서 개선.
+반복 반환 검사에서 원점 연결과 FD 수는 예상치와 일치했다. 24회 후 원점까지 닫았을 때 B PSS가 692 KiB 더 컸다.
+정식 장기 안정성·비교는 docs/deferred-validation.md에 이관했다. 과거 M10 네 제품 비교와 혼합하지 않았다.
+
+마감 확인 16:09:52 KST. 전체 경과 약 26분 26초. 전용 디렉터리와 키 제거 후 SHA256SUMS 31개, 후속 검산표 및 M16 오프라인 검사 31개 재확인.

@@ -1,0 +1,34 @@
+--- a/bench/m9.py
++++ b/bench/m9.py
+@@ -58,6 +58,17 @@
+         m8.load(folder, cfg, row, bins, http, proc.pid, proc.pid, None, scoped)
+ 
+ 
++def check_diagnostics(row):
++    d, origin = row['diagnostics'], row['origin_lifetime']
++    assert d['client_requests'] == origin['calls'] == origin['h1']
++    # The origin counts a socket only on its first data request.
++    assert origin['connections'] <= d['dial_successes'] <= d['dial_attempts']
++    # A queued request can select repeatedly, including after notifications.
++    assert d['slot_select'] >= d['slot_immediate'] + d['slot_queued'] + d['slot_rejected']
++    assert d['slot_queued'] == d['slot_wait_ok'] + d['slot_wait_failed']
++    assert len(d['workers']) == 2 and row['profile']['text_samples']
++
++
+ def sample(folder, cfg, row, bins, scoped, sampler):
+     kind = row['job']['kind']
+     if kind == 'local':
+@@ -67,11 +78,8 @@
+         actual = dict(bins, kubio=m8.work()/'diag') if profile else bins
+         m8.execute(folder, cfg, row, actual, scoped, sampler if profile else None, origin_set=ORIGIN_SMT)
+         if profile:
+-            row['diagnostics'] = d = json.loads((folder/'diag.json').read_text())
+-            assert d['client_requests'] == row['origin_lifetime']['calls']
+-            assert d['dial_successes'] == row['origin_lifetime']['connections']
+-            assert d['slot_select'] == d['slot_immediate'] + d['slot_queued'] + d['slot_rejected']
+-            assert len(d['workers']) == 2 and row['profile']['text_samples']
++            row['diagnostics'] = json.loads((folder/'diag.json').read_text())
++            check_diagnostics(row)
+     assert row['metrics']['errors'] == row['metrics']['missed'] == 0
+ 
+ 

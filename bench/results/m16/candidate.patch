@@ -1,0 +1,931 @@
+diff --git A/Cargo.lock B/Cargo.lock
+index f1e91b1..6335aac 100644
+--- A/Cargo.lock
++++ B/Cargo.lock
+@@ -787,6 +787,7 @@ dependencies = [
+  "instant-acme",
+  "mime_guess",
+  "percent-encoding",
++ "pin-project-lite",
+  "quinn",
+  "rcgen",
+  "rustix",
+diff --git A/Cargo.toml B/Cargo.toml
+index 5fb5b70..18445dc 100644
+--- A/Cargo.toml
++++ B/Cargo.toml
+@@ -20,6 +20,7 @@ hyper-rustls = { version = "0.27", default-features = false, features = ["http1"
+ instant-acme = { version = "0.8.6", default-features = false, features = ["ring","hyper-rustls","rcgen"] }
+ mime_guess = "2"
+ percent-encoding = "2"
++pin-project-lite = "0.2"
+ rcgen = { version = "0.14", features = ["x509-parser"] }
+ rustix = { version = "1", features = ["fs","process"] }
+ rustls = { version = "0.23", default-features = false, features = ["std","ring","aws_lc_rs","tls12"] }
+diff --git A/src/config.rs B/src/config.rs
+index 3725bd2..c349993 100644
+--- A/src/config.rs
++++ B/src/config.rs
+@@ -140,6 +140,17 @@ pub fn domain(host: &str) -> bool {
+ }
+ 
+ impl Config {
++    // Only exact, validated, lowercase DNS or IPv4 keys prove the request
++    // is already canonical. Wildcards and bare IPv6 are not valid Host forms.
++    pub fn canonical_site(&self, host: &str) -> Option<(&str, &Site)> {
++        if host.starts_with("*.") || host.contains(':') {
++            return None;
++        }
++        self.sites
++            .get_key_value(host)
++            .map(|(name, site)| (name.as_str(), site))
++    }
++
+     pub fn site(&self, host: &str) -> Option<&Site> {
+         self.sites.get(host).or_else(|| {
+             let (_, suffix) = host.split_once('.')?;
+diff --git A/src/proxy/transport.rs B/src/proxy/transport.rs
+index f613ef3..5b3d039 100644
+--- A/src/proxy/transport.rs
++++ B/src/proxy/transport.rs
+@@ -155,23 +155,7 @@ impl Clients {
+ 
+ fn filter_trailers(mut frame: Frame<Bytes>) -> Frame<Bytes> {
+     if let Some(headers) = frame.trailers_mut() {
+-        super::strip_hop(headers);
+-        headers.retain(|name, _| {
+-            !name.as_str().starts_with("x-forwarded-")
+-                && !matches!(
+-                    name.as_str(),
+-                    "host"
+-                        | "content-length"
+-                        | "authorization"
+-                        | "cookie"
+-                        | "set-cookie"
+-                        | "trailer"
+-                        | "forwarded"
+-                        | "x-real-ip"
+-                        | "true-client-ip"
+-                        | "cf-connecting-ip"
+-                )
+-        });
++        super::Fields::Trailers.filter(headers);
+     }
+     frame
+ }
+diff --git A/src/proxy.rs B/src/proxy.rs
+index 2dbbb70..57bbdc2 100644
+--- A/src/proxy.rs
++++ B/src/proxy.rs
+@@ -2,6 +2,7 @@
+ mod transport;
+ 
+ use std::{
++    fmt::Write,
+     net::SocketAddr,
+     path::{Path, PathBuf},
+     sync::{
+@@ -222,8 +223,9 @@ impl Target {
+             req.headers_mut()
+                 .insert(CONNECTION, HeaderValue::from_static("TE"));
+         }
+-        let mut parts = self.origin.clone().into_parts();
+-        parts.path_and_query = req.uri().path_and_query().cloned();
++        let mut parts = std::mem::take(req.uri_mut()).into_parts();
++        parts.scheme = self.origin.scheme().cloned();
++        parts.authority = self.origin.authority().cloned();
+         *req.uri_mut() = Uri::from_parts(parts).expect("validated origin and path");
+         *req.version_mut() = if self.h2c {
+             Version::HTTP_2
+@@ -304,12 +306,6 @@ impl Pool {
+     }
+ 
+     fn select(&self) -> Option<(&Target, Lease)> {
+-        let count = self.targets.len();
+-        let first = self.cursor.fetch_add(1, Relaxed) % count;
+-        let targets = self.targets[first..]
+-            .iter()
+-            .chain(&self.targets[..first])
+-            .filter(|t| t.healthy());
+         let acquire = |target: &Arc<Target>| {
+             let slot = target.slots.clone().try_acquire_owned().ok()?;
+             Some(Lease {
+@@ -317,6 +313,20 @@ impl Pool {
+                 available: self.available.clone(),
+             })
+         };
++        // Singleton pools have no balancing state to update. Health and
++        // the actual transfer permit still have to be checked on every try.
++        if let [target] = self.targets.as_slice() {
++            if !target.healthy() {
++                return None;
++            }
++            return acquire(target).map(|lease| (target.as_ref(), lease));
++        }
++        let count = self.targets.len();
++        let first = self.cursor.fetch_add(1, Relaxed) % count;
++        let targets = self.targets[first..]
++            .iter()
++            .chain(&self.targets[..first])
++            .filter(|t| t.healthy());
+         if matches!(self.config.balance, Balance::LeastConn) {
+             let best = targets
+                 .clone()
+@@ -401,7 +411,8 @@ impl Pool {
+             && !ws
+             && req.body().is_end_stream()
+             && matches!(*req.method(), Method::GET | Method::HEAD | Method::OPTIONS);
+-        let deadline = Instant::now() + Duration::from_millis(self.config.retry_budget_ms);
++        let deadline =
++            retry.then(|| Instant::now() + Duration::from_millis(self.config.retry_budget_ms));
+         let (replay, mut request) = if retry {
+             let (parts, body) = req.into_parts();
+             let first = Request::from_parts(parts.clone(), body);
+@@ -428,7 +439,7 @@ impl Pool {
+                 }
+                 result.map(|response| (response, lease))
+             };
+-            let result = if retry {
++            let result = if let Some(deadline) = deadline {
+                 timeout_at(deadline, run).await.unwrap_or(Err(504))
+             } else {
+                 run.await
+@@ -445,18 +456,18 @@ impl Pool {
+                         };
+                         let upstream = hyper::upgrade::on(&mut res);
+                         transport::relay(downstream, upstream, lease, idle, lifetime);
+-                        strip_hop(res.headers_mut());
++                        Fields::Response.filter(res.headers_mut());
+                         set_upgrade(res.headers_mut());
+                         return res.map(|_| empty());
+                     }
+-                    strip_hop(res.headers_mut());
++                    Fields::Response.filter(res.headers_mut());
+                     return res.map(|body| StreamingBody::wrap(body, lease, idle));
+                 }
+                 Err(code) => {
+                     if let Some(parts) = &replay
+                         && attempt < self.config.retries
+                         && matches!(code, 502 | 504)
+-                        && Instant::now() < deadline
++                        && deadline.is_some_and(|end| Instant::now() < end)
+                     {
+                         request = Request::from_parts(parts.clone(), empty());
+                         continue;
+@@ -491,58 +502,96 @@ fn set_upgrade(headers: &mut HeaderMap) {
+     headers.insert(UPGRADE, HeaderValue::from_static("websocket"));
+ }
+ 
+-fn strip_hop(headers: &mut HeaderMap) {
+-    // RFC 9110 §7.6.1 requires handling every Connection field line.
+-    let nominated: Vec<_> = headers
+-        .get_all(CONNECTION)
+-        .iter()
+-        .flat_map(|v| v.as_bytes().split(|b| *b == b','))
+-        .filter_map(|field| HeaderName::from_bytes(field.trim_ascii()).ok())
+-        .collect();
+-    for name in nominated {
+-        headers.remove(name);
++#[derive(Clone, Copy)]
++enum Fields {
++    Request { auth: bool },
++    Response,
++    Trailers,
++}
++
++impl Fields {
++    fn discard(self, name: &str) -> bool {
++        if matches!(
++            name,
++            "connection"
++                | "keep-alive"
++                | "proxy-connection"
++                | "proxy-authentication-info"
++                | "proxy-authenticate"
++                | "proxy-authorization"
++                | "te"
++                | "transfer-encoding"
++                | "upgrade"
++                | "http2-settings"
++        ) {
++            return true;
++        }
++        if matches!(self, Self::Response) {
++            return false;
++        }
++        if name.starts_with("x-forwarded-") {
++            return !(matches!(self, Self::Request { auth: true })
++                && matches!(name, "x-forwarded-uri" | "x-forwarded-method"));
++        }
++        matches!(
++            name,
++            "x-real-ip" | "forwarded" | "true-client-ip" | "cf-connecting-ip"
++        ) || (matches!(self, Self::Trailers)
++            && matches!(
++                name,
++                "host" | "content-length" | "authorization" | "cookie" | "set-cookie" | "trailer"
++            ))
+     }
+-    for name in [
+-        "connection",
+-        "keep-alive",
+-        "proxy-connection",
+-        "proxy-authentication-info",
+-        "proxy-authenticate",
+-        "proxy-authorization",
+-        "te",
+-        "transfer-encoding",
+-        "upgrade",
+-        "http2-settings",
+-    ] {
+-        headers.remove(name);
++
++    fn filter(self, headers: &mut HeaderMap) {
++        // Classify each distinct key once. Do not mutate until every
++        // Connection field line has been examined, even if self-nominated.
++        let mut discard = Vec::new();
++        for name in headers.keys() {
++            if name == CONNECTION {
++                discard.extend(
++                    headers
++                        .get_all(CONNECTION)
++                        .iter()
++                        .flat_map(|v| v.as_bytes().split(|b| *b == b','))
++                        .filter_map(|field| HeaderName::from_bytes(field.trim_ascii()).ok()),
++                );
++            }
++            if self.discard(name.as_str()) {
++                discard.push(name.clone());
++            }
++        }
++        for name in discard {
++            headers.remove(name);
++        }
+     }
+ }
+ 
+ fn forward_headers(req: &mut Request<Body>, peer: SocketAddr, tls: bool, ws: bool, auth: bool) {
++    const FORWARDED_HOST: HeaderName = HeaderName::from_static("x-forwarded-host");
++    const FORWARDED_FOR: HeaderName = HeaderName::from_static("x-forwarded-for");
++    const FORWARDED_PROTO: HeaderName = HeaderName::from_static("x-forwarded-proto");
++
++    // Move the inbound Host out before removing Connection nominations.
++    // Hyper will supply the target authority when it sends the request.
++    let field = req.headers_mut().remove(HOST);
+     let host = req
+         .uri()
+         .authority()
+         .and_then(|h| HeaderValue::from_str(h.as_str()).ok())
+-        .or_else(|| req.headers().get(HOST).cloned());
++        .or(field);
+     let headers = req.headers_mut();
+     let trailers = has_token(headers, TE, "trailers");
+-    strip_hop(headers);
+-    // hyper supplies the target's authority. Never forward untrusted address hints.
+-    headers.remove(HOST);
+-    headers.retain(|k, _| {
+-        (auth && matches!(k.as_str(), "x-forwarded-uri" | "x-forwarded-method")
+-            || !k.as_str().starts_with("x-forwarded-"))
+-            && !matches!(
+-                k.as_str(),
+-                "x-real-ip" | "forwarded" | "true-client-ip" | "cf-connecting-ip"
+-            )
+-    });
++    Fields::Request { auth }.filter(headers);
+     if let Some(host) = host {
+-        headers.insert("x-forwarded-host", host);
++        headers.insert(FORWARDED_HOST, host);
+     }
+-    headers.insert("x-forwarded-for", peer.ip().to_string().parse().unwrap());
++    // The request owns its IP string. Give that same storage to HeaderValue.
++    let mut ip = String::with_capacity(if peer.is_ipv4() { 15 } else { 39 });
++    write!(ip, "{}", peer.ip()).unwrap();
++    headers.insert(FORWARDED_FOR, HeaderValue::try_from(ip).unwrap());
+     headers.insert(
+-        "x-forwarded-proto",
++        FORWARDED_PROTO,
+         HeaderValue::from_static(if tls { "https" } else { "http" }),
+     );
+     if ws {
+@@ -613,6 +662,80 @@ mod tests {
+         assert_eq!(headers[TE], "trailers");
+     }
+ 
++    #[test]
++    fn filter_all_lines_with_different_scopes() {
++        for scope in [
++            Fields::Request { auth: false },
++            Fields::Request { auth: true },
++            Fields::Response,
++            Fields::Trailers,
++        ] {
++            let mut h = HeaderMap::new();
++            for key in [
++                "x-forwarded-uri",
++                "x-forwarded-method",
++                "x-forwarded-host",
++                "x-real-ip",
++                "proxy-authentication-info",
++                "keep-alive",
++                "http2-settings",
++                "cookie",
++                "authorization",
++                "x-first",
++                "x-last",
++                "x-preserve",
++            ] {
++                h.append(key, HeaderValue::from_static("one"));
++                h.append(key, HeaderValue::from_static("two"));
++            }
++            h.append(CONNECTION, HeaderValue::from_static("Connection, X-First"));
++            h.append(CONNECTION, HeaderValue::from_static("x-LAST, te"));
++            scope.filter(&mut h);
++            for key in [
++                "connection",
++                "x-first",
++                "x-last",
++                "keep-alive",
++                "proxy-authentication-info",
++                "http2-settings",
++            ] {
++                assert!(!h.contains_key(key));
++            }
++            assert_eq!(h.get_all("x-preserve").iter().count(), 2);
++            assert_eq!(
++                h.contains_key("x-real-ip"),
++                matches!(scope, Fields::Response)
++            );
++            assert_eq!(h.contains_key("cookie"), !matches!(scope, Fields::Trailers));
++            assert_eq!(
++                h.contains_key("x-forwarded-uri"),
++                matches!(scope, Fields::Response | Fields::Request { auth: true })
++            );
++        }
++    }
++
++    #[test]
++    fn address_is_per_request_and_uses_original_authority() {
++        for addr in [
++            "[2001:db8::a]:513",
++            "[::ffff:192.0.2.5]:443",
++            "192.0.2.33:8000",
++        ] {
++            let peer = addr.parse::<SocketAddr>().unwrap();
++            let mut req = Request::builder()
++                .uri("https://example.test:8443/abc?x=2")
++                .header("host", "example.test:8443")
++                .header(CONNECTION, "Host")
++                .header("x-forwarded-for", "untrusted")
++                .body(empty())
++                .unwrap();
++            forward_headers(&mut req, peer, true, false, false);
++            assert_eq!(req.headers()["x-forwarded-host"], "example.test:8443");
++            assert_eq!(req.headers()["x-forwarded-for"], peer.ip().to_string());
++            assert!(!req.headers().contains_key(HOST));
++        }
++    }
++
+     #[tokio::test]
+     async fn least_busy_and_queue_recovery() {
+         let pool = Config {
+diff --git A/src/route.rs B/src/route.rs
+index a613e28..0c2f12c 100644
+--- A/src/route.rs
++++ B/src/route.rs
+@@ -117,6 +117,10 @@ impl Edits {
+         }
+         Ok(Self { set, remove })
+     }
++    fn is_empty(&self) -> bool {
++        self.set.is_empty() && self.remove.is_empty()
++    }
++
+     fn conflicts(&self, headers: &HeaderMap) -> bool {
+         // Reject a request that would cause proxy hop filtering to erase a trusted edit.
+         !self.set.is_empty()
+@@ -141,6 +145,12 @@ impl Edits {
+     }
+ }
+ 
++enum Rewrite {
++    Keep,
++    Replace(http::uri::PathAndQuery),
++    Strip(usize),
++}
++
+ pub struct Route {
+     path: Option<String>,
+     prefix: Option<String>,
+@@ -148,8 +158,8 @@ pub struct Route {
+     headers: Headers,
+     query: Pairs,
+     auth: Option<Auth>,
+-    rewrite: Option<String>,
+-    strip: bool,
++    rewrite: Rewrite,
++    plain_proxy: bool,
+     before: Edits,
+     after: Edits,
+     action: Action,
+@@ -288,16 +298,29 @@ impl RawRoute {
+             (None, None, None, None, Some(config)) => Action::Files(config.prepare(base)?),
+             _ => return Err("select exactly one action, e.g. respond = { status = 200 }".into()),
+         };
++        let rewrite = match self.rewrite {
++            Some(path) => Rewrite::Replace(path.parse().expect("validated rewrite")),
++            None if self.strip_prefix && self.path_prefix.as_deref() != Some("/") => {
++                Rewrite::Strip(self.path_prefix.as_ref().unwrap().matches('/').count())
++            }
++            None => Rewrite::Keep,
++        };
++        let before = Edits::new(self.request_headers, self.remove_request_headers)?;
++        let after = Edits::new(self.response_headers, self.remove_response_headers)?;
++        let plain_proxy = auth.is_none()
++            && matches!(rewrite, Rewrite::Keep)
++            && before.is_empty()
++            && after.is_empty();
+         Ok(Route {
+             path: self.path,
+             prefix: self.path_prefix,
+             method,
+             headers: parse_headers(self.headers)?,
+             query: self.query,
+-            rewrite: self.rewrite,
+-            strip: self.strip_prefix,
+-            before: Edits::new(self.request_headers, self.remove_request_headers)?,
+-            after: Edits::new(self.response_headers, self.remove_response_headers)?,
++            rewrite,
++            plain_proxy,
++            before,
++            after,
+             auth,
+             action,
+         })
+@@ -306,7 +329,30 @@ impl RawRoute {
+ 
+ // Match decoded segments, but retain original bytes when forwarding to the upstream.
+ pub(crate) fn safe_path(path: &str) -> Option<Cow<'_, str>> {
+-    if !path.starts_with('/') || path.contains("//") {
++    if !path.starts_with('/') {
++        return None;
++    }
++    // A plain path can borrow its input. Escapes and non-ASCII code points
++    // still require the full decoder, including encoded dot and slash checks.
++    let mut start = 1;
++    for (i, b) in path.bytes().enumerate().skip(1) {
++        if b == b'%' || !b.is_ascii() {
++            return decoded_path(path);
++        }
++        if b == b'/' {
++            if matches!(&path[start..i], "" | "." | "..") {
++                return None;
++            }
++            start = i + 1;
++        } else if b == b'\\' || b.is_ascii_control() {
++            return None;
++        }
++    }
++    (!matches!(&path[start..], "." | "..")).then_some(Cow::Borrowed(path))
++}
++
++fn decoded_path(path: &str) -> Option<Cow<'_, str>> {
++    if path.contains("//") {
+         return None;
+     }
+     for (i, b) in path.bytes().enumerate() {
+@@ -335,7 +381,7 @@ impl Route {
+             None
+         }
+     }
+-    fn matches(&self, req: &Parts, path: &str) -> bool {
++    fn matches(&self, req: &Request<Body>, path: &str) -> bool {
+         self.path.as_ref().is_none_or(|p| p == path)
+             && self.prefix.as_ref().is_none_or(|p| {
+                 p == "/"
+@@ -343,37 +389,46 @@ impl Route {
+                         .strip_prefix(p)
+                         .is_some_and(|s| s.is_empty() || s.starts_with('/'))
+             })
+-            && self.method.as_ref().is_none_or(|m| m == req.method)
++            && self.method.as_ref().is_none_or(|m| m == req.method())
+             && self
+                 .headers
+                 .iter()
+-                .all(|(k, v)| req.headers.get_all(k).iter().any(|h| h == v))
++                .all(|(k, v)| req.headers().get_all(k).iter().any(|h| h == v))
+             && self.query.iter().all(|(k, v)| {
+-                form_urlencoded::parse(req.uri.query().unwrap_or("").as_bytes())
++                form_urlencoded::parse(req.uri().query().unwrap_or("").as_bytes())
+                     .any(|(a, b)| a == *k && b == *v)
+             })
+     }
+     fn transform(&self, req: &mut Parts) -> Result<(), ()> {
+         self.before.apply(&mut req.headers);
+-        let path = if let Some(path) = &self.rewrite {
+-            path.as_str()
+-        } else if self.strip && self.prefix.as_deref() != Some("/") {
+-            let count = self.prefix.as_ref().unwrap().matches('/').count();
+-            req.uri
+-                .path()
+-                .match_indices('/')
+-                .nth(count)
+-                .map_or("/", |(i, _)| &req.uri.path()[i..])
+-        } else {
+-            return Ok(());
+-        };
+-        let target = match req.uri.query() {
+-            Some(q) => format!("{path}?{q}"),
+-            None => path.to_string(),
++        let target = match &self.rewrite {
++            Rewrite::Keep => return Ok(()),
++            Rewrite::Replace(path) => match req.uri.query() {
++                None => path.clone(),
++                Some(q) => http::uri::PathAndQuery::from_maybe_shared(Bytes::from(format!(
++                    "{}?{q}",
++                    path.as_str()
++                )))
++                .map_err(|_| ())?,
++            },
++            Rewrite::Strip(count) => {
++                // Strip decoded segment count from the original encoded bytes.
++                let path = req.uri.path();
++                let rest = path
++                    .match_indices('/')
++                    .nth(*count)
++                    .map_or("/", |(i, _)| &path[i..]);
++                match req.uri.query() {
++                    Some(q) => http::uri::PathAndQuery::from_maybe_shared(Bytes::from(format!(
++                        "{rest}?{q}"
++                    ))),
++                    None => rest.parse(),
++                }
++                .map_err(|_| ())?
++            }
+         };
+         let mut parts = std::mem::take(&mut req.uri).into_parts();
+-        parts.path_and_query =
+-            Some(http::uri::PathAndQuery::from_maybe_shared(target).map_err(|_| ())?);
++        parts.path_and_query = Some(target);
+         req.uri = Uri::from_parts(parts).map_err(|_| ())?;
+         Ok(())
+     }
+@@ -515,12 +570,21 @@ pub async fn dispatch(
+     peer: SocketAddr,
+     tls: bool,
+ ) -> Response<Body> {
+-    let (parts, body) = req.into_parts();
+-    let route = safe_path(parts.uri.path())
+-        .and_then(|path| site.routes.iter().find(|r| r.matches(&parts, &path)));
++    let route = safe_path(req.uri().path())
++        .and_then(|path| site.routes.iter().find(|r| r.matches(&req, &path)));
+     let mut res = match route {
+         None => reply(404, ""),
+-        Some(r) => r.handle(parts, body, peer, tls, site.compress).await,
++        Some(r) => {
++            if let Action::Proxy(pool) = &r.action
++                && r.plain_proxy
++                && !site.compress
++            {
++                pool.send(req, peer, tls).await
++            } else {
++                let (parts, body) = req.into_parts();
++                r.handle(parts, body, peer, tls, site.compress).await
++            }
++        }
+     };
+     if let Some(page) = site.errors.get(&res.status().as_u16()) {
+         let mut custom = reply(res.status().as_u16(), page.clone());
+@@ -533,3 +597,20 @@ pub async fn dispatch(
+     }
+     res
+ }
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn borrowed_paths_agree_with_full_validation() {
++        for left in ["", ".", "..", ".a", "abc", "%2e", "한글", "%", "a\\b"] {
++            for right in ["", "a", ".", "..", "a/", "%2F", "%252F", "?", "\u{7f}", "é"] {
++                for path in [format!("/{left}/{right}"), format!("/{left}{right}")] {
++                    assert_eq!(safe_path(&path), decoded_path(&path), "{path:?}");
++                }
++            }
++        }
++        assert_eq!(safe_path("noslash"), None);
++    }
++}
+diff --git A/src/server/data.rs B/src/server/data.rs
+index aefb106..d67df6b 100644
+--- A/src/server/data.rs
++++ B/src/server/data.rs
+@@ -22,11 +22,10 @@ pub(super) struct Log {
+ struct Access {
+     state: Arc<State>,
+     _permit: OwnedSemaphorePermit,
+-    start: Instant,
++    start: Option<Instant>,
+     id: u64,
+     bytes: u64,
+     status: u16,
+-    enabled: bool,
+ }
+ 
+ impl Drop for Access {
+@@ -36,14 +35,14 @@ impl Drop for Access {
+             stats.status[0].fetch_add(1, Relaxed);
+         }
+         stats.bytes.fetch_add(self.bytes, Relaxed);
+-        if self.enabled
++        if let Some(start) = self.start
+             && self
+                 .state
+                 .log
+                 .try_send(Log {
+                     request_id: self.id,
+                     status: self.status,
+-                    elapsed_us: self.start.elapsed().as_micros(),
++                    elapsed_us: start.elapsed().as_micros(),
+                     bytes: self.bytes,
+                 })
+                 .is_err()
+@@ -53,14 +52,19 @@ impl Drop for Access {
+     }
+ }
+ 
++// The boxed body pins its own idle clock. The origin body still owns
++// its lease and separate pending-read timeout through the final frame.
++pin_project_lite::pin_project! {
+ struct Stream {
+     body: Body,
+     idle: Duration,
+-    deadline: Pin<Box<Sleep>>,
++    #[pin]
++    deadline: Sleep,
+     limit: Option<(usize, Arc<AtomicBool>)>,
+     access: Option<Access>,
+     retired: Option<Pin<Box<dyn Future<Output = ()> + Send>>>,
+ }
++}
+ 
+ impl Stream {
+     fn new(body: Body, limits: Limits) -> Self {
+@@ -68,7 +72,7 @@ impl Stream {
+         Self {
+             body,
+             idle,
+-            deadline: Box::pin(sleep(idle)),
++            deadline: sleep(idle),
+             limit: None,
+             access: None,
+             retired: None,
+@@ -89,29 +93,28 @@ impl HttpBody for Stream {
+         mut self: Pin<&mut Self>,
+         cx: &mut Context<'_>,
+     ) -> Poll<Option<Result<Frame<Bytes>, BoxError>>> {
+-        if self.deadline.as_mut().poll(cx).is_ready()
+-            || self
++        let mut this = self.as_mut().project();
++        if this.deadline.as_mut().poll(cx).is_ready()
++            || this
+                 .retired
+                 .as_mut()
+                 .is_some_and(|f| f.as_mut().poll(cx).is_ready())
+         {
+             return Poll::Ready(Some(Err("stream deadline exceeded".into())));
+         }
+-        let next = Pin::new(&mut self.body).poll_frame(cx);
++        let next = Pin::new(this.body).poll_frame(cx);
+         if let Poll::Ready(Some(Ok(frame))) = &next {
+-            let idle = self.idle;
+-            self.deadline
+-                .as_mut()
+-                .reset(tokio::time::Instant::now() + idle);
++            this.deadline
++                .reset(tokio::time::Instant::now() + *this.idle);
+             if let Some(data) = frame.data_ref() {
+-                if let Some((left, too_large)) = &mut self.limit {
++                if let Some((left, too_large)) = this.limit {
+                     if *left < data.len() {
+                         too_large.store(true, Relaxed);
+                         return Poll::Ready(Some(Err("body too large".into())));
+                     }
+                     *left -= data.len();
+                 }
+-                if let Some(log) = &mut self.access {
++                if let Some(log) = this.access {
+                     log.bytes += data.len() as u64;
+                 }
+             }
+@@ -151,17 +154,40 @@ fn host(req: &Request<Body>) -> Option<String> {
+ }
+ 
+ impl Generation {
++    fn resolve<'a>(
++        &'a self,
++        req: &Request<Body>,
++    ) -> Result<(std::borrow::Cow<'a, str>, &'a config::Site), u16> {
++        // An absolute URI must still be compared with Host. Never accept
++        // duplicate fields, even when the first names an exact site.
++        if req.uri().authority().is_none() {
++            let mut hosts = req.headers().get_all(HOST).iter();
++            if let Some(value) = hosts.next() {
++                if hosts.next().is_some() {
++                    return Err(400);
++                }
++                if let Some((name, site)) = self
++                    .config
++                    .canonical_site(value.to_str().map_err(|_| 400u16)?)
++                {
++                    return Ok((name.into(), site));
++                }
++            }
++        }
++        let name = host(req).ok_or(400u16)?;
++        let site = self.config.site(&name).ok_or(404u16)?;
++        Ok((name.into(), site))
++    }
++
+     async fn dispatch(
+         &self,
+         req: Request<Body>,
+         peer: SocketAddr,
+         sni: Option<&str>,
+     ) -> Response<Body> {
+-        let Some(name) = host(&req) else {
+-            return reply(400, "");
+-        };
+-        let Some(site) = self.config.site(&name) else {
+-            return reply(404, "");
++        let (name, site) = match self.resolve(&req) {
++            Ok(pair) => pair,
++            Err(status) => return reply(status, ""),
+         };
+         if req.method() == Method::CONNECT {
+             return reply(405, "");
+@@ -212,17 +238,17 @@ impl State {
+             return reply(503, "");
+         };
+         let id = self.stats.sequence.fetch_add(1, Relaxed) + 1;
++        let limits = self.limits;
+         let mut log = Access {
+-            state: self.clone(),
++            state: self,
+             _permit: permit,
+-            start: Instant::now(),
++            start: generation.config.access_log.then(Instant::now),
+             id,
+             bytes: 0,
+             status: 0,
+-            enabled: generation.config.access_log,
+         };
+         let head = req.method() == Method::HEAD;
+-        let limit = self.limits.body_bytes;
++        let limit = limits.body_bytes;
+         let mut exceeded = None;
+         let large = req.body().size_hint().lower() > limit as u64
+             || req
+@@ -231,17 +257,19 @@ impl State {
+                 .and_then(|v| v.to_str().ok()?.parse::<u64>().ok())
+                 .is_some_and(|n| n > limit as u64);
+         if !req.body().is_end_stream() && !large {
+-            let mut stream = Stream::new(std::mem::replace(req.body_mut(), full("")), self.limits);
+             let flag = Arc::new(AtomicBool::new(false));
+-            stream.limit = Some((limit, flag.clone()));
++            req = req.map(|body| {
++                let mut stream = Stream::new(body, limits);
++                stream.limit = Some((limit, flag.clone()));
++                stream.boxed_unsync()
++            });
+             exceeded = Some(flag);
+-            *req.body_mut() = stream.boxed_unsync();
+         }
+         let token = generation.retired.clone();
+-        let grace = Duration::from_secs(self.limits.grace_s);
++        let grace = Duration::from_secs(limits.grace_s);
+         if req.headers().contains_key(UPGRADE) {
+             req.extensions_mut().insert(crate::TunnelLifetime {
+-                tasks: self.tasks.clone(),
++                tasks: log.state.tasks.clone(),
+                 retire: token.clone(),
+                 grace,
+             });
+@@ -270,27 +298,79 @@ impl State {
+                 res.headers_mut().remove(CONTENT_LENGTH);
+             }
+         }
+-        if sni.is_some() && generation.config.http3 {
+-            let port = generation.config.https.unwrap().port();
+-            res.headers_mut().insert(
+-                ALT_SVC,
+-                HeaderValue::try_from(format!("h3=\":{port}\"; ma=300")).unwrap(),
+-            );
++        if let Some(value) = generation.alt_svc.as_ref().filter(|_| sni.is_some()) {
++            res.headers_mut().insert(ALT_SVC, value.clone());
+         } else {
+             res.headers_mut().remove(ALT_SVC);
+         }
+         log.status = res.status().as_u16();
+-        self.stats.status[(log.status / 100) as usize].fetch_add(1, Relaxed);
++        log.state.stats.status[(log.status / 100) as usize].fetch_add(1, Relaxed);
+         if generation.config.access_log {
+             res.headers_mut()
+                 .insert("x-request-id", HeaderValue::from(id));
+         }
+         if !res.body().is_end_stream() {
+-            let mut stream = Stream::new(std::mem::replace(res.body_mut(), full("")), self.limits);
+-            stream.access = Some(log);
+-            stream.retired = Some(retired);
+-            *res.body_mut() = stream.boxed_unsync();
++            return res.map(|body| {
++                let mut stream = Stream::new(body, limits);
++                stream.access = Some(log);
++                stream.retired = Some(retired);
++                stream.boxed_unsync()
++            });
+         }
+         res
+     }
+ }
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[tokio::test]
++    async fn canonical_resolution_obeys_host_and_uri_rules() {
++        let path = std::env::temp_dir().join(format!("kubio-site-{}", std::process::id()));
++        std::fs::create_dir(&path).unwrap();
++        let file = path.join("site.toml");
++        std::fs::write(
++            &file,
++            r#"
++            [[site]]
++            host = "example.test"
++            tls = "off"
++            [[site.route]]
++            respond = { status = 200 }
++            [[site]]
++            host = "*.example.test"
++            tls = "off"
++            [[site.route]]
++            respond = { status = 201 }
++        "#,
++        )
++        .unwrap();
++        let config = config::load(&file);
++        std::fs::remove_file(file).unwrap();
++        std::fs::remove_dir(path).unwrap();
++        let generation = Generation::prepare(config.unwrap()).await.unwrap();
++        for (uri, fields, expected) in [
++            ("/", vec!["example.test"], 200),
++            ("/", vec!["EXAMPLE.TEST.:80"], 200),
++            ("/", vec!["www.example.test"], 200),
++            ("/", vec!["*.example.test"], 400),
++            ("/", vec!["example.test", "example.test"], 400),
++            ("/", vec!["user@example.test"], 400),
++            ("/", vec!["example.test:bad"], 400),
++            ("/", vec![], 400),
++            ("http://other.test/", vec!["example.test"], 400),
++            ("/", vec!["unknown.test"], 404),
++        ] {
++            let mut builder = Request::builder().uri(uri);
++            for field in fields {
++                builder = builder.header(HOST, field);
++            }
++            let req = builder.body(full("")).unwrap();
++            assert_eq!(
++                generation.resolve(&req).map_or_else(|code| code, |_| 200),
++                expected
++            );
++        }
++    }
++}
+diff --git A/src/server.rs B/src/server.rs
+index 7a2feb8..ccdde55 100644
+--- A/src/server.rs
++++ B/src/server.rs
+@@ -34,6 +34,7 @@ pub(crate) struct Generation {
+     pub config: Config,
+     pub tls: Option<Arc<tls::Service>>,
+     retired: CancellationToken,
++    alt_svc: Option<http::HeaderValue>,
+ }
+ 
+ impl Generation {
+@@ -42,9 +43,14 @@ impl Generation {
+             Some(p) => Some(p.activate().await?),
+             None => None,
+         };
++        let alt_svc = config.http3.then(|| {
++            let port = config.https.expect("validated HTTPS listener").port();
++            http::HeaderValue::try_from(format!(r#"h3=":{port}"; ma=300"#)).unwrap()
++        });
+         Ok(Self {
+             config,
+             tls,
++            alt_svc,
+             retired: CancellationToken::new(),
+         })
+     }

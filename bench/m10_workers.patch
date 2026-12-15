@@ -1,0 +1,198 @@
+diff --git a/src/workers.rs b/src/workers.rs
+new file mode 100644
+--- /dev/null
++++ b/src/workers.rs
+@@ -0,0 +1,134 @@
++// M10 diagnostic only. Runtime counters include background tasks and probes.
++// Per-socket counters cover the load generator including warmup. The two
++// endpoint observations do not record all polls or intermediate migrations.
++use serde_json::json;
++use std::{
++    fs,
++    net::SocketAddr,
++    sync::{
++        Arc, Mutex, OnceLock,
++        atomic::{AtomicU64, Ordering::Relaxed},
++    },
++    thread::{self, ThreadId},
++};
++use tokio::runtime::{Handle, RuntimeMetrics};
++
++const MAX: usize = 8; // Same maximum as the runtime builder.
++static TIDS: Mutex<Vec<(ThreadId, u32)>> = Mutex::new(Vec::new());
++static HANDLERS: [OnceLock<ThreadId>; MAX] = [const { OnceLock::new() }; MAX];
++static SOCKETS: Mutex<Vec<Arc<Socket>>> = Mutex::new(Vec::new());
++
++// Called for blocking threads too. Only IDs returned by worker_thread_id
++// below are treated as scheduler workers.
++pub fn thread_started() {
++    let link = fs::read_link("/proc/thread-self").unwrap();
++    let tid = link.file_name().unwrap().to_str().unwrap().parse().unwrap();
++    TIDS.lock().unwrap().push((thread::current().id(), tid));
++}
++
++thread_local! {
++    static INDEX: usize = {
++        let id = thread::current().id();
++        let metrics = Handle::current().metrics();
++        let i = (0..metrics.num_workers())
++            .find(|&i| metrics.worker_thread_id(i) == Some(id))
++            .expect("HTTP handler outside Tokio worker");
++        assert_eq!(*HANDLERS[i].get_or_init(|| id), id, "worker replaced");
++        i
++    };
++}
++
++// Give each writing worker its own cache line.
++#[repr(align(128))]
++#[derive(Default)]
++struct Shard {
++    entries: AtomicU64,
++    from: [AtomicU64; MAX],
++}
++
++pub struct Socket {
++    port: u16,
++    h2: bool,
++    shards: [Shard; MAX],
++}
++
++impl Socket {
++    pub fn new(peer: SocketAddr, h2: bool) -> Arc<Self> {
++        let socket = Arc::new(Self {
++            port: peer.port(),
++            h2,
++            shards: Default::default(),
++        });
++        SOCKETS.lock().unwrap().push(socket.clone());
++        socket
++    }
++
++    pub fn enter(&self) -> usize {
++        let index = INDEX.with(|&i| i);
++        self.shards[index].entries.fetch_add(1, Relaxed);
++        index
++    }
++
++    pub fn returned(&self, from: usize) {
++        let index = INDEX.with(|&i| i);
++        self.shards[index].from[from].fetch_add(1, Relaxed);
++    }
++}
++
++pub fn save(metrics: RuntimeMetrics) {
++    let n = metrics.num_workers();
++    let mut entered = vec![0_u64; n];
++    let mut returned = vec![0_u64; n];
++    let mut transitions = vec![vec![0_u64; n]; n];
++    let mut sockets = Vec::new();
++    for (id, socket) in SOCKETS.lock().unwrap().iter().enumerate() {
++        let mut starts = vec![0_u64; n];
++        let mut ends = vec![0_u64; n];
++        for (i, shard) in socket.shards[..n].iter().enumerate() {
++            starts[i] = shard.entries.load(Relaxed);
++            entered[i] += starts[i];
++            for (j, row) in transitions.iter_mut().enumerate() {
++                let count = shard.from[j].load(Relaxed);
++                row[i] += count;
++                ends[i] += count;
++            }
++            returned[i] += ends[i];
++        }
++        let count = starts.iter().sum::<u64>();
++        if count > 0 {
++            sockets.push(json!({
++                "connection": id, "client_port": socket.port, "h2": socket.h2,
++                "count": count, "threads": starts, "returned": ends
++            }));
++        }
++    }
++    let tids = TIDS.lock().unwrap();
++    let workers: Vec<_> = (0..n)
++        .map(|i| {
++            let id = metrics.worker_thread_id(i).unwrap();
++            assert_eq!(*HANDLERS[i].get_or_init(|| id), id, "worker replaced");
++            let tid = tids.iter().find(|(thread, _)| *thread == id).unwrap().1;
++            json!({
++                "tid": tid, "entered": entered[i], "returned": returned[i],
++                "polls": metrics.worker_poll_count(i),
++                "local_schedules": metrics.worker_local_schedule_count(i),
++                "steals": metrics.worker_steal_count(i),
++                "steal_operations": metrics.worker_steal_operations(i),
++                "overflows": metrics.worker_overflow_count(i),
++                "parks": metrics.worker_park_count(i),
++                "busy_ns": metrics.worker_total_busy_duration(i).as_nanos()
++            })
++        })
++        .collect();
++    let out = json!({
++        "num_workers": n,
++        "num_blocking_threads": metrics.num_blocking_threads(),
++        "num_idle_blocking_threads": metrics.num_idle_blocking_threads(),
++        "workers": workers, "sockets": sockets, "transitions": transitions,
++        "remote_schedules": metrics.remote_schedule_count(),
++        "forced_yields": metrics.budget_forced_yield_count(),
++        "spawned": metrics.spawned_tasks_count(),
++        "io_ready": metrics.io_driver_ready_count()
++    });
++    serde_json::to_writer(fs::File::create_new("workers.json").unwrap(), &out).unwrap();
++}
+diff --git a/src/main.rs b/src/main.rs
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -7,6 +7,7 @@
+ mod route;
+ mod server;
+ mod tls;
++mod workers;
+ 
+ use bytes::Bytes;
+ use http::Response;
+@@ -54,6 +55,7 @@
+         let file = std::path::absolute(file).map_err(|e| e.to_string())?;
+         let mut builder = if command == "run" {
+             let mut rt = tokio::runtime::Builder::new_multi_thread();
++            rt.on_thread_start(workers::thread_started);
+             rt.worker_threads(std::thread::available_parallelism().map_or(2, |n| n.get().min(8)));
+             rt
+         } else {
+@@ -67,7 +69,11 @@
+                     println!("{} OK", file.display());
+                     Ok(())
+                 }
+-                "run" => server::run(file).await,
++                "run" => {
++                    let result = server::run(file).await;
++                    workers::save(rt.metrics());
++                    result
++                }
+                 "reload" | "status" | "metrics" | "stop" => server::command(&file, command).await,
+                 _ => Err(usage.to_string()),
+             }
+diff --git a/src/server.rs b/src/server.rs
+--- a/src/server.rs
++++ b/src/server.rs
+@@ -196,12 +196,22 @@
+ ) {
+     let lim = state.limits;
+     let grace = Duration::from_secs(lim.grace_s);
++    let socket = crate::workers::Socket::new(peer, h2);
+     let service = service_fn(move |req: Request<Incoming>| {
++        let socket = socket.clone();
+         let server = state.clone();
+         let name = sni.clone();
+         async move {
++            let entry = (req.method() == http::Method::GET
++                && req.uri().path() == "/api"
++                && req.headers().contains_key(http::header::USER_AGENT))
++            .then(|| socket.enter());
+             let req = req.map(|b| b.map_err(|e| Box::new(e) as BoxError).boxed_unsync());
+-            Ok::<_, Infallible>(server.process(req, peer, name.as_deref()).await)
++            let response = server.process(req, peer, name.as_deref()).await;
++            if let Some(from) = entry {
++                socket.returned(from);
++            }
++            Ok::<_, Infallible>(response)
+         }
+     });
+     let mut timed = tokio_io_timeout::TimeoutStream::new(io);

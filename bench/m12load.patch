@@ -1,0 +1,244 @@
+--- a/main.go
++++ b/main.go
+@@ -1,4 +1,4 @@
+-// M10 loopback load. Every lane uses the same monotonic clock and launch gate.
++// M12 loopback load. Every lane uses the same monotonic clock and launch gate.
+ // Write "go" on stdin after ready, sample resources at done, then write "stop"
+ // after reading result. Connections remain open across the two load windows.
+ package main
+@@ -104,6 +104,7 @@
+ type config struct {
+ 	ports []int
+ 	rate  int64
++	alpn  string
+ 	tls   *tls.Config
+ }
+ 
+@@ -121,11 +122,20 @@
+ 		}
+ 		c.ports = append(c.ports, n)
+ 	}
+-	if h2 == 0 && len(c.ports) == 2 && ca == "" {
+-		return c, nil
++	if len(c.ports) != 2 {
++		return c, errors.New("expected two loopback ports, which may be identical")
+ 	}
+-	if (h2 != 1 && h2 != 4) || len(c.ports) != 1 || ca == "" || rate != 0 {
+-		return c, errors.New("expected two h1 ports, or one port with -h2-conns 1 or 4 and -ca")
++	switch {
++	case h2 == 0 && ca == "":
++		return c, nil
++	case h2 == 0:
++		c.alpn = "http/1.1"
++	case h2 == 4 && ca != "" && rate == 0:
++		c.alpn = "h2"
++		// One connection per lane, alternating between the two endpoints.
++		c.ports = append(c.ports, c.ports...)
++	default:
++		return c, errors.New("h2 requires -h2-conns 4, -ca and -rate 0")
+ 	}
+ 	f, err := os.Open(ca)
+ 	if err != nil {
+@@ -137,42 +147,42 @@
+ 	if err != nil || len(pem) > 1<<20 || !roots.AppendCertsFromPEM(pem) {
+ 		return c, errors.New("invalid CA bundle")
+ 	}
+-	c.tls = &tls.Config{RootCAs: roots, ServerName: host, MinVersion: tls.VersionTLS13, NextProtos: []string{"h2"}}
+-	for len(c.ports) < h2 {
+-		c.ports = append(c.ports, c.ports[0])
+-	}
++	c.tls = &tls.Config{RootCAs: roots, ServerName: host, MinVersion: tls.VersionTLS13, NextProtos: []string{c.alpn}}
+ 	return c, nil
+ }
+ 
+ // One HTTP/1.1 transport per worker. For h2 each lane owns one TLS
+-// transport shared by its 32 or 8 workers. Refuse silent replacement.
++// transport shared by its 8 workers. Refuse silent replacement.
+ type socket struct {
+ 	lane, port, concurrency int
+ 	client                  *http.Client
+ 	local                   atomic.Int64
++	dials                   atomic.Int64
+ }
+ 
+-func newSocket(lane, port, concurrency int, secure *tls.Config) *socket {
++func newSocket(lane, port, concurrency int, c config) *socket {
+ 	s := &socket{lane: lane, port: port, concurrency: concurrency}
+ 	protocols := new(http.Protocols)
+-	protocols.SetHTTP1(secure == nil)
+-	protocols.SetHTTP2(secure != nil)
++	protocols.SetHTTP1(c.alpn != "h2")
++	protocols.SetHTTP2(c.alpn == "h2")
++	// Each Transport can mutate its TLS ALPN list when enabling HTTP/2.
++	secure := c.tls.Clone()
++	if secure != nil {
++		secure.NextProtos = []string{c.alpn}
++	}
+ 	tr := &http.Transport{
+ 		Protocols: protocols, TLSClientConfig: secure,
+ 		MaxIdleConns: 1, MaxIdleConnsPerHost: 1, MaxConnsPerHost: 1,
+ 		IdleConnTimeout: 30 * time.Second, DisableCompression: true, MaxResponseHeaderBytes: 64 << 10,
+ 		DialContext: func(ctx context.Context, _, addr string) (net.Conn, error) {
+-			if addr != fmt.Sprintf("127.0.0.1:%d", port) || s.local.Load() != 0 {
++			if s.dials.Add(1) != 1 || addr != fmt.Sprintf("127.0.0.1:%d", port) {
+ 				return nil, errors.New("unexpected destination or redial")
+ 			}
+ 			conn, err := (&net.Dialer{}).DialContext(ctx, "tcp4", addr)
+ 			if err != nil {
+ 				return nil, err
+ 			}
+-			if !s.local.CompareAndSwap(0, int64(conn.LocalAddr().(*net.TCPAddr).Port)) {
+-				conn.Close()
+-				return nil, errors.New("duplicate connection")
+-			}
++			s.local.Store(int64(conn.LocalAddr().(*net.TCPAddr).Port))
+ 			return conn, nil
+ 		},
+ 	}
+@@ -208,14 +218,15 @@
+ 	return p.start.Add(time.Duration(i * 1e9 / rate)), i < p.count
+ }
+ 
+-func validProtocol(r *http.Response, h2 bool) bool {
+-	if !h2 {
++func validProtocol(r *http.Response, alpn string) bool {
++	if alpn == "" {
+ 		return r.Proto == "HTTP/1.1" && r.TLS == nil
+ 	}
+-	return r.Proto == "HTTP/2.0" && r.TLS != nil && len(r.TLS.VerifiedChains) > 0 && r.TLS.Version == tls.VersionTLS13 && r.TLS.NegotiatedProtocol == "h2"
++	return ((alpn == "http/1.1" && r.Proto == "HTTP/1.1") || (alpn == "h2" && r.Proto == "HTTP/2.0")) &&
++		r.TLS != nil && len(r.TLS.VerifiedChains) > 0 && r.TLS.Version == tls.VersionTLS13 && r.TLS.NegotiatedProtocol == alpn
+ }
+ 
+-func verified(r *http.Response, h2 bool, buf []byte) (bool, error) {
++func verified(r *http.Response, alpn string, buf []byte) (bool, error) {
+ 	// Require a clean end of message, including any trailers, after 1 KiB.
+ 	n, err := io.ReadFull(r.Body, buf[:1024])
+ 	if err != nil {
+@@ -226,7 +237,7 @@
+ 		return false, err
+ 	}
+ 	return sha256.Sum256(buf[:n]) == expected &&
+-		r.StatusCode == http.StatusOK && validProtocol(r, h2) && !r.Uncompressed &&
++		r.StatusCode == http.StatusOK && validProtocol(r, alpn) && !r.Uncompressed &&
+ 		r.Header.Get("Content-Encoding") == "" && strings.EqualFold(r.Header.Get("Content-Type"), mime) &&
+ 		(r.ContentLength == -1 || r.ContentLength == 1024), nil
+ }
+@@ -276,7 +287,7 @@
+ 		}
+ 		r, err := s.client.Do(req)
+ 		if err == nil {
+-			ok, err = verified(r, c.tls != nil, buf)
++			ok, err = verified(r, c.alpn, buf)
+ 			r.Body.Close()
+ 		} else {
+ 			ok = false
+@@ -352,7 +363,10 @@
+ 	out["event"], out["lanes"], out["sockets"], out["client_connections"] = event, summary, peers, len(peers)
+ 	out["protocol"], out["alpn"], out["tls_version"] = "HTTP/1.1", "", ""
+ 	if c.tls != nil {
+-		out["protocol"], out["alpn"], out["tls_version"] = "HTTP/2.0", "h2", "TLS 1.3"
++		out["alpn"], out["tls_version"] = c.alpn, "TLS 1.3"
++	}
++	if c.alpn == "h2" {
++		out["protocol"] = "HTTP/2.0"
+ 	}
+ 	return out
+ }
+@@ -364,10 +378,35 @@
+ 	return nil
+ }
+ 
++func (c config) sockets() []*socket {
++	var sockets []*socket
++	concurrency := 32 / len(c.ports)
++	width := 1
++	if c.alpn == "h2" {
++		width = concurrency
++	}
++	for lane, port := range c.ports {
++		for n := 0; n < concurrency; n += width {
++			s := newSocket(lane, port, width, c)
++			sockets = append(sockets, s)
++		}
++	}
++	return sockets
++}
++
++func checkDials(sockets []*socket) error {
++	for i, s := range sockets {
++		if n := s.dials.Load(); n != 1 {
++			return fmt.Errorf("socket %d dial attempts %d, expected 1", i, n)
++		}
++	}
++	return nil
++}
++
+ func run() error {
+ 	ports := flag.String("ports", "", "loopback ports, comma separated")
+-	h2 := flag.Int("h2-conns", 0, "number of TLS connections (1 or 4)")
+-	ca := flag.String("ca", "", "local certificate authority")
++	h2 := flag.Int("h2-conns", 0, "0 for HTTP/1.1, 4 for HTTP/2")
++	ca := flag.String("ca", "", "local CA to enable verified TLS")
+ 	rate := flag.Int64("rate", 0, "0 closed loop, 12000 scheduled per second")
+ 	warm := flag.Duration("warmup", time.Second, "warmup per sample")
+ 	duration := flag.Duration("duration", 5*time.Second, "measurement window")
+@@ -380,18 +419,9 @@
+ 		return err
+ 	}
+ 	in, out := bufio.NewScanner(os.Stdin), json.NewEncoder(os.Stdout)
+-	var sockets []*socket
+-	concurrency := 32 / len(c.ports)
+-	width := 1
+-	if c.tls != nil {
+-		width = concurrency
+-	}
+-	for lane, port := range c.ports {
+-		for n := 0; n < concurrency; n += width {
+-			s := newSocket(lane, port, width, c.tls)
+-			defer s.client.CloseIdleConnections()
+-			sockets = append(sockets, s)
+-		}
++	sockets := c.sockets()
++	for _, s := range sockets {
++		defer s.client.CloseIdleConnections()
+ 	}
+ 	measure := prepare(c, sockets, *duration)
+ 	w := prepare(c, sockets, *warm)
+@@ -405,6 +435,9 @@
+ 			return errors.New("unused warmup socket")
+ 		}
+ 	}
++	if err := checkDials(sockets); err != nil {
++		return err
++	}
+ 	if err := out.Encode(ready); err != nil {
+ 		return err
+ 	}
+@@ -418,7 +451,10 @@
+ 	if err := out.Encode(measure.report(c, sockets, elapsed, "result")); err != nil {
+ 		return err
+ 	}
+-	return expect(in, "stop")
++	if err := expect(in, "stop"); err != nil {
++		return err
++	}
++	return checkDials(sockets)
+ }
+ 
+ func main() {
+--- a/main_test.go
++++ b/main_test.go
+@@ -110,7 +110,11 @@
+ 		}
+ 		r := &http.Response{Header: header, Body: io.NopCloser(strings.NewReader(body)), Proto: version,
+ 			StatusCode: status, ContentLength: -1, TLS: state}
+-		ok, _ := verified(r, h2, make([]byte, 1025))
++		alpn := ""
++		if h2 {
++			alpn = "h2"
++		}
++		ok, _ := verified(r, alpn, make([]byte, 1025))
+ 		return ok
+ 	}
+ 	if !check(data, 200, false, nil) || check(data, 403, false, nil) || check(data, 200, true, nil) {

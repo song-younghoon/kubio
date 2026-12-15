@@ -1,0 +1,2642 @@
+--- a/src/config.rs
++++ b/src/config.rs
+@@ -122,6 +122,7 @@
+     pub limits: Limits,
+     pub access_log: bool,
+     sites: HashMap<String, Site>,
++    pub pool_names: Vec<String>,
+     pub pools: Vec<Arc<proxy::Pool>>,
+     pub plan: Option<tls::Plan>,
+ }
+@@ -225,6 +226,7 @@
+     }
+     let mut named = HashMap::new();
+     let mut pools = Vec::new();
++    let pool_names = raw.upstream.keys().cloned().collect();
+     for (name, up) in raw.upstream {
+         let pos = up.span().start;
+         let pool = up.into_inner().prepare(base).map_err(|e| {
+@@ -367,6 +369,7 @@
+         limits: s.limits,
+         access_log: s.access_log,
+         sites,
++        pool_names,
+         pools,
+         plan: https.map(|_| plan),
+     })
+--- a/src/lifetime.rs
++++ b/src/lifetime.rs
+@@ -44,13 +44,20 @@
+ #[derive(Default)]
+ pub(crate) struct Retirement {
+     retired: AtomicBool,
++    when: std::sync::OnceLock<tokio::time::Instant>,
+     waiters: Notify,
+ }
+ 
+ impl Retirement {
+     pub(crate) fn cancel(&self) {
++        self.when.get_or_init(tokio::time::Instant::now);
+         self.retired.store(true, Release);
+         self.waiters.notify_waiters();
++    }
++
++    pub(crate) async fn expire(&self, grace: std::time::Duration) {
++        self.cancelled().await;
++        tokio::time::sleep_until(*self.when.get().unwrap() + grace).await;
+     }
+ 
+     pub(crate) async fn cancelled(&self) {
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -61,7 +61,7 @@
+             tokio::runtime::Builder::new_current_thread()
+         };
+         let rt = builder.enable_all().build().map_err(|e| e.to_string())?;
+-        rt.block_on(async {
++        let result = rt.block_on(async {
+             match command {
+                 "check" => {
+                     config::load(&file)?;
+@@ -72,7 +72,10 @@
+                 "reload" | "status" | "metrics" | "stop" => server::command(&file, command).await,
+                 _ => Err(usage.to_string()),
+             }
+-        })
++        });
++        // A blocked config read must not hold process shutdown hostage.
++        rt.shutdown_timeout(std::time::Duration::from_millis(100));
++        result
+     })();
+     match result {
+         Ok(()) => ExitCode::SUCCESS,
+@@ -85,6 +88,7 @@
+ 
+ #[derive(Clone)]
+ pub(crate) struct TunnelLifetime {
++    pub tracker: server::TunnelTracker,
+     pub tasks: tokio_util::task::TaskTracker,
+     pub retire: std::sync::Arc<lifetime::Retirement>,
+     pub grace: std::time::Duration,
+--- /dev/null
++++ b/src/proxy/observe.rs
+@@ -0,0 +1,199 @@
++//! Process-wide, bounded origin telemetry. Only health transitions touch the
++//! log rate limiter. Request accounting has neither locks nor metric labels.
++use std::{
++    fmt,
++    sync::{
++        Arc, Mutex,
++        atomic::{AtomicU64, Ordering::Relaxed},
++    },
++    time::{Duration, Instant},
++};
++
++#[derive(Clone, Copy, Default)]
++pub struct Trace {
++    pub pool: Option<usize>,
++    pub target: Option<usize>,
++    pub retries: usize,
++    pub failure: Option<&'static str>,
++}
++
++impl Trace {
++    pub(super) fn update(f: impl FnOnce(&mut Self)) {
++        let _ = crate::server::TRACE.try_with(|cell| {
++            let mut trace = cell.get();
++            f(&mut trace);
++            cell.set(trace);
++        });
++    }
++}
++
++#[derive(Debug)]
++pub struct BodyFailure {
++    pub reason: &'static str,
++}
++
++impl fmt::Display for BodyFailure {
++    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++        f.write_str(self.reason)
++    }
++}
++
++impl std::error::Error for BodyFailure {}
++
++macro_rules! metrics {
++    ($($name:ident),* $(,)?) => {
++        #[derive(Default)]
++        pub struct Counters {
++            $(pub(super) $name: AtomicU64,)*
++            log_window: Mutex<Option<(Instant, u32)>>,
++        }
++
++        impl Counters {
++            pub fn fields(&self) -> Vec<(&'static str, u64)> {
++                let mut fields = vec![$((stringify!($name), self.$name.load(Relaxed)),)*];
++                let closed = self.upstream_closed_total.load(Relaxed);
++                fields.push(("upstream_open_connections",
++                             self.upstream_opened_total.load(Relaxed).saturating_sub(closed)));
++                fields
++            }
++        }
++    };
++}
++
++metrics! {
++    attempts_total, retries_total, probes_total, probe_failures_total, active_probes,
++    health_down_total, health_up_total, health_inherited_total, health_log_suppressed_total,
++    upstream_queued_total, upstream_no_healthy_total, upstream_limit_total,
++    upstream_queue_timeout_total, upstream_retry_budget_total,
++    upstream_connect_refused_total, upstream_connect_total, upstream_header_timeout_total,
++    upstream_transport_total, upstream_upload_total, upstream_upload_timeout_total,
++    upstream_5xx_total, upstream_body_error_total, upstream_body_timeout_total,
++    upstream_invalid_upgrade_total, upstream_opened_total, upstream_closed_total,
++    upstream_reused_total, upstream_first_headers_total, upstream_no_headers_total,
++    upstream_dial_skipped_total,
++}
++
++pub(super) struct Observer {
++    pub(super) generation: u64,
++    pub(super) pool: usize,
++    pub(super) counters: Arc<Counters>,
++}
++
++impl Observer {
++    pub(super) fn transition(&self, target: &super::Target, healthy: bool, reason: &'static str) {
++        let c = &self.counters;
++        if healthy {
++            &c.health_up_total
++        } else {
++            &c.health_down_total
++        }
++        .fetch_add(1, Relaxed);
++        // Keep the first failure and its recovery even if they occur in
++        // the same second. A process-wide cap also covers rapid reloads.
++        let now = target.elapsed_ms();
++        if target.next_log[usize::from(healthy)]
++            .fetch_update(Relaxed, Relaxed, |next| (now >= next).then_some(now + 1000))
++            .is_err()
++            || !c.log_allowed()
++            || !crate::server::health_log(self.generation, self.pool, target.index, healthy, reason)
++        {
++            c.health_log_suppressed_total.fetch_add(1, Relaxed);
++        }
++    }
++}
++
++impl Counters {
++    fn log_allowed(&self) -> bool {
++        let mut window = self.log_window.lock().unwrap_or_else(|e| e.into_inner());
++        let (start, count) = window.get_or_insert_with(|| (Instant::now(), 0));
++        if start.elapsed() >= Duration::from_secs(1) {
++            *start = Instant::now();
++            *count = 0;
++        }
++        if *count == 32 {
++            return false;
++        }
++        *count += 1;
++        true
++    }
++}
++
++pub(super) struct Probe<'a>(&'a Counters);
++
++impl<'a> Probe<'a> {
++    pub(super) fn start(c: &'a Counters) -> Self {
++        c.probes_total.fetch_add(1, Relaxed);
++        c.active_probes.fetch_add(1, Relaxed);
++        Self(c)
++    }
++}
++
++impl Drop for Probe<'_> {
++    fn drop(&mut self) {
++        self.0.active_probes.fetch_sub(1, Relaxed);
++    }
++}
++
++#[derive(Debug, Clone, Copy, PartialEq, Eq)]
++pub(super) enum Failure {
++    NoHealthy,
++    Limit,
++    QueueTimeout,
++    Budget,
++    Refused,
++    Connect,
++    HeaderTimeout,
++    Transport,
++    Upload,
++    UploadTimeout,
++    InvalidUpgrade,
++    ServerError,
++}
++
++impl Failure {
++    pub(super) fn status(self) -> u16 {
++        match self {
++            Self::NoHealthy | Self::Limit | Self::QueueTimeout => 503,
++            Self::Budget | Self::HeaderTimeout | Self::UploadTimeout => 504,
++            Self::Upload => 400,
++            Self::Refused
++            | Self::Connect
++            | Self::Transport
++            | Self::InvalidUpgrade
++            | Self::ServerError => 502,
++        }
++    }
++
++    pub(super) fn retryable(self) -> bool {
++        matches!(
++            self,
++            Self::Refused | Self::Connect | Self::Transport | Self::HeaderTimeout
++        )
++    }
++
++    pub(super) fn record(self, c: &Counters) -> &'static str {
++        let (reason, count) = match self {
++            Self::NoHealthy => ("upstream_no_healthy", &c.upstream_no_healthy_total),
++            Self::Limit => ("upstream_limit", &c.upstream_limit_total),
++            Self::QueueTimeout => ("upstream_queue_timeout", &c.upstream_queue_timeout_total),
++            Self::Budget => ("upstream_retry_budget", &c.upstream_retry_budget_total),
++            Self::Refused => (
++                "upstream_connect_refused",
++                &c.upstream_connect_refused_total,
++            ),
++            Self::Connect => ("upstream_connect", &c.upstream_connect_total),
++            Self::HeaderTimeout => ("upstream_header_timeout", &c.upstream_header_timeout_total),
++            Self::Transport => ("upstream_transport", &c.upstream_transport_total),
++            Self::Upload => ("upstream_upload", &c.upstream_upload_total),
++            Self::UploadTimeout => ("upstream_upload_timeout", &c.upstream_upload_timeout_total),
++            Self::InvalidUpgrade => (
++                "upstream_invalid_upgrade",
++                &c.upstream_invalid_upgrade_total,
++            ),
++            Self::ServerError => ("upstream_5xx", &c.upstream_5xx_total),
++        };
++        count.fetch_add(1, Relaxed);
++        Trace::update(|trace| trace.failure = Some(reason));
++        reason
++    }
++}
+--- a/src/proxy/transport.rs
++++ b/src/proxy/transport.rs
+@@ -3,7 +3,10 @@
+     future::Future,
+     path::Path,
+     pin::Pin,
+-    sync::Arc,
++    sync::{
++        Arc, OnceLock,
++        atomic::{AtomicU8, Ordering::Relaxed},
++    },
+     task::{Context, Poll},
+     time::Duration,
+ };
+@@ -31,7 +34,7 @@
+ };
+ use tower_service::Service;
+ 
+-use super::{Config, Lease};
++use super::{BodyFailure, Config, Counters, Failure, Lease, Observer, wire::Wire};
+ use crate::{Body, BoxError};
+ 
+ // Hyper races a pooled checkout with a lazy dial. When checkout wins it
+@@ -50,7 +53,11 @@
+ 
+ // Bound even speculative pool dials (including DNS and the TLS handshake).
+ #[derive(Clone)]
+-struct Connector(HttpsConnector<HttpConnector>, Duration);
++struct Connector(
++    HttpsConnector<HttpConnector>,
++    Duration,
++    Arc<OnceLock<Observer>>,
++);
+ 
+ impl Service<Uri> for Connector {
+     type Response = super::wire::Wire;
+@@ -64,14 +71,16 @@
+     fn call(&mut self, uri: Uri) -> Self::Future {
+         let defer = CHECKOUT.try_with(|_| ()).is_ok();
+         let pending = self.0.call(uri);
++        let counters = self.2.get().expect("observed pool").counters.clone();
+         let bounded = timeout(self.1, async move {
+             if defer && !still_needed().await {
+                 // Only the detached connector sees this result.
++                counters.upstream_dial_skipped_total.fetch_add(1, Relaxed);
+                 return Err(BoxError::from(std::io::Error::from(
+                     std::io::ErrorKind::Interrupted,
+                 )));
+             }
+-            pending.await.map(Into::into)
++            pending.await.map(|stream| Wire::new(stream, counters))
+         });
+         Box::pin(async move { bounded.await? })
+     }
+@@ -87,7 +96,11 @@
+ }
+ 
+ impl Clients {
+-    pub(super) fn new(cfg: &Config, base: &Path) -> Result<Self, String> {
++    pub(super) fn new(
++        cfg: &Config,
++        base: &Path,
++        observer: Arc<OnceLock<Observer>>,
++    ) -> Result<Self, String> {
+         let mut roots = RootCertStore::empty();
+         if let Some(path) = &cfg.ca_file {
+             let error = "ca_file: expected a readable PEM CA bundle, e.g. ./ca.pem";
+@@ -135,6 +148,7 @@
+                 .build(Connector(
+                     transport,
+                     Duration::from_millis(cfg.connect_timeout_ms),
++                    observer.clone(),
+                 ))
+         };
+         Ok(Self {
+@@ -155,7 +169,7 @@
+         request: Request<Body>,
+         h2c: bool,
+         ws: bool,
+-    ) -> Result<Response<Incoming>, u16> {
++    ) -> Result<Response<Incoming>, Failure> {
+         let client = if h2c {
+             self.h2c.as_ref().expect("configured h2c origin")
+         } else if ws {
+@@ -164,25 +178,55 @@
+             &self.normal
+         };
+         let pooled_http = self.pooled && !ws && !h2c && request.uri().scheme_str() == Some("http");
+-        let response = timeout(self.header_timeout, client.request(request.map(Upload)));
++        // The existing header deadline includes uploads. An unfinished
++        // downstream body must not evict an otherwise healthy origin.
++        let upload = (!request.body().is_end_stream()).then(|| Arc::new(AtomicU8::new(PENDING)));
++        let response = timeout(
++            self.header_timeout,
++            client.request(request.map(|body| Upload(body, upload.clone()))),
++        );
+         let result = if pooled_http {
+             CHECKOUT.scope((), response).await
+         } else {
+             response.await
+         };
+-        result.map_err(|_| 504u16)?.map_err(|error| {
+-            // Invalid uploads and downstream disconnects must not evict an origin.
+-            let mut source = error.source();
+-            while let Some(e) = source {
+-                if e.downcast_ref::<hyper::Error>()
+-                    .is_some_and(hyper::Error::is_user)
+-                {
+-                    return 400;
++        let mut response = match result {
++            Ok(Ok(response)) => response,
++            Ok(Err(error)) => {
++                if upload.as_ref().is_some_and(|s| s.load(Relaxed) == FAILED) {
++                    return Err(Failure::Upload);
+                 }
+-                source = e.source();
+-            }
+-            502
+-        })
++                let mut source = error.source();
++                while let Some(e) = source {
++                    if e.downcast_ref::<hyper::Error>()
++                        .is_some_and(hyper::Error::is_user)
++                    {
++                        return Err(Failure::Upload);
++                    }
++                    if error.is_connect()
++                        && e.downcast_ref::<std::io::Error>()
++                            .is_some_and(|e| e.kind() == std::io::ErrorKind::ConnectionRefused)
++                    {
++                        return Err(Failure::Refused);
++                    }
++                    source = e.source();
++                }
++                return Err(if error.is_connect() {
++                    Failure::Connect
++                } else {
++                    Failure::Transport
++                });
++            }
++            Err(_) => {
++                return Err(if upload.is_some_and(|s| s.load(Relaxed) != COMPLETE) {
++                    Failure::UploadTimeout
++                } else {
++                    Failure::HeaderTimeout
++                });
++            }
++        };
++        Wire::received(response.extensions_mut());
++        Ok(response)
+     }
+ }
+ 
+@@ -193,7 +237,11 @@
+     frame
+ }
+ 
+-struct Upload(Body);
++const PENDING: u8 = 0;
++const COMPLETE: u8 = 1;
++const FAILED: u8 = 2;
++
++struct Upload(Body, Option<Arc<AtomicU8>>);
+ 
+ impl HttpBody for Upload {
+     type Data = Bytes;
+@@ -203,9 +251,17 @@
+         mut self: Pin<&mut Self>,
+         cx: &mut Context<'_>,
+     ) -> Poll<Option<Result<Frame<Bytes>, BoxError>>> {
+-        Pin::new(&mut self.0)
+-            .poll_frame(cx)
+-            .map(|frame| frame.map(|r| r.map(filter_trailers)))
++        let result = Pin::new(&mut self.0).poll_frame(cx);
++        if let Some(state) = &self.1
++            && let Poll::Ready(frame) = &result
++        {
++            if matches!(frame, Some(Err(_))) {
++                state.store(FAILED, Relaxed);
++            } else if frame.is_none() || self.0.is_end_stream() {
++                state.store(COMPLETE, Relaxed);
++            }
++        }
++        result.map(|frame| frame.map(|r| r.map(filter_trailers)))
+     }
+     fn is_end_stream(&self) -> bool {
+         self.0.is_end_stream()
+@@ -219,6 +275,8 @@
+ pub(super) struct StreamingBody {
+     body: Incoming,
+     _lease: Lease,
++    counters: Arc<Counters>,
++    failed: bool,
+     idle: Duration,
+     #[pin]
+     timer: Option<Sleep>,
+@@ -226,10 +284,17 @@
+ }
+ 
+ impl StreamingBody {
+-    pub(super) fn wrap(body: Incoming, lease: Lease, idle: Duration) -> Body {
++    pub(super) fn wrap(
++        body: Incoming,
++        lease: Lease,
++        idle: Duration,
++        counters: Arc<Counters>,
++    ) -> Body {
+         Self {
+             body,
+             _lease: lease,
++            counters,
++            failed: false,
+             idle,
+             timer: None,
+         }
+@@ -246,7 +311,20 @@
+         cx: &mut Context<'_>,
+     ) -> Poll<Option<Result<Frame<Bytes>, BoxError>>> {
+         let mut this = self.as_mut().project();
++        if *this.failed {
++            return Poll::Ready(None);
++        }
+         match Pin::new(this.body).poll_frame(cx) {
++            Poll::Ready(Some(Err(_))) => {
++                *this.failed = true;
++                this.timer.set(None);
++                this.counters
++                    .upstream_body_error_total
++                    .fetch_add(1, Relaxed);
++                Poll::Ready(Some(Err(Box::new(BodyFailure {
++                    reason: "upstream_body_error",
++                }))))
++            }
+             Poll::Ready(frame) => {
+                 this.timer.set(None);
+                 Poll::Ready(frame.map(|result| result.map(filter_trailers).map_err(Into::into)))
+@@ -261,7 +339,13 @@
+                     .as_pin_mut()
+                     .is_some_and(|t| t.poll(cx).is_ready())
+                 {
+-                    Poll::Ready(Some(Err("upstream response idle timeout".into())))
++                    *this.failed = true;
++                    this.counters
++                        .upstream_body_timeout_total
++                        .fetch_add(1, Relaxed);
++                    Poll::Ready(Some(Err(Box::new(BodyFailure {
++                        reason: "upstream_body_timeout",
++                    }))))
+                 } else {
+                     Poll::Pending
+                 }
+@@ -284,29 +368,36 @@
+     idle: Duration,
+     lifetime: crate::TunnelLifetime,
+ ) {
++    let mut guard: crate::server::TunnelGuard = lifetime.tracker.open();
+     lifetime.tasks.clone().spawn(async move {
+         let _lease = lease;
+         let lifetime = lifetime;
+-        let retired = async {
+-            lifetime.retire.cancelled().await;
+-            sleep(lifetime.grace).await
+-        };
++        let retired = lifetime.retire.expire(lifetime.grace);
+         tokio::pin!(retired);
+         let handshake = timeout(idle, async { tokio::try_join!(downstream, upstream) });
+         let upgrades = tokio::select! {
++            biased;
++            _ = &mut retired => { guard.force(); return; },
+             pair = handshake => pair,
+-            _ = &mut retired => return,
+-        };
+-        let Ok(Ok((a, b))) = upgrades else { return };
++        };
++        let (a, b) = match upgrades {
++            Ok(Ok(upgrades)) => upgrades,
++            Ok(Err(_)) => return,
++            Err(_) => {
++                guard.timeout();
++                return;
++            }
++        };
+         let (ar, aw) = split(TokioIo::new(a));
+         let (br, bw) = split(TokioIo::new(b));
+         let activity = Notify::new();
+         let copies = async { tokio::try_join!(copy(ar, bw, &activity), copy(br, aw, &activity)) };
+         let inactive = async { while timeout(idle, activity.notified()).await.is_ok() {} };
+         tokio::select! {
++            biased;
++            _ = retired => guard.force(),
++            _ = inactive => guard.timeout(),
+             _ = copies => {},
+-            _ = inactive => {},
+-            _ = retired => {},
+         }
+     });
+ }
+--- a/src/proxy/wire.rs
++++ b/src/proxy/wire.rs
+@@ -3,6 +3,10 @@
+ use std::{
+     io::{self, IoSlice},
+     pin::Pin,
++    sync::{
++        Arc,
++        atomic::{AtomicBool, Ordering::Relaxed},
++    },
+     task::{Context, Poll},
+ };
+ 
+@@ -16,26 +20,81 @@
+ 
+ type Tcp = TokioIo<TcpStream>;
+ 
+-pub(super) enum Wire {
+-    Plain(Tcp),
+-    Tls(Box<MaybeHttpsStream<Tcp>>),
++// The connector is below Hyper's pool, so this marker belongs to one
++// successfully established transport (including speculative connections).
++// Hyper can release the socket before delivering the last response. Account
++// for "no headers" only after the final metadata reference is gone.
++pub(super) struct ConnectionStats {
++    counters: Arc<super::Counters>,
++    seen: AtomicBool,
+ }
+ 
+-impl From<MaybeHttpsStream<Tcp>> for Wire {
+-    fn from(stream: MaybeHttpsStream<Tcp>) -> Self {
++impl Drop for ConnectionStats {
++    fn drop(&mut self) {
++        if !self.seen.load(Relaxed) {
++            self.counters
++                .upstream_no_headers_total
++                .fetch_add(1, Relaxed);
++        }
++    }
++}
++
++pub(super) enum Wire {
++    Plain(Tcp, Arc<ConnectionStats>),
++    Tls(Box<(MaybeHttpsStream<Tcp>, Arc<ConnectionStats>)>),
++}
++
++impl Wire {
++    pub(super) fn new(stream: MaybeHttpsStream<Tcp>, counters: Arc<super::Counters>) -> Self {
++        counters.upstream_opened_total.fetch_add(1, Relaxed);
++        let marker = Arc::new(ConnectionStats {
++            counters,
++            seen: AtomicBool::new(false),
++        });
+         match stream {
+-            MaybeHttpsStream::Http(socket) => Self::Plain(socket),
+-            tls => Self::Tls(Box::new(tls)),
++            MaybeHttpsStream::Http(socket) => Self::Plain(socket, marker),
++            tls => Self::Tls(Box::new((tls, marker))),
+         }
++    }
++
++    pub(super) fn received(extensions: &mut http::Extensions) {
++        if let Some(marker) = extensions.remove::<Arc<ConnectionStats>>() {
++            // HTTP/2 streams may finish out of dispatch order.
++            let reused = marker.seen.load(Relaxed) || marker.seen.swap(true, Relaxed);
++            let c = &marker.counters;
++            if reused {
++                &c.upstream_reused_total
++            } else {
++                &c.upstream_first_headers_total
++            }
++            .fetch_add(1, Relaxed);
++        }
++    }
++
++    fn marker(&self) -> &Arc<ConnectionStats> {
++        match self {
++            Self::Plain(_, marker) => marker,
++            Self::Tls(s) => &s.1,
++        }
++    }
++}
++
++impl Drop for Wire {
++    fn drop(&mut self) {
++        self.marker()
++            .counters
++            .upstream_closed_total
++            .fetch_add(1, Relaxed);
+     }
+ }
+ 
+ impl Connection for Wire {
+     fn connected(&self) -> Connected {
+         match self {
+-            Self::Plain(s) => s.connected(),
+-            Self::Tls(s) => s.connected(),
++            Self::Plain(s, _) => s.connected(),
++            Self::Tls(s) => s.0.connected(),
+         }
++        .extra(self.marker().clone())
+     }
+ }
+ 
+@@ -46,8 +105,8 @@
+         buf: ReadBufCursor<'_>,
+     ) -> Poll<io::Result<()>> {
+         match self.get_mut() {
+-            Self::Plain(s) => Pin::new(s).poll_read(cx, buf),
+-            Self::Tls(s) => Pin::new(s.as_mut()).poll_read(cx, buf),
++            Self::Plain(s, _) => Pin::new(s).poll_read(cx, buf),
++            Self::Tls(s) => Pin::new(&mut s.0).poll_read(cx, buf),
+         }
+     }
+ }
+@@ -59,8 +118,8 @@
+         buf: &[u8],
+     ) -> Poll<io::Result<usize>> {
+         match self.get_mut() {
+-            Self::Plain(s) => Pin::new(s).poll_write(cx, buf),
+-            Self::Tls(s) => Pin::new(s.as_mut()).poll_write(cx, buf),
++            Self::Plain(s, _) => Pin::new(s).poll_write(cx, buf),
++            Self::Tls(s) => Pin::new(&mut s.0).poll_write(cx, buf),
+         }
+     }
+ 
+@@ -70,32 +129,32 @@
+         bufs: &[IoSlice<'_>],
+     ) -> Poll<io::Result<usize>> {
+         match self.get_mut() {
+-            Self::Plain(s) => match bufs {
++            Self::Plain(s, _) => match bufs {
+                 [one] => Pin::new(s).poll_write(cx, one),
+                 _ => Pin::new(s).poll_write_vectored(cx, bufs),
+             },
+-            Self::Tls(s) => Pin::new(s.as_mut()).poll_write_vectored(cx, bufs),
++            Self::Tls(s) => Pin::new(&mut s.0).poll_write_vectored(cx, bufs),
+         }
+     }
+ 
+     fn is_write_vectored(&self) -> bool {
+         match self {
+-            Self::Plain(s) => s.is_write_vectored(),
+-            Self::Tls(s) => s.is_write_vectored(),
++            Self::Plain(s, _) => s.is_write_vectored(),
++            Self::Tls(s) => s.0.is_write_vectored(),
+         }
+     }
+ 
+     fn poll_flush(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<io::Result<()>> {
+         match self.get_mut() {
+-            Self::Plain(s) => Pin::new(s).poll_flush(cx),
+-            Self::Tls(s) => Pin::new(s.as_mut()).poll_flush(cx),
++            Self::Plain(s, _) => Pin::new(s).poll_flush(cx),
++            Self::Tls(s) => Pin::new(&mut s.0).poll_flush(cx),
+         }
+     }
+ 
+     fn poll_shutdown(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<io::Result<()>> {
+         match self.get_mut() {
+-            Self::Plain(s) => Pin::new(s).poll_shutdown(cx),
+-            Self::Tls(s) => Pin::new(s.as_mut()).poll_shutdown(cx),
++            Self::Plain(s, _) => Pin::new(s).poll_shutdown(cx),
++            Self::Tls(s) => Pin::new(&mut s.0).poll_shutdown(cx),
+         }
+     }
+ }
+@@ -109,4 +168,32 @@
+         assert!(size_of::<Wire>() < size_of::<MaybeHttpsStream<Tcp>>());
+         assert!(size_of::<Wire>() <= size_of::<Tcp>() + size_of::<usize>());
+     }
++
++    #[test]
++    fn metadata_counts_first_and_subsequent_headers_even_after_close() {
++        let counters = Arc::new(super::super::Counters::default());
++        let marker = || {
++            Arc::new(ConnectionStats {
++                counters: counters.clone(),
++                seen: AtomicBool::new(false),
++            })
++        };
++        let conn = Connected::new().extra(marker());
++        let mut responses = [(); 3].map(|_| {
++            let mut ext = http::Extensions::new();
++            conn.get_extras(&mut ext);
++            ext
++        });
++        drop(conn);
++        assert_eq!(counters.upstream_no_headers_total.load(Relaxed), 0);
++        for response in &mut responses {
++            Wire::received(response);
++            Wire::received(response);
++        }
++        assert_eq!(counters.upstream_first_headers_total.load(Relaxed), 1);
++        assert_eq!(counters.upstream_reused_total.load(Relaxed), 2);
++        assert_eq!(counters.upstream_no_headers_total.load(Relaxed), 0);
++        drop(marker());
++        assert_eq!(counters.upstream_no_headers_total.load(Relaxed), 1);
++    }
+ }
+--- a/src/proxy.rs
++++ b/src/proxy.rs
+@@ -1,4 +1,5 @@
+ //! Immutable upstream configuration. No network activity until start() or send().
++mod observe;
+ mod transport;
+ mod wire;
+ 
+@@ -7,7 +8,7 @@
+     net::SocketAddr,
+     path::{Path, PathBuf},
+     sync::{
+-        Arc,
++        Arc, OnceLock,
+         atomic::{AtomicU64, AtomicUsize, Ordering::Relaxed},
+     },
+     time::Duration,
+@@ -20,6 +21,8 @@
+ };
+ use http_body_util::{BodyExt, Empty};
+ use hyper::body::Body as _;
++pub use observe::{BodyFailure, Counters, Trace};
++use observe::{Failure, Observer, Probe};
+ use serde::Deserialize;
+ use tokio::{
+     sync::{Notify, Semaphore},
+@@ -30,7 +33,7 @@
+ 
+ use crate::{Body, reply};
+ 
+-#[derive(Default, Deserialize)]
++#[derive(Default, Deserialize, PartialEq)]
+ #[serde(rename_all = "snake_case")]
+ enum Balance {
+     #[default]
+@@ -38,7 +41,7 @@
+     LeastConn,
+ }
+ 
+-#[derive(Deserialize)]
++#[derive(Deserialize, PartialEq)]
+ #[serde(deny_unknown_fields, default)]
+ pub struct Config {
+     targets: Vec<String>,
+@@ -128,7 +131,7 @@
+             .transpose()?;
+         let mut targets = Vec::new();
+         for (i, url) in self.targets.iter().enumerate() {
+-            let target = Target::parse(url, self.max_in_flight).ok_or_else(|| {
++            let mut target = Target::parse(url, self.max_in_flight).ok_or_else(|| {
+                 format!("targets[{i}]: expected HTTP(S) or h2c origin, e.g. http://127.0.0.1:9001")
+             })?;
+             if targets
+@@ -139,6 +142,7 @@
+                     "targets[{i}]: duplicate origin, use distinct ports or hosts"
+                 ));
+             }
++            target.index = i;
+             targets.push(Arc::new(target));
+         }
+         if self.ca_file.is_some()
+@@ -148,8 +152,10 @@
+         {
+             return Err("ca_file: requires an https:// target".into());
+         }
+-        let clients = Clients::new(&self, base)?;
++        let observer = Arc::new(OnceLock::new());
++        let clients = Clients::new(&self, base, observer.clone())?;
+         Ok(Pool {
++            observer,
+             clients,
+             targets,
+             health,
+@@ -162,7 +168,13 @@
+     }
+ }
+ 
++// Zero is eligible. A passive-only exclusion uses a relative deadline.
++// An actively checked target stays down until a fresh probe succeeds.
++const ACTIVE_DOWN: u64 = 1 << 63;
++
+ struct Target {
++    index: usize,
++    next_log: [AtomicU64; 2],
+     origin: Uri,
+     h2c: bool,
+     slots: Arc<crate::lifetime::Slots>,
+@@ -207,6 +219,8 @@
+             None
+         };
+         Some(Self {
++            index: 0,
++            next_log: Default::default(),
+             origin,
+             h2c,
+             slots: crate::lifetime::Slots::new(slots),
+@@ -216,19 +230,58 @@
+         })
+     }
+ 
+-    fn healthy(&self) -> bool {
+-        let deadline = self.retry_at.load(Relaxed);
+-        deadline == 0 || deadline <= self.started.elapsed().as_millis() as u64
+-    }
+-
+-    fn failed(&self, config: &Config) {
+-        // With active probes only a successful probe can reinstate this target.
+-        let next = if config.health_path.is_some() {
+-            u64::MAX
+-        } else {
+-            self.started.elapsed().as_millis() as u64 + config.fail_timeout_ms
+-        };
+-        self.retry_at.store(next, Relaxed);
++    fn elapsed_ms(&self) -> u64 {
++        self.started.elapsed().as_millis() as u64
++    }
++
++    fn healthy(&self, pool: &Pool) -> bool {
++        loop {
++            let stamp = self.retry_at.load(Relaxed);
++            if stamp == 0 {
++                return true;
++            }
++            if stamp >= ACTIVE_DOWN || stamp > self.elapsed_ms() {
++                return false;
++            }
++            if self
++                .retry_at
++                .compare_exchange(stamp, 0, Relaxed, Relaxed)
++                .is_ok()
++            {
++                pool.transition(self, true, "passive_expired");
++                return true;
++            }
++        }
++    }
++
++    fn failed(&self, pool: &Pool, reason: &'static str) {
++        // A passive failure during a probe supersedes its response, even
++        // when this target was already excluded at the start of the probe.
++        let previous = self
++            .retry_at
++            .fetch_update(Relaxed, Relaxed, |stamp| {
++                Some(if pool.health.is_some() {
++                    ACTIVE_DOWN | stamp.wrapping_add(1)
++                } else {
++                    stamp.max(self.elapsed_ms() + pool.config.fail_timeout_ms)
++                })
++            })
++            .unwrap();
++        if previous == 0 {
++            pool.transition(self, false, reason);
++        }
++    }
++
++    fn checked(&self, pool: &Pool, before: u64, ok: bool) {
++        let next = if ok { 0 } else { ACTIVE_DOWN };
++        if (before == 0) != ok
++            && self
++                .retry_at
++                .compare_exchange(before, next, Relaxed, Relaxed)
++                .is_ok()
++        {
++            pool.transition(self, ok, if ok { "probe_success" } else { "probe_failure" });
++        }
+     }
+ 
+     fn route(&self, req: &mut Request<Body>) {
+@@ -252,6 +305,7 @@
+ }
+ 
+ pub struct Pool {
++    observer: Arc<OnceLock<Observer>>,
+     config: Config,
+     clients: Clients,
+     targets: Vec<Arc<Target>>,
+@@ -284,7 +338,49 @@
+ }
+ 
+ impl Pool {
+-    pub fn start(self: &Arc<Self>) {
++    // The caller checks named service identity before start(). Never share
++    // clients, permits, jobs or TLS state; copy only a snapshot of exclusions.
++    pub fn inherit_exclusions(&self, old: &Self) {
++        if self.observer.get().is_some()
++            || self.config != old.config
++            || self
++                .targets
++                .iter()
++                .any(|t| t.origin.scheme_str() != Some("http"))
++        {
++            return;
++        }
++        for (new, previous) in self.targets.iter().zip(&old.targets) {
++            let stamp = previous.retry_at.load(Relaxed);
++            if stamp >= ACTIVE_DOWN {
++                new.retry_at.store(ACTIVE_DOWN, Relaxed);
++            } else if let Some(left) = stamp.checked_sub(previous.elapsed_ms())
++                && left > 0
++            {
++                new.retry_at.store(new.elapsed_ms() + left, Relaxed);
++            }
++        }
++    }
++
++    pub fn start(self: &Arc<Self>, id: usize, generation: u64, counters: Arc<Counters>) {
++        if self
++            .observer
++            .set(Observer {
++                generation,
++                pool: id,
++                counters: counters.clone(),
++            })
++            .is_err()
++        {
++            return;
++        }
++        counters.health_inherited_total.fetch_add(
++            self.targets
++                .iter()
++                .filter(|t| t.retry_at.load(Relaxed) != 0)
++                .count() as u64,
++            Relaxed,
++        );
+         let Some(health) = &self.health else { return };
+         let interval = Duration::from_millis(self.config.health_interval_ms);
+         for target in &self.targets {
+@@ -292,6 +388,8 @@
+             let stop = self.stop.clone();
+             let clients = self.clients.clone();
+             let path = health.clone();
++            let owner = Arc::downgrade(self);
++            let counters = counters.clone();
+             tokio::spawn(async move {
+                 let probe = async {
+                     loop {
+@@ -299,15 +397,26 @@
+                         *req.uri_mut() =
+                             Uri::builder().path_and_query(path.clone()).build().unwrap();
+                         target.route(&mut req);
+-                        let result = clients.request(req, target.h2c, false).await;
+-                        let ok = result.is_ok_and(|r| r.status().is_success());
+-                        target
+-                            .retry_at
+-                            .store(if ok { 0 } else { u64::MAX }, Relaxed);
++                        let before = target.retry_at.load(Relaxed);
++                        let guard = Probe::start(&counters);
++                        let ok = clients
++                            .request(req, target.h2c, false)
++                            .await
++                            .is_ok_and(|r| r.status().is_success());
++                        drop(guard);
++                        if !ok {
++                            counters.probe_failures_total.fetch_add(1, Relaxed);
++                        }
++                        if let Some(pool) = owner.upgrade()
++                            && !stop.is_cancelled()
++                        {
++                            target.checked(&pool, before, ok);
++                        }
+                         sleep(interval).await;
+                     }
+                 };
+                 tokio::select! {
++                    biased;
+                     _ = stop.cancelled() => {},
+                     _ = probe => {},
+                 }
+@@ -315,12 +424,55 @@
+         }
+     }
+ 
++    pub fn stop(&self) {
++        self.stop.cancel();
++    }
++
++    pub fn in_use(&self) -> usize {
++        self.targets
++            .iter()
++            .map(|t| self.config.max_in_flight - t.slots.available_permits())
++            .sum()
++    }
++
++    // After a reload, a response body or upgraded tunnel can outlive both
++    // the generation and its pool. Observe remaining permits without keeping
++    // the retired pool, its idle sockets or its clients alive.
++    pub fn retired_slots(&self) -> Vec<(std::sync::Weak<crate::lifetime::Slots>, usize)> {
++        self.targets
++            .iter()
++            .map(|t| (Arc::downgrade(&t.slots), self.config.max_in_flight))
++            .collect()
++    }
++
++    pub fn waiting(&self) -> usize {
++        self.config.max_queue - self.queue.available_permits()
++    }
++
++    fn transition(&self, target: &Target, healthy: bool, reason: &'static str) {
++        if let Some(observer) = self.observer.get() {
++            observer.transition(target, healthy, reason);
++        }
++        if self.config.max_queue > 0 {
++            self.available.notify_waiters();
++        }
++    }
++
++    fn observation(&self) -> &Observer {
++        // A standalone pool may be used without starting its background tasks.
++        self.observer.get_or_init(|| Observer {
++            generation: 0,
++            pool: 0,
++            counters: Arc::default(),
++        })
++    }
++
+     pub fn health(&self) -> impl Iterator<Item = bool> + '_ {
+-        self.targets.iter().map(|target| target.healthy())
++        self.targets.iter().map(|target| target.healthy(self))
+     }
+ 
+     pub fn healthy(&self) -> usize {
+-        self.targets.iter().filter(|t| t.healthy()).count()
++        self.targets.iter().filter(|t| t.healthy(self)).count()
+     }
+ 
+     fn select(&self) -> Option<(&Target, Lease)> {
+@@ -334,7 +486,7 @@
+         // Singleton pools have no balancing state to update. Health and
+         // the actual transfer permit still have to be checked on every try.
+         if let [target] = self.targets.as_slice() {
+-            if !target.healthy() {
++            if !target.healthy(self) {
+                 return None;
+             }
+             return acquire(target).map(|lease| (target.as_ref(), lease));
+@@ -344,7 +496,7 @@
+         let targets = self.targets[first..]
+             .iter()
+             .chain(&self.targets[..first])
+-            .filter(|t| t.healthy());
++            .filter(|t| t.healthy(self));
+         if matches!(self.config.balance, Balance::LeastConn) {
+             let best = targets
+                 .clone()
+@@ -358,28 +510,34 @@
+             .find_map(|t| acquire(t).map(|lease| (t.as_ref(), lease)))
+     }
+ 
+-    async fn acquire(&self) -> Option<(&Target, Lease)> {
++    async fn acquire(&self) -> Result<(&Target, Lease), Failure> {
+         if let Some(result) = self.select() {
+-            return Some(result);
+-        }
+-        let _waiting = self.queue.try_acquire().ok()?;
++            return Ok(result);
++        }
++        if self.healthy() == 0 {
++            return Err(Failure::NoHealthy);
++        }
++        let _waiting = self.queue.try_acquire().map_err(|_| Failure::Limit)?;
++        self.observation()
++            .counters
++            .upstream_queued_total
++            .fetch_add(1, Relaxed);
+         timeout(Duration::from_millis(self.config.queue_timeout_ms), async {
+             loop {
+                 let ready = self.available.notified();
+                 tokio::pin!(ready);
+                 ready.as_mut().enable();
+                 if self.healthy() == 0 {
+-                    return None;
++                    return Err(Failure::NoHealthy);
+                 }
+                 if let Some(result) = self.select() {
+-                    return Some(result);
++                    return Ok(result);
+                 }
+                 ready.await;
+             }
+         })
+         .await
+-        .ok()
+-        .flatten()
++        .unwrap_or(Err(Failure::QueueTimeout))
+     }
+ 
+     pub async fn send(&self, req: Request<Body>, peer: SocketAddr, tls: bool) -> Response<Body> {
+@@ -438,27 +596,40 @@
+         } else {
+             (None, req)
+         };
++        let observation = self.observation();
++        let counters = &observation.counters;
+         for attempt in 0..=self.config.retries {
++            let mut selected = None;
+             let run = async {
+-                let Some((target, lease)) = self.acquire().await else {
+-                    return Err(503);
+-                };
++                let (target, lease) = self.acquire().await?;
+                 if target.h2c && ws {
+-                    return Err(400);
++                    return Err(Failure::Upload);
++                }
++                if deadline.is_some_and(|end| Instant::now() >= end) {
++                    return Err(Failure::Budget);
++                }
++                selected = Some(target);
++                Trace::update(|trace| {
++                    trace.pool = Some(observation.pool);
++                    trace.target = Some(target.index);
++                    trace.retries += usize::from(attempt > 0);
++                });
++                counters.attempts_total.fetch_add(1, Relaxed);
++                if attempt > 0 {
++                    counters.retries_total.fetch_add(1, Relaxed);
+                 }
+                 target.route(&mut request);
+-                let result = self.clients.request(request, target.h2c, ws).await;
+-                let passive_failure = match &result {
+-                    Err(code) => *code >= 500,
+-                    Ok(response) => response.status().is_server_error(),
+-                };
+-                if passive_failure {
+-                    target.failed(&self.config);
++                let response = self.clients.request(request, target.h2c, ws).await?;
++                if response.status().is_server_error() {
++                    target.failed(self, Failure::ServerError.record(counters));
+                 }
+-                result.map(|response| (response, lease))
++                Ok((response, lease))
+             };
++            // Never restart this clock at a retry or after queue admission.
+             let result = if let Some(deadline) = deadline {
+-                timeout_at(deadline, run).await.unwrap_or(Err(504))
++                timeout_at(deadline, run)
++                    .await
++                    .unwrap_or(Err(Failure::Budget))
+             } else {
+                 run.await
+             };
+@@ -470,6 +641,7 @@
+                         let Some((downstream, lifetime)) =
+                             upgrade.filter(|_| websocket(res.headers()))
+                         else {
++                            Failure::InvalidUpgrade.record(counters);
+                             return reply(502, "invalid upstream upgrade");
+                         };
+                         let upstream = hyper::upgrade::on(&mut res);
+@@ -479,18 +651,31 @@
+                         return res.map(|_| empty());
+                     }
+                     Fields::Response.filter(res.headers_mut());
+-                    return res.map(|body| StreamingBody::wrap(body, lease, idle));
++                    return res
++                        .map(|body| StreamingBody::wrap(body, lease, idle, counters.clone()));
+                 }
+-                Err(code) => {
++                Err(error) => {
++                    if selected.is_none() && attempt == 0 {
++                        Trace::update(|trace| {
++                            trace.pool = Some(observation.pool);
++                            trace.target = None;
++                        });
++                    }
++                    let reason = error.record(counters);
++                    if let Some(target) = selected
++                        && error.retryable()
++                    {
++                        target.failed(self, reason);
++                    }
+                     if let Some(parts) = &replay
+                         && attempt < self.config.retries
+-                        && matches!(code, 502 | 504)
++                        && error.retryable()
+                         && deadline.is_some_and(|end| Instant::now() < end)
+                     {
+                         request = Request::from_parts(parts.clone(), empty());
+                         continue;
+                     }
+-                    return reply(code, "upstream unavailable");
++                    return reply(error.status(), "upstream unavailable");
+                 }
+             }
+         }
+@@ -816,9 +1001,161 @@
+         let pending = pool.acquire();
+         tokio::pin!(pending);
+         assert!(futures_util::poll!(&mut pending).is_pending());
+-        assert!(pool.acquire().await.is_none());
++        assert!(matches!(pool.acquire().await, Err(Failure::Limit)));
+         drop(permit1);
+         assert_eq!(pending.await.unwrap().0.origin, first.origin);
+         drop((permit2, permit3, permit4));
+     }
+-}
++
++    #[test]
++    fn stale_probe_and_retired_pool_cannot_revive_target() {
++        let make = |url: &str| {
++            Config {
++                health_path: Some("/health".into()),
++                ..Config::single(url.into())
++            }
++            .prepare(Path::new("."))
++            .unwrap()
++        };
++        let old = make("http://a");
++        let target = &old.targets[0];
++        target.checked(&old, 0, false);
++        let before = target.retry_at.load(Relaxed);
++        target.failed(&old, "upstream_transport");
++        target.checked(&old, before, true);
++        assert_eq!(old.healthy(), 0);
++
++        let current = make("http://a");
++        current.inherit_exclusions(&old);
++        let changed = make("http://b");
++        changed.inherit_exclusions(&old);
++        assert_eq!(changed.healthy(), 1);
++        target.checked(&old, target.retry_at.load(Relaxed), true);
++        assert_eq!(old.healthy(), 1);
++        assert_eq!(current.healthy(), 0);
++        current.targets[0].checked(&current, ACTIVE_DOWN, true);
++        assert_eq!(current.healthy(), 1);
++
++        let tls = make("https://a");
++        tls.targets[0].checked(&tls, 0, false);
++        let changed = make("https://a");
++        changed.inherit_exclusions(&tls);
++        assert_eq!(changed.healthy(), 1);
++    }
++
++    #[tokio::test]
++    async fn queue_cancellation_and_shared_deadline_do_not_evict() {
++        let pool = Config {
++            max_in_flight: 1,
++            max_queue: 1,
++            retries: 2,
++            retry_budget_ms: 5,
++            queue_timeout_ms: 1000,
++            ..Config::single("http://127.0.0.1".into())
++        }
++        .prepare(Path::new("."))
++        .unwrap();
++        let (_, held) = pool.acquire().await.unwrap();
++        {
++            let pending = pool.acquire();
++            tokio::pin!(pending);
++            assert!(futures_util::poll!(&mut pending).is_pending());
++            assert_eq!((pool.waiting(), pool.in_use()), (1, 1));
++        }
++        assert_eq!(pool.waiting(), 0);
++        let peer = "127.0.0.1:1234".parse().unwrap();
++        assert_eq!(
++            pool.send(Request::new(empty()), peer, false).await.status(),
++            504
++        );
++        let counters = &pool.observation().counters;
++        assert_eq!(counters.upstream_retry_budget_total.load(Relaxed), 1);
++        assert_eq!(counters.attempts_total.load(Relaxed), 0);
++        assert_eq!(pool.healthy(), 1);
++        drop(held);
++        assert_eq!((pool.waiting(), pool.in_use()), (0, 0));
++    }
++
++    #[tokio::test]
++    async fn retired_permits_remain_visible_after_pool_drop() {
++        let pool = Config::single("http://a".into())
++            .prepare(Path::new("."))
++            .unwrap();
++        let (_, lease) = pool.acquire().await.unwrap();
++        let old = pool.retired_slots();
++        drop(pool);
++        let (weak, capacity) = &old[0];
++        assert_eq!(*capacity - weak.upgrade().unwrap().available_permits(), 1);
++        drop(lease);
++        assert!(weak.upgrade().is_none());
++    }
++
++    #[tokio::test]
++    async fn refused_dials_only_replay_empty_safe_requests() {
++        // Reserve two local ports without listening. No process can claim
++        // either between the first dial and the retry.
++        let sockets = [(); 2].map(|_| {
++            let socket = tokio::net::TcpSocket::new_v4().unwrap();
++            socket.bind("127.0.0.1:0".parse().unwrap()).unwrap();
++            socket
++        });
++        let peer = sockets[0].local_addr().unwrap();
++        for (method, body, expected) in [
++            (Method::GET, empty(), 2),
++            (Method::GET, crate::full("payload"), 1),
++            (Method::POST, empty(), 1),
++        ] {
++            let pool = Config {
++                targets: sockets
++                    .iter()
++                    .map(|s| format!("http://{}", s.local_addr().unwrap()))
++                    .collect(),
++                retries: 1,
++                ..Config::default()
++            }
++            .prepare(Path::new("."))
++            .unwrap();
++            let req = Request::builder().method(method).body(body).unwrap();
++            let (status, trace) = crate::server::TRACE
++                .scope(Default::default(), async {
++                    let status = pool.send(req, peer, false).await.status();
++                    (status, crate::server::TRACE.with(std::cell::Cell::get))
++                })
++                .await;
++            assert_eq!(status, 502);
++            assert_eq!(trace.failure, Some("upstream_connect_refused"));
++            assert_eq!(trace.retries, expected - 1);
++            assert_eq!(pool.healthy(), 2 - expected);
++            assert_eq!(pool.in_use(), 0);
++            let counters = &pool.observation().counters;
++            assert_eq!(counters.attempts_total.load(Relaxed), expected as u64);
++            assert_eq!(counters.retries_total.load(Relaxed), (expected - 1) as u64);
++        }
++    }
++
++    #[tokio::test]
++    async fn unfinished_upload_is_not_an_origin_timeout() {
++        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
++        let peer = listener.local_addr().unwrap();
++        let pool = Config {
++            header_timeout_ms: 20,
++            ..Config::single(format!("http://{peer}"))
++        }
++        .prepare(Path::new("."))
++        .unwrap();
++        let upload = http_body_util::StreamBody::new(futures_util::stream::pending::<
++            Result<hyper::body::Frame<bytes::Bytes>, crate::BoxError>,
++        >())
++        .boxed_unsync();
++        let req = Request::builder()
++            .method(Method::POST)
++            .body(upload)
++            .unwrap();
++        assert_eq!(pool.send(req, peer, false).await.status(), 504);
++        let c = &pool.observation().counters;
++        assert_eq!(c.upstream_upload_timeout_total.load(Relaxed), 1);
++        assert_eq!(c.upstream_header_timeout_total.load(Relaxed), 0);
++        assert_eq!(pool.healthy(), 1);
++        assert_eq!(pool.in_use(), 0);
++    }
++}
+--- a/src/quic.rs
++++ b/src/quic.rs
+@@ -84,6 +84,7 @@
+                     else=>break
+                 };
+                 let Ok(permit) = state.connections.clone().try_acquire_owned() else {
++                    state.refuse();
+                     incoming.refuse();
+                     continue;
+                 };
+@@ -106,7 +107,7 @@
+     let lim = state.limits;
+     let headers = Duration::from_secs(lim.header_timeout_s);
+     let idle = Duration::from_secs(lim.body_idle_s);
+-    let connection = timeout(headers, incoming).await??;
++    let connection = tokio::select! { _=stop.cancelled()=>return Ok(()), result=timeout(headers,incoming)=>result?? };
+     let peer = connection.remote_address();
+     let tls = connection
+         .handshake_data()
+@@ -117,6 +118,7 @@
+         .max_field_section_size(lim.header_bytes as u64)
+         .build::<_, Bytes>(h3_quinn::Connection::new(connection.clone()))
+         .await?;
++    let state = crate::server::Session::new(state);
+     let mut draining = false;
+     let deadline = tokio::time::sleep(Duration::ZERO);
+     tokio::pin!(deadline);
+@@ -138,7 +140,7 @@
+         };
+         let server = state.clone();
+         let name = sni.clone();
+-        state.tasks.spawn(async move {
++        state.spawn_stream(async move {
+             let (request, stream) = timeout(headers, resolver.resolve_request()).await??;
+             let (mut tx, rx) = stream.split();
+             let h = request.headers();
+--- a/src/server/admin.rs
++++ b/src/server/admin.rs
+@@ -142,12 +142,40 @@
+         } else {
+             None
+         };
+-        let next = Arc::new(Generation::prepare(cfg).await?);
++        let mut next = Generation::prepare(cfg).await?;
++        next.id = old.id + 1;
++        let next = Arc::new(next);
+         #[cfg(feature = "http3")]
+         let udp = crate::quic::prepare(&next, self.quic.as_ref())?;
+-        next.start();
++        // No await, fallible preparation or second writer past this point.
++        let mut history = state.generations.lock().unwrap();
++        if state.deadline.get().is_some() {
++            return Err("draining".into());
++        }
++        history.prune();
++        if history.0.len() >= 64 {
++            return Err("too many retiring generations".into());
++        }
++        for (idx, name) in next.config.pool_names.iter().enumerate() {
++            if let Ok(prev) = old.config.pool_names.binary_search(name) {
++                next.config.pools[idx].inherit_exclusions(&old.config.pools[prev]);
++            }
++        }
++        next.start(&state.counters);
+         state.live.store(next.clone());
+-        old.retired.cancel();
++        state.stats.reloaded.fetch_add(1, Relaxed);
++        state.stats.last_reload.store(unix_seconds(), Relaxed);
++        old.retire();
++        history.0.push(observe::Old {
++            slots: old
++                .config
++                .pools
++                .iter()
++                .flat_map(|p| p.retired_slots())
++                .collect(),
++            token: Arc::downgrade(&old.retired),
++            pools: old.config.pools.iter().map(Arc::downgrade).collect(),
++        });
+         if let Some(listener) = http {
+             self.http.cancel();
+             self.http = serve_tcp(listener, false, state.clone());
+@@ -171,55 +199,149 @@
+ impl State {
+     fn report(&self, metrics: bool) -> String {
+         let stats = &self.stats;
+-        let g = self.live.load();
++        let mut history = self.generations.lock().unwrap();
++        history.prune();
++        let g = self.live.load_full();
++        let retired = history.0.len();
++        // A response can outlive its pool. Leases retain the slots independently.
++        let old_in_use = history
++            .0
++            .iter()
++            .flat_map(|old| &old.slots)
++            .filter_map(|(slot, max)| slot.upgrade().map(|s| max - s.available_permits()))
++            .sum::<usize>();
++        let mut pools = g.config.pools.clone();
++        pools.extend(
++            history
++                .0
++                .iter()
++                .flat_map(|old| old.pools.iter().filter_map(std::sync::Weak::upgrade)),
++        );
++        let draining = self.deadline.get().is_some();
++        let reloaded = stats.reloaded.load(Relaxed);
++        let last = stats.last_reload.load(Relaxed);
++        drop(history);
++        let active = self.limits.requests - self.requests.available_permits();
++        let busy = stats.busy.load(Relaxed);
++        let connections = (self.limits.connections - self.connections.available_permits()) as u64;
++        let targets: Vec<Vec<bool>> = g
++            .config
++            .pools
++            .iter()
++            .map(|pool| pool.health().collect())
++            .collect();
++        let total = targets.iter().map(Vec::len).sum::<usize>();
++        let healthy = targets.iter().flatten().filter(|t| **t).count();
++        let state = if draining {
++            "draining"
++        } else if healthy == total {
++            "ready"
++        } else if healthy == 0 {
++            "unavailable"
++        } else {
++            "degraded"
++        };
++
+         let mut fields = vec![
++            ("live", 1),
++            ("ready", u64::from(!draining)),
++            ("generation", g.id),
++            ("retired_generations", retired as u64),
++            ("draining", u64::from(draining)),
++            ("drain_pending", if draining { active as u64 } else { 0 }),
++            (
++                "drain_completed_total",
++                stats.requests.completed.load(Relaxed),
++            ),
++            ("drain_forced_total", stats.requests.forced.load(Relaxed)),
++            ("retired_aborted_total", stats.expired.load(Relaxed)),
++            ("ws_timeout_total", stats.ws_timeouts.load(Relaxed)),
++            ("last_reload_seconds", last),
++            ("busy_connections", busy),
++            ("idle_connections", connections.saturating_sub(busy)),
++            ("connection_refused_total", stats.refused.load(Relaxed)),
++            ("cancelled_total", stats.cancelled.load(Relaxed)),
++            ("timeouts_total", stats.timeouts.load(Relaxed)),
++            ("body_errors_total", stats.body_errors.load(Relaxed)),
++            (
++                "upstream_in_use",
++                (old_in_use + g.config.pools.iter().map(|p| p.in_use()).sum::<usize>()) as u64,
++            ),
++            (
++                "upstream_waiting",
++                pools.iter().map(|p| p.waiting() as u64).sum(),
++            ),
++            ("pools", pools.len() as u64),
++            ("target_count", total as u64),
+             (
+                 "runtime_tasks",
+                 tokio::runtime::Handle::current()
+                     .metrics()
+                     .num_alive_tasks() as u64,
+             ),
+-            (
+-                "connections",
+-                (self.limits.connections - self.connections.available_permits()) as u64,
+-            ),
+-            (
+-                "active_requests",
+-                (self.limits.requests - self.requests.available_permits()) as u64,
+-            ),
++            ("connections", connections),
++            ("active_requests", active as u64),
+             ("requests_total", stats.sequence.load(Relaxed)),
+             ("bytes_total", stats.bytes.load(Relaxed)),
+             ("rejected_total", stats.rejected.load(Relaxed)),
+             ("log_dropped_total", stats.dropped.load(Relaxed)),
+-            ("reload_success_total", stats.reloaded.load(Relaxed)),
++            ("reload_success_total", reloaded),
+             ("reload_failure_total", stats.failed.load(Relaxed)),
+-            (
+-                "healthy_targets",
+-                g.config.pools.iter().map(|p| p.healthy() as u64).sum(),
+-            ),
++            ("healthy_targets", healthy as u64),
+             (
+                 "certificate_expires_seconds",
+                 g.tls.as_ref().map_or(0, |t| t.expires()),
+             ),
+         ];
++        let mut completed = 0;
+         for (key, count) in ["aborted", "1xx", "2xx", "3xx", "4xx", "5xx"]
+             .iter()
+             .zip(&stats.status)
+         {
+-            fields.push((key, count.load(Relaxed)));
+-        }
+-        let targets: Vec<Vec<bool>> = g
+-            .config
+-            .pools
+-            .iter()
+-            .map(|pool| pool.health().collect())
+-            .collect();
++            let value = count.load(Relaxed);
++            fields.push((key, value));
++            completed += value;
++        }
++        fields.push(("completed_total", completed));
++        fields.extend(self.counters.fields());
++        let mut fields: Vec<_> = fields.into_iter().map(|(k, v)| (k.to_owned(), v)).collect();
++        for (name, d) in self.kinds() {
++            fields.push((format!("active_{name}"), d.active.load(Relaxed)));
++            fields.push((
++                format!("drain_{name}_completed_total"),
++                d.completed.load(Relaxed),
++            ));
++            fields.push((format!("drain_{name}_forced_total"), d.forced.load(Relaxed)));
++        }
+         if metrics {
+             use std::fmt::Write;
+             let mut out: String = fields
+                 .into_iter()
+-                .map(|(k, v)| format!("kubio_{k} {v}\n"))
++                .map(|(k, v)| {
++                    let ty = if k.ends_with("_total") || k.ends_with("xx") || k == "aborted" {
++                        "counter"
++                    } else {
++                        "gauge"
++                    };
++                    format!("# TYPE kubio_{k} {ty}\nkubio_{k} {v}\n")
++                })
+                 .collect();
++            let h = "kubio_request_duration_microseconds";
++            let _ = writeln!(out, "# TYPE {h} histogram");
++            let mut n = 0;
++            for (i, b) in stats.duration.iter().enumerate() {
++                let le = observe::BUCKETS
++                    .get(i)
++                    .map_or_else(|| "+Inf".into(), u64::to_string);
++                n += b.load(Relaxed);
++                let _ = writeln!(out, r#"{h}_bucket{{le="{le}"}} {n}"#);
++            }
++            let _ = writeln!(
++                out,
++                "{h}_count {n}\n{h}_sum {}",
++                stats.elapsed.load(Relaxed)
++            );
++            let _ = writeln!(out, "# TYPE kubio_target_healthy gauge");
+             for (pool, health) in targets.iter().enumerate() {
+                 for (target, ok) in health.iter().enumerate() {
+                     let _ = writeln!(
+@@ -235,29 +357,199 @@
+                 .into_iter()
+                 .map(|(k, v)| (k, serde_json::json!(v)))
+                 .collect();
+-            map.insert("targets", serde_json::json!(targets));
++            map.insert("state".into(), serde_json::json!(state));
++            map.insert("targets".into(), serde_json::json!(targets));
+             format!("{}\n", serde_json::to_string(&map).unwrap())
+         }
+     }
+ }
+ 
++fn unix_seconds() -> u64 {
++    std::time::SystemTime::now()
++        .duration_since(std::time::UNIX_EPOCH)
++        .unwrap_or_default()
++        .as_secs()
++}
++
++impl State {
++    fn drain(&self) {
++        let _lock = self.generations.lock().unwrap();
++        if self
++            .deadline
++            .set(tokio::time::Instant::now() + Duration::from_secs(self.limits.grace_s))
++            .is_ok()
++        {
++            self.live.load().retire();
++            self.shutdown.cancel();
++            self.tasks.close();
++        }
++    }
++
++    async fn finish(&self) {
++        self.shutdown.cancelled().await;
++        let deadline = *self.deadline.get().unwrap();
++        if tokio::time::timeout_at(deadline, self.tasks.wait())
++            .await
++            .is_err()
++        {
++            self.force.cancel();
++            let _ =
++                tokio::time::timeout_at(deadline + Duration::from_millis(75), self.tasks.wait())
++                    .await;
++        }
++        let mut kinds = serde_json::Map::new();
++        for (name, d) in self.kinds() {
++            kinds.insert(
++                name.into(),
++                serde_json::json!({"completed":d.completed.load(Relaxed),
++                "forced":d.forced.load(Relaxed),"pending":d.active.load(Relaxed)}),
++            );
++        }
++        let summary = data::Log::Event(serde_json::json!({
++            "event":"shutdown","generation":self.live.load().id,
++            "forced":self.stats.requests.forced.load(Relaxed),
++            "completed":self.stats.requests.completed.load(Relaxed),
++            "pending":self.limits.requests-self.requests.available_permits(),
++            "tasks":self.tasks.len(),"streams":kinds,
++            "requests_total":self.stats.sequence.load(Relaxed),
++            "completed_total":self.stats.status.iter().map(|v|v.load(Relaxed)).sum::<u64>(),
++            "log_dropped_total":self.stats.dropped.load(Relaxed)
++        }));
++        let _ = timeout(Duration::from_millis(100), async {
++            let (tx, rx) = tokio::sync::oneshot::channel();
++            let _ = self.log.send(summary).await;
++            let _ = self.log.send(data::Log::Flush(tx)).await;
++            let _ = rx.await;
++        })
++        .await;
++    }
++}
++
++async fn read(conn: &mut UnixStream) -> Option<String> {
++    let mut cmd = String::new();
++    timeout(
++        Duration::from_secs(2),
++        BufReader::new(conn.take(32)).read_line(&mut cmd),
++    )
++    .await
++    .ok()?
++    .ok()?;
++    Some(cmd)
++}
++
++async fn manage(
++    mut conn: UnixStream,
++    listeners: Arc<tokio::sync::Mutex<Listeners>>,
++    file: Arc<PathBuf>,
++    state: Arc<State>,
++) {
++    let Some(cmd) = read(&mut conn).await else {
++        return;
++    };
++    let response = match cmd.trim() {
++        "reload" => {
++            let reload = async {
++                let mut lock = listeners.lock().await;
++                let result = tokio::select! {
++                    biased;
++                    _=state.shutdown.cancelled()=>Err("draining".to_string()),
++                    result=lock.reload(&file,&state)=>result,
++                };
++                (lock, result)
++            };
++            let (_lock, result) = tokio::select! {
++                biased;
++                _=state.shutdown.cancelled()=>(None,Err("draining".to_string())),
++                (lock,result)=reload=>(Some(lock),result),
++            };
++            let reason = match result.as_ref().err().map(String::as_str) {
++                None => "applied",
++                Some("draining") => "draining",
++                Some(e) if e.contains("bind ") => "listener",
++                Some(e) if e.contains("restart") => "restart",
++                Some(_) => "preparation",
++            };
++            if result.is_err() {
++                state.stats.failed.fetch_add(1, Relaxed);
++            }
++            state.event(serde_json::json!({"event":"reload","generation":state.live.load().id,"success":result.is_ok(),"reason":reason}));
++            match result {
++                Ok(()) => "OK\nreloaded\n".into(),
++                Err(e) => format!("{e}\n"),
++            }
++        }
++        "status" | "metrics" => format!("OK\n{}", state.report(cmd.trim() == "metrics")),
++        "stop" => {
++            state.drain();
++            "OK\ndraining\n".into()
++        }
++        _ => "invalid command\n".into(),
++    };
++    let _ = timeout(Duration::from_secs(1), conn.write_all(response.as_bytes())).await;
++}
++
+ pub async fn run(file: PathBuf) -> Result<(), String> {
+-    let cfg = config::load(&file)?;
+-    let limits = cfg.limits;
++    use tokio::signal::unix::{SignalKind, signal};
++    let mut term = signal(SignalKind::terminate()).map_err(|e| e.to_string())?;
++    let mut interrupt = signal(SignalKind::interrupt()).map_err(|e| e.to_string())?;
+     let ctrl = Control::bind(&file).map_err(|e| format!("control socket: {e}"))?;
+-    let http = prepare_tcp(cfg.http, None).await?.unwrap();
+-    let https = if let Some(addr) = cfg.https {
+-        prepare_tcp(addr, None).await?
+-    } else {
+-        None
++    let file = Arc::new(file);
++    let path = file.clone();
++    let prepare = async move {
++        let cfg = tokio::task::spawn_blocking(move || config::load(&path))
++            .await
++            .map_err(|_| "config reader failed")??;
++        let http = prepare_tcp(cfg.http, None).await?.unwrap();
++        let https = if let Some(addr) = cfg.https {
++            prepare_tcp(addr, None).await?
++        } else {
++            None
++        };
++        Ok::<_, String>((Generation::prepare(cfg).await?, http, https))
+     };
+-    let g = Generation::prepare(cfg).await?;
++    tokio::pin!(prepare);
++    let mut jobs = tokio::task::JoinSet::new();
++    let (g, http, https) = loop {
++        tokio::select! {
++            biased;
++            _=term.recv()=>return Ok(()),
++            _=interrupt.recv()=>return Ok(()),
++            prepared=&mut prepare=>break prepared?,
++            Some(_)=jobs.join_next()=>{},
++            Ok((mut conn,_))=ctrl.listener.accept(), if jobs.len()<16=>{
++                jobs.spawn(async move{
++                    let Some(cmd)=read(&mut conn).await else{return};
++                    let value=match cmd.trim(){
++                        "status"=>"OK\n{\"state\":\"starting\",\"live\":1,\"ready\":0,\"generation\":0,\"draining\":0}\n",
++                        "metrics"=>"OK\nkubio_live 1\nkubio_ready 0\nkubio_generation 0\nkubio_draining 0\n",
++                        _=>"starting\n",
++                    };
++                    let _=conn.write_all(value.as_bytes()).await;
++                });
++            }
++        }
++    };
++    let limits = g.config.limits;
+     #[cfg(feature = "http3")]
+     let udp = crate::quic::prepare(&g, None)?;
+     let (log, mut rx) = mpsc::channel::<data::Log>(limits.log_buffer);
++    let _ = observe::EVENTS.set(log.downgrade());
++    let epoch = std::time::Instant::now();
+     std::thread::spawn(move || {
+         use std::io::Write;
+-        while let Some(record) = rx.blocking_recv() {
++        while let Some(mut record) = rx.blocking_recv() {
++            match &mut record {
++                data::Log::Flush(_) => {
++                    if let data::Log::Flush(done) = record {
++                        let _ = done.send(());
++                    }
++                    continue;
++                }
++                data::Log::Event(value) => {
++                    value["uptime_us"] = (epoch.elapsed().as_micros() as u64).into()
++                }
++                _ => {}
++            }
+             let _ = writeln!(
+                 std::io::stderr(),
+                 "{}",
+@@ -265,70 +557,51 @@
+             );
+         }
+     });
+-    g.start();
++    let counters = Arc::default();
++    g.start(&counters);
+     let state = Arc::new(State {
+         live: ArcSwap::from_pointee(g),
+         limits,
+         connections: Arc::new(Semaphore::new(limits.connections)),
+         requests: crate::lifetime::Slots::new(limits.requests),
+         shutdown: CancellationToken::new(),
++        force: CancellationToken::new(),
+         tasks: TaskTracker::new(),
++        generations: Default::default(),
++        deadline: Default::default(),
++        counters,
+         stats: Metrics::default(),
+         log,
+     });
+-    let mut listeners = Listeners {
++    let listeners = Listeners {
+         http: serve_tcp(http, false, state.clone()),
+         https: https.map(|l| serve_tcp(l, true, state.clone())),
+         #[cfg(feature = "http3")]
+         quic: None,
+     };
+     #[cfg(feature = "http3")]
+-    crate::quic::apply(&mut listeners.quic, udp, &state);
+-    use tokio::signal::unix::{SignalKind, signal};
+-    let mut term = signal(SignalKind::terminate()).map_err(|e| e.to_string())?;
+-    let mut interrupt = signal(SignalKind::interrupt()).map_err(|e| e.to_string())?;
++    let listeners = {
++        let mut listeners = listeners;
++        crate::quic::apply(&mut listeners.quic, udp, &state);
++        listeners
++    };
++    let listeners = Arc::new(tokio::sync::Mutex::new(listeners));
++    let end = state.finish();
++    tokio::pin!(end);
+     loop {
+-        let conn = tokio::select! {
+-            _=term.recv()=>break,
+-            _=interrupt.recv()=>break,
+-            res=ctrl.listener.accept()=>res,
+-        };
+-        let Ok((mut conn, _)) = conn else {
+-            sleep(Duration::from_millis(100)).await;
+-            continue;
+-        };
+-        let mut cmd = String::new();
+-        let Ok(Ok(_)) = timeout(
+-            Duration::from_secs(2),
+-            BufReader::new((&mut conn).take(32)).read_line(&mut cmd),
+-        )
+-        .await
+-        else {
+-            continue;
+-        };
+-        let response = match cmd.trim() {
+-            "reload" => match listeners.reload(&file, &state).await {
+-                Ok(()) => {
+-                    state.stats.reloaded.fetch_add(1, Relaxed);
+-                    "OK\nreloaded\n".into()
++        tokio::select! {
++            biased;
++            _=term.recv()=>state.drain(),
++            _=interrupt.recv()=>state.drain(),
++            _=&mut end=>break,
++            Some(_)=jobs.join_next()=>{},
++            result=ctrl.listener.accept(), if jobs.len()<16=>{
++                match result {
++                    Ok((conn,_))=>{jobs.spawn(manage(conn,listeners.clone(),file.clone(),state.clone()));}
++                    Err(_)=>sleep(Duration::from_millis(20)).await,
+                 }
+-                Err(e) => {
+-                    state.stats.failed.fetch_add(1, Relaxed);
+-                    format!("{e}\n")
+-                }
+-            },
+-            "status" | "metrics" => format!("OK\n{}", state.report(cmd.trim() == "metrics")),
+-            "stop" => "OK\ndraining\n".into(),
+-            _ => "invalid command\n".into(),
+-        };
+-        let _ = timeout(Duration::from_secs(1), conn.write_all(response.as_bytes())).await;
+-        if cmd.trim() == "stop" {
+-            break;
+-        }
+-    }
+-    state.live.load().retired.cancel();
+-    state.shutdown.cancel();
+-    state.tasks.close();
+-    let _ = timeout(Duration::from_secs(limits.grace_s), state.tasks.wait()).await;
++            }
++        }
++    }
+     Ok(())
+ }
+--- a/src/server/data.rs
++++ b/src/server/data.rs
+@@ -12,43 +12,140 @@
+ use tokio::time::Sleep;
+ 
+ #[derive(serde::Serialize)]
+-pub(super) struct Log {
+-    request_id: u64,
+-    status: u16,
+-    elapsed_us: u128,
+-    bytes: u64,
++#[serde(untagged)]
++pub(super) enum Log {
++    Access {
++        event: &'static str,
++        request_id: u64,
++        generation: u64,
++        status: u16,
++        elapsed_us: u64,
++        bytes: u64,
++        pool: Option<usize>,
++        target: Option<usize>,
++        retries: usize,
++        failure: Option<&'static str>,
++        outcome: &'static str,
++    },
++    Event(serde_json::Value),
++    #[serde(skip)]
++    Flush(tokio::sync::oneshot::Sender<()>),
+ }
+ 
+ struct Access {
+-    state: Arc<State>,
++    state: Arc<Session>,
+     _permit: crate::lifetime::Permit,
+-    start: Option<Instant>,
++    start: Instant,
++    emit: bool,
+     id: u64,
++    generation: u64,
+     bytes: u64,
+     status: u16,
++    trace: crate::proxy::Trace,
++    done: bool,
++    final_length: Option<u64>,
++    error: Option<&'static str>,
++    version: http::Version,
++    grpc: bool,
++    sse: bool,
++}
++
++impl Access {
++    fn kinds(&self) -> impl Iterator<Item = &super::Drain> {
++        let s = &self.state.stats;
++        [
++            match self.version {
++                http::Version::HTTP_2 => Some(&s.h2),
++                http::Version::HTTP_3 => Some(&s.h3),
++                _ => None,
++            },
++            self.grpc.then_some(&s.grpc),
++            self.sse.then_some(&s.sse),
++        ]
++        .into_iter()
++        .flatten()
++    }
+ }
+ 
+ impl Drop for Access {
+     fn drop(&mut self) {
+         let stats = &self.state.stats;
+-        if self.status == 0 {
+-            stats.status[0].fetch_add(1, Relaxed);
+-        }
++        let draining = self.state.deadline.get().is_some();
++        let forced = !self.done && self.state.forced();
++        let elapsed = self.start.elapsed().as_micros() as u64;
++        let bucket = observe::BUCKETS.partition_point(|bound| *bound < elapsed);
++        stats.duration[bucket].fetch_add(1, Relaxed);
++        stats.elapsed.fetch_add(elapsed, Relaxed);
++        let outcome = if self.done {
++            if self.status == 101 {
++                "upgrade"
++            } else {
++                "response"
++            }
++        } else if forced {
++            "forced"
++        } else if self.error == Some("retired") {
++            stats.expired.fetch_add(1, Relaxed);
++            "retired"
++        } else if self.error.is_some() {
++            stats.body_errors.fetch_add(1, Relaxed);
++            "body_error"
++        } else {
++            stats.cancelled.fetch_add(1, Relaxed);
++            "cancelled"
++        };
++        if self.error.is_some_and(|v| v.ends_with("timeout"))
++            || (self.done
++                && matches!(self.status, 408 | 503 | 504)
++                && self
++                    .trace
++                    .failure
++                    .is_some_and(|v| v.ends_with("timeout") || v == "upstream_retry_budget"))
++        {
++            stats.timeouts.fetch_add(1, Relaxed);
++        }
++        let bucket = if self.done {
++            usize::from(self.status / 100)
++        } else {
++            0
++        };
++        stats.status[bucket].fetch_add(1, Relaxed);
+         stats.bytes.fetch_add(self.bytes, Relaxed);
+-        if let Some(start) = self.start
++        stats.requests.end(draining, forced, self.done);
++        for kind in self.kinds() {
++            kind.active.fetch_sub(1, Relaxed);
++            kind.end(draining, forced, self.done);
++        }
++        self.state.leave();
++        if self.emit
+             && self
+                 .state
+                 .log
+-                .try_send(Log {
++                .try_send(Log::Access {
++                    event: "access",
+                     request_id: self.id,
++                    generation: self.generation,
+                     status: self.status,
+-                    elapsed_us: start.elapsed().as_micros(),
++                    elapsed_us: elapsed,
+                     bytes: self.bytes,
++                    pool: self.trace.pool,
++                    target: self.trace.target,
++                    retries: self.trace.retries,
++                    failure: self.error.or(self.trace.failure),
++                    outcome,
+                 })
+                 .is_err()
+         {
+             stats.dropped.fetch_add(1, Relaxed);
+         }
++    }
++}
++
++// The task-local follows the dispatch future across workers, even on drop.
++struct Capture<'a>(&'a mut crate::proxy::Trace);
++impl Drop for Capture<'_> {
++    fn drop(&mut self) {
++        let _ = TRACE.try_with(|trace| *self.0 = trace.get());
+     }
+ }
+ 
+@@ -94,15 +191,32 @@
+         cx: &mut Context<'_>,
+     ) -> Poll<Option<Result<Frame<Bytes>, BoxError>>> {
+         let mut this = self.as_mut().project();
+-        if this.deadline.as_mut().poll(cx).is_ready()
+-            || this
+-                .retired
+-                .as_mut()
+-                .is_some_and(|f| f.as_mut().poll(cx).is_ready())
+-        {
++        let retired = this
++            .retired
++            .as_mut()
++            .is_some_and(|f| f.as_mut().poll(cx).is_ready());
++        if retired || this.deadline.as_mut().poll(cx).is_ready() {
++            if let Some(log) = this.access {
++                log.error = Some(if retired { "retired" } else { "stream_timeout" });
++            }
+             return Poll::Ready(Some(Err("stream deadline exceeded".into())));
+         }
+-        let next = Pin::new(this.body).poll_frame(cx);
++        let next = Pin::new(&mut *this.body).poll_frame(cx);
++        if let Some(log) = this.access {
++            match &next {
++                Poll::Ready(None) => log.done = true,
++                Poll::Ready(Some(Ok(frame))) => {
++                    log.done = frame.is_trailers() || this.body.is_end_stream()
++                }
++                Poll::Ready(Some(Err(e))) => {
++                    log.error = Some(
++                        e.downcast_ref::<crate::proxy::BodyFailure>()
++                            .map_or("response_error", |e| e.reason),
++                    )
++                }
++                Poll::Pending => {}
++            }
++        }
+         if let Poll::Ready(Some(Ok(frame))) = &next {
+             this.deadline
+                 .reset(tokio::time::Instant::now() + *this.idle);
+@@ -116,6 +230,8 @@
+                 }
+                 if let Some(log) = this.access {
+                     log.bytes += data.len() as u64;
++                    // Hyper H1 may stop polling after writing Content-Length.
++                    log.done |= log.final_length == Some(log.bytes);
+                 }
+             }
+         }
+@@ -233,7 +349,7 @@
+     }
+ }
+ 
+-impl State {
++impl Session {
+     pub(crate) async fn process(
+         self: Arc<Self>,
+         mut req: Request<Body>,
+@@ -241,20 +357,42 @@
+         sni: Option<&str>,
+     ) -> Response<Body> {
+         let generation = self.live.load_full();
+-        let Some(permit) = self.requests.try_acquire() else {
++        let Some(permit) = self
++            .deadline
++            .get()
++            .is_none()
++            .then(|| self.requests.try_acquire())
++            .flatten()
++        else {
+             self.stats.rejected.fetch_add(1, Relaxed);
+             return reply(503, "");
+         };
+         let id = self.stats.sequence.fetch_add(1, Relaxed) + 1;
+         let limits = self.limits;
++        self.enter();
+         let mut log = Access {
+             state: self,
+             _permit: permit,
+-            start: generation.config.access_log.then(Instant::now),
++            start: Instant::now(),
++            emit: generation.config.access_log,
++            generation: generation.id,
++            trace: Default::default(),
++            done: false,
++            final_length: None,
++            error: None,
++            version: req.version(),
++            sse: false,
++            grpc: req
++                .headers()
++                .get(CONTENT_TYPE)
++                .is_some_and(|v| v.as_bytes().starts_with(b"application/grpc")),
+             id,
+             bytes: 0,
+             status: 0,
+         };
++        for kind in log.kinds() {
++            kind.active.fetch_add(1, Relaxed);
++        }
+         let head = req.method() == Method::HEAD;
+         let limit = limits.body_bytes;
+         let mut exceeded = None;
+@@ -277,21 +415,26 @@
+         let grace = Duration::from_secs(limits.grace_s);
+         if req.headers().contains_key(UPGRADE) {
+             req.extensions_mut().insert(crate::TunnelLifetime {
++                tracker: TunnelTracker(log.state.clone()),
+                 tasks: log.state.tasks.clone(),
+                 retire: token.clone(),
+                 grace,
+             });
+         }
+         let mut retired = Box::pin(async move {
+-            token.cancelled().await;
+-            sleep(grace).await;
++            token.expire(grace).await;
+         });
+         let mut res = if large {
+             reply(413, "")
+         } else {
++            let capture = Capture(&mut log.trace);
++            let dispatch = TRACE.scope(std::cell::Cell::default(), async {
++                let _capture = capture;
++                generation.dispatch(req, peer, sni).await
++            });
+             tokio::select! {
+-                res=generation.dispatch(req,peer,sni)=>res,
+-                _=&mut retired=>reply(504,"")
++                res=dispatch=>res,
++                _=&mut retired=>{log.error=Some("retired");reply(504,"")}
+             }
+         };
+         if res.status().as_u16() >= 600 {
+@@ -312,12 +455,27 @@
+             res.headers_mut().remove(ALT_SVC);
+         }
+         log.status = res.status().as_u16();
+-        log.state.stats.status[(log.status / 100) as usize].fetch_add(1, Relaxed);
++        if res
++            .headers()
++            .get(CONTENT_TYPE)
++            .is_some_and(|v| v.as_bytes().starts_with(b"text/event-stream"))
++        {
++            log.sse = true;
++            log.state.stats.sse.active.fetch_add(1, Relaxed);
++        }
+         if generation.config.access_log {
+             res.headers_mut()
+                 .insert("x-request-id", HeaderValue::from(id));
+         }
+-        if !res.body().is_end_stream() {
++        if matches!(log.version, http::Version::HTTP_11 | http::Version::HTTP_10)
++            && res.body().size_hint().exact().is_none()
++        {
++            log.final_length = res
++                .headers()
++                .get(CONTENT_LENGTH)
++                .and_then(|v| v.to_str().ok()?.parse().ok());
++        }
++        if !res.body().is_end_stream() && log.final_length != Some(0) {
+             return res.map(|body| {
+                 let mut stream = Stream::new(body, limits);
+                 stream.access = Some(log);
+@@ -325,6 +483,7 @@
+                 stream.boxed_unsync()
+             });
+         }
++        log.done = log.error.is_none();
+         res
+     }
+ }
+--- /dev/null
++++ b/src/server/observe.rs
+@@ -0,0 +1,153 @@
++//! Mutable control state is never locked by requests. Gauges are sampled,
++//! counters reconcile at a quiet boundary, and IDs only travel in logs.
++use super::*;
++use std::sync::{OnceLock, Weak, atomic::Ordering::Relaxed};
++
++pub(super) static EVENTS: OnceLock<mpsc::WeakSender<data::Log>> = OnceLock::new();
++
++pub(crate) fn health_log(
++    generation: u64,
++    pool: usize,
++    target: usize,
++    healthy: bool,
++    reason: &'static str,
++) -> bool {
++    EVENTS.get().and_then(|tx| tx.upgrade()).is_some_and(|tx| tx.try_send(data::Log::Event(
++        serde_json::json!({"event":"health","generation":generation,"pool":pool,"target":target,"healthy":healthy,"reason":reason})
++    )).is_ok())
++}
++
++pub(super) struct Old {
++    pub token: Weak<crate::lifetime::Retirement>,
++    pub slots: Vec<(Weak<crate::lifetime::Slots>, usize)>,
++    pub pools: Vec<Weak<crate::proxy::Pool>>,
++}
++#[derive(Default)]
++pub(super) struct Generations(pub Vec<Old>);
++
++impl Generations {
++    pub fn prune(&mut self) {
++        self.0.retain(|old| {
++            old.token.strong_count() != 0
++                || old.slots.iter().any(|(slot, _)| slot.strong_count() != 0)
++                || old.pools.iter().any(|p| p.strong_count() != 0)
++        });
++    }
++}
++
++#[derive(Default)]
++pub(super) struct Drain {
++    pub active: AtomicU64,
++    pub completed: AtomicU64,
++    pub forced: AtomicU64,
++}
++
++impl Drain {
++    pub fn end(&self, draining: bool, forced: bool, complete: bool) {
++        if draining && (forced || complete) {
++            if forced {
++                &self.forced
++            } else {
++                &self.completed
++            }
++            .fetch_add(1, Relaxed);
++        }
++    }
++}
++
++pub(crate) struct Session {
++    state: Arc<State>,
++    users: AtomicU64,
++}
++impl std::ops::Deref for Session {
++    type Target = State;
++    fn deref(&self) -> &State {
++        &self.state
++    }
++}
++impl Session {
++    pub(crate) fn new(state: Arc<State>) -> Arc<Self> {
++        Arc::new(Self {
++            state,
++            users: AtomicU64::new(0),
++        })
++    }
++    pub(super) fn enter(&self) {
++        if self.users.fetch_add(1, Relaxed) == 0 {
++            self.stats.busy.fetch_add(1, Relaxed);
++        }
++    }
++    pub(super) fn leave(&self) {
++        if self.users.fetch_sub(1, Relaxed) == 1 {
++            self.stats.busy.fetch_sub(1, Relaxed);
++        }
++    }
++}
++
++#[derive(Clone)]
++pub(crate) struct TunnelTracker(pub(super) Arc<Session>);
++pub(crate) struct TunnelGuard {
++    session: Arc<Session>,
++    forced: bool,
++    timeout: bool,
++}
++impl TunnelTracker {
++    pub fn open(&self) -> TunnelGuard {
++        self.0.enter();
++        self.0.stats.ws.active.fetch_add(1, Relaxed);
++        TunnelGuard {
++            session: self.0.clone(),
++            forced: false,
++            timeout: false,
++        }
++    }
++}
++impl TunnelGuard {
++    pub fn force(&mut self) {
++        self.forced = true;
++    }
++    pub fn timeout(&mut self) {
++        self.timeout = true;
++    }
++}
++impl Drop for TunnelGuard {
++    fn drop(&mut self) {
++        let stats = &self.session.stats;
++        if self.timeout {
++            stats.ws_timeouts.fetch_add(1, Relaxed);
++        }
++        stats.ws.end(
++            self.session.deadline.get().is_some(),
++            self.forced || self.session.forced(),
++            !self.timeout,
++        );
++        stats.ws.active.fetch_sub(1, Relaxed);
++        self.session.leave();
++    }
++}
++pub(super) const BUCKETS: [u64; 7] = [100, 500, 1000, 5000, 10000, 100000, 1000000];
++impl State {
++    pub(crate) fn refuse(&self) {
++        self.stats.refused.fetch_add(1, Relaxed);
++    }
++    pub(super) fn forced(&self) -> bool {
++        self.deadline
++            .get()
++            .is_some_and(|end| tokio::time::Instant::now() >= *end)
++    }
++    pub(super) fn event(&self, value: serde_json::Value) {
++        if self.log.try_send(data::Log::Event(value)).is_err() {
++            self.stats.dropped.fetch_add(1, Relaxed);
++        }
++    }
++    pub(super) fn kinds(&self) -> [(&'static str, &Drain); 5] {
++        let s = &self.stats;
++        [
++            ("http2", &s.h2),
++            ("http3", &s.h3),
++            ("grpc", &s.grpc),
++            ("sse", &s.sse),
++            ("websocket", &s.ws),
++        ]
++    }
++}
+--- a/src/server.rs
++++ b/src/server.rs
+@@ -1,5 +1,10 @@
+ mod admin;
+ mod data;
++mod observe;
++use observe::{Drain, Generations};
++pub(crate) use observe::{Session, TunnelGuard, TunnelTracker, health_log};
++tokio::task_local! { pub(crate) static TRACE: std::cell::Cell<crate::proxy::Trace>; }
++
+ use crate::{
+     Body, BoxError,
+     config::{Config, Limits},
+@@ -14,7 +19,7 @@
+     server::conn::{http1, http2},
+     service::service_fn,
+ };
+-use hyper_util::rt::{TokioExecutor, TokioIo, TokioTimer};
++use hyper_util::rt::{TokioIo, TokioTimer};
+ use std::{
+     convert::Infallible,
+     net::SocketAddr,
+@@ -31,6 +36,7 @@
+ use tokio_util::{sync::CancellationToken, task::TaskTracker};
+ 
+ pub(crate) struct Generation {
++    id: u64,
+     pub config: Config,
+     pub tls: Option<Arc<tls::Service>>,
+     retired: Arc<crate::lifetime::Retirement>,
+@@ -48,6 +54,7 @@
+             http::HeaderValue::try_from(format!(r#"h3=":{port}"; ma=300"#)).unwrap()
+         });
+         Ok(Self {
++            id: 1,
+             config,
+             tls,
+             alt_svc,
+@@ -55,12 +62,19 @@
+         })
+     }
+ 
+-    fn start(&self) {
++    fn start(&self, counters: &Arc<crate::proxy::Counters>) {
+         if let Some(t) = &self.tls {
+             t.start();
+         }
++        for (i, pool) in self.config.pools.iter().enumerate() {
++            pool.start(i, self.id, counters.clone())
++        }
++    }
++
++    fn retire(&self) {
++        self.retired.cancel();
+         for pool in &self.config.pools {
+-            pool.start()
++            pool.stop()
+         }
+     }
+ }
+@@ -74,6 +88,22 @@
+     failed: AtomicU64,
+     rejected: AtomicU64,
+     status: [AtomicU64; 6],
++    duration: [AtomicU64; 8],
++    elapsed: AtomicU64,
++    last_reload: AtomicU64,
++    busy: AtomicU64,
++    cancelled: AtomicU64,
++    timeouts: AtomicU64,
++    body_errors: AtomicU64,
++    h2: Drain,
++    h3: Drain,
++    grpc: Drain,
++    sse: Drain,
++    ws: Drain,
++    requests: Drain,
++    ws_timeouts: AtomicU64,
++    expired: AtomicU64,
++    refused: AtomicU64,
+ }
+ 
+ pub(crate) struct State {
+@@ -83,6 +113,10 @@
+     requests: Arc<crate::lifetime::Slots>,
+     pub shutdown: CancellationToken,
+     pub tasks: TaskTracker,
++    force: CancellationToken,
++    generations: std::sync::Mutex<Generations>,
++    deadline: std::sync::OnceLock<tokio::time::Instant>,
++    counters: Arc<crate::proxy::Counters>,
+     stats: Metrics,
+     log: mpsc::Sender<data::Log>,
+ }
+@@ -150,6 +184,7 @@
+                 continue;
+             };
+             let Ok(permit) = state.connections.clone().try_acquire_owned() else {
++                state.refuse();
+                 continue;
+             };
+             let _ = socket.set_nodelay(true);
+@@ -165,11 +200,10 @@
+                         return;
+                     };
+                     let handshake = TlsAcceptor::from(config).accept(socket);
+-                    let Ok(Ok(mut io)) = timeout(
++                    let Ok(Ok(mut io)) = (tokio::select! { _=shutdown.cancelled()=>return, result=timeout(
+                         Duration::from_secs(server.limits.header_timeout_s),
+                         handshake,
+-                    )
+-                    .await
++                    )=>result })
+                     else {
+                         return;
+                     };
+@@ -192,6 +226,29 @@
+     stop
+ }
+ 
++// Hyper dispatches h2 streams separately from the connection driver. Track
++// those tasks too, including when a slow peer exhausts its flow-control window.
++#[derive(Clone)]
++struct H2Tasks(Arc<State>);
++impl<F: Future<Output = ()> + Send + 'static> hyper::rt::Executor<F> for H2Tasks {
++    fn execute(&self, task: F) {
++        self.0.spawn_stream(task);
++    }
++}
++
++impl State {
++    pub(crate) fn spawn_stream<F>(&self, task: F)
++    where
++        F: Future + Send + 'static,
++        F::Output: Send,
++    {
++        let force = self.force.clone();
++        self.tasks.spawn(async move {
++            tokio::select! {_=force.cancelled()=>(),_=task=>()}
++        });
++    }
++}
++
+ async fn http<T: AsyncRead + AsyncWrite + Unpin + Send + 'static>(
+     io: T,
+     state: Arc<State>,
+@@ -204,6 +261,8 @@
+     let grace = Duration::from_secs(lim.grace_s);
+     // The negotiated name belongs to the connection, including concurrent streams.
+     let sni = sni.map(Arc::<str>::from);
++    let exec = h2.then(|| H2Tasks(state.clone()));
++    let state = Session::new(state);
+     let service = service_fn(move |req: Request<Incoming>| {
+         let server = state.clone();
+         let name = sni.clone();
+@@ -225,8 +284,8 @@
+     let mut timed = tokio_io_timeout::TimeoutStream::new(io);
+     timed.set_write_timeout(Some(Duration::from_secs(lim.body_idle_s)));
+     let io = TokioIo::new(Box::pin(timed));
+-    if h2 {
+-        let conn = http2::Builder::new(TokioExecutor::new())
++    if let Some(exec) = exec {
++        let conn = http2::Builder::new(exec)
+             .timer(TokioTimer::new())
+             .max_concurrent_streams(lim.streams)
+             .max_header_list_size(lim.header_bytes as u32)

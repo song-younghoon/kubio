@@ -1,0 +1,146 @@
+diff --git a/src/server.rs b/src/server.rs
+--- a/src/server.rs
++++ b/src/server.rs
+@@ -130,6 +130,7 @@
+ }
+ 
+ fn serve_tcp(listener: TcpListener, secure: bool, state: Arc<State>) -> CancellationToken {
++    let owner = crate::m12_diag::Listener::new(listener.local_addr().unwrap().port(), &state);
+     let stop = state.shutdown.child_token();
+     let cancel = stop.clone();
+     state.tasks.clone().spawn(async move {
+@@ -176,9 +177,9 @@
+                     let Some(name) = session.server_name().map(str::to_ascii_lowercase) else {
+                         return;
+                     };
+-                    http(io, server, peer, Some(name), h2, shutdown).await;
++                    http(io, server, peer, Some(name), h2, shutdown, owner).await;
+                 } else {
+-                    http(socket, server, peer, None, false, shutdown).await;
++                    http(socket, server, peer, None, false, shutdown, owner).await;
+                 }
+             });
+         }
+@@ -193,15 +194,24 @@
+     sni: Option<String>,
+     h2: bool,
+     shutdown: CancellationToken,
++    owner: crate::m12_diag::Listener,
+ ) {
+     let lim = state.limits;
+     let grace = Duration::from_secs(lim.grace_s);
++    let socket = owner.socket(peer.port(), sni.is_some(), h2);
+     let service = service_fn(move |req: Request<Incoming>| {
++        let socket = socket.clone();
+         let server = state.clone();
+         let name = sni.clone();
+         async move {
+             let req = req.map(|b| b.map_err(|e| Box::new(e) as BoxError).boxed_unsync());
+-            Ok::<_, Infallible>(server.process(req, peer, name.as_deref()).await)
++            let load = req.method() == http::Method::GET
++                && req.uri().path() == "/api"
++                && req.headers().contains_key(http::header::USER_AGENT);
++            let result = socket
++                .observe(load, server.process(req, peer, name.as_deref()))
++                .await;
++            Ok::<_, Infallible>(result)
+         }
+     });
+     let mut timed = tokio_io_timeout::TimeoutStream::new(io);
+diff --git a/src/proxy/transport.rs b/src/proxy/transport.rs
+--- a/src/proxy/transport.rs
++++ b/src/proxy/transport.rs
+@@ -36,7 +36,11 @@
+ 
+ // Bound even speculative pool dials (including DNS and the TLS handshake).
+ #[derive(Clone)]
+-struct Connector(HttpsConnector<HttpConnector>, Duration);
++struct Connector(
++    HttpsConnector<HttpConnector>,
++    Duration,
++    Option<Arc<crate::m12_diag::Pool>>,
++);
+ 
+ impl Service<Uri> for Connector {
+     type Response = <HttpsConnector<HttpConnector> as Service<Uri>>::Response;
+@@ -49,13 +53,28 @@
+ 
+     fn call(&mut self, uri: Uri) -> Self::Future {
+         let pending = timeout(self.1, self.0.call(uri));
+-        Box::pin(async move { pending.await? })
++        let pool = self.2.clone();
++        if let Some(p) = &pool {
++            p.dialing();
++        }
++        Box::pin(async move {
++            let stream = pending.await??;
++            if let Some(p) = pool {
++                let tcp = match &stream {
++                    hyper_rustls::MaybeHttpsStream::Http(tcp) => tcp,
++                    hyper_rustls::MaybeHttpsStream::Https(tls) => tls.inner().get_ref().0.inner(),
++                };
++                p.connected(tcp.inner().local_addr().unwrap().port());
++            }
++            Ok(stream)
++        })
+     }
+ }
+ 
+ #[derive(Clone)]
+ pub(super) struct Clients {
+     normal: Client<Connector, Upload>,
++    diag: Arc<crate::m12_diag::Pool>,
+     h2c: Option<Client<Connector, Upload>>,
+     websocket: Client<Connector, Upload>,
+     header_timeout: Duration,
+@@ -83,6 +102,7 @@
+                 .map_err(|_| "upstream TLS protocol mismatch")?
+                 .with_root_certificates(roots)
+                 .with_no_client_auth();
++        let diag = crate::m12_diag::Pool::new();
+         let build = |h2c: bool, force_http1: bool| {
+             let mut tcp = HttpConnector::new();
+             tcp.enforce_http(false);
+@@ -107,6 +127,7 @@
+                 .build(Connector(
+                     transport,
+                     Duration::from_millis(cfg.connect_timeout_ms),
++                    (!h2c && !force_http1).then(|| diag.clone()),
+                 ))
+         };
+         Ok(Self {
+@@ -117,6 +138,7 @@
+                 .any(|s| s.starts_with("h2c://"))
+                 .then(|| build(true, false)),
+             websocket: build(false, true),
++            diag,
+             header_timeout: Duration::from_millis(cfg.header_timeout_ms),
+         })
+     }
+@@ -132,9 +154,10 @@
+         } else if ws {
+             &self.websocket
+         } else {
++            self.diag.request();
+             &self.normal
+         };
+-        timeout(self.header_timeout, client.request(request.map(Upload)))
++        let response = timeout(self.header_timeout, client.request(request.map(Upload)))
+             .await
+             .map_err(|_| 504u16)?
+             .map_err(|error| {
+@@ -148,8 +171,12 @@
+                     }
+                     source = e.source();
+                 }
+-                502
+-            })
++                502u16
++            })?;
++        if !h2c && !ws {
++            self.diag.response(response.extensions());
++        }
++        Ok(response)
+     }
+ }
+ 

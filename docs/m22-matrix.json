@@ -1,0 +1,4341 @@
+{
+  "schema": "kubio.m22.compatibility.v1",
+  "caddy_version": "v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=",
+  "binary_sha256": {
+    "B": "fa08ccdc1f3d4ac1e9269c09149b0f6bb3115c778c3fc91cde80889f3edd8453",
+    "C": "a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf",
+    "X": "197975f733b1886114bf560d8e5c6a22a358ede137298a8c9016afcdb93a9790"
+  },
+  "reference_evidence": {
+    "adapter.json": "22f965020f5eb89a48e8df6809ad61bc407b31f8166de2b0f3b866a4aef625f6",
+    "modules.txt": "cb6a892d8f821783f10432ffb0dfc3384f8b2e940d6fa299e72436a836d07c96",
+    "caddy.modules": "5b7fe7305b6f083fa4ea8d3fd63e8632adb0246e04965b184015ba70b360e15d",
+    "version.txt": "82a669fe529aacbd306253d55d6ade13cc0aae2ff0ffb0a819d13a70c75529c7",
+    "sites.json": "05556618a2b00ff28b8d635a317593e57a556c1bb24a82758b2787c29576badd",
+    "streams.json": "d917b21d70a8d5d9d0629761950bafc4b6b019f22c423ad2baea6fea5cf96b5e"
+  },
+  "module_to_feature": {
+    "admin.api.load": "O11",
+    "admin.api.metrics": "O07",
+    "admin.api.pki": "L10",
+    "admin.api.reverse_proxy": "O07",
+    "caddy.adapters.caddyfile": "S08",
+    "caddy.config_loaders.http": "O12",
+    "caddy.filesystems": "F13",
+    "caddy.listeners.http_redirect": "L16",
+    "caddy.listeners.proxy_protocol": "S05",
+    "caddy.listeners.tls": "S04",
+    "caddy.logging.cores.mock": "O06",
+    "caddy.logging.encoders.append": "O06",
+    "caddy.logging.encoders.console": "O06",
+    "caddy.logging.encoders.filter": "O06",
+    "caddy.logging.encoders.filter.cookie": "O06",
+    "caddy.logging.encoders.filter.delete": "O06",
+    "caddy.logging.encoders.filter.hash": "O06",
+    "caddy.logging.encoders.filter.ip_mask": "O06",
+    "caddy.logging.encoders.filter.multi_regexp": "O06",
+    "caddy.logging.encoders.filter.query": "O06",
+    "caddy.logging.encoders.filter.regexp": "O06",
+    "caddy.logging.encoders.filter.rename": "O06",
+    "caddy.logging.encoders.filter.replace": "O06",
+    "caddy.logging.encoders.filter.set_cookie": "O06",
+    "caddy.logging.encoders.journald": "O06",
+    "caddy.logging.encoders.json": "O01",
+    "caddy.logging.writers.discard": "O06",
+    "caddy.logging.writers.file": "O06",
+    "caddy.logging.writers.net": "O06",
+    "caddy.logging.writers.stderr": "O01",
+    "caddy.logging.writers.stdout": "O06",
+    "caddy.network_proxy.none": "T07",
+    "caddy.network_proxy.url": "T07",
+    "caddy.storage.file_system": "L10",
+    "events": "O09",
+    "http": "S01",
+    "http.authentication.hashes.argon2id": "A01",
+    "http.authentication.hashes.bcrypt": "A02",
+    "http.authentication.providers.http_basic": "A01",
+    "http.encoders.gzip": "E01",
+    "http.encoders.zstd": "E02",
+    "http.handlers.acme_server": "Z01",
+    "http.handlers.authentication": "A01",
+    "http.handlers.copy_response": "P22",
+    "http.handlers.copy_response_headers": "P22",
+    "http.handlers.encode": "E01",
+    "http.handlers.error": "H08",
+    "http.handlers.file_server": "F02",
+    "http.handlers.headers": "H03",
+    "http.handlers.intercept": "H10",
+    "http.handlers.invoke": "S07",
+    "http.handlers.log_append": "O02",
+    "http.handlers.map": "R06",
+    "http.handlers.metrics": "O07",
+    "http.handlers.push": "H14",
+    "http.handlers.request_body": "H11",
+    "http.handlers.reverse_proxy": "P01",
+    "http.handlers.rewrite": "U03",
+    "http.handlers.static_response": "H06",
+    "http.handlers.subroute": "R02",
+    "http.handlers.templates": "R08",
+    "http.handlers.timeouts": "H13",
+    "http.handlers.tracing": "O08",
+    "http.handlers.vars": "R07",
+    "http.ip_sources.static": "P05",
+    "http.matchers.client_ip": "M11",
+    "http.matchers.expression": "M13",
+    "http.matchers.file": "M14",
+    "http.matchers.header": "M07",
+    "http.matchers.header_regexp": "M15",
+    "http.matchers.host": "M01",
+    "http.matchers.method": "M06",
+    "http.matchers.not": "M10",
+    "http.matchers.path": "M02",
+    "http.matchers.path_regexp": "M16",
+    "http.matchers.protocol": "M17",
+    "http.matchers.query": "M08",
+    "http.matchers.remote_ip": "M12",
+    "http.matchers.tls": "M18",
+    "http.matchers.url_pattern": "M19",
+    "http.matchers.vars": "M20",
+    "http.matchers.vars_regexp": "M21",
+    "http.precompressed.br": "E04",
+    "http.precompressed.gzip": "E03",
+    "http.precompressed.zstd": "E03",
+    "http.reverse_proxy.selection_policies.client_ip_hash": "P12",
+    "http.reverse_proxy.selection_policies.cookie": "P14",
+    "http.reverse_proxy.selection_policies.first": "P11",
+    "http.reverse_proxy.selection_policies.header": "P13",
+    "http.reverse_proxy.selection_policies.ip_hash": "P12",
+    "http.reverse_proxy.selection_policies.least_conn": "P07",
+    "http.reverse_proxy.selection_policies.query": "P13",
+    "http.reverse_proxy.selection_policies.random": "P08",
+    "http.reverse_proxy.selection_policies.random_choose": "P09",
+    "http.reverse_proxy.selection_policies.round_robin": "P06",
+    "http.reverse_proxy.selection_policies.uri_hash": "P13",
+    "http.reverse_proxy.selection_policies.weighted_round_robin": "P10",
+    "http.reverse_proxy.transport.fastcgi": "P23",
+    "http.reverse_proxy.transport.http": "P01",
+    "http.reverse_proxy.upstreams.a": "P20",
+    "http.reverse_proxy.upstreams.multi": "P20",
+    "http.reverse_proxy.upstreams.srv": "P20",
+    "pki": "L10",
+    "tls": "L01",
+    "tls.ca_pool.source.combined": "T04",
+    "tls.ca_pool.source.file": "T01",
+    "tls.ca_pool.source.http": "T04",
+    "tls.ca_pool.source.inline": "T04",
+    "tls.ca_pool.source.pki_intermediate": "T04",
+    "tls.ca_pool.source.pki_root": "T04",
+    "tls.ca_pool.source.storage": "T04",
+    "tls.ca_pool.source.system": "T04",
+    "tls.certificates.automate": "L05",
+    "tls.certificates.load_files": "L01",
+    "tls.certificates.load_folders": "L09",
+    "tls.certificates.load_pem": "L09",
+    "tls.certificates.load_storage": "L09",
+    "tls.client_auth.verifier.leaf": "L08",
+    "tls.ech.publishers.dns": "L12",
+    "tls.get_certificate.http": "L07",
+    "tls.get_certificate.tailscale": "L07",
+    "tls.handshake_match.local_ip": "L11",
+    "tls.handshake_match.not": "L11",
+    "tls.handshake_match.remote_ip": "L11",
+    "tls.handshake_match.sni": "L02",
+    "tls.handshake_match.sni_regexp": "L11",
+    "tls.issuance.acme": "L05",
+    "tls.issuance.internal": "L03",
+    "tls.issuance.zerossl": "L06",
+    "tls.leaf_cert_loader.file": "L08",
+    "tls.leaf_cert_loader.folder": "L08",
+    "tls.leaf_cert_loader.pem": "L08",
+    "tls.leaf_cert_loader.storage": "L08",
+    "tls.permission.http": "L07",
+    "tls.stek.distributed": "L12",
+    "tls.stek.standard": "L12"
+  },
+  "feature_count": 169,
+  "adapter_count": 72,
+  "directive_count": 41,
+  "matcher_count": 17,
+  "before": {
+    "실측 일치": 28,
+    "미검증": 9,
+    "의도된 차이": 13,
+    "부분 지원": 46,
+    "미지원": 70,
+    "범위 밖": 3
+  },
+  "after": {
+    "실측 일치": 45,
+    "미검증": 9,
+    "의도된 차이": 14,
+    "부분 지원": 28,
+    "미지원": 70,
+    "범위 밖": 3
+  },
+  "features": [
+    {
+      "id": "S01",
+      "group": "사이트와 구성",
+      "priority": "P0",
+      "caddy": "http://spa.test",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/patterns",
+      "meaning": "호스트마다 다른 경로 선택",
+      "toml": "[[site]]\nhost=\"spa.test\"\ntls=\"off\"",
+      "difference": "같은 주소에 사이트를 나누고 각 이름을 명시",
+      "impact": "미등록 호스트는 별도 계약 필요",
+      "source": [
+        "src/config.rs",
+        "src/server/data.rs"
+      ],
+      "case_ids": [
+        "spa.root",
+        "rules.host"
+      ],
+      "adapter_ids": [],
+      "before": "실측 일치",
+      "after": "실측 일치"
+    },
+    {
+      "id": "S02",
+      "group": "사이트와 구성",
+      "priority": "P1",
+      "caddy": "*.example.org",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/patterns",
+      "meaning": "한 단계 와일드카드",
+      "toml": "[[site]]\nhost=\"*.example.org\"",
+      "difference": "정확한 이름 우선, 중복 거절",
+      "impact": "별도 하위 도메인과 인증서 확인",
+      "source": [
+        "src/config.rs",
+        "src/tls.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [],
+      "before": "미검증",
+      "after": "미검증"
+    },
+    {
+      "id": "S03",
+      "group": "사이트와 구성",
+      "priority": "P0",
+      "caddy": ":8080",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/patterns",
+      "meaning": "호스트 미지정 기본 사이트",
+      "toml": null,
+      "difference": "등록 필수, 모르는 이름은 404",
+      "impact": "대표 사이트 자동 전달 금지",
+      "source": [
+        "src/config.rs",
+        "src/server/data.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [],
+      "before": "의도된 차이",
+      "after": "의도된 차이"
+    },
+    {
+      "id": "S04",
+      "group": "사이트와 구성",
+      "priority": "P1",
+      "caddy": "bind 127.0.0.1",
+      "directives": [
+        "bind"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/bind",
+      "meaning": "소켓 주소 선택",
+      "toml": "[server]\nhttp_listen=\"127.0.0.1:8080\"",
+      "difference": "사이트별 바인딩 없이 프로세스당 HTTP·HTTPS 각 하나",
+      "impact": "추가 주소는 별도 인스턴스 필요",
+      "source": [
+        "src/config.rs",
+        "src/server.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.bind"
+      ],
+      "before": "부분 지원",
+      "after": "부분 지원"
+    },
+    {
+      "id": "S05",
+      "group": "사이트와 구성",
+      "priority": "P1",
+      "caddy": "listener_wrappers proxy_protocol",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/options",
+      "meaning": "앞단 연결의 주소 전달",
+      "toml": null,
+      "difference": "헤더와 소켓 피어를 임의 교체하지 않음",
+      "impact": "전단 설정 검토",
+      "source": [
+        "src/server.rs",
+        "src/server/data.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "S06",
+      "group": "사이트와 구성",
+      "priority": "P2",
+      "caddy": "import",
+      "directives": [
+        "import"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/import",
+      "meaning": "외부 파일 또는 조각 전개",
+      "toml": null,
+      "difference": "단일 TOML만 입력",
+      "impact": "공유 내용을 검토 후 명시",
+      "source": [
+        "src/config.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.import"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "S07",
+      "group": "사이트와 구성",
+      "priority": "P1",
+      "caddy": "invoke",
+      "directives": [
+        "invoke"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/invoke",
+      "meaning": "이름 있는 경로 호출",
+      "toml": "[[site.route]]\nupstream=\"api\"",
+      "difference": "이름 있는 원점 풀만 공유",
+      "impact": "인증과 변환은 각 경로에 반복",
+      "source": [
+        "src/config.rs",
+        "src/route.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.invoke"
+      ],
+      "before": "부분 지원",
+      "after": "부분 지원"
+    },
+    {
+      "id": "S08",
+      "group": "사이트와 구성",
+      "priority": "P2",
+      "caddy": "caddy adapt / validate",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/patterns",
+      "meaning": "형식 변환과 사전 점검",
+      "toml": null,
+      "difference": "kubio check는 TOML과 로컬 파일만 검사",
+      "impact": "리슨·발급·원점은 별도 확인",
+      "source": [
+        "src/config.rs",
+        "src/main.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [],
+      "before": "의도된 차이",
+      "after": "의도된 차이"
+    },
+    {
+      "id": "S09",
+      "group": "사이트와 구성",
+      "priority": "P1",
+      "caddy": "http_port / https_port / default_bind",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/options",
+      "meaning": "기본 포트와 리슨 주소",
+      "toml": "[server]\nhttp_listen=\"127.0.0.1:8080\"\nhttps_listen=\"127.0.0.1:8443\"",
+      "difference": "실제 포트와 자동 이동 포트가 연결됨",
+      "impact": "포트 매핑 확인",
+      "source": [
+        "src/config.rs",
+        "src/server/data.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [],
+      "before": "부분 지원",
+      "after": "부분 지원"
+    },
+    {
+      "id": "S10",
+      "group": "사이트와 구성",
+      "priority": "P1",
+      "caddy": "{env.*} / {$NAME} / {http.*}",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/concepts",
+      "meaning": "환경 변수·런타임 치환",
+      "toml": null,
+      "difference": "TOML 자체에는 동적 치환기 없음",
+      "impact": "값을 사전에 검증하고 민감 정보는 격리",
+      "source": [
+        "src/config.rs",
+        "src/route.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "R01",
+      "group": "처리 순서",
+      "priority": "P0",
+      "caddy": "redir + respond",
+      "directives": [
+        "redir",
+        "respond"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives",
+      "meaning": "기본 정렬에서 이동 우선",
+      "toml": "[[site.route]]\npath=\"/priority\"\nredirect=\"/sorted\"",
+      "difference": "정렬 결과를 선언 순서로 직접 고정",
+      "impact": "그대로 복사하면 응답이 달라짐",
+      "source": [
+        "src/config.rs",
+        "src/route.rs"
+      ],
+      "case_ids": [
+        "rules.sort"
+      ],
+      "adapter_ids": [
+        "directive.redir",
+        "directive.respond"
+      ],
+      "before": "실측 일치",
+      "after": "실측 일치"
+    },
+    {
+      "id": "R02",
+      "group": "처리 순서",
+      "priority": "P0",
+      "caddy": "route",
+      "directives": [
+        "route"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/route",
+      "meaning": "블록 내부 명시 순서 우선",
+      "toml": "[[site.route]]\npath=\"/explicit\"\nrespond={status=200,body=\"explicit\"}",
+      "difference": "먼저 종료하는 동작만 한 경로에 기재",
+      "impact": "뒤의 이동이 앞서면 안 됨",
+      "source": [
+        "src/config.rs",
+        "src/route.rs"
+      ],
+      "case_ids": [
+        "rules.route"
+      ],
+      "adapter_ids": [
+        "directive.route"
+      ],
+      "before": "실측 일치",
+      "after": "실측 일치"
+    },
+    {
+      "id": "R03",
+      "group": "처리 순서",
+      "priority": "P0",
+      "caddy": "handle",
+      "directives": [
+        "handle"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/handle",
+      "meaning": "서로 배타적인 API·정적·기본 분기",
+      "toml": "[[site.route]]\npath_prefix=\"/keep\"\ndescendants_only=true",
+      "difference": "여러 경로 중 첫 일치 하나, 원점 오류 뒤 재선택 없음",
+      "impact": "API 404와 자원 누락을 SPA와 구분",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [
+        "spa.keep",
+        "spa.api404",
+        "spa.asset404",
+        "spa.deep"
+      ],
+      "adapter_ids": [
+        "directive.handle"
+      ],
+      "before": "부분 지원",
+      "after": "실측 일치"
+    },
+    {
+      "id": "R04",
+      "group": "처리 순서",
+      "priority": "P0",
+      "caddy": "handle_path /api/*",
+      "directives": [
+        "handle_path"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/handle_path",
+      "meaning": "하위 경로 일치 후 접두사 제거",
+      "toml": "[[site.route]]\npath_prefix=\"/api\"\ndescendants_only=true\nstrip_prefix=true",
+      "difference": "정확한 /api는 별도 경로로 유지",
+      "impact": "/apix와 원점의 쿼리 확인",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [
+        "spa.api",
+        "spa.slash",
+        "spa.strip",
+        "spa.apix"
+      ],
+      "adapter_ids": [
+        "directive.handle_path"
+      ],
+      "before": "실측 일치",
+      "after": "실측 일치"
+    },
+    {
+      "id": "R05",
+      "group": "처리 순서",
+      "priority": "P0",
+      "caddy": "order / route 중첩",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/options",
+      "meaning": "처리기 순서 조정과 연쇄 실행",
+      "toml": "[[site.route]]",
+      "difference": "고정된 인증→변환→최종 처리→응답 편집",
+      "impact": "일반 체인은 자동 변환 금지",
+      "source": [
+        "src/route.rs",
+        "src/config.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [],
+      "before": "부분 지원",
+      "after": "부분 지원"
+    },
+    {
+      "id": "R06",
+      "group": "처리 순서",
+      "priority": "P1",
+      "caddy": "map",
+      "directives": [
+        "map"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/map",
+      "meaning": "입력값을 새 값에 대응",
+      "toml": null,
+      "difference": "값 치환기 없음",
+      "impact": "원점에서 처리",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.map"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "R07",
+      "group": "처리 순서",
+      "priority": "P1",
+      "caddy": "vars",
+      "directives": [
+        "vars"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/vars",
+      "meaning": "요청별 변수 설정",
+      "toml": null,
+      "difference": "임의 상태 없음",
+      "impact": "사용처와 함께 이전 필요",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.vars"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "R08",
+      "group": "처리 순서",
+      "priority": "P2",
+      "caddy": "templates",
+      "directives": [
+        "templates"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/templates",
+      "meaning": "응답에 템플릿 실행",
+      "toml": null,
+      "difference": "본문 실행기 없음",
+      "impact": "사전 렌더링 필요",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.templates"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "M01",
+      "group": "요청 매처",
+      "priority": "P0",
+      "caddy": "host",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/matchers",
+      "meaning": "같은 경로를 호스트별로 분기",
+      "toml": "[[site]]\nhost=\"other.test\"",
+      "difference": "사이트 단위로 명시",
+      "impact": "각 호스트의 원점 확인",
+      "source": [
+        "src/config.rs",
+        "src/server/data.rs"
+      ],
+      "case_ids": [
+        "rules.host",
+        "rules.match"
+      ],
+      "adapter_ids": [
+        "matcher.host"
+      ],
+      "before": "부분 지원",
+      "after": "실측 일치"
+    },
+    {
+      "id": "M02",
+      "group": "요청 매처",
+      "priority": "P0",
+      "caddy": "path /api",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/matchers",
+      "meaning": "단일 경로 일치",
+      "toml": "[[site.route]]\npath=\"/api\"",
+      "difference": "쿼리는 경로에서 제외",
+      "impact": "/api/와 구분",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [
+        "spa.api",
+        "spa.slash"
+      ],
+      "adapter_ids": [
+        "matcher.path"
+      ],
+      "before": "실측 일치",
+      "after": "실측 일치"
+    },
+    {
+      "id": "M03",
+      "group": "요청 매처",
+      "priority": "P0",
+      "caddy": "path /api/*",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/matchers",
+      "meaning": "슬래시 아래만 선택",
+      "toml": "[[site.route]]\npath_prefix=\"/api\"\ndescendants_only=true",
+      "difference": "접두사만 쓰면 /api도 포함",
+      "impact": "동일 접두사 이웃 경로 분리",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [
+        "spa.api",
+        "spa.slash",
+        "spa.strip",
+        "spa.apix"
+      ],
+      "adapter_ids": [
+        "matcher.path"
+      ],
+      "before": "실측 일치",
+      "after": "실측 일치"
+    },
+    {
+      "id": "M04",
+      "group": "요청 매처",
+      "priority": "P0",
+      "caddy": "path /api/*",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/matchers",
+      "meaning": "ASCII 대소문자 무관 경로",
+      "toml": "[[site.route]]\npath_prefix=\"/api\"\npath_ascii_case_insensitive=true\ndescendants_only=true",
+      "difference": "기본은 구별, 비 ASCII 동등성 미보장",
+      "impact": "인증·대체 경로마다 명시",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [
+        "spa.case"
+      ],
+      "adapter_ids": [
+        "matcher.path"
+      ],
+      "before": "부분 지원",
+      "after": "실측 일치"
+    },
+    {
+      "id": "M05",
+      "group": "요청 매처",
+      "priority": "P0",
+      "caddy": "path /a* 또는 /a%2Fb",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/matchers",
+      "meaning": "문자열 패턴과 이스케이프 경로",
+      "toml": null,
+      "difference": "세그먼트 경계, 인코딩한 슬래시·점 경로 거절",
+      "impact": "접두사만으로 번역 금지",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "matcher.path"
+      ],
+      "before": "의도된 차이",
+      "after": "의도된 차이"
+    },
+    {
+      "id": "M06",
+      "group": "요청 매처",
+      "priority": "P0",
+      "caddy": "method POST",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/matchers",
+      "meaning": "쓰기 메서드로 제한",
+      "toml": "[[site.route]]\nmethod=\"POST\"",
+      "difference": "토큰 하나, 대소문자 구별",
+      "impact": "다중 메서드는 분리",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [
+        "rules.match",
+        "rules.method"
+      ],
+      "adapter_ids": [
+        "matcher.method"
+      ],
+      "before": "부분 지원",
+      "after": "실측 일치"
+    },
+    {
+      "id": "M07",
+      "group": "요청 매처",
+      "priority": "P0",
+      "caddy": "header X-Mode blue",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/matchers",
+      "meaning": "요청 헤더 값 일치",
+      "toml": "[[site.route]]\nheaders={X-Mode=\"blue\"}",
+      "difference": "문자열 일치만 허용",
+      "impact": "존재·패턴 조건 변환 금지",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [
+        "rules.match",
+        "rules.header"
+      ],
+      "adapter_ids": [
+        "matcher.header"
+      ],
+      "before": "부분 지원",
+      "after": "실측 일치"
+    },
+    {
+      "id": "M08",
+      "group": "요청 매처",
+      "priority": "P0",
+      "caddy": "query lane=fast",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/matchers",
+      "meaning": "쿼리 값 일치",
+      "toml": "[[site.route]]\nquery={lane=\"fast\"}",
+      "difference": "form 방식으로 디코딩 후 키마다 하나 이상 일치",
+      "impact": "중복·빈 값은 추가 확인",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [
+        "rules.match",
+        "rules.query"
+      ],
+      "adapter_ids": [
+        "matcher.query"
+      ],
+      "before": "부분 지원",
+      "after": "실측 일치"
+    },
+    {
+      "id": "M09",
+      "group": "요청 매처",
+      "priority": "P0",
+      "caddy": "@write",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/matchers",
+      "meaning": "이름 붙인 복합 AND 조건",
+      "toml": "[[site.route]]\npath=\"/submit\"\nmethod=\"POST\"\nheaders={X-Mode=\"blue\"}\nquery={lane=\"fast\"}",
+      "difference": "같은 표 안에서 전부 만족해야 선택",
+      "impact": "부분 일치로 POST 전달 금지",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [
+        "rules.match",
+        "rules.method",
+        "rules.header",
+        "rules.query"
+      ],
+      "adapter_ids": [],
+      "before": "부분 지원",
+      "after": "실측 일치"
+    },
+    {
+      "id": "M10",
+      "group": "요청 매처",
+      "priority": "P1",
+      "caddy": "not",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/matchers",
+      "meaning": "조건 집합 부정",
+      "toml": null,
+      "difference": "일반 부정 연산 없음",
+      "impact": "배타적 분기 재설계",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "matcher.not"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "M11",
+      "group": "요청 매처",
+      "priority": "P0",
+      "caddy": "client_ip",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/matchers",
+      "meaning": "신뢰 체인을 따른 주소 분기",
+      "toml": null,
+      "difference": "앞단 신뢰 목록 없음",
+      "impact": "주소 기반 권한 규칙 누락 금지",
+      "source": [
+        "src/route.rs",
+        "src/proxy.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "matcher.client_ip"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "M12",
+      "group": "요청 매처",
+      "priority": "P0",
+      "caddy": "remote_ip",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/matchers",
+      "meaning": "직접 연결 주소로 분기",
+      "toml": null,
+      "difference": "경로에 IP 조건 없음",
+      "impact": "접근 제어 필요 시 이전 보류",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "matcher.remote_ip"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "M13",
+      "group": "요청 매처",
+      "priority": "P1",
+      "caddy": "expression",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/matchers",
+      "meaning": "CEL 조건식",
+      "toml": null,
+      "difference": "표현식 실행 없음",
+      "impact": "복합 정책 수동 검토",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "matcher.expression"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "M14",
+      "group": "요청 매처",
+      "priority": "P1",
+      "caddy": "file",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/matchers",
+      "meaning": "파일 존재에 따른 분기",
+      "toml": "[site.route.files]\ntry_files=[\"/index.html\"]",
+      "difference": "최종 파일 처리기 안의 대체만 가능",
+      "impact": "존재 여부에 따른 프록시 불가",
+      "source": [
+        "src/route.rs",
+        "src/files.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "matcher.file"
+      ],
+      "before": "부분 지원",
+      "after": "부분 지원"
+    },
+    {
+      "id": "M15",
+      "group": "요청 매처",
+      "priority": "P1",
+      "caddy": "header_regexp",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/matchers",
+      "meaning": "헤더 정규식",
+      "toml": null,
+      "difference": "정확한 값만 허용",
+      "impact": "캡처 사용처 확인",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "matcher.header_regexp"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "M16",
+      "group": "요청 매처",
+      "priority": "P1",
+      "caddy": "path_regexp",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/matchers",
+      "meaning": "경로 정규식",
+      "toml": null,
+      "difference": "정확한 경로와 접두사만 허용",
+      "impact": "동적 주소는 별도 설계",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "matcher.path_regexp"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "M17",
+      "group": "요청 매처",
+      "priority": "P1",
+      "caddy": "protocol",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/matchers",
+      "meaning": "HTTP 버전·스킴 분기",
+      "toml": null,
+      "difference": "경로에서 프로토콜 조건 없음",
+      "impact": "버전별 다른 경로 수동 검토",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "matcher.protocol"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "M18",
+      "group": "요청 매처",
+      "priority": "P0",
+      "caddy": "tls",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/matchers",
+      "meaning": "TLS 요청 속성 분기",
+      "toml": null,
+      "difference": "사이트 TLS 정책만 제공",
+      "impact": "인증서 조건 접근 제어 불가",
+      "source": [
+        "src/route.rs",
+        "src/tls.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "matcher.tls"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "M19",
+      "group": "요청 매처",
+      "priority": "P1",
+      "caddy": "url_pattern",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/matchers",
+      "meaning": "URL 구성 요소 패턴",
+      "toml": null,
+      "difference": "URLPattern 미지원",
+      "impact": "치환 규칙 누락 금지",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "matcher.url_pattern"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "M20",
+      "group": "요청 매처",
+      "priority": "P2",
+      "caddy": "vars",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/matchers",
+      "meaning": "변수 값 조건",
+      "toml": null,
+      "difference": "요청 변수 미지원",
+      "impact": "상태 의존성 검토",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "matcher.vars"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "M21",
+      "group": "요청 매처",
+      "priority": "P2",
+      "caddy": "vars_regexp",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/matchers",
+      "meaning": "변수 정규식",
+      "toml": null,
+      "difference": "검색·캡처 없음",
+      "impact": "다른 처리기 필요",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "matcher.vars_regexp"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "M22",
+      "group": "요청 매처",
+      "priority": "P1",
+      "caddy": "*",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/matchers",
+      "meaning": "일치하지 않을 때 기본 분기",
+      "toml": "[[site.route]]",
+      "difference": "무조건 경로는 마지막 한 개만 허용",
+      "impact": "미등록 호스트에는 적용되지 않음",
+      "source": [
+        "src/config.rs",
+        "src/route.rs"
+      ],
+      "case_ids": [
+        "spa.deep",
+        "rules.method"
+      ],
+      "adapter_ids": [],
+      "before": "실측 일치",
+      "after": "실측 일치"
+    },
+    {
+      "id": "U01",
+      "group": "URI와 메서드",
+      "priority": "P0",
+      "caddy": "redir /old /new?{query} 307",
+      "directives": [
+        "redir"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/redir",
+      "meaning": "지정 상태와 쿼리 보존 이동",
+      "toml": "[[site.route]]\nredirect=\"/new\"\nredirect_status=307\npreserve_query=true",
+      "difference": "Kubio 기본 308, 쿼리 명시 필요",
+      "impact": "클라이언트 재요청의 메서드 보존 확인",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [
+        "rules.redirect"
+      ],
+      "adapter_ids": [
+        "directive.redir"
+      ],
+      "before": "부분 지원",
+      "after": "실측 일치"
+    },
+    {
+      "id": "U02",
+      "group": "URI와 메서드",
+      "priority": "P1",
+      "caddy": "redir … html",
+      "directives": [
+        "redir"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/redir",
+      "meaning": "문서·임의 코드 또는 변수 이동",
+      "toml": "[[site.route]]\nredirect=\"/new\"",
+      "difference": "고정 경로·URL과 301·302·303·307·308",
+      "impact": "동적 목적지 수동 검토",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.redir"
+      ],
+      "before": "부분 지원",
+      "after": "부분 지원"
+    },
+    {
+      "id": "U03",
+      "group": "URI와 메서드",
+      "priority": "P0",
+      "caddy": "rewrite * /target?foo=bar",
+      "directives": [
+        "rewrite"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/rewrite",
+      "meaning": "원점 경로와 쿼리 일괄 교체",
+      "toml": "[[site.route]]\nrewrite=\"/target\"\nrewrite_query=\"foo=bar\"",
+      "difference": "생략하면 원래 쿼리 유지, 재매칭 없음",
+      "impact": "기존 쿼리 전달 범위 확인",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [
+        "rules.rewrite"
+      ],
+      "adapter_ids": [
+        "directive.rewrite"
+      ],
+      "before": "부분 지원",
+      "after": "실측 일치"
+    },
+    {
+      "id": "U04",
+      "group": "URI와 메서드",
+      "priority": "P0",
+      "caddy": "uri strip_prefix /api",
+      "directives": [
+        "uri"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/uri",
+      "meaning": "접두사 제거와 원래 쿼리 보존",
+      "toml": "[[site.route]]\npath_prefix=\"/api\"\nstrip_prefix=true",
+      "difference": "일치 경로 기준으로 세그먼트 제거",
+      "impact": "아래 경로만 원하면 descendants_only 필요",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [
+        "spa.slash",
+        "spa.strip"
+      ],
+      "adapter_ids": [
+        "directive.uri"
+      ],
+      "before": "실측 일치",
+      "after": "실측 일치"
+    },
+    {
+      "id": "U05",
+      "group": "URI와 메서드",
+      "priority": "P1",
+      "caddy": "uri replace / path_regexp / strip_suffix / query",
+      "directives": [
+        "uri"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/uri",
+      "meaning": "부분 치환·쿼리 항목별 조작",
+      "toml": null,
+      "difference": "고정 경로·쿼리 교체만 제공",
+      "impact": "동적 변경은 원점으로 이동",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.uri"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "U06",
+      "group": "URI와 메서드",
+      "priority": "P0",
+      "caddy": "method",
+      "directives": [
+        "method"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/method",
+      "meaning": "요청 메서드 변경",
+      "toml": null,
+      "difference": "같은 이름의 TOML 키는 매칭용",
+      "impact": "쓰기 의미 보존 필요",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.method"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "H01",
+      "group": "요청과 응답",
+      "priority": "P0",
+      "caddy": "request_header X-Generation v1",
+      "directives": [
+        "request_header"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/request_header",
+      "meaning": "원점 요청에 헤더 지정",
+      "toml": "[[site.route]]\nrequest_headers={X-Generation=\"v1\"}",
+      "difference": "인증 후 고정 값 편집",
+      "impact": "교체 시점의 세대 구분",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [
+        "stream-sse-reload",
+        "stream-ws-reload",
+        "stream-grpc-reload"
+      ],
+      "adapter_ids": [
+        "directive.request_header"
+      ],
+      "before": "실측 일치",
+      "after": "실측 일치"
+    },
+    {
+      "id": "H02",
+      "group": "요청과 응답",
+      "priority": "P0",
+      "caddy": "reverse_proxy header_up",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "원점 요청 헤더 교체·삭제",
+      "toml": "[[site.route]]\nrequest_headers={X-Route=\"primary\"}\nremove_request_headers=[\"X-Discard\"]",
+      "difference": "연결·프레이밍 헤더 편집 제한",
+      "impact": "수신 원장 대조 필요",
+      "source": [
+        "src/route.rs",
+        "src/proxy.rs"
+      ],
+      "case_ids": [
+        "rules.match"
+      ],
+      "adapter_ids": [
+        "directive.reverse_proxy"
+      ],
+      "before": "부분 지원",
+      "after": "실측 일치"
+    },
+    {
+      "id": "H03",
+      "group": "요청과 응답",
+      "priority": "P0",
+      "caddy": "reverse_proxy header_down",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "클라이언트 응답 헤더 교체·삭제",
+      "toml": "[[site.route]]\nresponse_headers={X-Site=\"public\"}\nremove_response_headers=[\"X-Internal\"]",
+      "difference": "고정 값과 필드 단위 삭제",
+      "impact": "내부 헤더 노출 점검",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [
+        "rules.match"
+      ],
+      "adapter_ids": [
+        "directive.reverse_proxy"
+      ],
+      "before": "부분 지원",
+      "after": "실측 일치"
+    },
+    {
+      "id": "H04",
+      "group": "요청과 응답",
+      "priority": "P0",
+      "caddy": "header +Set-Cookie",
+      "directives": [
+        "header"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/header",
+      "meaning": "독립 필드 두 줄 추가",
+      "toml": "[[site.route]]\nappend_response_headers={Set-Cookie=[\"a=one\",\"b=two\"]}",
+      "difference": "배열 순서 유지, 다른 편집과 이름 중복 금지",
+      "impact": "쿠키를 쉼표로 합치지 않음",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [
+        "rules.cookies"
+      ],
+      "adapter_ids": [
+        "directive.header"
+      ],
+      "before": "부분 지원",
+      "after": "실측 일치"
+    },
+    {
+      "id": "H05",
+      "group": "요청과 응답",
+      "priority": "P1",
+      "caddy": "header ? / > / replace",
+      "directives": [
+        "header"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/header",
+      "meaning": "기본값·지연 적용·정규식 교체",
+      "toml": null,
+      "difference": "동적·조건부 편집 없음",
+      "impact": "보안 헤더 누락 방지",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.header"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "H06",
+      "group": "요청과 응답",
+      "priority": "P1",
+      "caddy": "respond",
+      "directives": [
+        "respond"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/respond",
+      "meaning": "고정 상태와 본문",
+      "toml": "[[site.route]]\nrespond={status=200,body=\"explicit\"}",
+      "difference": "최종 동작 하나, 200~599",
+      "impact": "본문 금지 상태 확인",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [
+        "rules.route"
+      ],
+      "adapter_ids": [
+        "directive.respond"
+      ],
+      "before": "실측 일치",
+      "after": "실측 일치"
+    },
+    {
+      "id": "H07",
+      "group": "요청과 응답",
+      "priority": "P1",
+      "caddy": "abort",
+      "directives": [
+        "abort"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/abort",
+      "meaning": "연결 중단",
+      "toml": null,
+      "difference": "임의 중단 설정 없음",
+      "impact": "상태 응답으로 바꾸려면 별도 합의",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.abort"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "H08",
+      "group": "요청과 응답",
+      "priority": "P1",
+      "caddy": "error",
+      "directives": [
+        "error"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/error",
+      "meaning": "오류 처리기로 전달",
+      "toml": "[[site.route]]\nrespond={status=404}",
+      "difference": "일반 상태 응답, 오류 경로 재진입 없음",
+      "impact": "오류 컨텍스트 치환 불가",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.error"
+      ],
+      "before": "부분 지원",
+      "after": "부분 지원"
+    },
+    {
+      "id": "H09",
+      "group": "요청과 응답",
+      "priority": "P0",
+      "caddy": "handle_errors 404",
+      "directives": [
+        "handle_errors"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/handle_errors",
+      "meaning": "자원 누락에만 지정 오류 본문",
+      "toml": "[[site.route]]\nerrors={404=\"missing asset\"}",
+      "difference": "파일 경로 전용, 사이트 errors는 원점 응답도 교체 가능",
+      "impact": "API 404 본문과 구분",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [
+        "spa.asset404",
+        "spa.api404"
+      ],
+      "adapter_ids": [
+        "directive.handle_errors"
+      ],
+      "before": "부분 지원",
+      "after": "실측 일치"
+    },
+    {
+      "id": "H10",
+      "group": "요청과 응답",
+      "priority": "P1",
+      "caddy": "intercept",
+      "directives": [
+        "intercept"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/intercept",
+      "meaning": "다른 처리기 응답 가로채기",
+      "toml": null,
+      "difference": "후속 경로 실행 없음",
+      "impact": "원점별 오류 흐름 재설계",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.intercept"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "H11",
+      "group": "요청과 응답",
+      "priority": "P1",
+      "caddy": "request_body max_size",
+      "directives": [
+        "request_body"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/request_body",
+      "meaning": "요청 본문 최대 크기",
+      "toml": "[server.limits]\nbody_bytes=268435456",
+      "difference": "서버 전체의 바이트 한도",
+      "impact": "스트리밍 중 초과 시 이미 일부 전송 가능",
+      "source": [
+        "src/server/data.rs",
+        "src/config.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.request_body"
+      ],
+      "before": "부분 지원",
+      "after": "부분 지원"
+    },
+    {
+      "id": "H12",
+      "group": "요청과 응답",
+      "priority": "P1",
+      "caddy": "request_body set",
+      "directives": [
+        "request_body"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/request_body",
+      "meaning": "요청 본문 교체",
+      "toml": null,
+      "difference": "프레임 전달만 지원",
+      "impact": "동적 변환은 원점에서 처리",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.request_body"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "H13",
+      "group": "요청과 응답",
+      "priority": "P1",
+      "caddy": "timeouts",
+      "directives": [
+        "timeouts"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/timeouts",
+      "meaning": "경로별 읽기·쓰기·최소 속도",
+      "toml": "[server.limits]\nbody_idle_s=60",
+      "difference": "공통 유휴 제한, 최소 속도 없음",
+      "impact": "느린 업로드·SSE 별도 확인",
+      "source": [
+        "src/server/data.rs",
+        "src/config.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.timeouts"
+      ],
+      "before": "부분 지원",
+      "after": "부분 지원"
+    },
+    {
+      "id": "H14",
+      "group": "요청과 응답",
+      "priority": "P2",
+      "caddy": "push",
+      "directives": [
+        "push"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/push",
+      "meaning": "HTTP/2 서버 푸시",
+      "toml": null,
+      "difference": "푸시 경로 없음",
+      "impact": "별도 자원 로딩 필요",
+      "source": [
+        "src/server.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.push"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "H15",
+      "group": "요청과 응답",
+      "priority": "P1",
+      "caddy": "header +Link",
+      "directives": [
+        "header"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/header",
+      "meaning": "독립 링크 헤더 추가",
+      "toml": "[[site.route]]\nappend_response_headers={Link=[\"</app.css>\"]}",
+      "difference": "Set-Cookie와 Link만, 이름별 1~32개",
+      "impact": "여러 Link 값은 추가 차등 확인",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.header"
+      ],
+      "before": "미검증",
+      "after": "미검증"
+    },
+    {
+      "id": "H16",
+      "group": "요청과 응답",
+      "priority": "P1",
+      "caddy": "handle_errors",
+      "directives": [
+        "handle_errors"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/handle_errors",
+      "meaning": "오류 상태별 고정 페이지",
+      "toml": "[[site]]\nerrors={502=\"unavailable\"}",
+      "difference": "경로 오류 체인 대신 상태별 본문 치환, 원점 상태에도 적용",
+      "impact": "인증 및 원점 오류 본문의 변경 범위 검토",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.handle_errors"
+      ],
+      "before": "부분 지원",
+      "after": "부분 지원"
+    },
+    {
+      "id": "F01",
+      "group": "정적 파일",
+      "priority": "P1",
+      "caddy": "root * ./public",
+      "directives": [
+        "root"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/root",
+      "meaning": "문서 루트 설정",
+      "toml": "[site.route.files]\nroot=\"./public\"",
+      "difference": "TOML 파일 기준, 열린 디렉터리로 제한",
+      "impact": "절대 경로·설정 위치 확인",
+      "source": [
+        "src/config.rs",
+        "src/files.rs"
+      ],
+      "case_ids": [
+        "spa.root",
+        "spa.get"
+      ],
+      "adapter_ids": [
+        "directive.root"
+      ],
+      "before": "실측 일치",
+      "after": "실측 일치"
+    },
+    {
+      "id": "F02",
+      "group": "정적 파일",
+      "priority": "P0",
+      "caddy": "file_server",
+      "directives": [
+        "file_server"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/file_server",
+      "meaning": "GET·HEAD와 본문 길이",
+      "toml": "[site.route.files]\nroot=\"./public\"",
+      "difference": "일반 파일, MIME과 길이 대조 범위만",
+      "impact": "미등록 형식·다른 메서드 별도 확인",
+      "source": [
+        "src/files.rs"
+      ],
+      "case_ids": [
+        "spa.get",
+        "spa.head"
+      ],
+      "adapter_ids": [
+        "directive.file_server"
+      ],
+      "before": "실측 일치",
+      "after": "실측 일치"
+    },
+    {
+      "id": "F03",
+      "group": "정적 파일",
+      "priority": "P1",
+      "caddy": "file_server index",
+      "directives": [
+        "file_server"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/file_server",
+      "meaning": "디렉터리 인덱스 제공",
+      "toml": "[site.route.files]\nindex=\"index.html\"",
+      "difference": "이름 한 개만 허용",
+      "impact": "다중 후보 순서 재설계",
+      "source": [
+        "src/files.rs"
+      ],
+      "case_ids": [
+        "spa.index"
+      ],
+      "adapter_ids": [
+        "directive.file_server"
+      ],
+      "before": "실측 일치",
+      "after": "실측 일치"
+    },
+    {
+      "id": "F04",
+      "group": "정적 파일",
+      "priority": "P0",
+      "caddy": "try_files {path} /index.html",
+      "directives": [
+        "try_files"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/try_files",
+      "meaning": "SPA의 존재하지 않는 주소 대체",
+      "toml": "[site.route.files]\ntry_files=[\"/index.html\"]",
+      "difference": "최대 16개 고정 대체, 프록시로 재매칭 없음",
+      "impact": "API와 자산을 별도 경로에 먼저 둠",
+      "source": [
+        "src/files.rs",
+        "src/route.rs"
+      ],
+      "case_ids": [
+        "spa.root",
+        "spa.deep",
+        "spa.apix",
+        "spa.asset404",
+        "spa.api404"
+      ],
+      "adapter_ids": [
+        "directive.try_files"
+      ],
+      "before": "부분 지원",
+      "after": "실측 일치"
+    },
+    {
+      "id": "F05",
+      "group": "정적 파일",
+      "priority": "P1",
+      "caddy": "file_server",
+      "directives": [
+        "file_server"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/file_server",
+      "meaning": "디렉터리와 파일 끝 슬래시 정규화, 상태와 Location",
+      "toml": "[site.route.files]\ncanonical_uris=true",
+      "difference": "실제 파일 또는 인덱스에 명시적으로 활성화, rewrite·strip_prefix와 조합 불가. GET 본문은 F06 참조",
+      "impact": "쿼리까지 포함해 목적지 확인",
+      "source": [
+        "src/files.rs"
+      ],
+      "case_ids": [
+        "spa.dir",
+        "spa.file"
+      ],
+      "adapter_ids": [
+        "directive.file_server"
+      ],
+      "before": "부분 지원",
+      "after": "실측 일치"
+    },
+    {
+      "id": "F06",
+      "group": "정적 파일",
+      "priority": "P2",
+      "caddy": "file_server",
+      "directives": [
+        "file_server"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/file_server",
+      "meaning": "GET 정규화 이동 본문",
+      "toml": "[site.route.files]\ncanonical_uris=true",
+      "difference": "Caddy의 HTML 안내 대신 빈 본문",
+      "impact": "본문 의존 클라이언트 변경",
+      "source": [
+        "src/files.rs"
+      ],
+      "case_ids": [
+        "spa.dir",
+        "spa.file"
+      ],
+      "adapter_ids": [
+        "directive.file_server"
+      ],
+      "before": "부분 지원",
+      "after": "의도된 차이"
+    },
+    {
+      "id": "F07",
+      "group": "정적 파일",
+      "priority": "P1",
+      "caddy": "file_server",
+      "directives": [
+        "file_server"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/file_server",
+      "meaning": "단일 바이트 구간 206",
+      "toml": "[site.route.files]\nroot=\"./public\"",
+      "difference": "다중 범위는 무시",
+      "impact": "미디어 다중 범위는 이전 보류",
+      "source": [
+        "src/files.rs"
+      ],
+      "case_ids": [
+        "spa.range"
+      ],
+      "adapter_ids": [
+        "directive.file_server"
+      ],
+      "before": "실측 일치",
+      "after": "실측 일치"
+    },
+    {
+      "id": "F08",
+      "group": "정적 파일",
+      "priority": "P1",
+      "caddy": "file_server",
+      "directives": [
+        "file_server"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/file_server",
+      "meaning": "ETag·수정 시각 재검증",
+      "toml": "[site.route.files]\nroot=\"./public\"",
+      "difference": "각 서버가 발행한 검증자 사용, 값 자체 다름",
+      "impact": "전환 시 캐시 재검증 고려",
+      "source": [
+        "src/files.rs"
+      ],
+      "case_ids": [
+        "spa.etag",
+        "spa.modified"
+      ],
+      "adapter_ids": [
+        "directive.file_server"
+      ],
+      "before": "실측 일치",
+      "after": "실측 일치"
+    },
+    {
+      "id": "F09",
+      "group": "정적 파일",
+      "priority": "P1",
+      "caddy": "file_server",
+      "directives": [
+        "file_server"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/file_server",
+      "meaning": "If-Match·If-Range·416 응답",
+      "toml": "[site.route.files]\nroot=\"./public\"",
+      "difference": "단일 범위만 지원",
+      "impact": "실제 캐시와 후속 대조",
+      "source": [
+        "src/files.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.file_server"
+      ],
+      "before": "미검증",
+      "after": "미검증"
+    },
+    {
+      "id": "F10",
+      "group": "정적 파일",
+      "priority": "P1",
+      "caddy": "file_server browse",
+      "directives": [
+        "file_server"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/file_server",
+      "meaning": "디렉터리 나열",
+      "toml": null,
+      "difference": "목록 생성 없음",
+      "impact": "인덱스 파일 별도 필요",
+      "source": [
+        "src/files.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.file_server"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "F11",
+      "group": "정적 파일",
+      "priority": "P0",
+      "caddy": "file_server hide",
+      "directives": [
+        "file_server"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/file_server",
+      "meaning": "파일별 노출 제한",
+      "toml": null,
+      "difference": "임의 숨김 패턴 없음",
+      "impact": "공개 파일만 별도 루트에 배치",
+      "source": [
+        "src/files.rs",
+        "src/config.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.file_server"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "F12",
+      "group": "정적 파일",
+      "priority": "P0",
+      "caddy": "file_server",
+      "directives": [
+        "file_server"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/file_server",
+      "meaning": "심볼릭 링크 접근",
+      "toml": "[site.route.files]\nroot=\"./public\"",
+      "difference": "루트 내부 심볼릭 링크도 거절",
+      "impact": "링크 기반 배포 변경",
+      "source": [
+        "src/files.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.file_server"
+      ],
+      "before": "의도된 차이",
+      "after": "의도된 차이"
+    },
+    {
+      "id": "F13",
+      "group": "정적 파일",
+      "priority": "P2",
+      "caddy": "fs",
+      "directives": [
+        "fs"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/fs",
+      "meaning": "가상 파일 시스템 선택",
+      "toml": null,
+      "difference": "로컬 디렉터리만 허용",
+      "impact": "원격 저장소 직접 연결 불가",
+      "source": [
+        "src/files.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.fs"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "F14",
+      "group": "정적 파일",
+      "priority": "P1",
+      "caddy": "file_server pass_thru",
+      "directives": [
+        "file_server"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/file_server",
+      "meaning": "파일 누락 시 후속 처리",
+      "toml": null,
+      "difference": "최종 파일 동작이며 후속 처리기 없음",
+      "impact": "대체 순서 수동 구현",
+      "source": [
+        "src/files.rs",
+        "src/route.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.file_server"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "F15",
+      "group": "정적 파일",
+      "priority": "P1",
+      "caddy": "try_files {path} {path}.html",
+      "directives": [
+        "try_files"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/try_files",
+      "meaning": "변수 후보와 존재 파일 선택 정책",
+      "toml": null,
+      "difference": "고정 대체 파일만 순서대로 확인",
+      "impact": "확장자 생략 규칙 검토",
+      "source": [
+        "src/files.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.try_files"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "E01",
+      "group": "압축",
+      "priority": "P1",
+      "caddy": "encode gzip",
+      "directives": [
+        "encode"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/encode",
+      "meaning": "gzip 협상·Vary·복원 본문",
+      "toml": "[[site]]\ncompress=true",
+      "difference": "두 코덱 함께 활성화, 임계값과 MIME 정책 고정",
+      "impact": "작은 파일·무압축도 점검",
+      "source": [
+        "src/files/encode.rs"
+      ],
+      "case_ids": [
+        "spa.gzip"
+      ],
+      "adapter_ids": [
+        "directive.encode"
+      ],
+      "before": "실측 일치",
+      "after": "실측 일치"
+    },
+    {
+      "id": "E02",
+      "group": "압축",
+      "priority": "P1",
+      "caddy": "encode zstd",
+      "directives": [
+        "encode"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/encode",
+      "meaning": "zstd 협상·Vary·복원 본문",
+      "toml": "[[site]]\ncompress=true",
+      "difference": "두 코덱 함께 활성화, 동률 zstd 우선",
+      "impact": "캐시 키 재검토",
+      "source": [
+        "src/files/encode.rs"
+      ],
+      "case_ids": [
+        "spa.zstd"
+      ],
+      "adapter_ids": [
+        "directive.encode"
+      ],
+      "before": "실측 일치",
+      "after": "실측 일치"
+    },
+    {
+      "id": "E03",
+      "group": "압축",
+      "priority": "P1",
+      "caddy": "file_server precompressed gzip zstd",
+      "directives": [
+        "file_server"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/file_server",
+      "meaning": "사전 압축 파일 사용",
+      "toml": "[[site]]\ncompress=true",
+      "difference": "오래된 파일 제외, 별도 우선순위 없음",
+      "impact": "같은 본문을 배포 단계에서 확인",
+      "source": [
+        "src/files.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.file_server"
+      ],
+      "before": "미검증",
+      "after": "미검증"
+    },
+    {
+      "id": "E04",
+      "group": "압축",
+      "priority": "P2",
+      "caddy": "file_server precompressed br",
+      "directives": [
+        "file_server"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/file_server",
+      "meaning": "Brotli 파일 선택",
+      "toml": null,
+      "difference": "br 없음",
+      "impact": "정적 자산 재생성",
+      "source": [
+        "src/files/encode.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.file_server"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "E05",
+      "group": "압축",
+      "priority": "P1",
+      "caddy": "encode minimum_length / match",
+      "directives": [
+        "encode"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/encode",
+      "meaning": "코덱 수준·응답 필터",
+      "toml": "[[site]]\ncompress=true",
+      "difference": "최소 크기와 MIME 목록 고정, SSE 제외",
+      "impact": "비밀과 사용자 입력을 함께 압축하지 않도록 확인",
+      "source": [
+        "src/files/encode.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.encode"
+      ],
+      "before": "부분 지원",
+      "after": "부분 지원"
+    },
+    {
+      "id": "V01",
+      "group": "응답 매처",
+      "priority": "P1",
+      "caddy": "status 404 / 5xx",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/response-matchers",
+      "meaning": "응답 코드·상태군 분기",
+      "toml": "[[site]]\nerrors={404=\"missing\"}",
+      "difference": "정확한 오류 상태별 본문만 가능, 임의 처리기 선택 불가",
+      "impact": "프록시 상태군 대체 규칙 분리",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "response.status"
+      ],
+      "before": "부분 지원",
+      "after": "부분 지원"
+    },
+    {
+      "id": "V02",
+      "group": "응답 매처",
+      "priority": "P1",
+      "caddy": "header Content-Type text/*",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/response-matchers",
+      "meaning": "응답 헤더 패턴 분기",
+      "toml": null,
+      "difference": "임의 조건부 응답 매처 없음",
+      "impact": "헤더별 변환 검토",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "response.header"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "A01",
+      "group": "인증",
+      "priority": "P0",
+      "caddy": "basic_auth argon2id kubio",
+      "directives": [
+        "basic_auth"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/basic_auth",
+      "meaning": "단일 사용자 거절·승인과 서비스 원점 격리",
+      "toml": "[[site.route]]\nbasic_auth={user=\"reader\",hash=\"<PHC>\"}",
+      "difference": "한 계정, 해시 비용 제한, Kubio가 자격 헤더 제거",
+      "impact": "TLS와 모든 보호 경로에 인증 명시",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [
+        "stream-sse-deny",
+        "stream-ws-deny",
+        "stream-grpc-deny",
+        "stream-sse-live",
+        "stream-ws-live",
+        "stream-grpc-live"
+      ],
+      "adapter_ids": [
+        "directive.basic_auth"
+      ],
+      "before": "실측 일치",
+      "after": "실측 일치"
+    },
+    {
+      "id": "A02",
+      "group": "인증",
+      "priority": "P0",
+      "caddy": "basic_auth bcrypt",
+      "directives": [
+        "basic_auth"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/basic_auth",
+      "meaning": "bcrypt·복수 사용자·사용자명 치환",
+      "toml": null,
+      "difference": "Argon2id 단일 계정만 허용",
+      "impact": "계정 이전 또는 인증 위임 필요",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.basic_auth"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "A03",
+      "group": "인증",
+      "priority": "P0",
+      "caddy": "forward_auth",
+      "directives": [
+        "forward_auth"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/forward_auth",
+      "meaning": "외부 인증 GET과 거절 전달",
+      "toml": "[[site.route]]\nforward_auth=\"http://127.0.0.1:9000/auth\"",
+      "difference": "성공 시 응답 헤더 복사 없음",
+      "impact": "신원 헤더 의존 서비스는 이전 보류",
+      "source": [
+        "src/route.rs",
+        "src/proxy.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.forward_auth"
+      ],
+      "before": "부분 지원",
+      "after": "부분 지원"
+    },
+    {
+      "id": "P01",
+      "group": "원점 선택과 복구",
+      "priority": "P0",
+      "caddy": "reverse_proxy 127.0.0.1:9000",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "정적 HTTP 원점으로 요청·본문 전달",
+      "toml": "[[site.route]]\nproxy=\"http://127.0.0.1:9000\"",
+      "difference": "일반 HTTP 경로, 메서드·쿼리와 서비스 본문 검증",
+      "impact": "Host 전달 정책 별도 지정",
+      "source": [
+        "src/route.rs",
+        "src/proxy.rs"
+      ],
+      "case_ids": [
+        "rules.match",
+        "spa.keep",
+        "rules.forward"
+      ],
+      "adapter_ids": [
+        "directive.reverse_proxy"
+      ],
+      "before": "부분 지원",
+      "after": "실측 일치"
+    },
+    {
+      "id": "P02",
+      "group": "원점 선택과 복구",
+      "priority": "P0",
+      "caddy": "reverse_proxy header_up Host {upstream_hostport}",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "원점 주소를 Host로 설정",
+      "toml": "[[site.route]]\nupstream=\"api\"",
+      "difference": "Kubio 기본, Caddy는 평문에서 명시",
+      "impact": "원래 호스트는 X-Forwarded-Host",
+      "source": [
+        "src/proxy.rs"
+      ],
+      "case_ids": [
+        "spa.keep",
+        "rules.forward"
+      ],
+      "adapter_ids": [
+        "directive.reverse_proxy"
+      ],
+      "before": "실측 일치",
+      "after": "실측 일치"
+    },
+    {
+      "id": "P03",
+      "group": "원점 선택과 복구",
+      "priority": "P0",
+      "caddy": "reverse_proxy",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "평문 HTTP에서 수신 Host 유지",
+      "toml": "[[site.route]]\npreserve_host=true",
+      "difference": "HTTP 전용 옵션, TLS와 h2c에 확대 금지",
+      "impact": "가상 호스트 선택이 달라질 수 있음",
+      "source": [
+        "src/route.rs",
+        "src/proxy.rs"
+      ],
+      "case_ids": [
+        "rules.match"
+      ],
+      "adapter_ids": [
+        "directive.reverse_proxy"
+      ],
+      "before": "부분 지원",
+      "after": "실측 일치"
+    },
+    {
+      "id": "P04",
+      "group": "원점 선택과 복구",
+      "priority": "P0",
+      "caddy": "reverse_proxy",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "X-Forwarded-For·Proto·Host 재구성",
+      "toml": "[[site.route]]\nupstream=\"api\"",
+      "difference": "실제 피어·호스트·스킴 기준, 추가 주소 헤더 삭제",
+      "impact": "신뢰 전단이 있으면 P05 확인",
+      "source": [
+        "src/proxy.rs"
+      ],
+      "case_ids": [
+        "rules.forward"
+      ],
+      "adapter_ids": [
+        "directive.reverse_proxy"
+      ],
+      "before": "실측 일치",
+      "after": "실측 일치"
+    },
+    {
+      "id": "P05",
+      "group": "원점 선택과 복구",
+      "priority": "P0",
+      "caddy": "trusted_proxies / client_ip_headers",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "신뢰 전단 설정",
+      "toml": null,
+      "difference": "전단 IP 범위와 원래 주소 신뢰 기능 없음",
+      "impact": "주소별 접근 제어 재검토",
+      "source": [
+        "src/proxy.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.reverse_proxy"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "P06",
+      "group": "원점 선택과 복구",
+      "priority": "P0",
+      "caddy": "lb_policy round_robin",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "활성 원점 집합에 분산",
+      "toml": "[upstream.api]\nbalance=\"round_robin\"",
+      "difference": "Kubio 기본, Caddy에서 명시, 같은 원점 순서를 계약하지 않음",
+      "impact": "세션 고정 불가",
+      "source": [
+        "src/proxy.rs"
+      ],
+      "case_ids": [
+        "pool.healthy"
+      ],
+      "adapter_ids": [
+        "directive.reverse_proxy",
+        "lb_policy.round_robin"
+      ],
+      "before": "실측 일치",
+      "after": "실측 일치"
+    },
+    {
+      "id": "P07",
+      "group": "원점 선택과 복구",
+      "priority": "P1",
+      "caddy": "lb_policy least_conn",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "가장 덜 바쁜 원점 선택",
+      "toml": "[upstream.api]\nbalance=\"least_conn\"",
+      "difference": "진행 중 요청 수와 순환 동률 처리",
+      "impact": "다중 스트림 배분 재검증",
+      "source": [
+        "src/proxy.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.reverse_proxy",
+        "lb_policy.least_conn"
+      ],
+      "before": "부분 지원",
+      "after": "부분 지원"
+    },
+    {
+      "id": "P08",
+      "group": "원점 선택과 복구",
+      "priority": "P1",
+      "caddy": "lb_policy random",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "무작위 원점 선택",
+      "toml": null,
+      "difference": "Caddy 기본과 다른 순환 기본값",
+      "impact": "같은 분산 방식이 필요하면 이전 보류",
+      "source": [
+        "src/proxy.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.reverse_proxy",
+        "lb_policy.random"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "P09",
+      "group": "원점 선택과 복구",
+      "priority": "P1",
+      "caddy": "lb_policy random_choose",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "무작위 후보 중 부하 비교",
+      "toml": null,
+      "difference": "표본 선택 없음",
+      "impact": "큰 풀의 분산 특성 다름",
+      "source": [
+        "src/proxy.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.reverse_proxy",
+        "lb_policy.random_choose"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "P10",
+      "group": "원점 선택과 복구",
+      "priority": "P1",
+      "caddy": "lb_policy weighted_round_robin",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "가중 분산",
+      "toml": null,
+      "difference": "중복 대상도 거절",
+      "impact": "이질적 용량 비율 보장 불가",
+      "source": [
+        "src/proxy.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.reverse_proxy",
+        "lb_policy.weighted_round_robin"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "P11",
+      "group": "원점 선택과 복구",
+      "priority": "P1",
+      "caddy": "lb_policy first",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "우선순위 기반 장애 전환",
+      "toml": null,
+      "difference": "고정 주 원점 없음",
+      "impact": "대기 원점으로도 요청 갈 수 있음",
+      "source": [
+        "src/proxy.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.reverse_proxy",
+        "lb_policy.first"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "P12",
+      "group": "원점 선택과 복구",
+      "priority": "P0",
+      "caddy": "lb_policy ip_hash / client_ip_hash",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "접속자별 원점 고정",
+      "toml": null,
+      "difference": "주소 해시 없음",
+      "impact": "세션 공유 필요",
+      "source": [
+        "src/proxy.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.reverse_proxy",
+        "lb_policy.client_ip_hash",
+        "lb_policy.ip_hash"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "P13",
+      "group": "원점 선택과 복구",
+      "priority": "P0",
+      "caddy": "lb_policy uri_hash / query / header",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "요청값 기반 원점 고정",
+      "toml": null,
+      "difference": "해시와 후속 정책 없음",
+      "impact": "샤딩 규칙 별도 구현",
+      "source": [
+        "src/proxy.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.reverse_proxy",
+        "lb_policy.header",
+        "lb_policy.query",
+        "lb_policy.uri_hash"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "P14",
+      "group": "원점 선택과 복구",
+      "priority": "P0",
+      "caddy": "lb_policy cookie",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "쿠키 세션 고정",
+      "toml": null,
+      "difference": "쿠키 생성·검증 없음",
+      "impact": "상태 저장형 세션 이전 보류",
+      "source": [
+        "src/proxy.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.reverse_proxy",
+        "lb_policy.cookie"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "P15",
+      "group": "원점 선택과 복구",
+      "priority": "P0",
+      "caddy": "health_uri /health",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "GET 실패 시 제외, 성공 후 재편입",
+      "toml": "[upstream.api]\nhealth_path=\"/health\"\nhealth_interval_ms=50",
+      "difference": "2xx 헤더 기준, 제외·복구 집합만 비교",
+      "impact": "복구 시간은 별도 확인",
+      "source": [
+        "src/proxy.rs"
+      ],
+      "case_ids": [
+        "pool.healthy",
+        "pool.exclude",
+        "pool.recover"
+      ],
+      "adapter_ids": [
+        "directive.reverse_proxy"
+      ],
+      "before": "실측 일치",
+      "after": "실측 일치"
+    },
+    {
+      "id": "P16",
+      "group": "원점 선택과 복구",
+      "priority": "P1",
+      "caddy": "health_headers / health_body / health_status / health_passes / health_fails / health_method / health_timeout / health_request_body / health_port / health_upstream / health_follow_redirects",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "검사 본문·상태·횟수·방법·주소 변경",
+      "toml": null,
+      "difference": "요청 본문·다른 주소·연속 임계값·리다이렉트 추적 없음",
+      "impact": "기존 점검과 다른 편입 가능",
+      "source": [
+        "src/proxy.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.reverse_proxy"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "P17",
+      "group": "원점 선택과 복구",
+      "priority": "P0",
+      "caddy": "fail_duration / max_fails / unhealthy_status / unhealthy_latency",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "수동 장애 감지",
+      "toml": "[upstream.api]\nfail_timeout_ms=5000",
+      "difference": "연결 오류·일부 시한·5xx 제외, 능동 검사 시 성공 검사로만 복귀",
+      "impact": "기존 장애율·지연 임계값 재설계",
+      "source": [
+        "src/proxy.rs",
+        "src/proxy/observe.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.reverse_proxy"
+      ],
+      "before": "부분 지원",
+      "after": "부분 지원"
+    },
+    {
+      "id": "P18",
+      "group": "원점 선택과 복구",
+      "priority": "P0",
+      "caddy": "unhealthy_request_count",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "동시 요청 과부하 제외",
+      "toml": "[upstream.api]\nmax_in_flight=128\nmax_queue=0\nqueue_timeout_ms=250",
+      "difference": "대상별 허가와 풀별 유한 대기열",
+      "impact": "스트림과 터널도 허가 점유",
+      "source": [
+        "src/proxy.rs",
+        "src/lifetime.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.reverse_proxy"
+      ],
+      "before": "부분 지원",
+      "after": "부분 지원"
+    },
+    {
+      "id": "P19",
+      "group": "원점 선택과 복구",
+      "priority": "P0",
+      "caddy": "lb_retries / lb_try_duration / lb_retry_match / lb_try_interval",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "재선택·재전송 조건",
+      "toml": "[upstream.api]\nretries=0\nretry_budget_ms=5000",
+      "difference": "기본 0, 본문 없는 GET·HEAD·OPTIONS만 제한적 허용",
+      "impact": "비멱등 쓰기 재시도 금지",
+      "source": [
+        "src/proxy.rs",
+        "src/proxy/transport.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.reverse_proxy"
+      ],
+      "before": "의도된 차이",
+      "after": "의도된 차이"
+    },
+    {
+      "id": "P20",
+      "group": "원점 선택과 복구",
+      "priority": "P1",
+      "caddy": "dynamic a / srv / multi",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "DNS 기반 대상 목록 갱신",
+      "toml": null,
+      "difference": "고정 원점 주소만 설정",
+      "impact": "서비스 탐색 별도 필요",
+      "source": [
+        "src/proxy.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.reverse_proxy"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "P21",
+      "group": "원점 선택과 복구",
+      "priority": "P1",
+      "caddy": "reverse_proxy unix//… / placeholders",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "Unix 소켓·변수 원점",
+      "toml": null,
+      "difference": "운영자가 지정한 HTTP·HTTPS·h2c만 사용",
+      "impact": "목적지 열거 필요",
+      "source": [
+        "src/proxy.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.reverse_proxy"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "P22",
+      "group": "원점 선택과 복구",
+      "priority": "P1",
+      "caddy": "handle_response / replace_status / copy_response / copy_response_headers",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "상태·헤더 매칭 후 응답 재처리",
+      "toml": null,
+      "difference": "오류 본문·고정 헤더 이외 응답 체인 없음",
+      "impact": "인증·오류 처리 흐름 재검토",
+      "source": [
+        "src/route.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.reverse_proxy"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "P23",
+      "group": "원점 선택과 복구",
+      "priority": "P1",
+      "caddy": "php_fastcgi",
+      "directives": [
+        "php_fastcgi"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/php_fastcgi",
+      "meaning": "PHP-FPM과 FastCGI 전송",
+      "toml": null,
+      "difference": "HTTP 외 원점 미지원",
+      "impact": "기존 게이트웨이 유지",
+      "source": [
+        "src/proxy/transport.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.php_fastcgi"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "P24",
+      "group": "원점 선택과 복구",
+      "priority": "P1",
+      "caddy": "reverse_proxy method / rewrite",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "프록시 복제 요청만 변경",
+      "toml": "[[site.route]]\nrewrite=\"/target\"",
+      "difference": "원래 메서드 유지, 경로 선택 후 최종 처리 전 변환",
+      "impact": "인증과 원점에 도달한 요청을 구분",
+      "source": [
+        "src/route.rs",
+        "src/proxy.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.reverse_proxy"
+      ],
+      "before": "의도된 차이",
+      "after": "의도된 차이"
+    },
+    {
+      "id": "T01",
+      "group": "원점 전송과 스트리밍",
+      "priority": "P0",
+      "caddy": "transport http tls",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "원점 HTTPS와 이름·체인 검증",
+      "toml": "[upstream.api]\ntargets=[\"https://origin.test\"]\nca_file=\"ca.pem\"",
+      "difference": "CA 파일 지정 시 해당 루트만 사용, HTTPS Host는 대상",
+      "impact": "실제 원점과 사설 CA 검증 필요",
+      "source": [
+        "src/proxy/transport.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.reverse_proxy"
+      ],
+      "before": "미검증",
+      "after": "미검증"
+    },
+    {
+      "id": "T02",
+      "group": "원점 전송과 스트리밍",
+      "priority": "P0",
+      "caddy": "tls_insecure_skip_verify",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "원점 인증서 검증 해제",
+      "toml": null,
+      "difference": "검증 해제 금지",
+      "impact": "유효한 인증서·이름 필요",
+      "source": [
+        "src/proxy/transport.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.reverse_proxy"
+      ],
+      "before": "의도된 차이",
+      "after": "의도된 차이"
+    },
+    {
+      "id": "T03",
+      "group": "원점 전송과 스트리밍",
+      "priority": "P0",
+      "caddy": "tls_client_auth / tls_server_name",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "원점 mTLS·서버 이름 재지정",
+      "toml": null,
+      "difference": "원점 클라이언트 인증서·별도 SNI 없음",
+      "impact": "mTLS 요구 서비스 이전 불가",
+      "source": [
+        "src/proxy/transport.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.reverse_proxy"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "T04",
+      "group": "원점 전송과 스트리밍",
+      "priority": "P1",
+      "caddy": "tls_trust_pool / tls_curves / tls_renegotiation / tls_except_ports",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "신뢰 원본과 TLS 상세 정책",
+      "toml": "[upstream.api]\nca_file=\"ca.pem\"",
+      "difference": "PEM 파일, 고정 암호 정책과 주소별 스킴",
+      "impact": "기존 PKI 연동 확인",
+      "source": [
+        "src/proxy/transport.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.reverse_proxy"
+      ],
+      "before": "부분 지원",
+      "after": "부분 지원"
+    },
+    {
+      "id": "T05",
+      "group": "원점 전송과 스트리밍",
+      "priority": "P1",
+      "caddy": "keepalive / keepalive_idle_conns_per_host",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "유휴 연결 재사용",
+      "toml": "[upstream.api]\nmax_idle=16\nidle_timeout_ms=60000",
+      "difference": "전송별 풀, 유휴·본문·터널 시한 공유",
+      "impact": "동시 요청 한도와 별도 조정",
+      "source": [
+        "src/proxy/transport.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.reverse_proxy"
+      ],
+      "before": "부분 지원",
+      "after": "부분 지원"
+    },
+    {
+      "id": "T06",
+      "group": "원점 전송과 스트리밍",
+      "priority": "P1",
+      "caddy": "dial_timeout / response_header_timeout / read_timeout / write_timeout",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "원점 시한",
+      "toml": "[upstream.api]\nconnect_timeout_ms=3000\nheader_timeout_ms=30000",
+      "difference": "연결과 업로드도 헤더 예산에 포함, 별도 쓰기 시한 없음",
+      "impact": "느린 업로드와 SSE 점검",
+      "source": [
+        "src/proxy.rs",
+        "src/proxy/transport.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.reverse_proxy"
+      ],
+      "before": "부분 지원",
+      "after": "부분 지원"
+    },
+    {
+      "id": "T07",
+      "group": "원점 전송과 스트리밍",
+      "priority": "P1",
+      "caddy": "proxy_protocol / network_proxy / resolvers / dial_fallback_delay",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "별도 TCP·DNS·출구 정책",
+      "toml": null,
+      "difference": "기본 연결기 사용",
+      "impact": "사설 DNS·중계망 확인",
+      "source": [
+        "src/proxy/transport.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.reverse_proxy"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "T08",
+      "group": "원점 전송과 스트리밍",
+      "priority": "P1",
+      "caddy": "request_buffers / response_buffers / read_buffer / write_buffer / max_response_header",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "프록시 버퍼 크기 조정",
+      "toml": null,
+      "difference": "고정 상한과 프레임 전송, 임의 본문 버퍼링 없음",
+      "impact": "대형 헤더·지연 수신 검증",
+      "source": [
+        "src/proxy/transport.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.reverse_proxy"
+      ],
+      "before": "의도된 차이",
+      "after": "의도된 차이"
+    },
+    {
+      "id": "T09",
+      "group": "원점 전송과 스트리밍",
+      "priority": "P0",
+      "caddy": "reverse_proxy SSE",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "첫 이벤트·추가 전송·취소",
+      "toml": "[[site.route]]\nproxy=\"http://127.0.0.1:9000\"",
+      "difference": "이벤트 스트림 압축 제외, 고정 flush 설정 없음",
+      "impact": "유휴 시한과 재접속 확인",
+      "source": [
+        "src/proxy/transport.rs",
+        "src/files/encode.rs"
+      ],
+      "case_ids": [
+        "stream-sse-live",
+        "stream-sse-cancel"
+      ],
+      "adapter_ids": [
+        "directive.reverse_proxy"
+      ],
+      "before": "실측 일치",
+      "after": "실측 일치"
+    },
+    {
+      "id": "T10",
+      "group": "원점 전송과 스트리밍",
+      "priority": "P0",
+      "caddy": "reverse_proxy WebSocket",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "HTTP/1.1 업그레이드·양방향·취소",
+      "toml": "[[site.route]]\nproxy=\"http://127.0.0.1:9000\"",
+      "difference": "확장 CONNECT 미지원",
+      "impact": "업그레이드 경로 명시",
+      "source": [
+        "src/proxy/transport.rs"
+      ],
+      "case_ids": [
+        "stream-ws-live",
+        "stream-ws-cancel"
+      ],
+      "adapter_ids": [
+        "directive.reverse_proxy"
+      ],
+      "before": "실측 일치",
+      "after": "실측 일치"
+    },
+    {
+      "id": "T11",
+      "group": "원점 전송과 스트리밍",
+      "priority": "P0",
+      "caddy": "reverse_proxy h2c://127.0.0.1:9000",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "gRPC 양방향·트레일러·취소",
+      "toml": "[[site.route]]\nproxy=\"h2c://127.0.0.1:9000\"",
+      "difference": "평문 HTTP/2 원점은 명시 필요",
+      "impact": "하위 프로토콜을 확인",
+      "source": [
+        "src/proxy/transport.rs",
+        "src/server/data.rs"
+      ],
+      "case_ids": [
+        "stream-grpc-live",
+        "stream-grpc-cancel"
+      ],
+      "adapter_ids": [
+        "directive.reverse_proxy"
+      ],
+      "before": "실측 일치",
+      "after": "실측 일치"
+    },
+    {
+      "id": "T12",
+      "group": "원점 전송과 스트리밍",
+      "priority": "P1",
+      "caddy": "stream_timeout / stream_close_delay / flush_interval",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "스트림 종료·갱신 유예·버퍼 플러시",
+      "toml": "[server.limits]\ngrace_s=4",
+      "difference": "세대 공통 유예, 개별 절대 시한·플러시 조정 없음",
+      "impact": "장기 연결 재접속 필요",
+      "source": [
+        "src/server/data.rs",
+        "src/lifetime.rs",
+        "src/proxy/transport.rs"
+      ],
+      "case_ids": [
+        "stream-ws-reload"
+      ],
+      "adapter_ids": [
+        "directive.reverse_proxy"
+      ],
+      "before": "부분 지원",
+      "after": "부분 지원"
+    },
+    {
+      "id": "T13",
+      "group": "원점 전송과 스트리밍",
+      "priority": "P1",
+      "caddy": "transport http versions 3",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "원점 HTTP/3",
+      "toml": null,
+      "difference": "클라이언트 수신 측에서만 지원",
+      "impact": "원점 H1·H2 필요",
+      "source": [
+        "src/proxy/transport.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.reverse_proxy"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "T14",
+      "group": "원점 전송과 스트리밍",
+      "priority": "P2",
+      "caddy": "proxy_status_name",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "특정 증분 전달 거절 응답에 프록시 표시",
+      "toml": null,
+      "difference": "Proxy-Status 생성 옵션 없음",
+      "impact": "진단 헤더 의존성 확인",
+      "source": [
+        "src/proxy.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.reverse_proxy"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "T15",
+      "group": "원점 전송과 스트리밍",
+      "priority": "P1",
+      "caddy": "transport http compression",
+      "directives": [
+        "reverse_proxy"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "meaning": "원점 압축 협상",
+      "toml": "[[site]]\ncompress=true",
+      "difference": "응답 코딩은 사이트 단위, 전송기 압축 옵션 없음",
+      "impact": "이중 압축 및 Vary 확인",
+      "source": [
+        "src/files/encode.rs",
+        "src/proxy/transport.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.reverse_proxy"
+      ],
+      "before": "부분 지원",
+      "after": "부분 지원"
+    },
+    {
+      "id": "L01",
+      "group": "수신 TLS와 자동 HTTPS",
+      "priority": "P0",
+      "caddy": "tls leaf.pem leaf.key",
+      "directives": [
+        "tls"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/tls",
+      "meaning": "수동 체인으로 테스트 호스트에 TLS 수신",
+      "toml": "[[site]]\ntls={cert=\"leaf.pem\",key=\"leaf.key\"}",
+      "difference": "SNI와 SAN 확인, 승인된 테스트 CA로 검증",
+      "impact": "키 파일 보호와 갱신 절차 필요",
+      "source": [
+        "src/tls.rs",
+        "src/config.rs"
+      ],
+      "case_ids": [
+        "stream-sse-live",
+        "stream-grpc-live"
+      ],
+      "adapter_ids": [
+        "directive.tls"
+      ],
+      "before": "실측 일치",
+      "after": "실측 일치"
+    },
+    {
+      "id": "L02",
+      "group": "수신 TLS와 자동 HTTPS",
+      "priority": "P0",
+      "caddy": "strict_sni_host / default_sni / fallback_sni",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/options",
+      "meaning": "요청 Host와 SNI 정책",
+      "toml": null,
+      "difference": "누락된 SNI·미등록 이름 거절, 불일치 421",
+      "impact": "도메인 프론팅과 IP 직접 TLS 불가",
+      "source": [
+        "src/tls.rs",
+        "src/server/data.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [],
+      "before": "의도된 차이",
+      "after": "의도된 차이"
+    },
+    {
+      "id": "L03",
+      "group": "수신 TLS와 자동 HTTPS",
+      "priority": "P1",
+      "caddy": "tls internal",
+      "directives": [
+        "tls"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/tls",
+      "meaning": "로컬 CA로 HTTPS",
+      "toml": "[[site]]\ntls=\"local\"",
+      "difference": "시스템 신뢰 저장소 자동 등록 없음",
+      "impact": "격리된 루트를 클라이언트에 지정",
+      "source": [
+        "src/tls.rs",
+        "src/tls/storage.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.tls"
+      ],
+      "before": "미검증",
+      "after": "미검증"
+    },
+    {
+      "id": "L04",
+      "group": "수신 TLS와 자동 HTTPS",
+      "priority": "P0",
+      "caddy": "auto_https",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/automatic-https",
+      "meaning": "HTTP에서 HTTPS로 이동",
+      "toml": "[[site]]\ntls=\"auto\"",
+      "difference": "정확한 http_exceptions 경로만 평문 허용",
+      "impact": "평문 예외와 포트 확인",
+      "source": [
+        "src/server/data.rs",
+        "src/tls.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [],
+      "before": "미검증",
+      "after": "미검증"
+    },
+    {
+      "id": "L05",
+      "group": "수신 TLS와 자동 HTTPS",
+      "priority": "P0",
+      "caddy": "tls issuer acme",
+      "directives": [
+        "tls"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/tls",
+      "meaning": "인증서 자동 발급·갱신",
+      "toml": "[server.acme]\nchallenge=\"http-01\"",
+      "difference": "HTTP-01 또는 TLS-ALPN-01, 공개 발급과 갱신 미실행",
+      "impact": "격리 CA 결과만으로 전환 금지",
+      "source": [
+        "src/tls/acme.rs",
+        "src/tls/storage.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.tls"
+      ],
+      "before": "미검증",
+      "after": "미검증"
+    },
+    {
+      "id": "L06",
+      "group": "수신 TLS와 자동 HTTPS",
+      "priority": "P0",
+      "caddy": "tls issuer zerossl / eab / preferred_chains",
+      "directives": [
+        "tls"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/tls",
+      "meaning": "발급 기관 대체·계정 연동·체인 선택",
+      "toml": null,
+      "difference": "공개 발급 기관 자동 전환 없음",
+      "impact": "장애·계약 정책 재설계",
+      "source": [
+        "src/tls/acme.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.tls"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "L07",
+      "group": "수신 TLS와 자동 HTTPS",
+      "priority": "P0",
+      "caddy": "tls on_demand / get_certificate",
+      "directives": [
+        "tls"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/tls",
+      "meaning": "요청 시 발급 또는 외부 인증서 선택",
+      "toml": null,
+      "difference": "구성에 명시된 이름만 가능",
+      "impact": "동적 테넌트 이전 보류",
+      "source": [
+        "src/tls.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.tls"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "L08",
+      "group": "수신 TLS와 자동 HTTPS",
+      "priority": "P0",
+      "caddy": "tls client_auth",
+      "directives": [
+        "tls"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/tls",
+      "meaning": "클라이언트 인증서 요구와 검증",
+      "toml": null,
+      "difference": "방문자 mTLS 지원 없음",
+      "impact": "인증 규칙 대체 전 이전 금지",
+      "source": [
+        "src/tls.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.tls"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "L09",
+      "group": "수신 TLS와 자동 HTTPS",
+      "priority": "P1",
+      "caddy": "tls load / certs",
+      "directives": [
+        "tls"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/tls",
+      "meaning": "인증서 출처 선택",
+      "toml": "[[site]]\ntls={cert=\"leaf.pem\",key=\"leaf.key\"}",
+      "difference": "디렉터리·인라인·확장 저장소 로더 없음",
+      "impact": "인증서를 개별 명시",
+      "source": [
+        "src/tls.rs",
+        "src/tls/storage.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.tls"
+      ],
+      "before": "부분 지원",
+      "after": "부분 지원"
+    },
+    {
+      "id": "L10",
+      "group": "수신 TLS와 자동 HTTPS",
+      "priority": "P1",
+      "caddy": "storage file_system / pki",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/automatic-https",
+      "meaning": "인증서와 계정 영속화",
+      "toml": null,
+      "difference": "설정 폴더 아래 .kubio 전용, 다중 인스턴스 공유 금지",
+      "impact": "발급 주체를 하나로 제한",
+      "source": [
+        "src/tls/storage.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [],
+      "before": "의도된 차이",
+      "after": "의도된 차이"
+    },
+    {
+      "id": "L11",
+      "group": "수신 TLS와 자동 HTTPS",
+      "priority": "P1",
+      "caddy": "tls protocols / ciphers / curves / alpn / match",
+      "directives": [
+        "tls"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/tls",
+      "meaning": "TLS 협상 세부 정책과 접속 조건",
+      "toml": null,
+      "difference": "rustls 고정 정책, 사용자 지정 핸드셰이크 매처 없음",
+      "impact": "레거시·필수 암호 정책 확인",
+      "source": [
+        "src/tls.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.tls"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "L12",
+      "group": "수신 TLS와 자동 HTTPS",
+      "priority": "P1",
+      "caddy": "ech / session_tickets / ocsp_stapling",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/options",
+      "meaning": "ECH 게시·티켓 키·OCSP 세부 운영",
+      "toml": null,
+      "difference": "해당 설정 인터페이스 없음",
+      "impact": "인증서 부가 정책 재검토",
+      "source": [
+        "src/tls.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "L13",
+      "group": "수신 TLS와 자동 HTTPS",
+      "priority": "P0",
+      "caddy": "servers protocols h1 h2",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/options",
+      "meaning": "TLS에서 HTTP/1.1·2 수신",
+      "toml": "[server]\nhttps_listen=\"127.0.0.1:8443\"",
+      "difference": "수신 ALPN 고정, H2 원점 선택은 별도",
+      "impact": "실제 프로토콜별 스트림 확인",
+      "source": [
+        "src/server.rs",
+        "src/tls.rs"
+      ],
+      "case_ids": [
+        "stream-sse-live",
+        "stream-grpc-live"
+      ],
+      "adapter_ids": [],
+      "before": "실측 일치",
+      "after": "실측 일치"
+    },
+    {
+      "id": "L14",
+      "group": "수신 TLS와 자동 HTTPS",
+      "priority": "P1",
+      "caddy": "servers protocols h3",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/options",
+      "meaning": "HTTP/3·Alt-Svc",
+      "toml": "[server]\nhttp3=true",
+      "difference": "기본 빌드에서 명시 활성화, 별도 UDP 필요",
+      "impact": "UDP 차단 환경과 대체 경로 검증",
+      "source": [
+        "src/quic.rs",
+        "src/server.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [],
+      "before": "미검증",
+      "after": "미검증"
+    },
+    {
+      "id": "L15",
+      "group": "수신 TLS와 자동 HTTPS",
+      "priority": "P1",
+      "caddy": "servers protocols h2c",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/options",
+      "meaning": "평문 HTTP/2 수신",
+      "toml": null,
+      "difference": "h2c는 원점 주소에만 허용",
+      "impact": "수신은 TLS 필요",
+      "source": [
+        "src/server.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "L16",
+      "group": "수신 TLS와 자동 HTTPS",
+      "priority": "P1",
+      "caddy": "listener_wrappers http_redirect",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/options",
+      "meaning": "TLS 포트로 온 평문 이동",
+      "toml": null,
+      "difference": "별도 HTTP 리스너에서만 자동 이동",
+      "impact": "혼용 포트 점검",
+      "source": [
+        "src/server.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "L17",
+      "group": "수신 TLS와 자동 HTTPS",
+      "priority": "P0",
+      "caddy": "auto_https off / disable_redirects / disable_certs",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/options",
+      "meaning": "자동 HTTPS 기능을 개별 제어",
+      "toml": "[[site]]\ntls=\"off\"",
+      "difference": "사이트 TLS 전체를 끄거나 수동 인증서와 http_exceptions로 제한",
+      "impact": "보호된 경로의 평문 노출 방지",
+      "source": [
+        "src/tls.rs",
+        "src/server/data.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [],
+      "before": "부분 지원",
+      "after": "부분 지원"
+    },
+    {
+      "id": "L18",
+      "group": "수신 TLS와 자동 HTTPS",
+      "priority": "P1",
+      "caddy": "tls_automate_names / key_type / renewal_window_ratio / renew_interval / cert_lifetime",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/options",
+      "meaning": "인증서 대상·키·갱신 정책 조정",
+      "toml": null,
+      "difference": "구성된 사이트와 내장 갱신 정책만 사용",
+      "impact": "내부 PKI 요구사항 확인",
+      "source": [
+        "src/tls.rs",
+        "src/tls/acme.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "L19",
+      "group": "수신 TLS와 자동 HTTPS",
+      "priority": "P1",
+      "caddy": "local_certs / skip_install_trust / pki",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/options",
+      "meaning": "로컬 CA와 신뢰 관리",
+      "toml": "[[site]]\ntls=\"local\"",
+      "difference": "로컬 루트 직접 관리, 중간 CA 구성·OS 자동 등록 없음",
+      "impact": "테스트 루트와 개인키 분리",
+      "source": [
+        "src/tls.rs",
+        "src/tls/storage.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [],
+      "before": "부분 지원",
+      "after": "부분 지원"
+    },
+    {
+      "id": "L20",
+      "group": "수신 TLS와 자동 HTTPS",
+      "priority": "P1",
+      "caddy": "acme_ca / acme_ca_root / tls_resolvers / email",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/options",
+      "meaning": "ACME 원본과 계정 운영",
+      "toml": "[server.acme]\ndirectory=\"https://127.0.0.1:14000/dir\"\nca_cert=\"root.pem\"",
+      "difference": "격리 시험용 루프백과 CA 파일만, 임의 URL·계정 옵션 없음",
+      "impact": "사내 CA와 별도 검증 필요",
+      "source": [
+        "src/tls/acme.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [],
+      "before": "부분 지원",
+      "after": "부분 지원"
+    },
+    {
+      "id": "O01",
+      "group": "관측과 운영",
+      "priority": "P1",
+      "caddy": "log",
+      "directives": [
+        "log"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/log",
+      "meaning": "접근 기록",
+      "toml": "[server]\naccess_log=true",
+      "difference": "전역 선택형 JSON, 비밀과 원문 URL 제외",
+      "impact": "기존 수집기 스키마 변경",
+      "source": [
+        "src/server/data.rs",
+        "src/server/observe.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.log"
+      ],
+      "before": "부분 지원",
+      "after": "부분 지원"
+    },
+    {
+      "id": "O02",
+      "group": "관측과 운영",
+      "priority": "P1",
+      "caddy": "log_append",
+      "directives": [
+        "log_append"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/log_append",
+      "meaning": "로그에 필드 추가",
+      "toml": null,
+      "difference": "고정 필드로 제한",
+      "impact": "임의 식별자 의존성 검토",
+      "source": [
+        "src/server/data.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.log_append"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "O03",
+      "group": "관측과 운영",
+      "priority": "P1",
+      "caddy": "log_skip",
+      "directives": [
+        "log_skip"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/log_skip",
+      "meaning": "선택적 기록 생략",
+      "toml": null,
+      "difference": "요청별 예외 없음",
+      "impact": "발생량과 버퍼 점검",
+      "source": [
+        "src/server/data.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.log_skip"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "O04",
+      "group": "관측과 운영",
+      "priority": "P1",
+      "caddy": "log_name",
+      "directives": [
+        "log_name"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/log_name",
+      "meaning": "조건별 로거 분리",
+      "toml": null,
+      "difference": "고정 표준 오류 출력",
+      "impact": "서비스별 수집기 필터 필요",
+      "source": [
+        "src/server/data.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.log_name"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "O05",
+      "group": "관측과 운영",
+      "priority": "P2",
+      "caddy": "log_level",
+      "directives": [
+        "log_level"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/log_level",
+      "meaning": "요청별 로그 수준 지정",
+      "toml": null,
+      "difference": "요청 로그 수준 재정의 불가",
+      "impact": "경보 필터 재작성",
+      "source": [
+        "src/server/data.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.log_level"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "O06",
+      "group": "관측과 운영",
+      "priority": "P1",
+      "caddy": "log output / format / filter",
+      "directives": [
+        "log"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/log",
+      "meaning": "매체·순환·인코딩·필드 필터",
+      "toml": null,
+      "difference": "JSON과 고정 보호 정책, 내장 회전 없음",
+      "impact": "보관·회전은 외부 처리",
+      "source": [
+        "src/server/data.rs",
+        "src/server.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.log"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "O07",
+      "group": "관측과 운영",
+      "priority": "P1",
+      "caddy": "metrics",
+      "directives": [
+        "metrics"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/metrics",
+      "meaning": "Prometheus 지표 노출",
+      "toml": null,
+      "difference": "Unix 소켓의 kubio metrics, 공개 핸들러 없음",
+      "impact": "보호된 로컬 수집기 필요",
+      "source": [
+        "src/server/observe.rs",
+        "src/server/admin.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.metrics"
+      ],
+      "before": "의도된 차이",
+      "after": "의도된 차이"
+    },
+    {
+      "id": "O08",
+      "group": "관측과 운영",
+      "priority": "P2",
+      "caddy": "tracing",
+      "directives": [
+        "tracing"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/tracing",
+      "meaning": "분산 추적 전송",
+      "toml": null,
+      "difference": "요청 번호와 로컬 통계만 제공",
+      "impact": "외부 추적 필수 사이트 검토",
+      "source": [
+        "src/server/data.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.tracing"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "O09",
+      "group": "관측과 운영",
+      "priority": "P2",
+      "caddy": "events",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/options",
+      "meaning": "사건 구독과 자동화 실행",
+      "toml": null,
+      "difference": "운영 로그만 발행",
+      "impact": "외부 감시기 필요",
+      "source": [
+        "src/server/observe.rs",
+        "src/proxy/observe.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "O10",
+      "group": "관측과 운영",
+      "priority": "P0",
+      "caddy": "caddy reload",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/api",
+      "meaning": "이전 스트림 보존과 새 요청 전환",
+      "toml": "[server.limits]\ngrace_s=4",
+      "difference": "같은 포트·유예 안에서 확인, CLI와 관리 주소 다름",
+      "impact": "활성 연결 도중의 인증 철회는 별도 검토",
+      "source": [
+        "src/server/admin.rs",
+        "src/server.rs",
+        "src/lifetime.rs"
+      ],
+      "case_ids": [
+        "stream-sse-reload",
+        "stream-ws-reload",
+        "stream-grpc-reload"
+      ],
+      "adapter_ids": [],
+      "before": "실측 일치",
+      "after": "실측 일치"
+    },
+    {
+      "id": "O11",
+      "group": "관측과 운영",
+      "priority": "P0",
+      "caddy": "admin / config / persist_config",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/api",
+      "meaning": "관리 API와 설정 저장",
+      "toml": null,
+      "difference": "로컬 Unix 소켓 CLI, 원격 JSON 부분 수정·자동 저장 없음",
+      "impact": "배포 전 원본 TOML과 복원본 관리",
+      "source": [
+        "src/server/admin.rs",
+        "src/main.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [],
+      "before": "의도된 차이",
+      "after": "의도된 차이"
+    },
+    {
+      "id": "O12",
+      "group": "관측과 운영",
+      "priority": "P1",
+      "caddy": "config load / import",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/options",
+      "meaning": "원격 구성 가져오기",
+      "toml": null,
+      "difference": "로컬 파일만 읽음",
+      "impact": "설정 전달 절차 변경",
+      "source": [
+        "src/config.rs",
+        "src/main.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "O13",
+      "group": "관측과 운영",
+      "priority": "P0",
+      "caddy": "grace_period / shutdown_delay",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/options",
+      "meaning": "종료 유예와 준비 상태",
+      "toml": "[server.limits]\ngrace_s=30",
+      "difference": "세대별 유예와 종료 공통, 별도 지연 없음",
+      "impact": "배포 종료 기한과 조정",
+      "source": [
+        "src/lifetime.rs",
+        "src/server.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [],
+      "before": "부분 지원",
+      "after": "부분 지원"
+    },
+    {
+      "id": "O14",
+      "group": "관측과 운영",
+      "priority": "P1",
+      "caddy": "servers max_header_size / timeouts",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/options",
+      "meaning": "수신 연결·헤더·스트림 제한",
+      "toml": "[server.limits]\nheader_bytes=32768\nheader_timeout_s=10\nstreams=100",
+      "difference": "프로세스 공통, 한도 변경 시 재시작",
+      "impact": "HTTP 버전별 한도 확인",
+      "source": [
+        "src/config.rs",
+        "src/server.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [],
+      "before": "부분 지원",
+      "after": "부분 지원"
+    },
+    {
+      "id": "O15",
+      "group": "관측과 운영",
+      "priority": "P2",
+      "caddy": "debug / servers name / trace",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/options",
+      "meaning": "디버그·리스너 이름",
+      "toml": null,
+      "difference": "서버별 이름·관리 프로파일 설정 없음, 주소는 S04",
+      "impact": "기존 관리 도구 점검",
+      "source": [
+        "src/main.rs",
+        "src/config.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "O16",
+      "group": "관측과 운영",
+      "priority": "P1",
+      "caddy": "log_credentials",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/options",
+      "meaning": "접근 기록에 자격 정보 포함",
+      "toml": null,
+      "difference": "토큰·쿠키·비밀 쿼리 비기록",
+      "impact": "로그 수집 요구사항 별도 확인",
+      "source": [
+        "src/server/data.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [],
+      "before": "의도된 차이",
+      "after": "의도된 차이"
+    },
+    {
+      "id": "O17",
+      "group": "관측과 운영",
+      "priority": "P1",
+      "caddy": "servers keepalive_interval / keepalive_idle / keepalive_count / 0rtt",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/options",
+      "meaning": "연결 유지·재개 조정",
+      "toml": null,
+      "difference": "TCP·QUIC 옵션 별도 조정 없음",
+      "impact": "재전송 안전성과 유휴 자원 검토",
+      "source": [
+        "src/server.rs",
+        "src/quic.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "O18",
+      "group": "관측과 운영",
+      "priority": "P1",
+      "caddy": "servers expected_dot_headers / expected_underscore_headers",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/options",
+      "meaning": "구분자 있는 요청 필드 정책",
+      "toml": null,
+      "difference": "허용 목록 인터페이스 없음",
+      "impact": "원점이 해석하는 헤더 확인",
+      "source": [
+        "src/server/data.rs",
+        "src/proxy.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "O19",
+      "group": "관측과 운영",
+      "priority": "P1",
+      "caddy": "servers enable_full_duplex",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/caddyfile/options",
+      "meaning": "요청과 응답의 양방향 전송 제어",
+      "toml": null,
+      "difference": "프레임 전송은 제공, 전역 전환 옵션 없음",
+      "impact": "HTTP/1.1 조기 응답 별도 검증",
+      "source": [
+        "src/server/data.rs",
+        "src/proxy/transport.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "O20",
+      "group": "관측과 운영",
+      "priority": "P2",
+      "caddy": "metrics per_host / otlp",
+      "directives": [
+        "metrics"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/options",
+      "meaning": "호스트별 통계·전송",
+      "toml": null,
+      "difference": "제한된 레이블의 계수와 로컬 수집만 제공",
+      "impact": "계측 기반 경보 재설계",
+      "source": [
+        "src/server/observe.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.metrics"
+      ],
+      "before": "미지원",
+      "after": "미지원"
+    },
+    {
+      "id": "Z01",
+      "group": "대조 경계",
+      "priority": "P2",
+      "caddy": "acme_server",
+      "directives": [
+        "acme_server"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/acme_server",
+      "meaning": "별도 ACME 서비스 제공",
+      "toml": null,
+      "difference": "인증서 발급 클라이언트만 범위에 포함",
+      "impact": "기존 CA 서비스 유지",
+      "source": [
+        "src/tls/acme.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.acme_server"
+      ],
+      "before": "범위 밖",
+      "after": "범위 밖"
+    },
+    {
+      "id": "Z02",
+      "group": "대조 경계",
+      "priority": "P0",
+      "caddy": "tls dns <provider>",
+      "directives": [
+        "tls"
+      ],
+      "reference": "https://caddyserver.com/docs/caddyfile/directives/tls",
+      "meaning": "DNS 공급자와 와일드카드 자동 발급",
+      "toml": null,
+      "difference": "이 참조판에 공급자 모듈 없음, Kubio DNS-01 미지원",
+      "impact": "수동 인증서 또는 기존 발급기 유지",
+      "source": [
+        "src/tls/acme.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [
+        "directive.tls"
+      ],
+      "before": "범위 밖",
+      "after": "범위 밖"
+    },
+    {
+      "id": "Z03",
+      "group": "대조 경계",
+      "priority": "P2",
+      "caddy": "외부 Caddy 모듈·별도 프로토콜 서버",
+      "directives": [],
+      "reference": "https://caddyserver.com/docs/modules/",
+      "meaning": "비표준 모듈과 독립 서버 실행",
+      "toml": null,
+      "difference": "동적 플러그인과 별도 프로토콜은 대상 외",
+      "impact": "참조판 모듈 목록부터 고정",
+      "source": [
+        "src/main.rs"
+      ],
+      "case_ids": [],
+      "adapter_ids": [],
+      "before": "범위 밖",
+      "after": "범위 밖"
+    }
+  ],
+  "case_count": 46,
+  "passed": {
+    "B": 38,
+    "C": 46,
+    "X": 46
+  },
+  "case_outcomes": {
+    "spa.root": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "spa.deep": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "spa.apix": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "spa.api": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "spa.slash": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "spa.strip": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "spa.case": {
+      "B": false,
+      "C": true,
+      "X": true
+    },
+    "spa.api404": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "spa.keep": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "spa.asset404": {
+      "B": false,
+      "C": true,
+      "X": true
+    },
+    "spa.get": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "spa.head": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "spa.range": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "spa.etag": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "spa.modified": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "spa.dir": {
+      "B": false,
+      "C": true,
+      "X": true
+    },
+    "spa.file": {
+      "B": false,
+      "C": true,
+      "X": true
+    },
+    "spa.index": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "spa.gzip": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "spa.zstd": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "rules.host": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "rules.match": {
+      "B": false,
+      "C": true,
+      "X": true
+    },
+    "rules.method": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "rules.header": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "rules.query": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "rules.redirect": {
+      "B": false,
+      "C": true,
+      "X": true
+    },
+    "rules.rewrite": {
+      "B": false,
+      "C": true,
+      "X": true
+    },
+    "rules.cookies": {
+      "B": false,
+      "C": true,
+      "X": true
+    },
+    "rules.forward": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "rules.sort": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "rules.route": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "pool.healthy": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "pool.exclude": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "pool.recover": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "stream-sse-deny": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "stream-sse-live": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "stream-sse-cancel": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "stream-sse-reload": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "stream-ws-deny": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "stream-ws-live": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "stream-ws-cancel": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "stream-ws-reload": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "stream-grpc-deny": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "stream-grpc-live": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "stream-grpc-cancel": {
+      "B": true,
+      "C": true,
+      "X": true
+    },
+    "stream-grpc-reload": {
+      "B": true,
+      "C": true,
+      "X": true
+    }
+  }
+}

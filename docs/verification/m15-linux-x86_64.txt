@@ -1,0 +1,53 @@
+Kubio M15 · 2026-12-15 KST · Preliminary
+기각. A의 실행 구조와 제품 소스를 유지했다. B의 기전과 정확성은 확인됐고 성능 기준은 미달했다.
+HEAD 841a8b9c086c9241329c795686012fa309aa7eb6 + 시작 시점의 미커밋·미추적 작업
+원문 docs/Kubio_M15_Codex_Prompt.md와 첨부 파일 cmp 일치
+재현 절차 bench/M15.md, 원본 bench/results/m15/, 로그 verification.log (임시 작업 경로를 $KUBIO_WORK로 표기)
+시작 상태 start.json에 git status --porcelain --untracked-files=all 289개와 파일 해시 342개 기록
+기존 제품 묶음 SHA-256 7e403fa9dcb6cd4d9ab881d73c705126d5b4573f731d577b4bed502a0a962f29
+A release 8ff73a0e267706e6faf67ce3fba658dfd75a6dd293a9f7820e2384e4f442147c
+B release c72e40f1a5d1f8da40e176123b78d8fe6eb7e8ba414ecdaa065f6079291e649a
+B를 별도 복사본에만 구현했다. A 복사본에 candidate.patch를 적용한 뒤 측정한 B와 diff -qr 및 파일별 SHA-256 일치.
+A 당시 제어기 복원은 controller-pre.patch로 검증했다. 현재 제어기는 공통 경로를 유지하고 회귀 목록과 입력 해시만 보강했다.
+
+환경
+Linux 7.0.0-44-generic x86_64 glibc 2.43, Ryzen 5 7600, cgroup v2, 권한 및 전역 설정 유지
+rustc 1.98.0 88d9e12ae, Cargo 1.98.0, Go 1.26.8, cc 15.2.0, Python 3.13.14, OpenSSL 3.5.7
+두 빌드 모두 Cargo.lock --locked, release 기본 feature http3, strip=symbols, 별도 lld 맵 생성 후 cmp 통과
+단일 런타임의 제품 0·1, 원점 5·4, 발생기 2·3·8·9, CPU quota 없음, 프로세스별 전용 scope
+프로파일용 별도 clock 복제본만 rustix time과 thread CPU 시계 추가. glibc PC와 할당 도구는 독립 실행.
+개발 중 probe 스크립트가 self.select() 호출 두 곳을 인식하도록 보완하고 계측 패치의 C 문자열 이스케이프를 수정했다.
+두 문제 모두 부하 시작 전 해결했다. 채점에 프로파일 수집기나 계측 바이너리를 사용하지 않았다.
+
+빌드, 정적 검사와 일반 단위 검사 (셸 경과 초, 부하 예산과 별도)
+uv 가상환경·의존성 0.044 + 0.398
+Go m13dist 빌드·테스트 컴파일·vet 9.793, 단위 검사 10개 통과 0.010
+Rust 원점 release 5.423
+A release 33.590, lld 맵 5.535, fmt --check 0.069, clippy --all-targets -D warnings 12.544
+B release 5.569, lld 맵 5.447, fmt --check 0.068, clippy --all-targets -D warnings 0.979
+cargo test --locked --bin kubio A 9개 16.380, B 10개 4.009 (테스트 빌드 포함, 검사 자체 각 0.00)
+B cargo check --locked --no-default-features 3.696
+Aclock 7.196, Bclock 5.543, 프로파일 도구 준비 0.278
+부하 전 판정식과 동등성 검증기 13개 0.120, 부하 후 M15 18개 0.728, M12~M15 합본 74개 3.768
+마지막 두 검사에는 같은 테스트가 포함된다. 계산 시간을 단순 합산하지 않는다.
+
+단기 부하와 회귀 (dry-run, 내부 경과, time 외부 경과, 상한 순서, 초)
+profile-a 34 / 25.181 / 25.301 / 34
+profile-b 24 / 16.674 / 16.785 / 26
+두 계측 합계 42.086 / 60. 가설 기록 시각 15:20:29 KST, A 계측 완료 후 B 구현 전
+smoke 28 / 12.939 / 13.031 / 30
+  동일 입력 8건씩, 동일 원점, 양방향 비교, HTTP·TLS 양쪽 대조 통과
+  proxy 7.871, proxy_grpc 1.208, reload 2.350, tls --h2 0.350, http3 0.746 전부 종료 코드 0
+primary 142 / 110.449 / 110.656 / 150
+  직결 2개와 4블록 24개 완료. 채점 구간 검증 성공 6,881,673건. 예열 2,290,843건. 오류·누락·타임아웃 0건.
+  네 블록 모두 32의 CPU가 증가했다. CPU 변동 중앙값 +3.46%, A/A 0.88%. 128은 +0.89%, A/A 0.89%.
+follow 0 / 90. 주 실험 기준 미달로 12k·h2 성능 비교 생략. L3·L4 미실행.
+부하 단계 총 165.773 / 330초. 모든 기동·기록·정리 포함. 시험 중단·재시도 없음.
+
+보존 및 검산
+M8~M14 SHA256SUMS 통과. M14 score-summary.json 재계산 일치. 기존 bench/results/ 140개 파일 해시 일치.
+기존 제품 소스와 Cargo 파일 불변. 기존 파일 변경은 AGENTS.md, STATUS.md, README.md, bench/README.md, docs/deferred-validation.md에 한정했다.
+M15 각 JSON 원본을 독립 재생해 요약과 대조했다. PC의 원시 .text 히스토그램 바이트 SHA-256, 예열과 본 구간의 클라이언트 히스토그램·원점·서버 상태, 성공 수와 CPU 비용을 확인했다.
+프로세스별 종료와 관리 소켓 제거 확인. 보존 자료에 인증서 개인 키와 빌드 산출물을 넣지 않았다. 커밋·푸시 없음.
+전용 작업 폴더와 테스트 키 제거 후 시스템 Python으로 SHA256SUMS, 모든 요약, CSV와 M15 검사 18개를 다시 확인했다.
+전체 작업 경과 15:13:17~15:32:11 KST, 18분 54초. 설계·구현·빌드·검증·기록과 정리 포함.

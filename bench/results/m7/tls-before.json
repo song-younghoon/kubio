@@ -1,0 +1,2358 @@
+{
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+  "cpu": "AMD Ryzen 5 7600 6-Core Processor",
+  "affinity": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "fd_limit": [
+    4096,
+    524288
+  ],
+  "go": "go version go1.26.8 linux/amd64",
+  "rust": "rustc 1.98.0 (88d9e12ae 2026-08-18)",
+  "caddy": "v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=",
+  "python": "3.13.14",
+  "openssl": "OpenSSL 3.5.7 9 Jun 2026",
+  "git": "841a8b9c086c9241329c795686012fa309aa7eb6",
+  "dirty": true,
+  "production_dirty": false,
+  "production_sha256": "19a80d20afc28cb76dc3e60c91f01873f09206117ef73dabec92e52fcdf6bb87",
+  "mem_total_kib": 31422700,
+  "cgroup_limits": {
+    "cpu.max": "max 100000",
+    "memory.max": "max"
+  },
+  "executable": {
+    "kubio": {
+      "bytes": 9569176,
+      "sha256": "9f7e5803cc14800d14e4f2f2a35e0cd5f99c22aa3e417e1ae5c36784a9b4a486"
+    },
+    "caddy": {
+      "bytes": 50892960,
+      "sha256": "a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf"
+    }
+  },
+  "inputs": {
+    "tls_bench.py": "8fb68a4f59d7466ee969813e3c4b08e6c68eed1ceb6cbc1b0e0d803c7cf54183",
+    "connections.py": "491e62efededaa7d070153e63f265da20d145cdc92cc30253a3e64c69ceda518",
+    "tls_profile.py": "acae2ba0157b7e8f8de7e5d539e858d85cc429f13060d5f46b257d2b8ffeb237",
+    "run.py": "3a2debc2d77bffbe8082f421f405048ea4436d7de678baadcb251c780e8ce8f2",
+    "experiment.py": "9f59ee84786b1a8db58d1096cd74ccec9cca63bbe87cc3f8df7e98b7534ec79e",
+    "tls.py": "d4eef8b89bda38abd6adf4b395c7532b28ce25468ee53ca15d43cbf8d960baeb"
+  },
+  "rss_limit_kib": 262144,
+  "generator_limit_kib": 524288,
+  "previous_sha256": null,
+  "body_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+  "certificate_key": "ECDSA P-256",
+  "leaf_sha256": "a4c8b47086d93fec51c3f39cf229ea607f37a9a25467023d9de298c8ca08f686",
+  "certificate_sha256": "76e3fccadc45c7f19d34ef3a1eca5ee2e2cc380b43c3297abce0dc1992a7b369",
+  "tls": "TLSv1.3",
+  "alpn": "http/1.1",
+  "reference": false,
+  "tier": "short",
+  "profile": null,
+  "warmup_s": 0.25,
+  "measurement_s": 1,
+  "repeats": 2,
+  "expected_rows": 32,
+  "started_utc": "2026-12-14T19:58:10+00:00",
+  "rows": [
+    {
+      "server": "kubio",
+      "group": "default",
+      "mode": "full",
+      "clients": 1,
+      "repeat": 0,
+      "ok": 428,
+      "errors": 0,
+      "timeouts": 0,
+      "full": 428,
+      "resumed": 0,
+      "fallback_full": 0,
+      "hrr": 428,
+      "groups": {
+        "secp384r1": 428
+      },
+      "warmup_last_handshake": [
+        {
+          "group": "secp384r1",
+          "hrr": true
+        }
+      ],
+      "rps": 427.74284999552793,
+      "seconds": 1.0006011789664626,
+      "server_cpu_s": 0.32999999999999996,
+      "generator_cpu_s": 0.694852934,
+      "cpu_us_per_ok": 771.0280373831774,
+      "sampled_peak": {
+        "server_rss_kib": 9688,
+        "generator_rss_kib": 35956
+      },
+      "latency": {
+        "tcp": {
+          "p50_ms": 0.04,
+          "p95_ms": 0.046,
+          "p99_ms": 0.053
+        },
+        "tls": {
+          "p50_ms": 2.16,
+          "p95_ms": 2.293,
+          "p99_ms": 3.572
+        },
+        "first_byte_from_get": {
+          "p50_ms": 0.057,
+          "p95_ms": 0.071,
+          "p99_ms": 0.079
+        },
+        "after_first_byte": {
+          "p50_ms": 0.033,
+          "p95_ms": 0.039,
+          "p99_ms": 0.045
+        },
+        "total": {
+          "p50_ms": 2.291,
+          "p95_ms": 2.436,
+          "p99_ms": 3.742
+        }
+      },
+      "completed_utc": "2026-12-14T19:58:11+00:00"
+    },
+    {
+      "server": "caddy",
+      "group": "default",
+      "mode": "full",
+      "clients": 1,
+      "repeat": 0,
+      "ok": 1062,
+      "errors": 0,
+      "timeouts": 0,
+      "full": 1062,
+      "resumed": 0,
+      "fallback_full": 0,
+      "hrr": 0,
+      "groups": {
+        "X25519MLKEM768": 1062
+      },
+      "warmup_last_handshake": [
+        {
+          "group": "X25519MLKEM768",
+          "hrr": false
+        }
+      ],
+      "rps": 1061.307321938332,
+      "seconds": 1.0006526649231091,
+      "server_cpu_s": 0.47,
+      "generator_cpu_s": 0.610179233,
+      "cpu_us_per_ok": 442.5612052730697,
+      "sampled_peak": {
+        "server_rss_kib": 51416,
+        "generator_rss_kib": 36024
+      },
+      "latency": {
+        "tcp": {
+          "p50_ms": 0.04,
+          "p95_ms": 0.05,
+          "p99_ms": 0.059
+        },
+        "tls": {
+          "p50_ms": 0.607,
+          "p95_ms": 1.213,
+          "p99_ms": 2.221
+        },
+        "first_byte_from_get": {
+          "p50_ms": 0.067,
+          "p95_ms": 0.658,
+          "p99_ms": 1.669
+        },
+        "after_first_byte": {
+          "p50_ms": 0.032,
+          "p95_ms": 0.044,
+          "p99_ms": 0.052
+        },
+        "total": {
+          "p50_ms": 0.755,
+          "p95_ms": 1.968,
+          "p99_ms": 4.196
+        }
+      },
+      "completed_utc": "2026-12-14T19:58:12+00:00"
+    },
+    {
+      "server": "caddy",
+      "group": "default",
+      "mode": "full",
+      "clients": 1,
+      "repeat": 1,
+      "ok": 1248,
+      "errors": 0,
+      "timeouts": 0,
+      "full": 1248,
+      "resumed": 0,
+      "fallback_full": 0,
+      "hrr": 0,
+      "groups": {
+        "X25519MLKEM768": 1248
+      },
+      "warmup_last_handshake": [
+        {
+          "group": "X25519MLKEM768",
+          "hrr": false
+        }
+      ],
+      "rps": 1247.2091570911962,
+      "seconds": 1.0006340900436044,
+      "server_cpu_s": 0.5499999999999999,
+      "generator_cpu_s": 0.68779273,
+      "cpu_us_per_ok": 440.7051282051281,
+      "sampled_peak": {
+        "server_rss_kib": 52264,
+        "generator_rss_kib": 36000
+      },
+      "latency": {
+        "tcp": {
+          "p50_ms": 0.039,
+          "p95_ms": 0.044,
+          "p99_ms": 0.049
+        },
+        "tls": {
+          "p50_ms": 0.618,
+          "p95_ms": 0.678,
+          "p99_ms": 0.777
+        },
+        "first_byte_from_get": {
+          "p50_ms": 0.065,
+          "p95_ms": 0.08,
+          "p99_ms": 0.142
+        },
+        "after_first_byte": {
+          "p50_ms": 0.032,
+          "p95_ms": 0.037,
+          "p99_ms": 0.042
+        },
+        "total": {
+          "p50_ms": 0.757,
+          "p95_ms": 0.837,
+          "p99_ms": 1.015
+        }
+      },
+      "completed_utc": "2026-12-14T19:58:14+00:00"
+    },
+    {
+      "server": "kubio",
+      "group": "default",
+      "mode": "full",
+      "clients": 1,
+      "repeat": 1,
+      "ok": 428,
+      "errors": 0,
+      "timeouts": 0,
+      "full": 428,
+      "resumed": 0,
+      "fallback_full": 0,
+      "hrr": 428,
+      "groups": {
+        "secp384r1": 428
+      },
+      "warmup_last_handshake": [
+        {
+          "group": "secp384r1",
+          "hrr": true
+        }
+      ],
+      "rps": 427.47568608074823,
+      "seconds": 1.0012265350669622,
+      "server_cpu_s": 0.33999999999999997,
+      "generator_cpu_s": 0.6964525079999999,
+      "cpu_us_per_ok": 794.3925233644859,
+      "sampled_peak": {
+        "server_rss_kib": 9900,
+        "generator_rss_kib": 36040
+      },
+      "latency": {
+        "tcp": {
+          "p50_ms": 0.04,
+          "p95_ms": 0.046,
+          "p99_ms": 0.052
+        },
+        "tls": {
+          "p50_ms": 2.167,
+          "p95_ms": 2.268,
+          "p99_ms": 2.989
+        },
+        "first_byte_from_get": {
+          "p50_ms": 0.056,
+          "p95_ms": 0.072,
+          "p99_ms": 0.089
+        },
+        "after_first_byte": {
+          "p50_ms": 0.033,
+          "p95_ms": 0.04,
+          "p99_ms": 0.047
+        },
+        "total": {
+          "p50_ms": 2.297,
+          "p95_ms": 2.418,
+          "p99_ms": 3.167
+        }
+      },
+      "completed_utc": "2026-12-14T19:58:15+00:00"
+    },
+    {
+      "server": "kubio",
+      "group": "default",
+      "mode": "full",
+      "clients": 4,
+      "repeat": 0,
+      "ok": 1449,
+      "errors": 0,
+      "timeouts": 0,
+      "full": 1449,
+      "resumed": 0,
+      "fallback_full": 0,
+      "hrr": 1449,
+      "groups": {
+        "secp384r1": 1449
+      },
+      "warmup_last_handshake": [
+        {
+          "group": "secp384r1",
+          "hrr": true
+        },
+        {
+          "group": "secp384r1",
+          "hrr": true
+        },
+        {
+          "group": "secp384r1",
+          "hrr": true
+        },
+        {
+          "group": "secp384r1",
+          "hrr": true
+        }
+      ],
+      "rps": 1445.7636536153627,
+      "seconds": 1.0022385030752048,
+      "server_cpu_s": 1.01,
+      "generator_cpu_s": 2.4315993760000003,
+      "cpu_us_per_ok": 697.0324361628709,
+      "sampled_peak": {
+        "server_rss_kib": 10336,
+        "generator_rss_kib": 143848
+      },
+      "latency": {
+        "tcp": {
+          "p50_ms": 0.04,
+          "p95_ms": 0.05,
+          "p99_ms": 0.055
+        },
+        "tls": {
+          "p50_ms": 2.412,
+          "p95_ms": 2.98,
+          "p99_ms": 3.402
+        },
+        "first_byte_from_get": {
+          "p50_ms": 0.121,
+          "p95_ms": 0.614,
+          "p99_ms": 1.116
+        },
+        "after_first_byte": {
+          "p50_ms": 0.034,
+          "p95_ms": 0.044,
+          "p99_ms": 0.05
+        },
+        "total": {
+          "p50_ms": 2.643,
+          "p95_ms": 3.41,
+          "p99_ms": 4.165
+        }
+      },
+      "completed_utc": "2026-12-14T19:58:16+00:00"
+    },
+    {
+      "server": "caddy",
+      "group": "default",
+      "mode": "full",
+      "clients": 4,
+      "repeat": 0,
+      "ok": 4167,
+      "errors": 0,
+      "timeouts": 0,
+      "full": 4167,
+      "resumed": 0,
+      "fallback_full": 0,
+      "hrr": 0,
+      "groups": {
+        "X25519MLKEM768": 4167
+      },
+      "warmup_last_handshake": [
+        {
+          "group": "X25519MLKEM768",
+          "hrr": false
+        },
+        {
+          "group": "X25519MLKEM768",
+          "hrr": false
+        },
+        {
+          "group": "X25519MLKEM768",
+          "hrr": false
+        },
+        {
+          "group": "X25519MLKEM768",
+          "hrr": false
+        }
+      ],
+      "rps": 4160.916594317304,
+      "seconds": 1.0014620349975303,
+      "server_cpu_s": 1.33,
+      "generator_cpu_s": 2.367497464,
+      "cpu_us_per_ok": 319.1744660427166,
+      "sampled_peak": {
+        "server_rss_kib": 54480,
+        "generator_rss_kib": 143424
+      },
+      "latency": {
+        "tcp": {
+          "p50_ms": 0.039,
+          "p95_ms": 0.05,
+          "p99_ms": 0.056
+        },
+        "tls": {
+          "p50_ms": 0.606,
+          "p95_ms": 1.016,
+          "p99_ms": 1.806
+        },
+        "first_byte_from_get": {
+          "p50_ms": 0.082,
+          "p95_ms": 0.452,
+          "p99_ms": 0.716
+        },
+        "after_first_byte": {
+          "p50_ms": 0.032,
+          "p95_ms": 0.045,
+          "p99_ms": 0.05
+        },
+        "total": {
+          "p50_ms": 0.862,
+          "p95_ms": 1.436,
+          "p99_ms": 2.476
+        }
+      },
+      "completed_utc": "2026-12-14T19:58:18+00:00"
+    },
+    {
+      "server": "caddy",
+      "group": "default",
+      "mode": "full",
+      "clients": 4,
+      "repeat": 1,
+      "ok": 4304,
+      "errors": 0,
+      "timeouts": 0,
+      "full": 4304,
+      "resumed": 0,
+      "fallback_full": 0,
+      "hrr": 0,
+      "groups": {
+        "X25519MLKEM768": 4304
+      },
+      "warmup_last_handshake": [
+        {
+          "group": "X25519MLKEM768",
+          "hrr": false
+        },
+        {
+          "group": "X25519MLKEM768",
+          "hrr": false
+        },
+        {
+          "group": "X25519MLKEM768",
+          "hrr": false
+        },
+        {
+          "group": "X25519MLKEM768",
+          "hrr": false
+        }
+      ],
+      "rps": 4298.36689574984,
+      "seconds": 1.0013105219695717,
+      "server_cpu_s": 1.3599999999999999,
+      "generator_cpu_s": 2.4014892420000002,
+      "cpu_us_per_ok": 315.9851301115241,
+      "sampled_peak": {
+        "server_rss_kib": 53860,
+        "generator_rss_kib": 143892
+      },
+      "latency": {
+        "tcp": {
+          "p50_ms": 0.039,
+          "p95_ms": 0.047,
+          "p99_ms": 0.053
+        },
+        "tls": {
+          "p50_ms": 0.604,
+          "p95_ms": 0.953,
+          "p99_ms": 1.415
+        },
+        "first_byte_from_get": {
+          "p50_ms": 0.074,
+          "p95_ms": 0.421,
+          "p99_ms": 0.673
+        },
+        "after_first_byte": {
+          "p50_ms": 0.032,
+          "p95_ms": 0.04,
+          "p99_ms": 0.048
+        },
+        "total": {
+          "p50_ms": 0.852,
+          "p95_ms": 1.325,
+          "p99_ms": 2.146
+        }
+      },
+      "completed_utc": "2026-12-14T19:58:19+00:00"
+    },
+    {
+      "server": "kubio",
+      "group": "default",
+      "mode": "full",
+      "clients": 4,
+      "repeat": 1,
+      "ok": 1474,
+      "errors": 0,
+      "timeouts": 0,
+      "full": 1474,
+      "resumed": 0,
+      "fallback_full": 0,
+      "hrr": 1474,
+      "groups": {
+        "secp384r1": 1474
+      },
+      "warmup_last_handshake": [
+        {
+          "group": "secp384r1",
+          "hrr": true
+        },
+        {
+          "group": "secp384r1",
+          "hrr": true
+        },
+        {
+          "group": "secp384r1",
+          "hrr": true
+        },
+        {
+          "group": "secp384r1",
+          "hrr": true
+        }
+      ],
+      "rps": 1470.7024497515715,
+      "seconds": 1.0022421600297093,
+      "server_cpu_s": 1.04,
+      "generator_cpu_s": 2.441745336,
+      "cpu_us_per_ok": 705.5630936227951,
+      "sampled_peak": {
+        "server_rss_kib": 10300,
+        "generator_rss_kib": 143820
+      },
+      "latency": {
+        "tcp": {
+          "p50_ms": 0.04,
+          "p95_ms": 0.048,
+          "p99_ms": 0.054
+        },
+        "tls": {
+          "p50_ms": 2.384,
+          "p95_ms": 2.817,
+          "p99_ms": 3.351
+        },
+        "first_byte_from_get": {
+          "p50_ms": 0.082,
+          "p95_ms": 0.594,
+          "p99_ms": 0.849
+        },
+        "after_first_byte": {
+          "p50_ms": 0.034,
+          "p95_ms": 0.043,
+          "p99_ms": 0.052
+        },
+        "total": {
+          "p50_ms": 2.637,
+          "p95_ms": 3.18,
+          "p99_ms": 3.879
+        }
+      },
+      "completed_utc": "2026-12-14T19:58:21+00:00"
+    },
+    {
+      "server": "kubio",
+      "group": "default",
+      "mode": "resume",
+      "clients": 1,
+      "repeat": 0,
+      "ok": 468,
+      "errors": 0,
+      "timeouts": 0,
+      "full": 0,
+      "resumed": 468,
+      "fallback_full": 0,
+      "hrr": 468,
+      "groups": {
+        "secp384r1": 468
+      },
+      "warmup_last_handshake": [
+        {
+          "group": "secp384r1",
+          "hrr": true
+        }
+      ],
+      "rps": 467.2196856748832,
+      "seconds": 1.0016701229615137,
+      "server_cpu_s": 0.35,
+      "generator_cpu_s": 0.6983564499999999,
+      "cpu_us_per_ok": 747.8632478632478,
+      "sampled_peak": {
+        "server_rss_kib": 9640,
+        "generator_rss_kib": 35952
+      },
+      "latency": {
+        "tcp": {
+          "p50_ms": 0.04,
+          "p95_ms": 0.045,
+          "p99_ms": 0.048
+        },
+        "tls": {
+          "p50_ms": 1.962,
+          "p95_ms": 2.08,
+          "p99_ms": 2.562
+        },
+        "first_byte_from_get": {
+          "p50_ms": 0.054,
+          "p95_ms": 0.066,
+          "p99_ms": 0.096
+        },
+        "after_first_byte": {
+          "p50_ms": 0.032,
+          "p95_ms": 0.037,
+          "p99_ms": 0.042
+        },
+        "total": {
+          "p50_ms": 2.09,
+          "p95_ms": 2.221,
+          "p99_ms": 2.693
+        }
+      },
+      "completed_utc": "2026-12-14T19:58:22+00:00"
+    },
+    {
+      "server": "caddy",
+      "group": "default",
+      "mode": "resume",
+      "clients": 1,
+      "repeat": 0,
+      "ok": 1496,
+      "errors": 0,
+      "timeouts": 0,
+      "full": 0,
+      "resumed": 1496,
+      "fallback_full": 0,
+      "hrr": 0,
+      "groups": {
+        "X25519MLKEM768": 1496
+      },
+      "warmup_last_handshake": [
+        {
+          "group": "X25519MLKEM768",
+          "hrr": false
+        }
+      ],
+      "rps": 1495.4883395773497,
+      "seconds": 1.0003421360161155,
+      "server_cpu_s": 0.5199999999999999,
+      "generator_cpu_s": 0.6045538229999999,
+      "cpu_us_per_ok": 347.59358288770045,
+      "sampled_peak": {
+        "server_rss_kib": 51448,
+        "generator_rss_kib": 35904
+      },
+      "latency": {
+        "tcp": {
+          "p50_ms": 0.038,
+          "p95_ms": 0.045,
+          "p99_ms": 0.05
+        },
+        "tls": {
+          "p50_ms": 0.409,
+          "p95_ms": 0.584,
+          "p99_ms": 2.035
+        },
+        "first_byte_from_get": {
+          "p50_ms": 0.062,
+          "p95_ms": 0.142,
+          "p99_ms": 1.853
+        },
+        "after_first_byte": {
+          "p50_ms": 0.03,
+          "p95_ms": 0.037,
+          "p99_ms": 0.044
+        },
+        "total": {
+          "p50_ms": 0.541,
+          "p95_ms": 0.811,
+          "p99_ms": 3.969
+        }
+      },
+      "completed_utc": "2026-12-14T19:58:24+00:00"
+    },
+    {
+      "server": "caddy",
+      "group": "default",
+      "mode": "resume",
+      "clients": 1,
+      "repeat": 1,
+      "ok": 1609,
+      "errors": 0,
+      "timeouts": 0,
+      "full": 0,
+      "resumed": 1609,
+      "fallback_full": 0,
+      "hrr": 0,
+      "groups": {
+        "X25519MLKEM768": 1609
+      },
+      "warmup_last_handshake": [
+        {
+          "group": "X25519MLKEM768",
+          "hrr": false
+        }
+      ],
+      "rps": 1608.7555641179986,
+      "seconds": 1.0001519409706816,
+      "server_cpu_s": 0.6399999999999999,
+      "generator_cpu_s": 0.655464401,
+      "cpu_us_per_ok": 397.7625854568054,
+      "sampled_peak": {
+        "server_rss_kib": 51200,
+        "generator_rss_kib": 36004
+      },
+      "latency": {
+        "tcp": {
+          "p50_ms": 0.039,
+          "p95_ms": 0.047,
+          "p99_ms": 0.052
+        },
+        "tls": {
+          "p50_ms": 0.445,
+          "p95_ms": 0.538,
+          "p99_ms": 0.622
+        },
+        "first_byte_from_get": {
+          "p50_ms": 0.063,
+          "p95_ms": 0.084,
+          "p99_ms": 0.166
+        },
+        "after_first_byte": {
+          "p50_ms": 0.031,
+          "p95_ms": 0.038,
+          "p99_ms": 0.044
+        },
+        "total": {
+          "p50_ms": 0.578,
+          "p95_ms": 0.702,
+          "p99_ms": 0.826
+        }
+      },
+      "completed_utc": "2026-12-14T19:58:25+00:00"
+    },
+    {
+      "server": "kubio",
+      "group": "default",
+      "mode": "resume",
+      "clients": 1,
+      "repeat": 1,
+      "ok": 475,
+      "errors": 0,
+      "timeouts": 0,
+      "full": 0,
+      "resumed": 475,
+      "fallback_full": 0,
+      "hrr": 475,
+      "groups": {
+        "secp384r1": 475
+      },
+      "warmup_last_handshake": [
+        {
+          "group": "secp384r1",
+          "hrr": true
+        }
+      ],
+      "rps": 474.4671008416175,
+      "seconds": 1.0011231530224904,
+      "server_cpu_s": 0.36,
+      "generator_cpu_s": 0.707712213,
+      "cpu_us_per_ok": 757.8947368421053,
+      "sampled_peak": {
+        "server_rss_kib": 9632,
+        "generator_rss_kib": 36020
+      },
+      "latency": {
+        "tcp": {
+          "p50_ms": 0.039,
+          "p95_ms": 0.044,
+          "p99_ms": 0.047
+        },
+        "tls": {
+          "p50_ms": 1.928,
+          "p95_ms": 2.062,
+          "p99_ms": 2.173
+        },
+        "first_byte_from_get": {
+          "p50_ms": 0.054,
+          "p95_ms": 0.06,
+          "p99_ms": 0.069
+        },
+        "after_first_byte": {
+          "p50_ms": 0.032,
+          "p95_ms": 0.036,
+          "p99_ms": 0.041
+        },
+        "total": {
+          "p50_ms": 2.059,
+          "p95_ms": 2.199,
+          "p99_ms": 2.312
+        }
+      },
+      "completed_utc": "2026-12-14T19:58:26+00:00"
+    },
+    {
+      "server": "kubio",
+      "group": "default",
+      "mode": "resume",
+      "clients": 4,
+      "repeat": 0,
+      "ok": 1518,
+      "errors": 0,
+      "timeouts": 0,
+      "full": 0,
+      "resumed": 1518,
+      "fallback_full": 0,
+      "hrr": 1518,
+      "groups": {
+        "secp384r1": 1518
+      },
+      "warmup_last_handshake": [
+        {
+          "group": "secp384r1",
+          "hrr": true
+        },
+        {
+          "group": "secp384r1",
+          "hrr": true
+        },
+        {
+          "group": "secp384r1",
+          "hrr": true
+        },
+        {
+          "group": "secp384r1",
+          "hrr": true
+        }
+      ],
+      "rps": 1515.0316107077272,
+      "seconds": 1.0019592919852585,
+      "server_cpu_s": 1.03,
+      "generator_cpu_s": 2.3602660760000003,
+      "cpu_us_per_ok": 678.5243741765481,
+      "sampled_peak": {
+        "server_rss_kib": 10236,
+        "generator_rss_kib": 144572
+      },
+      "latency": {
+        "tcp": {
+          "p50_ms": 0.04,
+          "p95_ms": 0.051,
+          "p99_ms": 0.057
+        },
+        "tls": {
+          "p50_ms": 2.241,
+          "p95_ms": 2.915,
+          "p99_ms": 3.586
+        },
+        "first_byte_from_get": {
+          "p50_ms": 0.077,
+          "p95_ms": 0.649,
+          "p99_ms": 1.114
+        },
+        "after_first_byte": {
+          "p50_ms": 0.033,
+          "p95_ms": 0.046,
+          "p99_ms": 0.051
+        },
+        "total": {
+          "p50_ms": 2.59,
+          "p95_ms": 3.365,
+          "p99_ms": 4.268
+        }
+      },
+      "completed_utc": "2026-12-14T19:58:28+00:00"
+    },
+    {
+      "server": "caddy",
+      "group": "default",
+      "mode": "resume",
+      "clients": 4,
+      "repeat": 0,
+      "ok": 5891,
+      "errors": 0,
+      "timeouts": 0,
+      "full": 0,
+      "resumed": 5891,
+      "fallback_full": 0,
+      "hrr": 0,
+      "groups": {
+        "X25519MLKEM768": 5891
+      },
+      "warmup_last_handshake": [
+        {
+          "group": "X25519MLKEM768",
+          "hrr": false
+        },
+        {
+          "group": "X25519MLKEM768",
+          "hrr": false
+        },
+        {
+          "group": "X25519MLKEM768",
+          "hrr": false
+        },
+        {
+          "group": "X25519MLKEM768",
+          "hrr": false
+        }
+      ],
+      "rps": 5885.130771255441,
+      "seconds": 1.0009972979314625,
+      "server_cpu_s": 1.54,
+      "generator_cpu_s": 2.374704895,
+      "cpu_us_per_ok": 261.41571889322694,
+      "sampled_peak": {
+        "server_rss_kib": 54340,
+        "generator_rss_kib": 143964
+      },
+      "latency": {
+        "tcp": {
+          "p50_ms": 0.038,
+          "p95_ms": 0.045,
+          "p99_ms": 0.05
+        },
+        "tls": {
+          "p50_ms": 0.427,
+          "p95_ms": 0.664,
+          "p99_ms": 0.936
+        },
+        "first_byte_from_get": {
+          "p50_ms": 0.072,
+          "p95_ms": 0.337,
+          "p99_ms": 0.507
+        },
+        "after_first_byte": {
+          "p50_ms": 0.031,
+          "p95_ms": 0.038,
+          "p99_ms": 0.044
+        },
+        "total": {
+          "p50_ms": 0.588,
+          "p95_ms": 0.966,
+          "p99_ms": 1.326
+        }
+      },
+      "completed_utc": "2026-12-14T19:58:29+00:00"
+    },
+    {
+      "server": "caddy",
+      "group": "default",
+      "mode": "resume",
+      "clients": 4,
+      "repeat": 1,
+      "ok": 5660,
+      "errors": 0,
+      "timeouts": 0,
+      "full": 0,
+      "resumed": 5660,
+      "fallback_full": 0,
+      "hrr": 0,
+      "groups": {
+        "X25519MLKEM768": 5660
+      },
+      "warmup_last_handshake": [
+        {
+          "group": "X25519MLKEM768",
+          "hrr": false
+        },
+        {
+          "group": "X25519MLKEM768",
+          "hrr": false
+        },
+        {
+          "group": "X25519MLKEM768",
+          "hrr": false
+        },
+        {
+          "group": "X25519MLKEM768",
+          "hrr": false
+        }
+      ],
+      "rps": 5656.503884560622,
+      "seconds": 1.0006180700147524,
+      "server_cpu_s": 1.52,
+      "generator_cpu_s": 2.3219229329999997,
+      "cpu_us_per_ok": 268.5512367491166,
+      "sampled_peak": {
+        "server_rss_kib": 54628,
+        "generator_rss_kib": 143760
+      },
+      "latency": {
+        "tcp": {
+          "p50_ms": 0.038,
+          "p95_ms": 0.049,
+          "p99_ms": 0.054
+        },
+        "tls": {
+          "p50_ms": 0.436,
+          "p95_ms": 0.714,
+          "p99_ms": 0.959
+        },
+        "first_byte_from_get": {
+          "p50_ms": 0.076,
+          "p95_ms": 0.356,
+          "p99_ms": 0.523
+        },
+        "after_first_byte": {
+          "p50_ms": 0.031,
+          "p95_ms": 0.043,
+          "p99_ms": 0.05
+        },
+        "total": {
+          "p50_ms": 0.612,
+          "p95_ms": 1.011,
+          "p99_ms": 1.384
+        }
+      },
+      "completed_utc": "2026-12-14T19:58:31+00:00"
+    },
+    {
+      "server": "kubio",
+      "group": "default",
+      "mode": "resume",
+      "clients": 4,
+      "repeat": 1,
+      "ok": 1541,
+      "errors": 0,
+      "timeouts": 0,
+      "full": 0,
+      "resumed": 1541,
+      "fallback_full": 0,
+      "hrr": 1541,
+      "groups": {
+        "secp384r1": 1541
+      },
+      "warmup_last_handshake": [
+        {
+          "group": "secp384r1",
+          "hrr": true
+        },
+        {
+          "group": "secp384r1",
+          "hrr": true
+        },
+        {
+          "group": "secp384r1",
+          "hrr": true
+        },
+        {
+          "group": "secp384r1",
+          "hrr": true
+        }
+      ],
+      "rps": 1537.468016203998,
+      "seconds": 1.0022972730221227,
+      "server_cpu_s": 1.06,
+      "generator_cpu_s": 2.382352273,
+      "cpu_us_per_ok": 687.8650227125244,
+      "sampled_peak": {
+        "server_rss_kib": 10180,
+        "generator_rss_kib": 144120
+      },
+      "latency": {
+        "tcp": {
+          "p50_ms": 0.04,
+          "p95_ms": 0.05,
+          "p99_ms": 0.058
+        },
+        "tls": {
+          "p50_ms": 2.22,
+          "p95_ms": 2.807,
+          "p99_ms": 3.333
+        },
+        "first_byte_from_get": {
+          "p50_ms": 0.074,
+          "p95_ms": 0.63,
+          "p99_ms": 0.866
+        },
+        "after_first_byte": {
+          "p50_ms": 0.033,
+          "p95_ms": 0.045,
+          "p99_ms": 0.052
+        },
+        "total": {
+          "p50_ms": 2.598,
+          "p95_ms": 3.303,
+          "p99_ms": 3.794
+        }
+      },
+      "completed_utc": "2026-12-14T19:58:32+00:00"
+    },
+    {
+      "server": "kubio",
+      "group": "default",
+      "mode": "reuse",
+      "clients": 1,
+      "repeat": 0,
+      "ok": 19244,
+      "errors": 0,
+      "timeouts": 0,
+      "full": 0,
+      "resumed": 0,
+      "fallback_full": 0,
+      "hrr": 0,
+      "groups": {},
+      "warmup_last_handshake": [
+        {
+          "group": "secp384r1",
+          "hrr": true
+        }
+      ],
+      "rps": 19243.9115378206,
+      "seconds": 1.000004596891813,
+      "server_cpu_s": 0.27,
+      "generator_cpu_s": 0.8709556360000001,
+      "cpu_us_per_ok": 14.030347121180627,
+      "sampled_peak": {
+        "server_rss_kib": 9488,
+        "generator_rss_kib": 35988
+      },
+      "latency": {
+        "first_byte_from_get": {
+          "p50_ms": 0.034,
+          "p95_ms": 0.04,
+          "p99_ms": 0.051
+        },
+        "after_first_byte": {
+          "p50_ms": 0.016,
+          "p95_ms": 0.019,
+          "p99_ms": 0.024
+        },
+        "total": {
+          "p50_ms": 0.05,
+          "p95_ms": 0.058,
+          "p99_ms": 0.072
+        }
+      },
+      "completed_utc": "2026-12-14T19:58:33+00:00"
+    },
+    {
+      "server": "caddy",
+      "group": "default",
+      "mode": "reuse",
+      "clients": 1,
+      "repeat": 0,
+      "ok": 11014,
+      "errors": 0,
+      "timeouts": 0,
+      "full": 0,
+      "resumed": 0,
+      "fallback_full": 0,
+      "hrr": 0,
+      "groups": {},
+      "warmup_last_handshake": [
+        {
+          "group": "X25519MLKEM768",
+          "hrr": false
+        }
+      ],
+      "rps": 11013.151865460206,
+      "seconds": 1.000077011063695,
+      "server_cpu_s": 0.46,
+      "generator_cpu_s": 0.5525534270000001,
+      "cpu_us_per_ok": 41.765026330125295,
+      "sampled_peak": {
+        "server_rss_kib": 51748,
+        "generator_rss_kib": 35996
+      },
+      "latency": {
+        "first_byte_from_get": {
+          "p50_ms": 0.05,
+          "p95_ms": 0.081,
+          "p99_ms": 0.612
+        },
+        "after_first_byte": {
+          "p50_ms": 0.018,
+          "p95_ms": 0.027,
+          "p99_ms": 0.037
+        },
+        "total": {
+          "p50_ms": 0.068,
+          "p95_ms": 0.108,
+          "p99_ms": 0.635
+        }
+      },
+      "completed_utc": "2026-12-14T19:58:35+00:00"
+    },
+    {
+      "server": "caddy",
+      "group": "default",
+      "mode": "reuse",
+      "clients": 1,
+      "repeat": 1,
+      "ok": 15192,
+      "errors": 0,
+      "timeouts": 0,
+      "full": 0,
+      "resumed": 0,
+      "fallback_full": 0,
+      "hrr": 0,
+      "groups": {},
+      "warmup_last_handshake": [
+        {
+          "group": "X25519MLKEM768",
+          "hrr": false
+        }
+      ],
+      "rps": 15191.14072842241,
+      "seconds": 1.0000565639929846,
+      "server_cpu_s": 0.65,
+      "generator_cpu_s": 0.717547045,
+      "cpu_us_per_ok": 42.7856766719326,
+      "sampled_peak": {
+        "server_rss_kib": 50744,
+        "generator_rss_kib": 35996
+      },
+      "latency": {
+        "first_byte_from_get": {
+          "p50_ms": 0.045,
+          "p95_ms": 0.058,
+          "p99_ms": 0.093
+        },
+        "after_first_byte": {
+          "p50_ms": 0.017,
+          "p95_ms": 0.021,
+          "p99_ms": 0.028
+        },
+        "total": {
+          "p50_ms": 0.062,
+          "p95_ms": 0.078,
+          "p99_ms": 0.118
+        }
+      },
+      "completed_utc": "2026-12-14T19:58:36+00:00"
+    },
+    {
+      "server": "kubio",
+      "group": "default",
+      "mode": "reuse",
+      "clients": 1,
+      "repeat": 1,
+      "ok": 18478,
+      "errors": 0,
+      "timeouts": 0,
+      "full": 0,
+      "resumed": 0,
+      "fallback_full": 0,
+      "hrr": 0,
+      "groups": {},
+      "warmup_last_handshake": [
+        {
+          "group": "secp384r1",
+          "hrr": true
+        }
+      ],
+      "rps": 18477.707185265972,
+      "seconds": 1.0000158469192684,
+      "server_cpu_s": 0.28,
+      "generator_cpu_s": 0.850430925,
+      "cpu_us_per_ok": 15.153155103366165,
+      "sampled_peak": {
+        "server_rss_kib": 9756,
+        "generator_rss_kib": 35972
+      },
+      "latency": {
+        "first_byte_from_get": {
+          "p50_ms": 0.035,
+          "p95_ms": 0.044,
+          "p99_ms": 0.053
+        },
+        "after_first_byte": {
+          "p50_ms": 0.016,
+          "p95_ms": 0.02,
+          "p99_ms": 0.026
+        },
+        "total": {
+          "p50_ms": 0.051,
+          "p95_ms": 0.062,
+          "p99_ms": 0.076
+        }
+      },
+      "completed_utc": "2026-12-14T19:58:38+00:00"
+    },
+    {
+      "server": "kubio",
+      "group": "default",
+      "mode": "reuse",
+      "clients": 4,
+      "repeat": 0,
+      "ok": 75165,
+      "errors": 0,
+      "timeouts": 0,
+      "full": 0,
+      "resumed": 0,
+      "fallback_full": 0,
+      "hrr": 0,
+      "groups": {},
+      "warmup_last_handshake": [
+        {
+          "group": "secp384r1",
+          "hrr": true
+        },
+        {
+          "group": "secp384r1",
+          "hrr": true
+        },
+        {
+          "group": "secp384r1",
+          "hrr": true
+        },
+        {
+          "group": "secp384r1",
+          "hrr": true
+        }
+      ],
+      "rps": 75159.06280881054,
+      "seconds": 1.0000789950136095,
+      "server_cpu_s": 0.78,
+      "generator_cpu_s": 3.4957404349999996,
+      "cpu_us_per_ok": 10.37717022550389,
+      "sampled_peak": {
+        "server_rss_kib": 9908,
+        "generator_rss_kib": 143936
+      },
+      "latency": {
+        "first_byte_from_get": {
+          "p50_ms": 0.034,
+          "p95_ms": 0.044,
+          "p99_ms": 0.059
+        },
+        "after_first_byte": {
+          "p50_ms": 0.017,
+          "p95_ms": 0.021,
+          "p99_ms": 0.031
+        },
+        "total": {
+          "p50_ms": 0.05,
+          "p95_ms": 0.064,
+          "p99_ms": 0.087
+        }
+      },
+      "completed_utc": "2026-12-14T19:58:39+00:00"
+    },
+    {
+      "server": "caddy",
+      "group": "default",
+      "mode": "reuse",
+      "clients": 4,
+      "repeat": 0,
+      "ok": 55380,
+      "errors": 0,
+      "timeouts": 0,
+      "full": 0,
+      "resumed": 0,
+      "fallback_full": 0,
+      "hrr": 0,
+      "groups": {},
+      "warmup_last_handshake": [
+        {
+          "group": "X25519MLKEM768",
+          "hrr": false
+        },
+        {
+          "group": "X25519MLKEM768",
+          "hrr": false
+        },
+        {
+          "group": "X25519MLKEM768",
+          "hrr": false
+        },
+        {
+          "group": "X25519MLKEM768",
+          "hrr": false
+        }
+      ],
+      "rps": 55376.861629461884,
+      "seconds": 1.0000566729577258,
+      "server_cpu_s": 1.15,
+      "generator_cpu_s": 2.654242549,
+      "cpu_us_per_ok": 20.765619357168653,
+      "sampled_peak": {
+        "server_rss_kib": 54920,
+        "generator_rss_kib": 143248
+      },
+      "latency": {
+        "first_byte_from_get": {
+          "p50_ms": 0.042,
+          "p95_ms": 0.094,
+          "p99_ms": 0.182
+        },
+        "after_first_byte": {
+          "p50_ms": 0.018,
+          "p95_ms": 0.022,
+          "p99_ms": 0.033
+        },
+        "total": {
+          "p50_ms": 0.06,
+          "p95_ms": 0.115,
+          "p99_ms": 0.202
+        }
+      },
+      "completed_utc": "2026-12-14T19:58:40+00:00"
+    },
+    {
+      "server": "caddy",
+      "group": "default",
+      "mode": "reuse",
+      "clients": 4,
+      "repeat": 1,
+      "ok": 57199,
+      "errors": 0,
+      "timeouts": 0,
+      "full": 0,
+      "resumed": 0,
+      "fallback_full": 0,
+      "hrr": 0,
+      "groups": {},
+      "warmup_last_handshake": [
+        {
+          "group": "X25519MLKEM768",
+          "hrr": false
+        },
+        {
+          "group": "X25519MLKEM768",
+          "hrr": false
+        },
+        {
+          "group": "X25519MLKEM768",
+          "hrr": false
+        },
+        {
+          "group": "X25519MLKEM768",
+          "hrr": false
+        }
+      ],
+      "rps": 57161.65532081276,
+      "seconds": 1.0006533169653267,
+      "server_cpu_s": 1.17,
+      "generator_cpu_s": 2.72873626,
+      "cpu_us_per_ok": 20.454903057745764,
+      "sampled_peak": {
+        "server_rss_kib": 54652,
+        "generator_rss_kib": 143880
+      },
+      "latency": {
+        "first_byte_from_get": {
+          "p50_ms": 0.041,
+          "p95_ms": 0.09,
+          "p99_ms": 0.174
+        },
+        "after_first_byte": {
+          "p50_ms": 0.018,
+          "p95_ms": 0.022,
+          "p99_ms": 0.033
+        },
+        "total": {
+          "p50_ms": 0.059,
+          "p95_ms": 0.11,
+          "p99_ms": 0.194
+        }
+      },
+      "completed_utc": "2026-12-14T19:58:42+00:00"
+    },
+    {
+      "server": "kubio",
+      "group": "default",
+      "mode": "reuse",
+      "clients": 4,
+      "repeat": 1,
+      "ok": 75729,
+      "errors": 0,
+      "timeouts": 0,
+      "full": 0,
+      "resumed": 0,
+      "fallback_full": 0,
+      "hrr": 0,
+      "groups": {},
+      "warmup_last_handshake": [
+        {
+          "group": "secp384r1",
+          "hrr": true
+        },
+        {
+          "group": "secp384r1",
+          "hrr": true
+        },
+        {
+          "group": "secp384r1",
+          "hrr": true
+        },
+        {
+          "group": "secp384r1",
+          "hrr": true
+        }
+      ],
+      "rps": 75726.61340338962,
+      "seconds": 1.000031515955925,
+      "server_cpu_s": 0.79,
+      "generator_cpu_s": 3.520101576,
+      "cpu_us_per_ok": 10.431934925854032,
+      "sampled_peak": {
+        "server_rss_kib": 9612,
+        "generator_rss_kib": 144064
+      },
+      "latency": {
+        "first_byte_from_get": {
+          "p50_ms": 0.034,
+          "p95_ms": 0.043,
+          "p99_ms": 0.055
+        },
+        "after_first_byte": {
+          "p50_ms": 0.017,
+          "p95_ms": 0.021,
+          "p99_ms": 0.029
+        },
+        "total": {
+          "p50_ms": 0.05,
+          "p95_ms": 0.062,
+          "p99_ms": 0.081
+        }
+      },
+      "completed_utc": "2026-12-14T19:58:43+00:00"
+    },
+    {
+      "server": "kubio",
+      "group": "p256",
+      "mode": "full",
+      "clients": 1,
+      "repeat": 0,
+      "ok": 1707,
+      "errors": 0,
+      "timeouts": 0,
+      "full": 1707,
+      "resumed": 0,
+      "fallback_full": 0,
+      "hrr": 0,
+      "groups": {
+        "secp256r1": 1707
+      },
+      "warmup_last_handshake": [
+        {
+          "group": "secp256r1",
+          "hrr": false
+        }
+      ],
+      "rps": 1706.6547351577033,
+      "seconds": 1.0002023050328717,
+      "server_cpu_s": 0.36,
+      "generator_cpu_s": 0.8110738499999999,
+      "cpu_us_per_ok": 210.896309314587,
+      "sampled_peak": {
+        "server_rss_kib": 9872,
+        "generator_rss_kib": 35920
+      },
+      "latency": {
+        "tcp": {
+          "p50_ms": 0.038,
+          "p95_ms": 0.044,
+          "p99_ms": 0.047
+        },
+        "tls": {
+          "p50_ms": 0.427,
+          "p95_ms": 0.456,
+          "p99_ms": 0.848
+        },
+        "first_byte_from_get": {
+          "p50_ms": 0.054,
+          "p95_ms": 0.062,
+          "p99_ms": 0.077
+        },
+        "after_first_byte": {
+          "p50_ms": 0.03,
+          "p95_ms": 0.035,
+          "p99_ms": 0.038
+        },
+        "total": {
+          "p50_ms": 0.55,
+          "p95_ms": 0.598,
+          "p99_ms": 0.974
+        }
+      },
+      "completed_utc": "2026-12-14T19:58:45+00:00"
+    },
+    {
+      "server": "caddy",
+      "group": "p256",
+      "mode": "full",
+      "clients": 1,
+      "repeat": 0,
+      "ok": 1485,
+      "errors": 0,
+      "timeouts": 0,
+      "full": 1485,
+      "resumed": 0,
+      "fallback_full": 0,
+      "hrr": 0,
+      "groups": {
+        "secp256r1": 1485
+      },
+      "warmup_last_handshake": [
+        {
+          "group": "secp256r1",
+          "hrr": false
+        }
+      ],
+      "rps": 1484.9537956306383,
+      "seconds": 1.0000311150215566,
+      "server_cpu_s": 0.53,
+      "generator_cpu_s": 0.712327198,
+      "cpu_us_per_ok": 356.9023569023569,
+      "sampled_peak": {
+        "server_rss_kib": 51544,
+        "generator_rss_kib": 35932
+      },
+      "latency": {
+        "tcp": {
+          "p50_ms": 0.04,
+          "p95_ms": 0.046,
+          "p99_ms": 0.049
+        },
+        "tls": {
+          "p50_ms": 0.465,
+          "p95_ms": 0.533,
+          "p99_ms": 1.197
+        },
+        "first_byte_from_get": {
+          "p50_ms": 0.066,
+          "p95_ms": 0.09,
+          "p99_ms": 0.688
+        },
+        "after_first_byte": {
+          "p50_ms": 0.031,
+          "p95_ms": 0.037,
+          "p99_ms": 0.041
+        },
+        "total": {
+          "p50_ms": 0.604,
+          "p95_ms": 0.713,
+          "p99_ms": 1.971
+        }
+      },
+      "completed_utc": "2026-12-14T19:58:46+00:00"
+    },
+    {
+      "server": "caddy",
+      "group": "p256",
+      "mode": "full",
+      "clients": 1,
+      "repeat": 1,
+      "ok": 1512,
+      "errors": 0,
+      "timeouts": 0,
+      "full": 1512,
+      "resumed": 0,
+      "fallback_full": 0,
+      "hrr": 0,
+      "groups": {
+        "secp256r1": 1512
+      },
+      "warmup_last_handshake": [
+        {
+          "group": "secp256r1",
+          "hrr": false
+        }
+      ],
+      "rps": 1511.5321263906467,
+      "seconds": 1.0003095360007137,
+      "server_cpu_s": 0.53,
+      "generator_cpu_s": 0.7328316080000001,
+      "cpu_us_per_ok": 350.5291005291005,
+      "sampled_peak": {
+        "server_rss_kib": 51196,
+        "generator_rss_kib": 35932
+      },
+      "latency": {
+        "tcp": {
+          "p50_ms": 0.04,
+          "p95_ms": 0.047,
+          "p99_ms": 0.052
+        },
+        "tls": {
+          "p50_ms": 0.468,
+          "p95_ms": 0.55,
+          "p99_ms": 0.631
+        },
+        "first_byte_from_get": {
+          "p50_ms": 0.066,
+          "p95_ms": 0.088,
+          "p99_ms": 0.218
+        },
+        "after_first_byte": {
+          "p50_ms": 0.032,
+          "p95_ms": 0.038,
+          "p99_ms": 0.042
+        },
+        "total": {
+          "p50_ms": 0.608,
+          "p95_ms": 0.72,
+          "p99_ms": 0.946
+        }
+      },
+      "completed_utc": "2026-12-14T19:58:47+00:00"
+    },
+    {
+      "server": "kubio",
+      "group": "p256",
+      "mode": "full",
+      "clients": 1,
+      "repeat": 1,
+      "ok": 1729,
+      "errors": 0,
+      "timeouts": 0,
+      "full": 1729,
+      "resumed": 0,
+      "fallback_full": 0,
+      "hrr": 0,
+      "groups": {
+        "secp256r1": 1729
+      },
+      "warmup_last_handshake": [
+        {
+          "group": "secp256r1",
+          "hrr": false
+        }
+      ],
+      "rps": 1728.519062168688,
+      "seconds": 1.0002782369265333,
+      "server_cpu_s": 0.37,
+      "generator_cpu_s": 0.8199150139999999,
+      "cpu_us_per_ok": 213.99652978600346,
+      "sampled_peak": {
+        "server_rss_kib": 9896,
+        "generator_rss_kib": 35908
+      },
+      "latency": {
+        "tcp": {
+          "p50_ms": 0.038,
+          "p95_ms": 0.042,
+          "p99_ms": 0.046
+        },
+        "tls": {
+          "p50_ms": 0.426,
+          "p95_ms": 0.444,
+          "p99_ms": 0.487
+        },
+        "first_byte_from_get": {
+          "p50_ms": 0.054,
+          "p95_ms": 0.062,
+          "p99_ms": 0.075
+        },
+        "after_first_byte": {
+          "p50_ms": 0.03,
+          "p95_ms": 0.034,
+          "p99_ms": 0.038
+        },
+        "total": {
+          "p50_ms": 0.55,
+          "p95_ms": 0.574,
+          "p99_ms": 0.634
+        }
+      },
+      "completed_utc": "2026-12-14T19:58:49+00:00"
+    },
+    {
+      "server": "kubio",
+      "group": "p256",
+      "mode": "full",
+      "clients": 4,
+      "repeat": 0,
+      "ok": 6642,
+      "errors": 0,
+      "timeouts": 0,
+      "full": 6642,
+      "resumed": 0,
+      "fallback_full": 0,
+      "hrr": 0,
+      "groups": {
+        "secp256r1": 6642
+      },
+      "warmup_last_handshake": [
+        {
+          "group": "secp256r1",
+          "hrr": false
+        },
+        {
+          "group": "secp256r1",
+          "hrr": false
+        },
+        {
+          "group": "secp256r1",
+          "hrr": false
+        },
+        {
+          "group": "secp256r1",
+          "hrr": false
+        }
+      ],
+      "rps": 6638.616701771965,
+      "seconds": 1.000509639037773,
+      "server_cpu_s": 1.07,
+      "generator_cpu_s": 3.208192702,
+      "cpu_us_per_ok": 161.09605540499848,
+      "sampled_peak": {
+        "server_rss_kib": 10080,
+        "generator_rss_kib": 143900
+      },
+      "latency": {
+        "tcp": {
+          "p50_ms": 0.038,
+          "p95_ms": 0.043,
+          "p99_ms": 0.049
+        },
+        "tls": {
+          "p50_ms": 0.415,
+          "p95_ms": 0.481,
+          "p99_ms": 0.545
+        },
+        "first_byte_from_get": {
+          "p50_ms": 0.064,
+          "p95_ms": 0.121,
+          "p99_ms": 0.153
+        },
+        "after_first_byte": {
+          "p50_ms": 0.031,
+          "p95_ms": 0.035,
+          "p99_ms": 0.042
+        },
+        "total": {
+          "p50_ms": 0.575,
+          "p95_ms": 0.635,
+          "p99_ms": 0.743
+        }
+      },
+      "completed_utc": "2026-12-14T19:58:50+00:00"
+    },
+    {
+      "server": "caddy",
+      "group": "p256",
+      "mode": "full",
+      "clients": 4,
+      "repeat": 0,
+      "ok": 5453,
+      "errors": 0,
+      "timeouts": 0,
+      "full": 5453,
+      "resumed": 0,
+      "fallback_full": 0,
+      "hrr": 0,
+      "groups": {
+        "secp256r1": 5453
+      },
+      "warmup_last_handshake": [
+        {
+          "group": "secp256r1",
+          "hrr": false
+        },
+        {
+          "group": "secp256r1",
+          "hrr": false
+        },
+        {
+          "group": "secp256r1",
+          "hrr": false
+        },
+        {
+          "group": "secp256r1",
+          "hrr": false
+        }
+      ],
+      "rps": 5449.888702734528,
+      "seconds": 1.0005708918906748,
+      "server_cpu_s": 1.29,
+      "generator_cpu_s": 2.662724769,
+      "cpu_us_per_ok": 236.56702732440857,
+      "sampled_peak": {
+        "server_rss_kib": 54420,
+        "generator_rss_kib": 143104
+      },
+      "latency": {
+        "tcp": {
+          "p50_ms": 0.039,
+          "p95_ms": 0.05,
+          "p99_ms": 0.055
+        },
+        "tls": {
+          "p50_ms": 0.456,
+          "p95_ms": 0.716,
+          "p99_ms": 1.068
+        },
+        "first_byte_from_get": {
+          "p50_ms": 0.084,
+          "p95_ms": 0.3,
+          "p99_ms": 0.6
+        },
+        "after_first_byte": {
+          "p50_ms": 0.032,
+          "p95_ms": 0.044,
+          "p99_ms": 0.05
+        },
+        "total": {
+          "p50_ms": 0.629,
+          "p95_ms": 1.042,
+          "p99_ms": 1.682
+        }
+      },
+      "completed_utc": "2026-12-14T19:58:52+00:00"
+    },
+    {
+      "server": "caddy",
+      "group": "p256",
+      "mode": "full",
+      "clients": 4,
+      "repeat": 1,
+      "ok": 5782,
+      "errors": 0,
+      "timeouts": 0,
+      "full": 5782,
+      "resumed": 0,
+      "fallback_full": 0,
+      "hrr": 0,
+      "groups": {
+        "secp256r1": 5782
+      },
+      "warmup_last_handshake": [
+        {
+          "group": "secp256r1",
+          "hrr": false
+        },
+        {
+          "group": "secp256r1",
+          "hrr": false
+        },
+        {
+          "group": "secp256r1",
+          "hrr": false
+        },
+        {
+          "group": "secp256r1",
+          "hrr": false
+        }
+      ],
+      "rps": 5780.358447797226,
+      "seconds": 1.0002839879598469,
+      "server_cpu_s": 1.3599999999999999,
+      "generator_cpu_s": 2.792825463,
+      "cpu_us_per_ok": 235.21272915946037,
+      "sampled_peak": {
+        "server_rss_kib": 53912,
+        "generator_rss_kib": 143336
+      },
+      "latency": {
+        "tcp": {
+          "p50_ms": 0.039,
+          "p95_ms": 0.048,
+          "p99_ms": 0.053
+        },
+        "tls": {
+          "p50_ms": 0.451,
+          "p95_ms": 0.641,
+          "p99_ms": 0.844
+        },
+        "first_byte_from_get": {
+          "p50_ms": 0.079,
+          "p95_ms": 0.246,
+          "p99_ms": 0.397
+        },
+        "after_first_byte": {
+          "p50_ms": 0.032,
+          "p95_ms": 0.04,
+          "p99_ms": 0.047
+        },
+        "total": {
+          "p50_ms": 0.62,
+          "p95_ms": 0.908,
+          "p99_ms": 1.191
+        }
+      },
+      "completed_utc": "2026-12-14T19:58:53+00:00"
+    },
+    {
+      "server": "kubio",
+      "group": "p256",
+      "mode": "full",
+      "clients": 4,
+      "repeat": 1,
+      "ok": 6251,
+      "errors": 0,
+      "timeouts": 0,
+      "full": 6251,
+      "resumed": 0,
+      "fallback_full": 0,
+      "hrr": 0,
+      "groups": {
+        "secp256r1": 6251
+      },
+      "warmup_last_handshake": [
+        {
+          "group": "secp256r1",
+          "hrr": false
+        },
+        {
+          "group": "secp256r1",
+          "hrr": false
+        },
+        {
+          "group": "secp256r1",
+          "hrr": false
+        },
+        {
+          "group": "secp256r1",
+          "hrr": false
+        }
+      ],
+      "rps": 6247.85428615111,
+      "seconds": 1.000503487070091,
+      "server_cpu_s": 1.07,
+      "generator_cpu_s": 3.139604074,
+      "cpu_us_per_ok": 171.17261238201888,
+      "sampled_peak": {
+        "server_rss_kib": 10172,
+        "generator_rss_kib": 143408
+      },
+      "latency": {
+        "tcp": {
+          "p50_ms": 0.039,
+          "p95_ms": 0.05,
+          "p99_ms": 0.055
+        },
+        "tls": {
+          "p50_ms": 0.434,
+          "p95_ms": 0.565,
+          "p99_ms": 0.695
+        },
+        "first_byte_from_get": {
+          "p50_ms": 0.079,
+          "p95_ms": 0.147,
+          "p99_ms": 0.245
+        },
+        "after_first_byte": {
+          "p50_ms": 0.031,
+          "p95_ms": 0.044,
+          "p99_ms": 0.048
+        },
+        "total": {
+          "p50_ms": 0.585,
+          "p95_ms": 0.777,
+          "p99_ms": 0.987
+        }
+      },
+      "completed_utc": "2026-12-14T19:58:54+00:00"
+    }
+  ],
+  "complete": true,
+  "summary_min_median_max": {
+    "kubio default full 1": {
+      "rps": [
+        427.47568608074823,
+        427.6092680381381,
+        427.74284999552793
+      ],
+      "cpu_us_per_ok": [
+        771.0280373831774,
+        782.7102803738317,
+        794.3925233644859
+      ],
+      "p99_ms": [
+        3.167,
+        3.4545,
+        3.742
+      ]
+    },
+    "caddy default full 1": {
+      "rps": [
+        1061.307321938332,
+        1154.2582395147642,
+        1247.2091570911962
+      ],
+      "cpu_us_per_ok": [
+        440.7051282051281,
+        441.6331667390989,
+        442.5612052730697
+      ],
+      "p99_ms": [
+        1.015,
+        2.6054999999999997,
+        4.196
+      ]
+    },
+    "kubio default full 4": {
+      "rps": [
+        1445.7636536153627,
+        1458.2330516834672,
+        1470.7024497515715
+      ],
+      "cpu_us_per_ok": [
+        697.0324361628709,
+        701.297764892833,
+        705.5630936227951
+      ],
+      "p99_ms": [
+        3.879,
+        4.022,
+        4.165
+      ]
+    },
+    "caddy default full 4": {
+      "rps": [
+        4160.916594317304,
+        4229.641745033572,
+        4298.36689574984
+      ],
+      "cpu_us_per_ok": [
+        315.9851301115241,
+        317.57979807712036,
+        319.1744660427166
+      ],
+      "p99_ms": [
+        2.146,
+        2.311,
+        2.476
+      ]
+    },
+    "kubio default resume 1": {
+      "rps": [
+        467.2196856748832,
+        470.84339325825033,
+        474.4671008416175
+      ],
+      "cpu_us_per_ok": [
+        747.8632478632478,
+        752.8789923526765,
+        757.8947368421053
+      ],
+      "p99_ms": [
+        2.312,
+        2.5025,
+        2.693
+      ]
+    },
+    "caddy default resume 1": {
+      "rps": [
+        1495.4883395773497,
+        1552.1219518476742,
+        1608.7555641179986
+      ],
+      "cpu_us_per_ok": [
+        347.59358288770045,
+        372.67808417225297,
+        397.7625854568054
+      ],
+      "p99_ms": [
+        0.826,
+        2.3975,
+        3.969
+      ]
+    },
+    "kubio default resume 4": {
+      "rps": [
+        1515.0316107077272,
+        1526.2498134558627,
+        1537.468016203998
+      ],
+      "cpu_us_per_ok": [
+        678.5243741765481,
+        683.1946984445362,
+        687.8650227125244
+      ],
+      "p99_ms": [
+        3.794,
+        4.031,
+        4.268
+      ]
+    },
+    "caddy default resume 4": {
+      "rps": [
+        5656.503884560622,
+        5770.817327908031,
+        5885.130771255441
+      ],
+      "cpu_us_per_ok": [
+        261.41571889322694,
+        264.98347782117173,
+        268.5512367491166
+      ],
+      "p99_ms": [
+        1.326,
+        1.355,
+        1.384
+      ]
+    },
+    "kubio default reuse 1": {
+      "rps": [
+        18477.707185265972,
+        18860.809361543288,
+        19243.9115378206
+      ],
+      "cpu_us_per_ok": [
+        14.030347121180627,
+        14.591751112273396,
+        15.153155103366165
+      ],
+      "p99_ms": [
+        0.072,
+        0.074,
+        0.076
+      ]
+    },
+    "caddy default reuse 1": {
+      "rps": [
+        11013.151865460206,
+        13102.146296941308,
+        15191.14072842241
+      ],
+      "cpu_us_per_ok": [
+        41.765026330125295,
+        42.27535150102895,
+        42.7856766719326
+      ],
+      "p99_ms": [
+        0.118,
+        0.3765,
+        0.635
+      ]
+    },
+    "kubio default reuse 4": {
+      "rps": [
+        75159.06280881054,
+        75442.83810610008,
+        75726.61340338962
+      ],
+      "cpu_us_per_ok": [
+        10.37717022550389,
+        10.404552575678961,
+        10.431934925854032
+      ],
+      "p99_ms": [
+        0.081,
+        0.08399999999999999,
+        0.087
+      ]
+    },
+    "caddy default reuse 4": {
+      "rps": [
+        55376.861629461884,
+        56269.25847513732,
+        57161.65532081276
+      ],
+      "cpu_us_per_ok": [
+        20.454903057745764,
+        20.610261207457206,
+        20.765619357168653
+      ],
+      "p99_ms": [
+        0.194,
+        0.198,
+        0.202
+      ]
+    },
+    "kubio p256 full 1": {
+      "rps": [
+        1706.6547351577033,
+        1717.5868986631956,
+        1728.519062168688
+      ],
+      "cpu_us_per_ok": [
+        210.896309314587,
+        212.44641955029522,
+        213.99652978600346
+      ],
+      "p99_ms": [
+        0.634,
+        0.804,
+        0.974
+      ]
+    },
+    "caddy p256 full 1": {
+      "rps": [
+        1484.9537956306383,
+        1498.2429610106424,
+        1511.5321263906467
+      ],
+      "cpu_us_per_ok": [
+        350.5291005291005,
+        353.7157287157287,
+        356.9023569023569
+      ],
+      "p99_ms": [
+        0.946,
+        1.4585,
+        1.971
+      ]
+    },
+    "kubio p256 full 4": {
+      "rps": [
+        6247.85428615111,
+        6443.235493961538,
+        6638.616701771965
+      ],
+      "cpu_us_per_ok": [
+        161.09605540499848,
+        166.13433389350868,
+        171.17261238201888
+      ],
+      "p99_ms": [
+        0.743,
+        0.865,
+        0.987
+      ]
+    },
+    "caddy p256 full 4": {
+      "rps": [
+        5449.888702734528,
+        5615.123575265878,
+        5780.358447797226
+      ],
+      "cpu_us_per_ok": [
+        235.21272915946037,
+        235.88987824193447,
+        236.56702732440857
+      ],
+      "p99_ms": [
+        1.191,
+        1.4365,
+        1.682
+      ]
+    }
+  }
+}

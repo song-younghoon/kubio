@@ -1,0 +1,137 @@
+diff --git a/src/server/data.rs b/src/server/data.rs
+index aefb106..b04e42a 100644
+--- a/src/server/data.rs
++++ b/src/server/data.rs
+@@ -56,7 +56,8 @@ impl Drop for Access {
+ struct Stream {
+     body: Body,
+     idle: Duration,
+-    deadline: Pin<Box<Sleep>>,
++    deadline: tokio::time::Instant,
++    timer: Option<Pin<Box<Sleep>>>,
+     limit: Option<(usize, Arc<AtomicBool>)>,
+     access: Option<Access>,
+     retired: Option<Pin<Box<dyn Future<Output = ()> + Send>>>,
+@@ -68,7 +69,8 @@ impl Stream {
+         Self {
+             body,
+             idle,
+-            deadline: Box::pin(sleep(idle)),
++            deadline: tokio::time::Instant::now() + idle,
++            timer: None,
+             limit: None,
+             access: None,
+             retired: None,
+@@ -89,7 +91,8 @@ impl HttpBody for Stream {
+         mut self: Pin<&mut Self>,
+         cx: &mut Context<'_>,
+     ) -> Poll<Option<Result<Frame<Bytes>, BoxError>>> {
+-        if self.deadline.as_mut().poll(cx).is_ready()
++        // Include time spent waiting for the first poll, even with ready bytes.
++        if tokio::time::Instant::now() >= self.deadline
+             || self
+                 .retired
+                 .as_mut()
+@@ -99,10 +102,6 @@ impl HttpBody for Stream {
+         }
+         let next = Pin::new(&mut self.body).poll_frame(cx);
+         if let Poll::Ready(Some(Ok(frame))) = &next {
+-            let idle = self.idle;
+-            self.deadline
+-                .as_mut()
+-                .reset(tokio::time::Instant::now() + idle);
+             if let Some(data) = frame.data_ref() {
+                 if let Some((left, too_large)) = &mut self.limit {
+                     if *left < data.len() {
+@@ -115,6 +114,24 @@ impl HttpBody for Stream {
+                     log.bytes += data.len() as u64;
+                 }
+             }
++            if self.body.is_end_stream() {
++                return next;
++            }
++            let deadline = tokio::time::Instant::now() + self.idle;
++            self.deadline = deadline;
++            if let Some(timer) = &mut self.timer {
++                timer.as_mut().reset(deadline);
++            }
++        } else if next.is_ready() {
++            return next;
++        }
++        // Only an unfinished body needs a wakeup. Keep it armed across backpressure.
++        let deadline = self.deadline;
++        let timer = self
++            .timer
++            .get_or_insert_with(|| Box::pin(tokio::time::sleep_until(deadline)));
++        if timer.as_mut().poll(cx).is_ready() {
++            return Poll::Ready(Some(Err("stream deadline exceeded".into())));
+         }
+         next
+     }
+@@ -294,3 +311,66 @@ impl State {
+         res
+     }
+ }
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use futures_util::{poll, stream};
++    use http_body_util::StreamBody;
++
++    #[tokio::test]
++    async fn one_frame_checks_size_before_finishing_without_a_timer() {
++        let mut body = Stream::new(full("ok"), Limits::default());
++        assert_eq!(
++            body.frame().await.unwrap().unwrap().into_data().unwrap(),
++            "ok"
++        );
++        assert!(body.timer.is_none());
++        let mut large = Stream::new(full("large"), Limits::default());
++        let flag = Arc::new(AtomicBool::new(false));
++        large.limit = Some((4, flag.clone()));
++        assert!(large.frame().await.unwrap().is_err());
++        assert!(flag.load(Relaxed));
++    }
++
++    #[tokio::test]
++    async fn ready_body_cannot_bypass_idle_or_retirement() {
++        let mut expired = Stream::new(full("data"), Limits::default());
++        expired.deadline = tokio::time::Instant::now();
++        assert!(expired.frame().await.unwrap().is_err());
++        let mut retired = Stream::new(full("data"), Limits::default());
++        retired.retired = Some(Box::pin(std::future::ready(())));
++        assert!(retired.frame().await.unwrap().is_err());
++    }
++
++    #[tokio::test]
++    async fn pending_keeps_original_deadline_and_wakes_without_data() {
++        let never = stream::pending::<Result<Frame<Bytes>, BoxError>>();
++        let mut body = Stream::new(StreamBody::new(never).boxed_unsync(), Limits::default());
++        let until = tokio::time::Instant::now() + Duration::from_millis(30);
++        body.deadline = until;
++        assert!(poll!(body.frame()).is_pending());
++        assert!(poll!(body.frame()).is_pending());
++        assert_eq!(body.timer.as_ref().unwrap().deadline(), until);
++        let result = tokio::time::timeout(Duration::from_secs(1), body.frame())
++            .await
++            .unwrap();
++        assert!(result.unwrap().is_err());
++        assert!(tokio::time::Instant::now() >= until);
++    }
++
++    #[tokio::test]
++    async fn nonterminal_frames_rearm_the_same_timer() {
++        let frames = stream::iter([
++            Ok::<_, BoxError>(Frame::data(Bytes::from_static(b"first"))),
++            Ok(Frame::data(Bytes::from_static(b"second"))),
++        ]);
++        let mut body = Stream::new(StreamBody::new(frames).boxed_unsync(), Limits::default());
++        body.frame().await.unwrap().unwrap();
++        let old = body.timer.as_ref().unwrap().deadline();
++        sleep(Duration::from_millis(2)).await;
++        body.frame().await.unwrap().unwrap();
++        assert!(body.deadline > old);
++        assert_eq!(body.timer.as_ref().unwrap().deadline(), body.deadline);
++    }
++}

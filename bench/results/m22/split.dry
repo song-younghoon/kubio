@@ -1,0 +1,234 @@
+{
+  "stage": "split",
+  "jobs": [
+    {
+      "group": "origin",
+      "case": "F",
+      "arm": "direct",
+      "block": 1,
+      "pos": 1,
+      "scrape": false,
+      "physical": false,
+      "ledger": true
+    },
+    {
+      "group": "origin",
+      "case": "F",
+      "arm": "direct",
+      "block": 2,
+      "pos": 1,
+      "scrape": false,
+      "physical": false,
+      "ledger": true
+    },
+    {
+      "group": "repeat",
+      "case": "F",
+      "arm": "B",
+      "block": 1,
+      "pos": 1,
+      "scrape": false,
+      "physical": false,
+      "ledger": true
+    },
+    {
+      "group": "repeat",
+      "case": "F",
+      "arm": "B",
+      "block": 1,
+      "pos": 2,
+      "scrape": false,
+      "physical": false,
+      "ledger": true
+    },
+    {
+      "group": "repeat",
+      "case": "F",
+      "arm": "B",
+      "block": 2,
+      "pos": 1,
+      "scrape": false,
+      "physical": false,
+      "ledger": true
+    },
+    {
+      "group": "repeat",
+      "case": "F",
+      "arm": "B",
+      "block": 2,
+      "pos": 2,
+      "scrape": false,
+      "physical": false,
+      "ledger": true
+    },
+    {
+      "group": "main",
+      "case": "F",
+      "arm": "A",
+      "block": 1,
+      "pos": 1,
+      "scrape": false,
+      "physical": false,
+      "ledger": true
+    },
+    {
+      "group": "main",
+      "case": "F",
+      "arm": "B",
+      "block": 1,
+      "pos": 2,
+      "scrape": false,
+      "physical": false,
+      "ledger": true
+    },
+    {
+      "group": "main",
+      "case": "F",
+      "arm": "B",
+      "block": 2,
+      "pos": 1,
+      "scrape": false,
+      "physical": false,
+      "ledger": true
+    },
+    {
+      "group": "main",
+      "case": "F",
+      "arm": "A",
+      "block": 2,
+      "pos": 2,
+      "scrape": false,
+      "physical": false,
+      "ledger": true
+    },
+    {
+      "group": "main",
+      "case": "F",
+      "arm": "B",
+      "block": 3,
+      "pos": 1,
+      "scrape": false,
+      "physical": false,
+      "ledger": true
+    },
+    {
+      "group": "main",
+      "case": "F",
+      "arm": "A",
+      "block": 3,
+      "pos": 2,
+      "scrape": false,
+      "physical": false,
+      "ledger": true
+    },
+    {
+      "group": "main",
+      "case": "F",
+      "arm": "A",
+      "block": 4,
+      "pos": 1,
+      "scrape": false,
+      "physical": false,
+      "ledger": true
+    },
+    {
+      "group": "main",
+      "case": "F",
+      "arm": "B",
+      "block": 4,
+      "pos": 2,
+      "scrape": false,
+      "physical": false,
+      "ledger": true
+    },
+    {
+      "group": "physical",
+      "case": "F",
+      "arm": "A",
+      "block": 1,
+      "pos": 1,
+      "scrape": false,
+      "physical": true,
+      "ledger": true
+    },
+    {
+      "group": "physical",
+      "case": "F",
+      "arm": "B",
+      "block": 1,
+      "pos": 2,
+      "scrape": false,
+      "physical": true,
+      "ledger": true
+    },
+    {
+      "group": "physical",
+      "case": "F",
+      "arm": "B",
+      "block": 2,
+      "pos": 1,
+      "scrape": false,
+      "physical": true,
+      "ledger": true
+    },
+    {
+      "group": "physical",
+      "case": "F",
+      "arm": "A",
+      "block": 2,
+      "pos": 2,
+      "scrape": false,
+      "physical": true,
+      "ledger": true
+    },
+    {
+      "group": "overhead",
+      "case": "F",
+      "arm": "B",
+      "block": 1,
+      "pos": 1,
+      "scrape": false,
+      "physical": false,
+      "ledger": true
+    },
+    {
+      "group": "overhead",
+      "case": "F",
+      "arm": "B",
+      "block": 1,
+      "pos": 2,
+      "scrape": false,
+      "physical": false,
+      "ledger": false
+    },
+    {
+      "group": "overhead",
+      "case": "F",
+      "arm": "B",
+      "block": 2,
+      "pos": 1,
+      "scrape": false,
+      "physical": false,
+      "ledger": false
+    },
+    {
+      "group": "overhead",
+      "case": "F",
+      "arm": "B",
+      "block": 2,
+      "pos": 2,
+      "scrape": false,
+      "physical": false,
+      "ledger": true
+    }
+  ],
+  "phase": "L2",
+  "warmup": 1,
+  "duration": 3,
+  "budget": 110,
+  "setup_cleanup_per_window_s": 0.55,
+  "prepare_s": 2,
+  "reserve_s": 5,
+  "estimate_s": 107.1,
+  "rule": "F scheduled p99 <=10 ms and (missed + errors)*1000 <= planned; X > 2B twice alerts. H,W both pairs >5% CPU or <-5% RPS or >2x p99."
+}

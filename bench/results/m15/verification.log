@@ -1,0 +1,1021 @@
+=== build.log ===
+2026-12-15T15:16:01,104738014+09:00
+rustc 1.98.0 (88d9e12ae 2026-08-18)
+binary: rustc
+commit-hash: 88d9e12ae178fab0fb5cc050a94da85685d449ea
+commit-date: 2026-08-18
+host: x86_64-unknown-linux-gnu
+release: 1.98.0
+LLVM version: 22.1.8
+cargo 1.98.0 (797e8a9bc 2026-08-05)
+go version go1.26.8 linux/amd64
+cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+Copyright (C) 2025 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+Using CPython 3.13.14
+Creating virtual environment at: $KUBIO_WORK/venv
+Activate with: source $KUBIO_WORK/venv/bin/activate
+
+real	0m0.044s
+user	0m0.023s
+sys	0m0.013s
+Using Python 3.13.14 environment at: $KUBIO_WORK/venv
+Resolved 14 packages in 175ms
+Downloading cryptography (4.7MiB)
+Downloading grpcio (7.0MiB)
+ Downloaded cryptography
+ Downloaded grpcio
+Prepared 14 packages in 171ms
+Installed 14 packages in 3ms
+ + aioquic==1.9.3
+ + attrs==26.1.0
+ + certifi==2026.11.20
+ + cffi==2.1.1
+ + cryptography==51.0.1
+ + grpcio==1.86.0
+ + h2==4.4.1
+ + hpack==4.2.0
+ + hyperframe==6.1.0
+ + pycparser==3.12
+ + pylsqpack==1.1.3
+ + pyopenssl==26.5.1
+ + service-identity==26.1.0
+ + typing-extensions==4.16.0
+
+real	0m0.398s
+user	0m0.208s
+sys	0m0.086s
+
+real	0m4.375s
+user	0m19.199s
+sys	0m3.872s
+
+real	0m1.118s
+user	0m5.722s
+sys	0m1.822s
+
+real	0m4.272s
+user	0m22.568s
+sys	0m4.976s
+753e190f3ed750ecb220470417da22b94401a1a1dddcc63684923a1211e52a1a  $KUBIO_WORK/m13dist
+d3d59e298b67ace24236c12f09e90cc8e92fa5480813e42e52442f278663512b  $KUBIO_WORK/m13dist.test
+12b8ef1e60e95be2063a22dff4a7d98501c1b8f47d3e27ef20d9ad3ed4c1fb02  bench/m13_dist.patch
+
+real	0m9.793s
+user	0m47.501s
+sys	0m10.687s
+=== RUN   TestM12LaneLayout
+--- PASS: TestM12LaneLayout (0.01s)
+=== RUN   TestM12VerifiedHTTPS
+--- PASS: TestM12VerifiedHTTPS (0.00s)
+=== RUN   TestM12Redial
+--- PASS: TestM12Redial (0.00s)
+=== RUN   TestAdmissionFailure
+--- PASS: TestAdmissionFailure (0.00s)
+=== RUN   TestM13PlaintextConcurrency
+--- PASS: TestM13PlaintextConcurrency (0.00s)
+=== RUN   TestM13LoadConstraints
+--- PASS: TestM13LoadConstraints (0.00s)
+=== RUN   TestPortAndLoadLimits
+--- PASS: TestPortAndLoadLimits (0.00s)
+=== RUN   TestScheduleAndGates
+--- PASS: TestScheduleAndGates (0.00s)
+=== RUN   TestPooledPercentileAndAccounting
+--- PASS: TestPooledPercentileAndAccounting (0.00s)
+=== RUN   TestContentAndProtocol
+--- PASS: TestContentAndProtocol (0.00s)
+PASS
+
+real	0m0.010s
+user	0m0.003s
+sys	0m0.011s
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded bytes v1.12.2
+  Downloaded atomic-waker v1.1.2
+  Downloaded futures-core v0.3.34
+  Downloaded http-body v1.1.0
+  Downloaded http-body-util v0.1.5
+  Downloaded http v1.6.0
+  Downloaded percent-encoding v2.3.2
+  Downloaded tokio-macros v2.7.2
+  Downloaded httpdate v1.0.3
+  Downloaded itoa v1.0.19
+  Downloaded tokio-io-timeout v1.2.1
+  Downloaded zmij v1.0.23
+  Downloaded httparse v1.10.1
+  Downloaded pin-project-lite v0.2.19
+  Downloaded quote v1.0.47
+  Downloaded smallvec v1.16.6
+  Downloaded serde_core v1.0.230
+  Downloaded unicode-ident v1.0.27
+  Downloaded proc-macro2 v1.0.107
+  Downloaded socket2 v0.6.7
+  Downloaded memchr v2.8.4
+  Downloaded mio v1.2.6
+  Downloaded hyper-util v0.1.22
+  Downloaded serde_json v1.0.157
+  Downloaded hyper v1.13.1
+  Downloaded syn v3.0.10
+  Downloaded libc v0.2.191
+  Downloaded tokio v1.54.2
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.191
+   Compiling bytes v1.12.2
+   Compiling itoa v1.0.19
+   Compiling pin-project-lite v0.2.19
+   Compiling httparse v1.10.1
+   Compiling zmij v1.0.23
+   Compiling serde_core v1.0.230
+   Compiling futures-core v0.3.34
+   Compiling atomic-waker v1.1.2
+   Compiling smallvec v1.16.6
+   Compiling httpdate v1.0.3
+   Compiling serde_json v1.0.157
+   Compiling memchr v2.8.4
+   Compiling percent-encoding v2.3.2
+   Compiling http v1.6.0
+   Compiling syn v3.0.10
+   Compiling socket2 v0.6.7
+   Compiling mio v1.2.6
+   Compiling http-body v1.1.0
+   Compiling http-body-util v0.1.5
+   Compiling tokio-macros v2.7.2
+   Compiling tokio v1.54.2
+   Compiling hyper v1.13.1
+   Compiling tokio-io-timeout v1.2.1
+   Compiling hyper-util v0.1.22
+   Compiling rust-origin v0.1.0 (/home/andrew/project/kubio/bench/rust-origin)
+    Finished `release` profile [optimized] target(s) in 5.40s
+
+real	0m5.423s
+user	0m19.068s
+sys	0m2.404s
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded asn1-rs-derive v0.6.0
+  Downloaded adler2 v2.0.1
+  Downloaded argon2 v0.5.3
+  Downloaded simd-adler32 v0.3.10
+  Downloaded arc-swap v1.9.5
+  Downloaded asn1-rs v0.7.2
+  Downloaded asn1-rs-impl v0.2.0
+  Downloaded async-trait v0.1.92
+  Downloaded synstructure v0.13.2
+  Downloaded untrusted v0.9.0
+  Downloaded want v0.3.2
+  Downloaded cpufeatures v0.2.17
+  Downloaded crypto-common v0.1.7
+  Downloaded cfg-if v1.0.5
+  Downloaded cc v1.14.0
+  Downloaded time-core v0.1.9
+  Downloaded base64 v0.23.1
+  Downloaded cmake v0.1.58
+  Downloaded cpufeatures v0.3.2
+  Downloaded tinyvec v1.13.3
+  Downloaded tower-service v0.3.3
+  Downloaded base64 v0.22.1
+  Downloaded bitflags v2.13.2
+  Downloaded chacha20 v0.10.2
+  Downloaded deranged v0.5.9
+  Downloaded sync_wrapper v1.0.3
+  Downloaded try-lock v0.2.5
+  Downloaded version_check v0.9.5
+  Downloaded subtle v2.6.1
+  Downloaded aws-lc-rs v1.18.0
+  Downloaded base64ct v1.8.3
+  Downloaded crc32fast v1.5.6
+  Downloaded data-encoding v2.11.1
+  Downloaded autocfg v1.5.2
+  Downloaded pem v4.0.0
+  Downloaded block-buffer v0.10.4
+  Downloaded der-parser v10.0.0
+  Downloaded powerfmt v0.2.1
+  Downloaded hyper-rustls v0.27.10
+  Downloaded bit-vec v0.9.1
+  Downloaded thiserror-impl v2.0.21
+  Downloaded toml_datetime v1.1.3+spec-1.1.0
+  Downloaded toml_writer v1.2.0+spec-1.1.0
+  Downloaded zeroize v1.9.2
+  Downloaded blake2 v0.10.6
+  Downloaded thiserror v2.0.21
+  Downloaded futures-io v0.3.34
+  Downloaded h3-quinn v0.0.12
+  Downloaded miniz_oxide v0.9.1
+  Downloaded num-conv v0.2.2
+  Downloaded signal-hook-registry v1.4.9
+  Downloaded rusticata-macros v4.1.0
+  Downloaded futures-macro v0.3.34
+  Downloaded cfg_aliases v0.2.2
+  Downloaded tokio-rustls v0.26.6
+  Downloaded form_urlencoded v1.2.3
+  Downloaded lazy_static v1.5.1
+  Downloaded openssl-probe v0.2.2
+  Downloaded dunce v1.0.5
+  Downloaded futures-sink v0.3.34
+  Downloaded rand_pcg v0.10.3
+  Downloaded fnv v1.0.7
+  Downloaded serde_spanned v1.1.3
+  Downloaded rustc-hash v2.1.4
+  Downloaded time-macros v0.2.32
+  Downloaded errno v0.3.15
+  Downloaded equivalent v1.0.3
+  Downloaded generic-array v0.14.7
+  Downloaded lru-slab v0.1.3
+  Downloaded mime_guess v2.0.5
+  Downloaded oid-registry v0.8.1
+  Downloaded password-hash v0.5.0
+  Downloaded pkg-config v0.3.34
+  Downloaded rand_core v0.6.4
+  Downloaded rand_core v0.10.1
+  Downloaded digest v0.10.7
+  Downloaded fastrand v2.5.0
+  Downloaded mime v0.3.18
+  Downloaded jobserver v0.1.35
+  Downloaded slab v0.4.12
+  Downloaded rustls-native-certs v0.8.5
+  Downloaded displaydoc v0.2.7
+  Downloaded num-integer v0.1.47
+  Downloaded futures-channel v0.3.34
+  Downloaded toml_parser v1.1.7+spec-1.1.0
+  Downloaded rustversion v1.0.23
+  Downloaded shlex v2.0.1
+  Downloaded rustls-pki-types v1.16.0
+  Downloaded find-msvc-tools v0.1.18
+  Downloaded getrandom v0.2.17
+  Downloaded yasna v0.6.0
+  Downloaded fs_extra v1.3.0
+  Downloaded futures-task v0.3.34
+  Downloaded quinn-udp v0.5.16
+  Downloaded once_cell v1.21.4
+  Downloaded log v0.4.35
+  Downloaded unicase v2.10.0
+  Downloaded zstd v0.13.6
+  Downloaded num-traits v0.2.19
+  Downloaded rustls-platform-verifier v0.7.1
+  Downloaded serde_derive v1.0.230
+  Downloaded getrandom v0.4.4
+  Downloaded rcgen v0.14.12
+  Downloaded instant-acme v0.8.6
+  Downloaded minimal-lexical v0.2.1
+  Downloaded serde v1.0.230
+  Downloaded flate2 v1.1.11
+  Downloaded zstd-safe v7.4.2
+  Downloaded rand v0.10.5
+  Downloaded quinn v0.11.12
+  Downloaded rustls-webpki v0.103.17
+  Downloaded num-bigint v0.4.8
+  Downloaded toml v1.2.3+spec-1.1.0
+  Downloaded indexmap v2.15.0
+  Downloaded nom v7.1.3
+  Downloaded tracing-core v0.1.37
+  Downloaded hashbrown v0.17.2
+  Downloaded futures-util v0.3.34
+  Downloaded h3 v0.0.9
+  Downloaded h2 v0.4.21
+  Downloaded quinn-proto v0.11.19
+  Downloaded rustls v0.23.49
+  Downloaded typenum v1.20.1
+  Downloaded rustix v1.1.6
+  Downloaded x509-parser v0.18.1
+  Downloaded webpki-roots v1.0.12
+  Downloaded tokio-util v0.7.20
+  Downloaded winnow v1.0.5
+  Downloaded ring v0.17.14
+  Downloaded zlib-rs v0.6.9
+  Downloaded syn v2.0.119
+  Downloaded time v0.3.55
+  Downloaded tracing v0.1.44
+  Downloaded linux-raw-sys v0.12.1
+  Downloaded zstd-sys v2.2.0+zstd.1.6.0
+  Downloaded aws-lc-sys v0.44.0
+   Compiling libc v0.2.191
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling find-msvc-tools v0.1.18
+   Compiling shlex v2.0.1
+   Compiling pkg-config v0.3.34
+   Compiling cfg-if v1.0.5
+   Compiling memchr v2.8.4
+   Compiling pin-project-lite v0.2.19
+   Compiling bytes v1.12.2
+   Compiling dunce v1.0.5
+   Compiling fs_extra v1.3.0
+   Compiling zeroize v1.9.2
+   Compiling untrusted v0.9.0
+   Compiling aws-lc-rs v1.18.0
+   Compiling subtle v2.6.1
+   Compiling autocfg v1.5.2
+   Compiling rustls-pki-types v1.16.0
+   Compiling itoa v1.0.19
+   Compiling slab v0.4.12
+   Compiling thiserror v2.0.21
+   Compiling futures-core v0.3.34
+   Compiling tracing-core v0.1.37
+   Compiling futures-io v0.3.34
+   Compiling rustls v0.23.49
+   Compiling num-traits v0.2.19
+   Compiling futures-task v0.3.34
+   Compiling num-conv v0.2.2
+   Compiling time-core v0.1.9
+   Compiling serde_core v1.0.230
+   Compiling http v1.6.0
+   Compiling version_check v0.9.5
+   Compiling time-macros v0.2.32
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling tracing v0.1.44
+   Compiling once_cell v1.21.4
+   Compiling deranged v0.5.9
+   Compiling minimal-lexical v0.2.1
+   Compiling powerfmt v0.2.1
+   Compiling generic-array v0.14.7
+   Compiling jobserver v0.1.35
+   Compiling cpufeatures v0.3.2
+   Compiling socket2 v0.6.7
+   Compiling errno v0.3.15
+   Compiling mio v1.2.6
+   Compiling signal-hook-registry v1.4.9
+   Compiling cc v1.14.0
+   Compiling getrandom v0.2.17
+   Compiling nom v7.1.3
+   Compiling rand_core v0.10.1
+   Compiling cfg_aliases v0.2.2
+   Compiling futures-sink v0.3.34
+   Compiling typenum v1.20.1
+   Compiling equivalent v1.0.3
+   Compiling httparse v1.10.1
+   Compiling getrandom v0.4.4
+   Compiling hashbrown v0.17.2
+   Compiling http-body v1.1.0
+   Compiling num-integer v0.1.47
+   Compiling time v0.3.55
+   Compiling oid-registry v0.8.1
+   Compiling atomic-waker v1.1.2
+   Compiling try-lock v0.2.5
+   Compiling fnv v1.0.7
+   Compiling want v0.3.2
+   Compiling num-bigint v0.4.8
+   Compiling chacha20 v0.10.2
+   Compiling cmake v0.1.58
+   Compiling indexmap v2.15.0
+   Compiling quinn-udp v0.5.16
+   Compiling futures-channel v0.3.34
+   Compiling openssl-probe v0.2.2
+   Compiling httpdate v1.0.3
+   Compiling rusticata-macros v4.1.0
+   Compiling zmij v1.0.23
+   Compiling ring v0.17.14
+   Compiling aws-lc-sys v0.44.0
+   Compiling zstd-sys v2.2.0+zstd.1.6.0
+   Compiling smallvec v1.16.6
+   Compiling rustls-native-certs v0.8.5
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling synstructure v0.13.2
+   Compiling rand v0.10.5
+   Compiling quinn v0.11.12
+   Compiling rand_pcg v0.10.3
+   Compiling log v0.4.35
+   Compiling serde v1.0.230
+   Compiling serde_json v1.0.157
+   Compiling zstd-safe v7.4.2
+   Compiling rustversion v1.0.23
+   Compiling data-encoding v2.11.1
+   Compiling crc32fast v1.5.6
+   Compiling unicase v2.10.0
+   Compiling lazy_static v1.5.1
+   Compiling lru-slab v0.1.3
+   Compiling tokio-macros v2.7.2
+   Compiling thiserror-impl v2.0.21
+   Compiling futures-macro v0.3.34
+   Compiling displaydoc v0.2.7
+   Compiling sync_wrapper v1.0.3
+   Compiling tinyvec v1.13.3
+   Compiling tokio v1.54.2
+   Compiling base64 v0.23.1
+   Compiling asn1-rs-derive v0.6.0
+   Compiling asn1-rs-impl v0.2.0
+   Compiling futures-util v0.3.34
+   Compiling rustc-hash v2.1.4
+   Compiling tower-service v0.3.3
+   Compiling pem v4.0.0
+   Compiling mime_guess v2.0.5
+   Compiling serde_derive v1.0.230
+   Compiling yasna v0.6.0
+   Compiling asn1-rs v0.7.2
+   Compiling digest v0.10.7
+   Compiling webpki-roots v1.0.12
+   Compiling adler2 v2.0.1
+   Compiling fastrand v2.5.0
+   Compiling winnow v1.0.5
+   Compiling base64ct v1.8.3
+   Compiling rustix v1.1.6
+   Compiling simd-adler32 v0.3.10
+   Compiling der-parser v10.0.0
+   Compiling rand_core v0.6.4
+   Compiling miniz_oxide v0.9.1
+   Compiling password-hash v0.5.0
+   Compiling toml_parser v1.1.7+spec-1.1.0
+   Compiling blake2 v0.10.6
+   Compiling async-trait v0.1.92
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling serde_spanned v1.1.3
+   Compiling http-body-util v0.1.5
+   Compiling percent-encoding v2.3.2
+   Compiling bitflags v2.13.2
+   Compiling mime v0.3.18
+   Compiling linux-raw-sys v0.12.1
+   Compiling base64 v0.22.1
+   Compiling cpufeatures v0.2.17
+   Compiling argon2 v0.5.3
+   Compiling form_urlencoded v1.2.3
+   Compiling toml v1.2.3+spec-1.1.0
+   Compiling arc-swap v1.9.5
+   Compiling flate2 v1.1.11
+   Compiling tokio-util v0.7.20
+   Compiling h3 v0.0.9
+   Compiling tokio-io-timeout v1.2.1
+   Compiling h2 v0.4.21
+   Compiling x509-parser v0.18.1
+   Compiling hyper v1.13.1
+   Compiling rcgen v0.14.12
+   Compiling hyper-util v0.1.22
+   Compiling zstd v0.13.6
+   Compiling rustls-webpki v0.103.17
+   Compiling rustls-platform-verifier v0.7.1
+   Compiling tokio-rustls v0.26.6
+   Compiling quinn-proto v0.11.19
+   Compiling hyper-rustls v0.27.10
+   Compiling instant-acme v0.8.6
+   Compiling h3-quinn v0.0.12
+   Compiling kubio v0.1.0 ($KUBIO_WORK/A)
+    Finished `release` profile [optimized] target(s) in 33.55s
+
+real	0m33.590s
+user	3m36.727s
+sys	0m23.020s
+   Compiling kubio v0.1.0 ($KUBIO_WORK/A)
+    Finished `release` profile [optimized] target(s) in 5.51s
+
+real	0m5.535s
+user	0m32.346s
+sys	0m0.865s
+8ff73a0e267706e6faf67ce3fba658dfd75a6dd293a9f7820e2384e4f442147c  $KUBIO_WORK/A15
+ce1129831c14a843405b8db9b18b615dc952477cf60006c56a54663bca6021f0  $KUBIO_WORK/A15.map
+
+real	0m0.069s
+user	0m0.053s
+sys	0m0.017s
+   Compiling libc v0.2.191
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling find-msvc-tools v0.1.18
+   Compiling shlex v2.0.1
+   Compiling pkg-config v0.3.34
+    Checking cfg-if v1.0.5
+    Checking pin-project-lite v0.2.19
+    Checking memchr v2.8.4
+    Checking bytes v1.12.2
+   Compiling fs_extra v1.3.0
+   Compiling dunce v1.0.5
+    Checking zeroize v1.9.2
+    Checking subtle v2.6.1
+   Compiling aws-lc-rs v1.18.0
+    Checking untrusted v0.9.0
+    Checking rustls-pki-types v1.16.0
+   Compiling thiserror v2.0.21
+   Compiling autocfg v1.5.2
+    Checking slab v0.4.12
+    Checking itoa v1.0.19
+    Checking futures-core v0.3.34
+    Checking tracing-core v0.1.37
+    Checking futures-io v0.3.34
+    Checking futures-task v0.3.34
+   Compiling time-core v0.1.9
+   Compiling rustls v0.23.49
+   Compiling num-conv v0.2.2
+    Checking http v1.6.0
+    Checking once_cell v1.21.4
+    Checking powerfmt v0.2.1
+    Checking deranged v0.5.9
+   Compiling num-traits v0.2.19
+   Compiling version_check v0.9.5
+   Compiling time-macros v0.2.32
+   Compiling serde_core v1.0.230
+    Checking minimal-lexical v0.2.1
+    Checking tracing v0.1.44
+   Compiling cfg_aliases v0.2.2
+    Checking rand_core v0.10.1
+    Checking nom v7.1.3
+   Compiling generic-array v0.14.7
+   Compiling cpufeatures v0.3.2
+    Checking futures-sink v0.3.34
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling getrandom v0.4.4
+    Checking equivalent v1.0.3
+   Compiling httparse v1.10.1
+    Checking hashbrown v0.17.2
+    Checking typenum v1.20.1
+    Checking num-integer v0.1.47
+    Checking errno v0.3.15
+    Checking socket2 v0.6.7
+    Checking signal-hook-registry v1.4.9
+   Compiling jobserver v0.1.35
+    Checking getrandom v0.2.17
+    Checking mio v1.2.6
+    Checking indexmap v2.15.0
+    Checking http-body v1.1.0
+    Checking atomic-waker v1.1.2
+    Checking fnv v1.0.7
+   Compiling oid-registry v0.8.1
+    Checking try-lock v0.2.5
+   Compiling cc v1.14.0
+    Checking want v0.3.2
+    Checking chacha20 v0.10.2
+    Checking num-bigint v0.4.8
+    Checking time v0.3.55
+   Compiling quinn-udp v0.5.16
+    Checking futures-channel v0.3.34
+    Checking rusticata-macros v4.1.0
+   Compiling zmij v1.0.23
+    Checking smallvec v1.16.6
+    Checking httpdate v1.0.3
+    Checking openssl-probe v0.2.2
+    Checking rand v0.10.5
+    Checking rand_pcg v0.10.3
+    Checking rustls-native-certs v0.8.5
+   Compiling quinn v0.11.12
+   Compiling crc32fast v1.5.6
+    Checking base64 v0.23.1
+    Checking lru-slab v0.1.3
+    Checking block-buffer v0.10.4
+    Checking crypto-common v0.1.7
+    Checking tower-service v0.3.3
+    Checking sync_wrapper v1.0.3
+    Checking log v0.4.35
+    Checking tinyvec v1.13.3
+    Checking lazy_static v1.5.1
+   Compiling zstd-safe v7.4.2
+    Checking rustc-hash v2.1.4
+    Checking data-encoding v2.11.1
+   Compiling rustversion v1.0.23
+   Compiling serde_json v1.0.157
+   Compiling serde v1.0.230
+   Compiling unicase v2.10.0
+    Checking pem v4.0.0
+    Checking digest v0.10.7
+   Compiling mime_guess v2.0.5
+    Checking webpki-roots v1.0.12
+    Checking fastrand v2.5.0
+    Checking simd-adler32 v0.3.10
+   Compiling cmake v0.1.58
+    Checking adler2 v2.0.1
+    Checking rand_core v0.6.4
+   Compiling rustix v1.1.6
+    Checking base64ct v1.8.3
+    Checking winnow v1.0.5
+    Checking miniz_oxide v0.9.1
+    Checking blake2 v0.10.6
+    Checking password-hash v0.5.0
+    Checking toml_datetime v1.1.3+spec-1.1.0
+    Checking serde_spanned v1.1.3
+    Checking toml_parser v1.1.7+spec-1.1.0
+    Checking http-body-util v0.1.5
+    Checking bitflags v2.13.2
+    Checking linux-raw-sys v0.12.1
+    Checking base64 v0.22.1
+    Checking cpufeatures v0.2.17
+    Checking mime v0.3.18
+    Checking percent-encoding v2.3.2
+    Checking argon2 v0.5.3
+    Checking form_urlencoded v1.2.3
+    Checking arc-swap v1.9.5
+    Checking toml v1.2.3+spec-1.1.0
+    Checking flate2 v1.1.11
+   Compiling aws-lc-sys v0.44.0
+   Compiling ring v0.17.14
+   Compiling zstd-sys v2.2.0+zstd.1.6.0
+    Checking yasna v0.6.0
+   Compiling synstructure v0.13.2
+   Compiling tokio-macros v2.7.2
+   Compiling thiserror-impl v2.0.21
+   Compiling futures-macro v0.3.34
+   Compiling displaydoc v0.2.7
+   Compiling serde_derive v1.0.230
+   Compiling async-trait v0.1.92
+    Checking tokio v1.54.2
+    Checking futures-util v0.3.34
+   Compiling asn1-rs-impl v0.2.0
+   Compiling asn1-rs-derive v0.6.0
+    Checking asn1-rs v0.7.2
+    Checking der-parser v10.0.0
+    Checking x509-parser v0.18.1
+    Checking zstd v0.13.6
+    Checking tokio-util v0.7.20
+    Checking h3 v0.0.9
+    Checking tokio-io-timeout v1.2.1
+    Checking rcgen v0.14.12
+    Checking h2 v0.4.21
+    Checking hyper v1.13.1
+    Checking hyper-util v0.1.22
+    Checking rustls-webpki v0.103.17
+    Checking quinn-proto v0.11.19
+    Checking rustls-platform-verifier v0.7.1
+    Checking tokio-rustls v0.26.6
+    Checking hyper-rustls v0.27.10
+    Checking instant-acme v0.8.6
+    Checking h3-quinn v0.0.12
+    Checking kubio v0.1.0 ($KUBIO_WORK/A)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.51s
+
+real	0m12.544s
+user	1m5.611s
+sys	0m17.359s
+   Compiling cfg-if v1.0.5
+   Compiling memchr v2.8.4
+   Compiling pin-project-lite v0.2.19
+   Compiling bytes v1.12.2
+   Compiling libc v0.2.191
+   Compiling zeroize v1.9.2
+   Compiling subtle v2.6.1
+   Compiling untrusted v0.9.0
+   Compiling futures-core v0.3.34
+   Compiling itoa v1.0.19
+   Compiling slab v0.4.12
+   Compiling futures-io v0.3.34
+   Compiling tracing-core v0.1.37
+   Compiling thiserror v2.0.21
+   Compiling time-core v0.1.9
+   Compiling rustls-pki-types v1.16.0
+   Compiling futures-task v0.3.34
+   Compiling num-conv v0.2.2
+   Compiling num-traits v0.2.19
+   Compiling powerfmt v0.2.1
+   Compiling deranged v0.5.9
+   Compiling once_cell v1.21.4
+   Compiling minimal-lexical v0.2.1
+   Compiling futures-sink v0.3.34
+   Compiling time-macros v0.2.32
+   Compiling rand_core v0.10.1
+   Compiling serde_core v1.0.230
+   Compiling equivalent v1.0.3
+   Compiling tracing v0.1.44
+   Compiling hashbrown v0.17.2
+   Compiling http v1.6.0
+   Compiling futures-util v0.3.34
+   Compiling nom v7.1.3
+   Compiling typenum v1.20.1
+   Compiling cpufeatures v0.3.2
+   Compiling atomic-waker v1.1.2
+   Compiling try-lock v0.2.5
+   Compiling num-integer v0.1.47
+   Compiling fnv v1.0.7
+   Compiling want v0.3.2
+   Compiling chacha20 v0.10.2
+   Compiling indexmap v2.15.0
+   Compiling jobserver v0.1.35
+   Compiling errno v0.3.15
+   Compiling socket2 v0.6.7
+   Compiling signal-hook-registry v1.4.9
+   Compiling getrandom v0.2.17
+   Compiling cc v1.14.0
+   Compiling mio v1.2.6
+   Compiling http-body v1.1.0
+   Compiling generic-array v0.14.7
+   Compiling num-bigint v0.4.8
+   Compiling getrandom v0.4.4
+   Compiling time v0.3.55
+   Compiling tokio v1.54.2
+   Compiling httparse v1.10.1
+   Compiling futures-channel v0.3.34
+   Compiling openssl-probe v0.2.2
+   Compiling smallvec v1.16.6
+   Compiling httpdate v1.0.3
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling rustls-native-certs v0.8.5
+   Compiling rand v0.10.5
+   Compiling rand_pcg v0.10.3
+   Compiling rusticata-macros v4.1.0
+   Compiling lazy_static v1.5.1
+   Compiling lru-slab v0.1.3
+   Compiling tinyvec v1.13.3
+   Compiling data-encoding v2.11.1
+   Compiling rustc-hash v2.1.4
+   Compiling log v0.4.35
+   Compiling sync_wrapper v1.0.3
+   Compiling tower-service v0.3.3
+   Compiling base64 v0.23.1
+   Compiling unicase v2.10.0
+   Compiling cmake v0.1.58
+   Compiling quinn-udp v0.5.16
+   Compiling zmij v1.0.23
+   Compiling mime_guess v2.0.5
+   Compiling pem v4.0.0
+   Compiling digest v0.10.7
+   Compiling webpki-roots v1.0.12
+   Compiling rand_core v0.6.4
+   Compiling fastrand v2.5.0
+   Compiling base64ct v1.8.3
+   Compiling winnow v1.0.5
+   Compiling adler2 v2.0.1
+   Compiling simd-adler32 v0.3.10
+   Compiling serde v1.0.230
+   Compiling blake2 v0.10.6
+   Compiling password-hash v0.5.0
+   Compiling serde_json v1.0.157
+   Compiling miniz_oxide v0.9.1
+   Compiling crc32fast v1.5.6
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling toml_parser v1.1.7+spec-1.1.0
+   Compiling serde_spanned v1.1.3
+   Compiling ring v0.17.14
+   Compiling aws-lc-sys v0.44.0
+   Compiling zstd-sys v2.2.0+zstd.1.6.0
+   Compiling http-body-util v0.1.5
+   Compiling base64 v0.22.1
+   Compiling linux-raw-sys v0.12.1
+   Compiling mime v0.3.18
+   Compiling asn1-rs v0.7.2
+   Compiling yasna v0.6.0
+   Compiling cpufeatures v0.2.17
+   Compiling bitflags v2.13.2
+   Compiling percent-encoding v2.3.2
+   Compiling argon2 v0.5.3
+   Compiling rustix v1.1.6
+   Compiling form_urlencoded v1.2.3
+   Compiling toml v1.2.3+spec-1.1.0
+   Compiling flate2 v1.1.11
+   Compiling arc-swap v1.9.5
+   Compiling der-parser v10.0.0
+   Compiling oid-registry v0.8.1
+   Compiling tokio-util v0.7.20
+   Compiling h3 v0.0.9
+   Compiling tokio-io-timeout v1.2.1
+   Compiling h2 v0.4.21
+   Compiling x509-parser v0.18.1
+   Compiling zstd-safe v7.4.2
+   Compiling zstd v0.13.6
+   Compiling rcgen v0.14.12
+   Compiling hyper v1.13.1
+   Compiling hyper-util v0.1.22
+   Compiling aws-lc-rs v1.18.0
+   Compiling rustls v0.23.49
+   Compiling rustls-webpki v0.103.17
+   Compiling rustls-platform-verifier v0.7.1
+   Compiling quinn-proto v0.11.19
+   Compiling tokio-rustls v0.26.6
+   Compiling hyper-rustls v0.27.10
+   Compiling instant-acme v0.8.6
+   Compiling quinn v0.11.12
+   Compiling h3-quinn v0.0.12
+   Compiling kubio v0.1.0 ($KUBIO_WORK/A)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.35s
+     Running unittests src/main.rs ($KUBIO_WORK/target/debug/deps/kubio-4306ffe72e5837e6)
+
+running 9 tests
+test files::encode::tests::preferences ... ok
+test files::tests::ranges ... ok
+test files::tests::path_boundaries ... ok
+test tls::tests::inbound_kx_preserves_classical_fallbacks ... ok
+test proxy::tests::only_configured_origins ... ok
+test proxy::tests::ignores_untrusted_forwarding_and_all_hop_header_lines ... ok
+test tls::tests::reserved_names ... ok
+test proxy::tests::least_busy_and_queue_recovery ... ok
+test files::encode::tests::preserve_trailers ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+real	0m16.380s
+user	1m19.637s
+sys	0m17.349s
+
+real	1m8.149s
+user	6m34.393s
+sys	0m58.621s
+2026-12-15T15:17:24,954548570+09:00
+
+=== probe.log ===
+   Compiling rustix v1.1.6
+   Compiling kubio v0.1.0 ($KUBIO_WORK/probeA)
+    Finished `release` profile [optimized] target(s) in 7.17s
+
+real	0m7.196s
+user	0m35.057s
+sys	0m1.130s
+
+=== build-b.log ===
+2026-12-15T15:21:03,234555919+09:00
+   Compiling kubio v0.1.0 ($KUBIO_WORK/B)
+    Finished `release` profile [optimized] target(s) in 5.54s
+
+real	0m5.569s
+user	0m32.967s
+sys	0m0.837s
+   Compiling kubio v0.1.0 ($KUBIO_WORK/B)
+    Finished `release` profile [optimized] target(s) in 5.42s
+
+real	0m5.447s
+user	0m32.662s
+sys	0m0.893s
+c72e40f1a5d1f8da40e176123b78d8fe6eb7e8ba414ecdaa065f6079291e649a  $KUBIO_WORK/B15
+94d0253b94ee054ad80df39ff22b854ee0dd74a8651fb686cb211a1f83c0aab8  $KUBIO_WORK/B15.map
+
+real	0m0.068s
+user	0m0.051s
+sys	0m0.018s
+    Checking kubio v0.1.0 ($KUBIO_WORK/B)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.94s
+
+real	0m0.979s
+user	0m1.571s
+sys	0m0.237s
+   Compiling kubio v0.1.0 ($KUBIO_WORK/B)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.98s
+     Running unittests src/main.rs ($KUBIO_WORK/target/debug/deps/kubio-4306ffe72e5837e6)
+
+running 10 tests
+test files::tests::ranges ... ok
+test files::tests::path_boundaries ... ok
+test files::encode::tests::preferences ... ok
+test proxy::tests::ignores_untrusted_forwarding_and_all_hop_header_lines ... ok
+test proxy::tests::only_configured_origins ... ok
+test tls::tests::inbound_kx_preserves_classical_fallbacks ... ok
+test tls::tests::reserved_names ... ok
+test proxy::tests::peer_is_connection_local_and_only_replaces_the_address ... ok
+test proxy::tests::least_busy_and_queue_recovery ... ok
+test files::encode::tests::preserve_trailers ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+real	0m4.009s
+user	0m6.997s
+sys	0m1.184s
+
+real	0m16.101s
+user	1m14.267s
+sys	0m3.180s
+   Compiling kubio v0.1.0 ($KUBIO_WORK/probeB)
+    Finished `release` profile [optimized] target(s) in 5.52s
+
+real	0m5.543s
+user	0m33.019s
+sys	0m0.879s
+    Checking memchr v2.8.4
+    Checking futures-util v0.3.34
+    Checking nom v7.1.3
+    Checking serde_json v1.0.157
+    Checking tokio-util v0.7.20
+    Checking rusticata-macros v4.1.0
+    Checking asn1-rs v0.7.2
+    Checking h2 v0.4.21
+    Checking der-parser v10.0.0
+    Checking oid-registry v0.8.1
+    Checking x509-parser v0.18.1
+    Checking rcgen v0.14.12
+    Checking hyper v1.13.1
+    Checking hyper-util v0.1.22
+    Checking hyper-rustls v0.27.10
+    Checking instant-acme v0.8.6
+    Checking kubio v0.1.0 ($KUBIO_WORK/B)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.67s
+
+real	0m3.696s
+user	0m4.925s
+sys	0m0.837s
+2026-12-15T15:21:28,582348879+09:00
+
+=== profile-a.log ===
+profile-a estimate 34 limit 34 A/closed/pc A/wide/pc A/closed/alloc A/wide/alloc A/closed/clock A/wide/clock
+1 A closed 104023 18.461 0.602111 0 0
+2 A wide 86412 20.612 5.603327 0 0
+3 A closed 101883 18.717 0.675839 0 0
+4 A wide 101585 19.387 3.162111 0 0
+5 A closed 98283 18.997 0.745471 0 0
+6 A wide 100547 19.688 3.260415 0 0
+elapsed 25.181
+
+real	0m25.301s
+user	0m58.605s
+sys	1m2.803s
+
+=== profile-b.log ===
+profile-b estimate 24 limit 26 B/closed/alloc B/wide/alloc B/closed/clock B/wide/clock
+1 B closed 102967 18.793 0.618495 0 0
+2 B wide 92724 20.552 4.620287 0 0
+3 B closed 97848 19.121 0.679935 0 0
+4 B wide 100417 19.89 2.998271 0 0
+elapsed 16.674
+
+real	0m16.785s
+user	0m38.979s
+sys	0m42.329s
+
+=== smoke.log ===
+smoke estimate 28 limit 30
+tests/proxy.py 0 7.871
+tests/proxy_grpc.py 0 1.208
+tests/reload.py 0 2.35
+tests/tls.py 0 0.35
+tests/http3.py 0 0.746
+elapsed 12.939
+
+real	0m13.031s
+user	0m1.348s
+sys	0m0.560s
+
+=== unit.log ===
+.............
+----------------------------------------------------------------------
+Ran 13 tests in 0.046s
+
+OK
+
+real	0m0.120s
+user	0m0.103s
+sys	0m0.017s
+
+=== primary.log ===
+primary estimate 142 limit 150 direct/closed/calibration direct/wide/calibration A/closed/primary A/closed/primary B/closed/primary A/wide/primary A/wide/primary B/wide/primary B/wide/primary A/wide/primary A/wide/primary B/closed/primary A/closed/primary A/closed/primary B/closed/primary A/closed/primary A/closed/primary B/wide/primary A/wide/primary A/wide/primary A/wide/primary A/wide/primary B/wide/primary A/closed/primary A/closed/primary B/closed/primary
+1 direct closed 176842 7.87 0.712703 0 0
+2 direct wide 193891 7.775 3.424255 0 0
+3 A closed 83921 18.175 0.724991 0 0
+4 A closed 83358 18.69 1.245183 0 0
+5 B closed 97977 18.83 0.667647 0 0
+6 A wide 100846 19.629 3.309567 0 0
+7 A wide 96038 20.594 3.375103 0 0
+8 B wide 102302 19.483 3.047423 0 0
+9 B wide 98390 19.591 3.932159 0 0
+10 A wide 98226 19.873 3.620863 0 0
+11 A wide 98734 19.587 3.735551 0 0
+12 B closed 90114 19.431 0.978943 0 0
+13 A closed 102171 18.708 0.630783 0 0
+14 A closed 104218 18.522 0.589823 0 0
+15 B closed 93828 19.427 0.950271 0 0
+16 A closed 102482 18.65 0.671743 0 0
+17 A closed 100295 18.793 0.630783 0 0
+18 B wide 93323 20.318 5.242879 0 0
+19 A wide 99311 19.832 3.538943 0 0
+20 A wide 100824 19.818 3.145727 0 0
+21 A wide 100906 19.652 3.211263 0 0
+22 A wide 101147 19.718 3.096575 0 0
+23 B wide 93444 20.563 4.653055 0 0
+24 A closed 103476 18.149 0.643071 0 0
+25 A closed 69807 18.084 0.770047 0 0
+26 B closed 78125 18.688 1.220607 0 0
+elapsed 110.449
+
+real	1m50.656s
+user	4m11.904s
+sys	4m27.360s
+
+=== unit-final.log ===
+test_missing_or_wrong_exchange (test_m15_equivalence.Equivalence.test_missing_or_wrong_exchange) ... ok
+test_recorded_pair (test_m15_equivalence.Equivalence.test_recorded_pair) ... ok
+test_reordered_duplicates (test_m15_equivalence.Equivalence.test_reordered_duplicates) ... ok
+test_same_error_on_both_sides (test_m15_equivalence.Equivalence.test_same_error_on_both_sides) ... ok
+test_unexpected_field_change_on_one_side (test_m15_equivalence.Equivalence.test_unexpected_field_change_on_one_side) ... ok
+test_block_local_threshold_and_sensitivity (test_m15_plan.Plan.test_block_local_threshold_and_sensitivity) ... ok
+test_cpu_only_throughput_separate (test_m15_plan.Plan.test_cpu_only_throughput_separate) ... ok
+test_follow_independent_pairs (test_m15_plan.Plan.test_follow_independent_pairs) ... ok
+test_follow_quality_and_errors (test_m15_plan.Plan.test_follow_quality_and_errors) ... ok
+test_incomplete_and_bad_input (test_m15_plan.Plan.test_incomplete_and_bad_input) ... ok
+test_recorded_format (test_m15_plan.Plan.test_recorded_format) ... ok
+test_schedule (test_m15_plan.Plan.test_schedule) ... ok
+test_width_guards (test_m15_plan.Plan.test_width_guards) ... ok
+test_clock_and_formatter_counts (test_m15_replay.Replay.test_clock_and_formatter_counts) ... ok
+test_independent_primary_cost (test_m15_replay.Replay.test_independent_primary_cost) ... ok
+test_pc_loss (test_m15_replay.Replay.test_pc_loss) ... ok
+test_predecessors_and_budgets (test_m15_replay.Replay.test_predecessors_and_budgets) ... ok
+test_reject_wrong_cost_or_scope (test_m15_replay.Replay.test_reject_wrong_cost_or_scope) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.600s
+
+OK
+
+real	0m0.728s
+user	0m0.620s
+sys	0m0.108s
+
+=== unit-prior.log ===
+..........................................................................
+----------------------------------------------------------------------
+Ran 74 tests in 3.617s
+
+OK
+
+real	0m3.768s
+user	0m3.432s
+sys	0m0.335s
+

@@ -1,0 +1,236 @@
+diff --git PQ/Cargo.lock B/Cargo.lock
+index f1e91b1..6335aac 100644
+--- PQ/Cargo.lock
++++ B/Cargo.lock
+@@ -787,6 +787,7 @@ dependencies = [
+  "instant-acme",
+  "mime_guess",
+  "percent-encoding",
++ "pin-project-lite",
+  "quinn",
+  "rcgen",
+  "rustix",
+diff --git PQ/Cargo.toml B/Cargo.toml
+index 5fb5b70..18445dc 100644
+--- PQ/Cargo.toml
++++ B/Cargo.toml
+@@ -20,6 +20,7 @@ hyper-rustls = { version = "0.27", default-features = false, features = ["http1"
+ instant-acme = { version = "0.8.6", default-features = false, features = ["ring","hyper-rustls","rcgen"] }
+ mime_guess = "2"
+ percent-encoding = "2"
++pin-project-lite = "0.2"
+ rcgen = { version = "0.14", features = ["x509-parser"] }
+ rustix = { version = "1", features = ["fs","process"] }
+ rustls = { version = "0.23", default-features = false, features = ["std","ring","aws_lc_rs","tls12"] }
+diff --git PQ/src/server/data.rs B/src/server/data.rs
+index 6eb846e..d67df6b 100644
+--- PQ/src/server/data.rs
++++ B/src/server/data.rs
+@@ -22,11 +22,10 @@ pub(super) struct Log {
+ struct Access {
+     state: Arc<State>,
+     _permit: OwnedSemaphorePermit,
+-    start: Instant,
++    start: Option<Instant>,
+     id: u64,
+     bytes: u64,
+     status: u16,
+-    enabled: bool,
+ }
+ 
+ impl Drop for Access {
+@@ -36,14 +35,14 @@ impl Drop for Access {
+             stats.status[0].fetch_add(1, Relaxed);
+         }
+         stats.bytes.fetch_add(self.bytes, Relaxed);
+-        if self.enabled
++        if let Some(start) = self.start
+             && self
+                 .state
+                 .log
+                 .try_send(Log {
+                     request_id: self.id,
+                     status: self.status,
+-                    elapsed_us: self.start.elapsed().as_micros(),
++                    elapsed_us: start.elapsed().as_micros(),
+                     bytes: self.bytes,
+                 })
+                 .is_err()
+@@ -53,14 +52,19 @@ impl Drop for Access {
+     }
+ }
+ 
++// The boxed body pins its own idle clock. The origin body still owns
++// its lease and separate pending-read timeout through the final frame.
++pin_project_lite::pin_project! {
+ struct Stream {
+     body: Body,
+     idle: Duration,
+-    deadline: Pin<Box<Sleep>>,
++    #[pin]
++    deadline: Sleep,
+     limit: Option<(usize, Arc<AtomicBool>)>,
+     access: Option<Access>,
+     retired: Option<Pin<Box<dyn Future<Output = ()> + Send>>>,
+ }
++}
+ 
+ impl Stream {
+     fn new(body: Body, limits: Limits) -> Self {
+@@ -68,7 +72,7 @@ impl Stream {
+         Self {
+             body,
+             idle,
+-            deadline: Box::pin(sleep(idle)),
++            deadline: sleep(idle),
+             limit: None,
+             access: None,
+             retired: None,
+@@ -89,29 +93,28 @@ impl HttpBody for Stream {
+         mut self: Pin<&mut Self>,
+         cx: &mut Context<'_>,
+     ) -> Poll<Option<Result<Frame<Bytes>, BoxError>>> {
+-        if self.deadline.as_mut().poll(cx).is_ready()
+-            || self
++        let mut this = self.as_mut().project();
++        if this.deadline.as_mut().poll(cx).is_ready()
++            || this
+                 .retired
+                 .as_mut()
+                 .is_some_and(|f| f.as_mut().poll(cx).is_ready())
+         {
+             return Poll::Ready(Some(Err("stream deadline exceeded".into())));
+         }
+-        let next = Pin::new(&mut self.body).poll_frame(cx);
++        let next = Pin::new(this.body).poll_frame(cx);
+         if let Poll::Ready(Some(Ok(frame))) = &next {
+-            let idle = self.idle;
+-            self.deadline
+-                .as_mut()
+-                .reset(tokio::time::Instant::now() + idle);
++            this.deadline
++                .reset(tokio::time::Instant::now() + *this.idle);
+             if let Some(data) = frame.data_ref() {
+-                if let Some((left, too_large)) = &mut self.limit {
++                if let Some((left, too_large)) = this.limit {
+                     if *left < data.len() {
+                         too_large.store(true, Relaxed);
+                         return Poll::Ready(Some(Err("body too large".into())));
+                     }
+                     *left -= data.len();
+                 }
+-                if let Some(log) = &mut self.access {
++                if let Some(log) = this.access {
+                     log.bytes += data.len() as u64;
+                 }
+             }
+@@ -235,17 +238,17 @@ impl State {
+             return reply(503, "");
+         };
+         let id = self.stats.sequence.fetch_add(1, Relaxed) + 1;
++        let limits = self.limits;
+         let mut log = Access {
+-            state: self.clone(),
++            state: self,
+             _permit: permit,
+-            start: Instant::now(),
++            start: generation.config.access_log.then(Instant::now),
+             id,
+             bytes: 0,
+             status: 0,
+-            enabled: generation.config.access_log,
+         };
+         let head = req.method() == Method::HEAD;
+-        let limit = self.limits.body_bytes;
++        let limit = limits.body_bytes;
+         let mut exceeded = None;
+         let large = req.body().size_hint().lower() > limit as u64
+             || req
+@@ -254,17 +257,19 @@ impl State {
+                 .and_then(|v| v.to_str().ok()?.parse::<u64>().ok())
+                 .is_some_and(|n| n > limit as u64);
+         if !req.body().is_end_stream() && !large {
+-            let mut stream = Stream::new(std::mem::replace(req.body_mut(), full("")), self.limits);
+             let flag = Arc::new(AtomicBool::new(false));
+-            stream.limit = Some((limit, flag.clone()));
++            req = req.map(|body| {
++                let mut stream = Stream::new(body, limits);
++                stream.limit = Some((limit, flag.clone()));
++                stream.boxed_unsync()
++            });
+             exceeded = Some(flag);
+-            *req.body_mut() = stream.boxed_unsync();
+         }
+         let token = generation.retired.clone();
+-        let grace = Duration::from_secs(self.limits.grace_s);
++        let grace = Duration::from_secs(limits.grace_s);
+         if req.headers().contains_key(UPGRADE) {
+             req.extensions_mut().insert(crate::TunnelLifetime {
+-                tasks: self.tasks.clone(),
++                tasks: log.state.tasks.clone(),
+                 retire: token.clone(),
+                 grace,
+             });
+@@ -293,26 +298,24 @@ impl State {
+                 res.headers_mut().remove(CONTENT_LENGTH);
+             }
+         }
+-        if sni.is_some() && generation.config.http3 {
+-            let port = generation.config.https.unwrap().port();
+-            res.headers_mut().insert(
+-                ALT_SVC,
+-                HeaderValue::try_from(format!("h3=\":{port}\"; ma=300")).unwrap(),
+-            );
++        if let Some(value) = generation.alt_svc.as_ref().filter(|_| sni.is_some()) {
++            res.headers_mut().insert(ALT_SVC, value.clone());
+         } else {
+             res.headers_mut().remove(ALT_SVC);
+         }
+         log.status = res.status().as_u16();
+-        self.stats.status[(log.status / 100) as usize].fetch_add(1, Relaxed);
++        log.state.stats.status[(log.status / 100) as usize].fetch_add(1, Relaxed);
+         if generation.config.access_log {
+             res.headers_mut()
+                 .insert("x-request-id", HeaderValue::from(id));
+         }
+         if !res.body().is_end_stream() {
+-            let mut stream = Stream::new(std::mem::replace(res.body_mut(), full("")), self.limits);
+-            stream.access = Some(log);
+-            stream.retired = Some(retired);
+-            *res.body_mut() = stream.boxed_unsync();
++            return res.map(|body| {
++                let mut stream = Stream::new(body, limits);
++                stream.access = Some(log);
++                stream.retired = Some(retired);
++                stream.boxed_unsync()
++            });
+         }
+         res
+     }
+diff --git PQ/src/server.rs B/src/server.rs
+index 7a2feb8..ccdde55 100644
+--- PQ/src/server.rs
++++ B/src/server.rs
+@@ -34,6 +34,7 @@ pub(crate) struct Generation {
+     pub config: Config,
+     pub tls: Option<Arc<tls::Service>>,
+     retired: CancellationToken,
++    alt_svc: Option<http::HeaderValue>,
+ }
+ 
+ impl Generation {
+@@ -42,9 +43,14 @@ impl Generation {
+             Some(p) => Some(p.activate().await?),
+             None => None,
+         };
++        let alt_svc = config.http3.then(|| {
++            let port = config.https.expect("validated HTTPS listener").port();
++            http::HeaderValue::try_from(format!(r#"h3=":{port}"; ma=300"#)).unwrap()
++        });
+         Ok(Self {
+             config,
+             tls,
++            alt_svc,
+             retired: CancellationToken::new(),
+         })
+     }

@@ -1,0 +1,26 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -41,6 +41,7 @@
+ 
+ struct Origin {
+     medium: Bytes,
++    screen: Bytes,
+     small: Bytes,
+     large: Bytes,
+     stats: Mutex<Stats>,
+@@ -125,6 +126,7 @@
+ 
+     text(match path.as_ref() {
+         "/healthz" => Bytes::from_static(b"ok"),
++        "/api" if uri == "/api?screen" => origin.screen.clone(),
+         "/api/medium" => origin.medium.clone(),
+         "/api/big" => origin.large.clone(),
+         "/api/echo" => {
+@@ -160,6 +162,7 @@
+     let small = Bytes::from("0123456789abcdef".repeat(64));
+     let origin = Arc::new(Origin {
+         medium: Bytes::from(small.repeat(64)),
++        screen: Bytes::from(small.repeat(2)),
+         large: Bytes::from(small.repeat(1024)),
+         small,
+         stats: Mutex::default(),

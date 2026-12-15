@@ -1,0 +1,366 @@
+{
+  "advance": true,
+  "cases": {
+    "closed": {
+      "pc": {
+        "text_samples": 2138,
+        "groups": {
+          "dependency": 1645,
+          "rust": 318,
+          "kubio": 169,
+          "unknown": 6
+        },
+        "kernel_samples": null,
+        "top": [
+          [
+            "http::header::map::hash_elem_using::<http::header::name::HdrName>",
+            89
+          ],
+          [
+            "<&str as http::header::map::as_header_name::Sealed>::find::<http::header::value::HeaderValue> (.llvm.8977296713497095509)",
+            63
+          ],
+          [
+            "http::header::name::parse_hdr",
+            48
+          ],
+          [
+            "<hyper_util::client::legacy::client::Client<kubio::proxy::transport::Connector, kubio::proxy::transport::Upload>>::send_request::{closure#0}",
+            44
+          ],
+          [
+            "<tokio::runtime::scheduler::multi_thread::worker::Context>::run_task",
+            40
+          ],
+          [
+            "<core::hash::sip::Hasher<core::hash::sip::Sip13Rounds> as core::hash::Hasher>::write (.llvm.17080919409298811803)",
+            34
+          ],
+          [
+            "<tokio::runtime::io::scheduled_io::ScheduledIo>::poll_readiness",
+            32
+          ],
+          [
+            "<kubio::server::State>::process::{closure#0}",
+            31
+          ],
+          [
+            "<http::header::map::HeaderMap>::try_append2::<http::header::name::HeaderName>",
+            31
+          ],
+          [
+            "<kubio::proxy::Pool>::forward::{closure#0}",
+            26
+          ],
+          [
+            "<hyper::proto::h1::role::Client as hyper::proto::h1::Http1Transaction>::parse",
+            26
+          ],
+          [
+            "<http::header::name::HdrName>::from_static::<<&str as http::header::map::into_header_name::Sealed>::try_insert<http::header::value::HeaderValue>::{closure#0}, core::result::Result<core::option::Option<http::header::value::HeaderValue>, http::header::map::MaxSizeReached>> (.llvm.8977296713497095509)",
+            24
+          ],
+          [
+            "<kubio::server::Generation>::dispatch::{closure#0} (.llvm.16066453392628695123)",
+            24
+          ],
+          [
+            "<hyper::proto::h1::role::Server as hyper::proto::h1::Http1Transaction>::encode",
+            24
+          ],
+          [
+            "<hyper::proto::h1::io::Buffered<hyper_rustls::stream::MaybeHttpsStream<hyper_util::rt::tokio::TokioIo<tokio::net::tcp::stream::TcpStream>>, hyper::proto::h1::encode::EncodedBuf<bytes::bytes::Bytes>>>::poll_flush",
+            23
+          ],
+          [
+            "<tokio::runtime::time::wheel::Wheel>::insert",
+            23
+          ],
+          [
+            "<tokio::runtime::io::registration::Registration>::poll_ready",
+            22
+          ],
+          [
+            "<tokio::sync::task::atomic_waker::AtomicWaker>::register_by_ref",
+            22
+          ],
+          [
+            "<hyper_util::client::legacy::pool::Checkout<hyper_util::client::legacy::client::PoolClient<kubio::proxy::transport::Upload>, (http::uri::scheme::Scheme, http::uri::authority::Authority)> as core::future::future::Future>::poll (.llvm.1170057567087004228)",
+            21
+          ],
+          [
+            "<tokio::runtime::scheduler::multi_thread::worker::Context>::run",
+            21
+          ]
+        ]
+      },
+      "pc_success": 399668,
+      "alloc": {
+        "alloc_calls": 27.004221845075133,
+        "requested_bytes": 21011.945371207712,
+        "calloc": 8.176108420152869e-05,
+        "realloc": 2.0004038502037833,
+        "sizes": {
+          "8": 1.0001139699961596,
+          "9": 2.0000049552172245,
+          "11": 2.0000074328258366,
+          "15": 1.0000173432602852,
+          "16": 2.0003716412918253,
+          "17": 1.0,
+          "18": 1.0,
+          "24": 1.000193253471749,
+          "32": 2.0003790741176615,
+          "40": 3.000099104344487,
+          "64": 1.0001808654286883,
+          "88": 1.0000024776086123,
+          "112": 1.0000991043444867,
+          "136": 1.0000792834755894,
+          "144": 1.000014865651673,
+          "148": 1.0000099104344486,
+          "176": 1.0,
+          "256": 1.0000222984775096,
+          "3160": 1.0,
+          "8192": 2.0003295219454182
+        }
+      },
+      "alloc_success": 403615,
+      "clock": {
+        "host": {
+          "calls": 373268,
+          "samples": 5832,
+          "gross_ns": 4267345,
+          "empty_ns": 4179136,
+          "net_ns": 15.125
+        },
+        "peer_value": {
+          "calls": 373268,
+          "samples": 5834,
+          "gross_ns": 3595225,
+          "empty_ns": 3446143,
+          "net_ns": 25.553993829276653
+        },
+        "request_headers": {
+          "calls": 373268,
+          "samples": 5834,
+          "gross_ns": 6590823,
+          "empty_ns": 3362176,
+          "net_ns": 553.419094960576
+        },
+        "response_strip": {
+          "calls": 373268,
+          "samples": 5833,
+          "gross_ns": 4428002,
+          "empty_ns": 4113481,
+          "net_ns": 53.920966912394995
+        },
+        "route": {
+          "calls": 373268,
+          "samples": 5834,
+          "gross_ns": 3286176,
+          "empty_ns": 3386312,
+          "net_ns": -17.16420980459376
+        },
+        "select": {
+          "calls": 373268,
+          "samples": 5834,
+          "gross_ns": 3139653,
+          "empty_ns": 3425287,
+          "net_ns": -48.96023311621529
+        },
+        "target_uri": {
+          "calls": 373268,
+          "samples": 5834,
+          "gross_ns": 3403082,
+          "empty_ns": 3393112,
+          "net_ns": 1.7089475488515598
+        }
+      },
+      "clock_success": 373268
+    },
+    "wide": {
+      "pc": {
+        "text_samples": 2026,
+        "groups": {
+          "dependency": 1574,
+          "kubio": 158,
+          "rust": 288,
+          "unknown": 6
+        },
+        "kernel_samples": null,
+        "top": [
+          [
+            "<&str as http::header::map::as_header_name::Sealed>::find::<http::header::value::HeaderValue> (.llvm.8977296713497095509)",
+            55
+          ],
+          [
+            "http::header::map::hash_elem_using::<http::header::name::HdrName>",
+            54
+          ],
+          [
+            "<hyper_util::client::legacy::client::Client<kubio::proxy::transport::Connector, kubio::proxy::transport::Upload>>::send_request::{closure#0}",
+            46
+          ],
+          [
+            "http::header::name::parse_hdr",
+            37
+          ],
+          [
+            "<tokio::runtime::scheduler::multi_thread::worker::Context>::run_task",
+            32
+          ],
+          [
+            "<kubio::server::Generation>::dispatch::{closure#0} (.llvm.16066453392628695123)",
+            28
+          ],
+          [
+            "<hyper::proto::h1::role::Server as hyper::proto::h1::Http1Transaction>::encode",
+            28
+          ],
+          [
+            "<tokio::runtime::io::scheduled_io::ScheduledIo>::poll_readiness",
+            28
+          ],
+          [
+            "<tokio::net::tcp::stream::TcpStream>::poll_read_priv",
+            27
+          ],
+          [
+            "<hyper::proto::h1::dispatch::Dispatcher<hyper::proto::h1::dispatch::Client<kubio::proxy::transport::Upload>, kubio::proxy::transport::Upload, hyper_rustls::stream::MaybeHttpsStream<hyper_util::rt::tokio::TokioIo<tokio::net::tcp::stream::TcpStream>>, hyper::proto::h1::role::Client>>::poll_catch",
+            24
+          ],
+          [
+            "<tokio::runtime::io::registration::Registration>::poll_ready",
+            24
+          ],
+          [
+            "<kubio::server::State>::process::{closure#0}",
+            23
+          ],
+          [
+            "tokio_util::sync::cancellation_token::tree_node::is_cancelled",
+            23
+          ],
+          [
+            "<tokio::runtime::time::wheel::Wheel>::insert",
+            22
+          ],
+          [
+            "<futures_util::future::future::Map<futures_util::future::try_future::MapErr<hyper::client::conn::http1::upgrades::UpgradeableConnection<hyper_rustls::stream::MaybeHttpsStream<hyper_util::rt::tokio::TokioIo<tokio::net::tcp::stream::TcpStream>>, kubio::proxy::transport::Upload>, <hyper_util::client::legacy::client::Client<kubio::proxy::transport::Connector, kubio::proxy::transport::Upload>>::connect_to::{closure#0}::{closure#1}::{closure#0}::{closure#2}>, <hyper_util::client::legacy::client::Client<kubio::proxy::transport::Connector, kubio::proxy::transport::Upload>>::connect_to::{closure#0}::{closure#1}::{closure#0}::{closure#3}> as core::future::future::Future>::poll",
+            21
+          ],
+          [
+            "<kubio::proxy::Pool>::forward::{closure#0}",
+            21
+          ],
+          [
+            "<http::header::name::StandardHeader>::from_bytes",
+            21
+          ],
+          [
+            "<http::header::name::HdrName>::from_static::<<&str as http::header::map::into_header_name::Sealed>::try_insert<http::header::value::HeaderValue>::{closure#0}, core::result::Result<core::option::Option<http::header::value::HeaderValue>, http::header::map::MaxSizeReached>> (.llvm.8977296713497095509)",
+            20
+          ],
+          [
+            "<hyper::proto::h1::role::Server as hyper::proto::h1::Http1Transaction>::parse",
+            20
+          ],
+          [
+            "<core::str::pattern::CharSearcher as core::str::pattern::Searcher>::next_match",
+            19
+          ]
+        ]
+      },
+      "pc_success": 357611,
+      "alloc": {
+        "alloc_calls": 27.32287193689281,
+        "requested_bytes": 21681.621951009925,
+        "calloc": 8.101996773932194e-05,
+        "realloc": 2.004598496956841,
+        "sizes": {
+          "1": 0.01685951874139163,
+          "8": 1.0003486313763328,
+          "9": 2.000004910301075,
+          "11": 2.0000073654516126,
+          "15": 1.000017186053763,
+          "16": 2.0178415789564137,
+          "17": 1.0,
+          "18": 1.0,
+          "24": 1.0171934192144991,
+          "32": 2.0199407326660235,
+          "40": 3.016864429042467,
+          "48": 0.017213060418799577,
+          "64": 1.0348336758268333,
+          "88": 1.0000024551505375,
+          "112": 1.0003339004731076,
+          "128": 0.017709000827385732,
+          "136": 1.0168447878381663,
+          "144": 1.0000147309032252,
+          "148": 1.0000098206021502,
+          "176": 1.0,
+          "256": 1.0005106713118115,
+          "264": 0.016857063590854073,
+          "496": 0.015712963440353344,
+          "1728": 0.016844787838166297,
+          "3160": 1.0,
+          "3512": 0.016844787838166297,
+          "6816": 0.016844787838166297,
+          "6944": 0.023760946902459324,
+          "8192": 2.0343303699666344
+        }
+      },
+      "alloc_success": 407307,
+      "clock": {
+        "host": {
+          "calls": 399425,
+          "samples": 6240,
+          "gross_ns": 4370433,
+          "empty_ns": 4423992,
+          "net_ns": -8.583173076923076
+        },
+        "peer_value": {
+          "calls": 399425,
+          "samples": 6242,
+          "gross_ns": 3735439,
+          "empty_ns": 3582619,
+          "net_ns": 24.482537648189684
+        },
+        "request_headers": {
+          "calls": 399425,
+          "samples": 6242,
+          "gross_ns": 6998911,
+          "empty_ns": 3607139,
+          "net_ns": 543.3790451778276
+        },
+        "response_strip": {
+          "calls": 399425,
+          "samples": 6242,
+          "gross_ns": 4627974,
+          "empty_ns": 4463149,
+          "net_ns": 26.405799423261776
+        },
+        "route": {
+          "calls": 399425,
+          "samples": 6242,
+          "gross_ns": 3466571,
+          "empty_ns": 3593889,
+          "net_ns": -20.396988144825375
+        },
+        "select": {
+          "calls": 399425,
+          "samples": 6242,
+          "gross_ns": 3293293,
+          "empty_ns": 3621565,
+          "net_ns": -52.590836270426145
+        },
+        "target_uri": {
+          "calls": 399425,
+          "samples": 6242,
+          "gross_ns": 3613832,
+          "empty_ns": 3649033,
+          "net_ns": -5.639378404357577
+        }
+      },
+      "clock_success": 399425
+    }
+  }
+}

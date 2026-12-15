@@ -1,0 +1,11 @@
+--- a/bench/m13_audit.py
++++ b/bench/m13_audit.py
+@@ -213,7 +213,7 @@
+     # addressed the wrong prewarm field. Preserve the incomplete L1 label.
+     # No missing scored window, missing regression, or runtime failure qualifies.
+     if phase=='smoke' and not data['complete']:
+-        require(data.get('meta',{}).get('inputs',{}).get('m13_audit.py')=='98291d8f2a6f3f0386fc5109bbaea00aa58dc7f2af557695539d673062542026',
++        require(data['meta']['inputs']['m13_audit.py']=='98291d8f2a6f3f0386fc5109bbaea00aa58dc7f2af557695539d673062542026',
+                 'only the original L1 validator has this known schema error')
+         require(data.get('error')=="KeyError('prewarm')" and not rows and
+                 'finished' in data.get('pending',{}),'partial functional evidence')

@@ -1,0 +1,6947 @@
+{
+  "schema": "m17",
+  "cfg": {
+    "phase": "smoke",
+    "budget_s": 30,
+    "jobs": [],
+    "estimate_s": 29,
+    "tests": [
+      [
+        "python3",
+        "-B",
+        "tests/proxy.py"
+      ],
+      [
+        "python3",
+        "-B",
+        "tests/proxy_grpc.py"
+      ],
+      [
+        "python3",
+        "-B",
+        "tests/reload.py"
+      ],
+      [
+        "python3",
+        "-B",
+        "tests/tls.py",
+        "--h2"
+      ],
+      [
+        "python3",
+        "-B",
+        "tests/http3.py"
+      ],
+      [
+        "python3",
+        "-B",
+        "tests/core.py"
+      ]
+    ],
+    "wire_s": 4,
+    "equivalence_s": 2,
+    "gate_s": 2,
+    "protocols_s": 2,
+    "regression_s": 16,
+    "cleanup_s": 3
+  },
+  "meta": {
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "cpu": "AMD Ryzen 5 7600 6-Core Processor",
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "fd_limit": [
+      4096,
+      524288
+    ],
+    "go": "go version go1.26.8 linux/amd64",
+    "rust": "rustc 1.98.0 (88d9e12ae 2026-08-18)",
+    "caddy": "v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=",
+    "python": "3.13.14",
+    "openssl": "OpenSSL 3.5.7 9 Jun 2026",
+    "git": "841a8b9c086c9241329c795686012fa309aa7eb6",
+    "dirty": true,
+    "production_dirty": true,
+    "production_sha256": "4b0a1130df4228120b2958d069910a93f35d9e04b026026570da9422d9f6f79e",
+    "mem_total_kib": 31422700,
+    "cgroup_limits": {
+      "cpu.max": "max 100000",
+      "memory.max": "max"
+    },
+    "executable": {
+      "rust": {
+        "bytes": 1103280,
+        "sha256": "c3bcb12b4570fa201746647faf50f5ba62e44505c584c5905681015f19336283"
+      },
+      "driver": {
+        "bytes": 9002265,
+        "sha256": "65c297bdf153ae18224545c0520f2b2542abcfb83aaa230b6c6f0a8b351002e0"
+      },
+      "caddy": {
+        "bytes": 50892960,
+        "sha256": "a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf"
+      },
+      "alloc": {
+        "bytes": 16344,
+        "sha256": "ed8f7a955512c8a9ec143628e6e2fe5f182b773565d8c9fea13d1cc817df2c97"
+      },
+      "A": {
+        "bytes": 12230224,
+        "sha256": "b3ca2669d684270b0c30edd26990a850fbb916e96b5538af2fce9668a9c34709"
+      },
+      "Aclock": {
+        "bytes": 12271544,
+        "sha256": "d0e2df53e61299373c493aac27ac9fd75ed8677870b44c79b888b4fa6bc1b264"
+      },
+      "B": {
+        "bytes": 12244376,
+        "sha256": "e21cb3803032d768e5f404902890150dc6f985ce8f75d55e75a7774a364cab17"
+      },
+      "Bclock": {
+        "bytes": 12267360,
+        "sha256": "ec988a6c5f6902eb032a5ff38cb3c2fb0c34ef18c25de37b895e82ed2c88c3cd"
+      }
+    },
+    "inputs": {
+      "ca.pem": "28d40c81acd1d46aca482be371ca2be94e98437c40e77201299b22a68940c78c",
+      "leaf.pem": "57dd72c8c7eebcc79d77cfafeff3cb02bedd441d4715a557635082917f110fe8",
+      "m17.py": "5ff6cb02f36087638ebd2bc31a0adf2351d7cc360d9aa6c21dea53dd69154cb8",
+      "m17_plan.py": "4b8abfa8711901bd2e2e3f0cdfea53e7c3ba52e4f0b3379db874c14c79a72d7f",
+      "m17_drain.py": "65452f305914e737f832f9a43d8dad2feb5ff5ff0e9aa09f499eb17cdc23ea9c",
+      "m17_probe.py": "2e72d7bb63224b9595f676f6a42e07014cec61bebb2de5ef70ea2558ef2acb41",
+      "m17_probe.rs": "2ae8a13a5ba6f0796e2970798fe35593bdea88ab77de4f38d0e315b9d5e84a86",
+      "m17_wire.py": "9ed384b243ce294fe8065a925bd62af350847e2cdb5a93e6cec7ee4c07f1b9fe",
+      "build_m17.sh": "59202ae9ed23391c756dcb7a7738b0aecc23194518ab245f44f507a7df3f5256",
+      "build_m17tools.sh": "21f79c02877113b2b210bf98790d65fa4906a88314abfc03fe92ca6b4f7e8881",
+      "m17load.patch": "09b96424146f62536f9dc41df41210780e8267b4509b3390a58afd4efa4289bc",
+      "m17origin.patch": "03063df01e3adea90a9c6c827b0139d94eb545d54cbae3290296b5dfe236be24",
+      "m17load_test.go": "339af6ab72150fb65b0750b672cb49b8633f5ce4470204b8ef84e0e3461087b2",
+      "m16.py": "a31bd6bba867c37f598124624dde5a252a58266c6fd8ed6b9ef4623fa6cd03c3",
+      "m16_plan.py": "582c84ad417ed9c4029c58830ac3941931cf07a525bd94fd7d3d2e227c26807a",
+      "m16_drain.py": "a0c5642bdba347a462a39804ab12fb4a7272e2964e83c4bfa4dd384eae5dd8fa",
+      "m16_gate.py": "ae2b8dc62a6f4dde80d650f48fbf2d04b6b024f90faacad374e78eec63af196e",
+      "m16_probe.py": "286937f92ace25ebe247f12f9d19f68e31956cf6aeba52b8f725bd30e5c9430e",
+      "m16_equivalence.py": "499a125aa776591f97707df07d1431425eb5581a555a9eed4e148d48b241441e",
+      "m15.py": "a20d6dd8500fcc4acff33e433cd1cdafdee3ae4a3d327b76ef6c346c658a860b",
+      "m15_plan.py": "8c7396a9e480678866765c6efba9c5a0b654b94a984fcdc955bd40073d3d382a",
+      "m15_report.py": "3e41805001ea119fc5627afec37f79a02e17ad3c507df879584efab26881f9fc",
+      "m15_equivalence.py": "d3a0a2dd0aff88494d3e20930ab9afb1f31d5c0a054964db926e34009a934537",
+      "m15_profile.py": "33be9de7632477b9a7552aebf0fe75a04ca25fa48ff3f849449bde8daaa4c6e3",
+      "m15_alloc.patch": "6fa414b7a7214aeb8d57a7267228cc1550aa5cf27138dd5a3b2be9fb6fffc506",
+      "m14.py": "3dc7d497b4a0cb0267b29a906e03cd229a05ff3618c6df023e1165b2bfe47df6",
+      "m14_gate.py": "6732db244eddf816546fe98f6330fec9d8b08c3c536ea56c46879621841b42ea",
+      "m14_audit.py": "bad78ed7b4d927f0b09b53ff2ac3f62e6eb84959da9b74ef4947209ac1fdbaee",
+      "m13.py": "e7e5a7c0da52235bc8c40b8b957bf2a8d6c01b9d0efb87cc7487fa30df17b252",
+      "m13_audit.py": "d1bf1d57db52a9851fe3950a76a8768e53f7bdda6dee94b1a2088f276b0917b8",
+      "m13_server.py": "5b6bc6b4723022d5996719fee5e0d710a27e3e1b7ea9bb1577b907347e95deb0",
+      "m12.py": "a6ff93b09134eb4f088216c63a6c340d577694dbb885c098ec1cc35e7cd4d978",
+      "m12_audit.py": "08286724566db071043f8b52fffe6db91c42d2aee980cb041b525916824af847",
+      "m12_lifecycle.py": "abdd488c44a985ab71f7d82f2333a36eac21ca65b593127d4bb03cd117ad5dd2",
+      "m11.py": "79257ae3998137a3a2610f56ef4f1f476e31dfa6a0292f4d9df734020a02fa2f",
+      "m11_cpu.py": "9d5395b181e8ef09a96ab9508158ff00f8186f5abf9cd86937b9f39cb1f3eeff",
+      "m10.py": "53369aab0ddd26fb7171c0dac2780e4aef94223c567201c4a68c3f57d990f45d",
+      "m10_resources.py": "3054448882f269fb2a8b422bd6a2f9ecf67a896c452c98fb92fb6baa26987c46",
+      "m10_report.py": "e3ba9bb51a6cb35a3c8159211384a1e4a849262ead680b64a0aef5359c8a03e9",
+      "m8.py": "bb0d4cb4c40275fe2b02533eb80f7ab0856ea3578840b2cc2517958b5c548e52",
+      "m8_alloc.c": "bb8d5d3cec16ebb9b47f6a88b7298fc8b8394d353ce4a6a4a3e525f63f8fc08b",
+      "m8_report.py": "b20f169a105022a93f341c5f54b3ad7d04c68ce3d17df887029ae31747a6ddce",
+      "m8_server.py": "da42d686045c1dcab7cf1a3d3cbcc9d8dfd86056e1e6a33d19e09892cd92d972",
+      "experiment.py": "9f59ee84786b1a8db58d1096cd74ccec9cca63bbe87cc3f8df7e98b7534ec79e",
+      "products.py": "63cc41a78046e2157f5a60b81f089e2f70a386b5ea4d8864468c61c5cbd6bcb9",
+      "run.py": "1c3996c3f78049d9c5bf79dde06ac52491d10481acf26cc89ea08e95f4405fcf",
+      "m10load/main.go": "2d8c343527d1809efb01e7bd1c7d19fa2965ecbf8eb087966a75bfe6215094cd",
+      "m12load.patch": "2cc5c6e8d09ee33b758ed5be4a62dc44b19e76990ece05a47d9bb0f89e3c7607",
+      "m13load.patch": "225e6d1e85a209c3ac241f8227786fe36c743284be67c0d20c9cce62ba715114",
+      "m13_dist.patch": "12b8ef1e60e95be2063a22dff4a7d98501c1b8f47d3e27ef20d9ad3ed4c1fb02",
+      "rust-origin/Cargo.toml": "877ff453c493f0ebc79cfd6859b4f05e5119b6717a6d0bba5664c7f07916145f",
+      "rust-origin/Cargo.lock": "f6ce04e7a35aee18c622d6123bdcafe890bb239947fad9b08e677f7fcc8ea899",
+      "rust-origin/src/main.rs": "ea193c6e9af56e665af9a4d61b7fb66ccdb0ba2835f1b2c77bc6d70606bf4dca",
+      "../tests/proxy.py": "5fa9c779bdae6c899b15cf58cf20e110e2bd119a8a12cffa791feec9032cabfa",
+      "../tests/proxy_grpc.py": "9dd4c3212098f376f12944f53c57a5e78223a1908d676fd02ea29579d4fabe29",
+      "../tests/reload.py": "346f6c61c4b7e24baa2cb6e01534e0734b04c4a6f8d9c8a0c61df960ddec0338",
+      "../tests/tls.py": "d4eef8b89bda38abd6adf4b395c7532b28ce25468ee53ca15d43cbf8d960baeb",
+      "../tests/http3.py": "1e5ef172a6467b407463147d5586a14e76fd755c1a576ebf2536a701b76580d0",
+      "../tests/core.py": "46b7e4e6e9cc225d542f24246f0266d7ea7dc22ea920a5a0abbf451f05c582e4",
+      "m17_report.py": "f662d33f6d9faa0d56259eaab93fd21393150dc8fc090765ac70e2dec66a23f4",
+      "hyper-1.13.1/src/proto/h1/io.rs": "50b1c9cf4fa0617ca3ff591e162c353c93fc3f607dde5c57f08a005d28fb54c5",
+      "hyper-1.13.1/src/m17.rs": "56e33e9eac57997647efdee2bbde38c430f6e80d86ccd6f860c6a67decc50894",
+      "hyper-util-0.1.22/src/client/legacy/client.rs": "98ef0059ad05b02b1e073d42fc3e007ba143c3eacba043053c53aeac2d0c36e2",
+      "hyper-util-0.1.22/src/client/legacy/pool.rs": "793e7dd4813c88d5b2f66375f30d64b69a155b1e23887c0d2e878b36d81016e0"
+    },
+    "layout": {
+      "product": [
+        0,
+        1
+      ],
+      "origin": [
+        5,
+        4
+      ],
+      "client": [
+        2,
+        3,
+        8,
+        9
+      ],
+      "allowed": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "siblings": {
+        "0": "0,6",
+        "1": "1,7",
+        "2": "2,8",
+        "3": "3,9",
+        "4": "4,10",
+        "5": "5,11",
+        "6": "0,6",
+        "7": "1,7",
+        "8": "2,8",
+        "9": "3,9",
+        "10": "4,10",
+        "11": "5,11"
+      },
+      "cores": {
+        "0": {
+          "physical_package_id": 0,
+          "core_id": 0
+        },
+        "1": {
+          "physical_package_id": 0,
+          "core_id": 1
+        },
+        "2": {
+          "physical_package_id": 0,
+          "core_id": 2
+        },
+        "3": {
+          "physical_package_id": 0,
+          "core_id": 3
+        },
+        "4": {
+          "physical_package_id": 0,
+          "core_id": 4
+        },
+        "5": {
+          "physical_package_id": 0,
+          "core_id": 5
+        },
+        "6": {
+          "physical_package_id": 0,
+          "core_id": 0
+        },
+        "7": {
+          "physical_package_id": 0,
+          "core_id": 1
+        },
+        "8": {
+          "physical_package_id": 0,
+          "core_id": 2
+        },
+        "9": {
+          "physical_package_id": 0,
+          "core_id": 3
+        },
+        "10": {
+          "physical_package_id": 0,
+          "core_id": 4
+        },
+        "11": {
+          "physical_package_id": 0,
+          "core_id": 5
+        }
+      },
+      "cgroup": {
+        "lineage": [
+          {
+            "path": "/user.slice/user-1000.slice/user@1000.service/app.slice/codex-managed-app-server.service",
+            "cpu.max": "max 100000",
+            "cpuset.cpus.effective": null
+          },
+          {
+            "path": "/user.slice/user-1000.slice/user@1000.service/app.slice",
+            "cpu.max": "max 100000",
+            "cpuset.cpus.effective": null
+          },
+          {
+            "path": "/user.slice/user-1000.slice/user@1000.service",
+            "cpu.max": "max 100000",
+            "cpuset.cpus.effective": null
+          },
+          {
+            "path": "/user.slice/user-1000.slice",
+            "cpu.max": "max 100000",
+            "cpuset.cpus.effective": null
+          },
+          {
+            "path": "/user.slice",
+            "cpu.max": "max 100000",
+            "cpuset.cpus.effective": "0-11"
+          },
+          {
+            "path": "/",
+            "cpu.max": null,
+            "cpuset.cpus.effective": "0-11"
+          }
+        ],
+        "cpuset_effective": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "quota_cpus": null
+      },
+      "tick_hz": 100,
+      "tick_fields": [
+        "user",
+        "nice",
+        "system",
+        "idle",
+        "iowait",
+        "irq",
+        "softirq",
+        "steal"
+      ],
+      "tick_scope": "/proc/stat host including other processes",
+      "role_per_cpu": null
+    },
+    "sources": {
+      "A": {
+        "Cargo.toml": "5f4c9f6310d51836cf57b4f585a7996a650d243ae3e33e6e9c1037e5f2226148",
+        "Cargo.lock": "1ffa583cbd05eac2806d48f0a03f777080f81a9e03c4a6df52149256d75d24e1",
+        "src/config.rs": "bcd3e00d49fd63d23c892122d333ea89e1690ce04138a8eabeb925abdc5ea21a",
+        "src/files/encode.rs": "b97148d84e3adbe572f63ef201b94f80edd3b944f28e610d91925f1a72a552e3",
+        "src/files.rs": "0d1c789189ce3e22971a995e56a73ca447817da9d8742f86a46a47d64e9075ff",
+        "src/main.rs": "c2bb2bf55e69277e40be8f6b457470e93cda390bb4f226d6acc8c739bf948c51",
+        "src/proxy/transport.rs": "ad1e9b7a45492576f969d038302198107ef056c836edfd7f285fab2aa7573b64",
+        "src/proxy.rs": "26484a95affc8fa0325d5a1aa5a083120e2904aacb7eadae2be8a4a1888abbdb",
+        "src/quic.rs": "2307a5b50a55974162220544dab89aa79f42efaff583b8913208f3b401a2a2a6",
+        "src/route.rs": "c7ad3eebbc69ddc08adaf6933f3f43a52afff9252387af76b25d83d5b103ae63",
+        "src/server/admin.rs": "9304e040ce4801a2a3539c5cb6d2a3a7ecea1feb1ae1f18b876d7f2b61e8c485",
+        "src/server/data.rs": "d6926a0fd049e3a5a1a9238752fc323bc9708e0b5c884f467673f6c59f90505d",
+        "src/server.rs": "e5ef6a5b3a0a1eb2dff96b390436c21064bd3e1d4da77bb45f8883343b7c2b5c",
+        "src/tls/acme.rs": "2223cb5dfafe3e90b9a1cfa019a35311834f75da19bd72b7c7152d181e3fb2a5",
+        "src/tls/storage.rs": "43ddd6f8349fc62794934b7854ddeff307d3a9f882a1274347ea2a8bbb66abb6",
+        "src/tls.rs": "e41e85b3d245decaa70e4b4b6b8e76cb31eed11c210dd3d24dd30b91b7bd7a28"
+      },
+      "probeA": {
+        "Cargo.toml": "ce1937105973ee49a4527645f239f01e842b9080721ffeea7f8230a040e365b1",
+        "Cargo.lock": "e5d562fe72d0f6886cfecbc90a1cd1c44ece54d2ce6e3aba09ead2b14648b48a",
+        "src/config.rs": "bcd3e00d49fd63d23c892122d333ea89e1690ce04138a8eabeb925abdc5ea21a",
+        "src/files/encode.rs": "b97148d84e3adbe572f63ef201b94f80edd3b944f28e610d91925f1a72a552e3",
+        "src/files.rs": "0d1c789189ce3e22971a995e56a73ca447817da9d8742f86a46a47d64e9075ff",
+        "src/main.rs": "c2bb2bf55e69277e40be8f6b457470e93cda390bb4f226d6acc8c739bf948c51",
+        "src/proxy/transport.rs": "a430192160c82074a3424bbca29a6ef2eb0eab403cc6b914f0ee05ce8a8110bc",
+        "src/proxy.rs": "aa730239b260319dd657c052448167dae270dffbbfb0278e53b10158f8184123",
+        "src/quic.rs": "2307a5b50a55974162220544dab89aa79f42efaff583b8913208f3b401a2a2a6",
+        "src/route.rs": "c7ad3eebbc69ddc08adaf6933f3f43a52afff9252387af76b25d83d5b103ae63",
+        "src/server/admin.rs": "d0b51f6aa51b5063b1c4d6738e90096c8a30350694a504a6e1f05b3d3f783f9c",
+        "src/server/data.rs": "5ee01f97a9169d28de4aadb129b014b2912e68ff8848ad05a5705afa3b70a701",
+        "src/server.rs": "e5ef6a5b3a0a1eb2dff96b390436c21064bd3e1d4da77bb45f8883343b7c2b5c",
+        "src/tls/acme.rs": "2223cb5dfafe3e90b9a1cfa019a35311834f75da19bd72b7c7152d181e3fb2a5",
+        "src/tls/storage.rs": "43ddd6f8349fc62794934b7854ddeff307d3a9f882a1274347ea2a8bbb66abb6",
+        "src/tls.rs": "e41e85b3d245decaa70e4b4b6b8e76cb31eed11c210dd3d24dd30b91b7bd7a28"
+      },
+      "B": {
+        "Cargo.toml": "5f4c9f6310d51836cf57b4f585a7996a650d243ae3e33e6e9c1037e5f2226148",
+        "Cargo.lock": "1ffa583cbd05eac2806d48f0a03f777080f81a9e03c4a6df52149256d75d24e1",
+        "src/config.rs": "bcd3e00d49fd63d23c892122d333ea89e1690ce04138a8eabeb925abdc5ea21a",
+        "src/files/encode.rs": "b97148d84e3adbe572f63ef201b94f80edd3b944f28e610d91925f1a72a552e3",
+        "src/files.rs": "0d1c789189ce3e22971a995e56a73ca447817da9d8742f86a46a47d64e9075ff",
+        "src/main.rs": "c2bb2bf55e69277e40be8f6b457470e93cda390bb4f226d6acc8c739bf948c51",
+        "src/proxy/transport.rs": "bb769f0b46e027c744068f22dfb15b6b3a6c07e834c5ebfcf8695bd44efa2ace",
+        "src/proxy/wire.rs": "ef072fd1f95c903390cd2d89704118efbf985d96675a34f630d986b627c59430",
+        "src/proxy.rs": "fc234b1b84e5c942a8783637b3e22c48feef93cc4c0317d5bada42da367a3df0",
+        "src/quic.rs": "2307a5b50a55974162220544dab89aa79f42efaff583b8913208f3b401a2a2a6",
+        "src/route.rs": "c7ad3eebbc69ddc08adaf6933f3f43a52afff9252387af76b25d83d5b103ae63",
+        "src/server/admin.rs": "9304e040ce4801a2a3539c5cb6d2a3a7ecea1feb1ae1f18b876d7f2b61e8c485",
+        "src/server/data.rs": "d6926a0fd049e3a5a1a9238752fc323bc9708e0b5c884f467673f6c59f90505d",
+        "src/server.rs": "c7737c523a37f0cbba0e00d1fe22f19afee997df9946704957b427fb08cc9f28",
+        "src/tls/acme.rs": "2223cb5dfafe3e90b9a1cfa019a35311834f75da19bd72b7c7152d181e3fb2a5",
+        "src/tls/storage.rs": "43ddd6f8349fc62794934b7854ddeff307d3a9f882a1274347ea2a8bbb66abb6",
+        "src/tls.rs": "e41e85b3d245decaa70e4b4b6b8e76cb31eed11c210dd3d24dd30b91b7bd7a28"
+      },
+      "probeB": {
+        "Cargo.toml": "ce1937105973ee49a4527645f239f01e842b9080721ffeea7f8230a040e365b1",
+        "Cargo.lock": "e5d562fe72d0f6886cfecbc90a1cd1c44ece54d2ce6e3aba09ead2b14648b48a",
+        "src/config.rs": "bcd3e00d49fd63d23c892122d333ea89e1690ce04138a8eabeb925abdc5ea21a",
+        "src/files/encode.rs": "b97148d84e3adbe572f63ef201b94f80edd3b944f28e610d91925f1a72a552e3",
+        "src/files.rs": "0d1c789189ce3e22971a995e56a73ca447817da9d8742f86a46a47d64e9075ff",
+        "src/main.rs": "c2bb2bf55e69277e40be8f6b457470e93cda390bb4f226d6acc8c739bf948c51",
+        "src/proxy/transport.rs": "12f06a1378d17b03872cb26808130adc47946df6f2530b5a5b2ab645ce6fd775",
+        "src/proxy/wire.rs": "ef072fd1f95c903390cd2d89704118efbf985d96675a34f630d986b627c59430",
+        "src/proxy.rs": "adf3cce92febdd1fb76b65b581594feca0c95870cff6e3fa3b4201814c14a33e",
+        "src/quic.rs": "2307a5b50a55974162220544dab89aa79f42efaff583b8913208f3b401a2a2a6",
+        "src/route.rs": "c7ad3eebbc69ddc08adaf6933f3f43a52afff9252387af76b25d83d5b103ae63",
+        "src/server/admin.rs": "d0b51f6aa51b5063b1c4d6738e90096c8a30350694a504a6e1f05b3d3f783f9c",
+        "src/server/data.rs": "5ee01f97a9169d28de4aadb129b014b2912e68ff8848ad05a5705afa3b70a701",
+        "src/server.rs": "c7737c523a37f0cbba0e00d1fe22f19afee997df9946704957b427fb08cc9f28",
+        "src/tls/acme.rs": "2223cb5dfafe3e90b9a1cfa019a35311834f75da19bd72b7c7152d181e3fb2a5",
+        "src/tls/storage.rs": "43ddd6f8349fc62794934b7854ddeff307d3a9f882a1274347ea2a8bbb66abb6",
+        "src/tls.rs": "e41e85b3d245decaa70e4b4b6b8e76cb31eed11c210dd3d24dd30b91b7bd7a28"
+      }
+    }
+  },
+  "complete": true,
+  "command": [
+    "--phase",
+    "smoke",
+    "--output",
+    "bench/results/m17/smoke.json"
+  ],
+  "dry_run": "4d95a55cd9462148880669c12f78a047f7f96cbc069d560bacc7d80974e0917c",
+  "previous": {
+    "diag-b.json": "378ffffa8341a4ebdab1d6d0491c59fa83cf1a26c5dcece8727a9ccccdaebe03",
+    "candidate.patch": "6df0ea79a3b6901c5910ed15cc7f531a8ebb6db2c52a6cffc9f55af18faaa31c",
+    "design.json": "36d2aefffd1f9323a11fd47d21e40a9597561c87c1ecab950fdde413329d899c"
+  },
+  "started_utc": "2026-12-15T07:41:44+00:00",
+  "rows": [],
+  "wire": {
+    "origin_port": 40257,
+    "A": {
+      "port": 55455,
+      "config": "[server]\nhttp_listen = \"127.0.0.1:55455\"\n\n[upstream.api]\ntargets = [\"http://127.0.0.1:40257\"]\nmax_in_flight = 128\nmax_queue = 0\nmax_idle = 32\nretries = 0\n\n[[site]]\nhost = \"manual.test\"\ntls = \"off\"\n[[site.route]]\npath_prefix = \"/api\"\nupstream = \"api\"\n",
+      "sha256": "b3ca2669d684270b0c30edd26990a850fbb916e96b5538af2fce9668a9c34709",
+      "origin": [
+        {
+          "port": 42902,
+          "line": "GET /api/empty?x=%2F&x=2 HTTP/1.1",
+          "headers": {
+            "x-case": "empty",
+            "x-forwarded-host": "manual.test",
+            "x-forwarded-for": "127.0.0.1",
+            "x-forwarded-proto": "http",
+            "host": "127.0.0.1:40257"
+          },
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 42902,
+          "line": "GET /api/small?x=%2F&x=2 HTTP/1.1",
+          "headers": {
+            "x-case": "small",
+            "x-forwarded-host": "manual.test",
+            "x-forwarded-for": "127.0.0.1",
+            "x-forwarded-proto": "http",
+            "host": "127.0.0.1:40257"
+          },
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 42902,
+          "line": "GET /api/medium?x=%2F&x=2 HTTP/1.1",
+          "headers": {
+            "x-case": "medium",
+            "x-forwarded-host": "manual.test",
+            "x-forwarded-for": "127.0.0.1",
+            "x-forwarded-proto": "http",
+            "host": "127.0.0.1:40257"
+          },
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 42902,
+          "line": "POST /api/large?x=%2F&x=2 HTTP/1.1",
+          "headers": {
+            "content-length": "2097169",
+            "x-case": "large",
+            "x-forwarded-host": "manual.test",
+            "x-forwarded-for": "127.0.0.1",
+            "x-forwarded-proto": "http",
+            "host": "127.0.0.1:40257"
+          },
+          "body": {
+            "size": 2097169,
+            "sha256": "8e3d8bc17ba997d51299634da7b5e4e11616b9bcbf297b9c438c11be44f89083"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 42902,
+          "line": "GET /api/again?x=%2F&x=2 HTTP/1.1",
+          "headers": {
+            "x-case": "again",
+            "x-forwarded-host": "manual.test",
+            "x-forwarded-for": "127.0.0.1",
+            "x-forwarded-proto": "http",
+            "host": "127.0.0.1:40257"
+          },
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 42902,
+          "line": "POST /api/trailers?x=%2F&x=2 HTTP/1.1",
+          "headers": {
+            "trailer": "X-End",
+            "x-case": "trailers",
+            "x-forwarded-host": "manual.test",
+            "x-forwarded-for": "127.0.0.1",
+            "x-forwarded-proto": "http",
+            "te": "trailers",
+            "connection": "TE",
+            "host": "127.0.0.1:40257",
+            "transfer-encoding": "chunked"
+          },
+          "body": {
+            "size": 65539,
+            "sha256": "e87b0aceadc31c67fb2cfcead33d7365e22adec133bbe55e3ff676cce71bec6e"
+          },
+          "trailers": {
+            "x-end": "uploaded"
+          }
+        },
+        {
+          "port": 42902,
+          "line": "GET /api/idle?x=%2F&x=2 HTTP/1.1",
+          "headers": {
+            "x-case": "idle",
+            "x-forwarded-host": "manual.test",
+            "x-forwarded-for": "127.0.0.1",
+            "x-forwarded-proto": "http",
+            "host": "127.0.0.1:40257"
+          },
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 42916,
+          "line": "GET /api/close?x=%2F&x=2 HTTP/1.1",
+          "headers": {
+            "x-case": "close",
+            "x-forwarded-host": "manual.test",
+            "x-forwarded-for": "127.0.0.1",
+            "x-forwarded-proto": "http",
+            "host": "127.0.0.1:40257"
+          },
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 42932,
+          "line": "GET /api/cut?x=%2F&x=2 HTTP/1.1",
+          "headers": {
+            "x-case": "cut",
+            "x-forwarded-host": "manual.test",
+            "x-forwarded-for": "127.0.0.1",
+            "x-forwarded-proto": "http",
+            "host": "127.0.0.1:40257"
+          },
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 42946,
+          "line": "GET /api/recovered?x=%2F&x=2 HTTP/1.1",
+          "headers": {
+            "x-case": "recovered",
+            "x-forwarded-host": "manual.test",
+            "x-forwarded-for": "127.0.0.1",
+            "x-forwarded-proto": "http",
+            "host": "127.0.0.1:40257"
+          },
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 42946,
+          "line": "GET /api/cancel?x=%2F&x=2 HTTP/1.1",
+          "headers": {
+            "x-case": "cancel",
+            "x-forwarded-host": "manual.test",
+            "x-forwarded-for": "127.0.0.1",
+            "x-forwarded-proto": "http",
+            "host": "127.0.0.1:40257"
+          },
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 42948,
+          "line": "GET /api/last?x=%2F&x=2 HTTP/1.1",
+          "headers": {
+            "x-case": "last",
+            "x-forwarded-host": "manual.test",
+            "x-forwarded-for": "127.0.0.1",
+            "x-forwarded-proto": "http",
+            "host": "127.0.0.1:40257"
+          },
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "trailers": {}
+        }
+      ],
+      "client": [
+        {
+          "port": 46176,
+          "line": "HTTP/1.1 200 OK",
+          "headers": {
+            "date": "Mon, 01 Jan 2024 00:00:00 GMT",
+            "x-reply": "empty",
+            "content-type": "application/octet-stream",
+            "content-length": "0"
+          },
+          "complete": true,
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 46176,
+          "line": "HTTP/1.1 200 OK",
+          "headers": {
+            "date": "Mon, 01 Jan 2024 00:00:00 GMT",
+            "x-reply": "small",
+            "content-type": "application/octet-stream",
+            "content-length": "1024"
+          },
+          "complete": true,
+          "body": {
+            "size": 1024,
+            "sha256": "1f892df164238a1262446d4c3034a809e2af850c34cb94ddd9dbe10339c65d35"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 46176,
+          "line": "HTTP/1.1 200 OK",
+          "headers": {
+            "date": "Mon, 01 Jan 2024 00:00:00 GMT",
+            "x-reply": "medium",
+            "content-type": "application/octet-stream",
+            "content-length": "65536"
+          },
+          "complete": true,
+          "body": {
+            "size": 65536,
+            "sha256": "a078e125202841d321146646887c14e4085463b35d54408e903c31685b0527b6"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 46176,
+          "line": "HTTP/1.1 200 OK",
+          "headers": {
+            "date": "Mon, 01 Jan 2024 00:00:00 GMT",
+            "x-reply": "large",
+            "content-type": "application/octet-stream",
+            "content-length": "2097195"
+          },
+          "complete": true,
+          "body": {
+            "size": 2097195,
+            "sha256": "75aeeb74cc2e75ae67c3c08af494cd15787cceb962826f9f6d546345dfd77e7d"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 46176,
+          "line": "HTTP/1.1 200 OK",
+          "headers": {
+            "date": "Mon, 01 Jan 2024 00:00:00 GMT",
+            "x-reply": "again",
+            "content-type": "application/octet-stream",
+            "content-length": "1024"
+          },
+          "complete": true,
+          "body": {
+            "size": 1024,
+            "sha256": "8f858a3ddf51e4a419aeb7f82d2a04109e59ab64cc938c0fdc28ab2daa4d32db"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 46176,
+          "line": "HTTP/1.1 200 OK",
+          "headers": {
+            "date": "Mon, 01 Jan 2024 00:00:00 GMT",
+            "x-reply": "trailers",
+            "content-type": "application/octet-stream",
+            "trailer": "X-End",
+            "transfer-encoding": "chunked"
+          },
+          "complete": true,
+          "body": {
+            "size": 65541,
+            "sha256": "2005061cec3bd4756bcad77a5e2d3e5c862aca4d80350b08d3f0dded7da97d95"
+          },
+          "trailers": {
+            "x-end": "downloaded"
+          }
+        },
+        {
+          "port": 46176,
+          "line": "HTTP/1.1 200 OK",
+          "headers": {
+            "date": "Mon, 01 Jan 2024 00:00:00 GMT",
+            "x-reply": "idle",
+            "content-type": "application/octet-stream",
+            "content-length": "1024"
+          },
+          "complete": true,
+          "body": {
+            "size": 1024,
+            "sha256": "401b75425ae428b8d1b032707db2fca070a425bf8898eafe8017ace6c23ac880"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 46176,
+          "line": "HTTP/1.1 200 OK",
+          "headers": {
+            "date": "Mon, 01 Jan 2024 00:00:00 GMT",
+            "x-reply": "close",
+            "content-type": "application/octet-stream",
+            "content-length": "65536"
+          },
+          "complete": true,
+          "body": {
+            "size": 65536,
+            "sha256": "38c3a59b81bebe0bf5d8c99b803ace19c679db122bd4a5ca4ff8ef8a7c6eec23"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 46176,
+          "line": "HTTP/1.1 200 OK",
+          "headers": {
+            "date": "Mon, 01 Jan 2024 00:00:00 GMT",
+            "x-reply": "cut",
+            "content-type": "application/octet-stream",
+            "content-length": "65536"
+          },
+          "complete": false,
+          "body": {
+            "size": 4096,
+            "sha256": "09c374febfe39be52d87f47c8b3a0675ee89b7175201f2f539b6841561918ed9"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 46178,
+          "line": "HTTP/1.1 200 OK",
+          "headers": {
+            "date": "Mon, 01 Jan 2024 00:00:00 GMT",
+            "x-reply": "recovered",
+            "content-type": "application/octet-stream",
+            "content-length": "1024"
+          },
+          "complete": true,
+          "body": {
+            "size": 1024,
+            "sha256": "1ce9e031b30da600fb7e6836802803c09f05f04a76e9151d33a0ae19fe97bdcd"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 46178,
+          "line": "HTTP/1.1 200 OK",
+          "headers": {
+            "date": "Mon, 01 Jan 2024 00:00:00 GMT",
+            "x-reply": "cancel",
+            "content-type": "application/octet-stream",
+            "content-length": "65536"
+          },
+          "complete": false,
+          "body": {
+            "size": 4096,
+            "sha256": "07e18433283ceeefc57c7cdcf05545b7e123011d990a2fb3864e130dca2a3e89"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 46184,
+          "line": "HTTP/1.1 200 OK",
+          "headers": {
+            "date": "Mon, 01 Jan 2024 00:00:00 GMT",
+            "x-reply": "last",
+            "content-type": "application/octet-stream",
+            "content-length": "1024"
+          },
+          "complete": true,
+          "body": {
+            "size": 1024,
+            "sha256": "b4a59715e8c86369c1b52f0fbd3f18dd1b4aa2ef175258ca28aa7388c7ecaa2b"
+          },
+          "trailers": {}
+        }
+      ],
+      "errors": [],
+      "closed": [
+        "idle",
+        "close",
+        "cut",
+        "cancel"
+      ],
+      "final": {
+        "1xx": 0,
+        "2xx": 12,
+        "3xx": 0,
+        "4xx": 0,
+        "5xx": 0,
+        "aborted": 0,
+        "active_requests": 0,
+        "bytes_total": 2307120,
+        "certificate_expires_seconds": 0,
+        "connections": 0,
+        "healthy_targets": 1,
+        "log_dropped_total": 0,
+        "rejected_total": 0,
+        "reload_failure_total": 0,
+        "reload_success_total": 0,
+        "requests_total": 12,
+        "runtime_tasks": 3,
+        "targets": [
+          [
+            true
+          ]
+        ]
+      },
+      "exit_code": 0,
+      "control_removed": true
+    },
+    "B": {
+      "port": 43129,
+      "config": "[server]\nhttp_listen = \"127.0.0.1:43129\"\n\n[upstream.api]\ntargets = [\"http://127.0.0.1:40257\"]\nmax_in_flight = 128\nmax_queue = 0\nmax_idle = 32\nretries = 0\n\n[[site]]\nhost = \"manual.test\"\ntls = \"off\"\n[[site.route]]\npath_prefix = \"/api\"\nupstream = \"api\"\n",
+      "sha256": "e21cb3803032d768e5f404902890150dc6f985ce8f75d55e75a7774a364cab17",
+      "origin": [
+        {
+          "port": 42960,
+          "line": "GET /api/empty?x=%2F&x=2 HTTP/1.1",
+          "headers": {
+            "x-case": "empty",
+            "x-forwarded-host": "manual.test",
+            "x-forwarded-for": "127.0.0.1",
+            "x-forwarded-proto": "http",
+            "host": "127.0.0.1:40257"
+          },
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 42960,
+          "line": "GET /api/small?x=%2F&x=2 HTTP/1.1",
+          "headers": {
+            "x-case": "small",
+            "x-forwarded-host": "manual.test",
+            "x-forwarded-for": "127.0.0.1",
+            "x-forwarded-proto": "http",
+            "host": "127.0.0.1:40257"
+          },
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 42960,
+          "line": "GET /api/medium?x=%2F&x=2 HTTP/1.1",
+          "headers": {
+            "x-case": "medium",
+            "x-forwarded-host": "manual.test",
+            "x-forwarded-for": "127.0.0.1",
+            "x-forwarded-proto": "http",
+            "host": "127.0.0.1:40257"
+          },
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 42960,
+          "line": "POST /api/large?x=%2F&x=2 HTTP/1.1",
+          "headers": {
+            "content-length": "2097169",
+            "x-case": "large",
+            "x-forwarded-host": "manual.test",
+            "x-forwarded-for": "127.0.0.1",
+            "x-forwarded-proto": "http",
+            "host": "127.0.0.1:40257"
+          },
+          "body": {
+            "size": 2097169,
+            "sha256": "8e3d8bc17ba997d51299634da7b5e4e11616b9bcbf297b9c438c11be44f89083"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 42960,
+          "line": "GET /api/again?x=%2F&x=2 HTTP/1.1",
+          "headers": {
+            "x-case": "again",
+            "x-forwarded-host": "manual.test",
+            "x-forwarded-for": "127.0.0.1",
+            "x-forwarded-proto": "http",
+            "host": "127.0.0.1:40257"
+          },
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 42960,
+          "line": "POST /api/trailers?x=%2F&x=2 HTTP/1.1",
+          "headers": {
+            "trailer": "X-End",
+            "x-case": "trailers",
+            "x-forwarded-host": "manual.test",
+            "x-forwarded-for": "127.0.0.1",
+            "x-forwarded-proto": "http",
+            "te": "trailers",
+            "connection": "TE",
+            "host": "127.0.0.1:40257",
+            "transfer-encoding": "chunked"
+          },
+          "body": {
+            "size": 65539,
+            "sha256": "e87b0aceadc31c67fb2cfcead33d7365e22adec133bbe55e3ff676cce71bec6e"
+          },
+          "trailers": {
+            "x-end": "uploaded"
+          }
+        },
+        {
+          "port": 42960,
+          "line": "GET /api/idle?x=%2F&x=2 HTTP/1.1",
+          "headers": {
+            "x-case": "idle",
+            "x-forwarded-host": "manual.test",
+            "x-forwarded-for": "127.0.0.1",
+            "x-forwarded-proto": "http",
+            "host": "127.0.0.1:40257"
+          },
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 42966,
+          "line": "GET /api/close?x=%2F&x=2 HTTP/1.1",
+          "headers": {
+            "x-case": "close",
+            "x-forwarded-host": "manual.test",
+            "x-forwarded-for": "127.0.0.1",
+            "x-forwarded-proto": "http",
+            "host": "127.0.0.1:40257"
+          },
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 42968,
+          "line": "GET /api/cut?x=%2F&x=2 HTTP/1.1",
+          "headers": {
+            "x-case": "cut",
+            "x-forwarded-host": "manual.test",
+            "x-forwarded-for": "127.0.0.1",
+            "x-forwarded-proto": "http",
+            "host": "127.0.0.1:40257"
+          },
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 42972,
+          "line": "GET /api/recovered?x=%2F&x=2 HTTP/1.1",
+          "headers": {
+            "x-case": "recovered",
+            "x-forwarded-host": "manual.test",
+            "x-forwarded-for": "127.0.0.1",
+            "x-forwarded-proto": "http",
+            "host": "127.0.0.1:40257"
+          },
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 42972,
+          "line": "GET /api/cancel?x=%2F&x=2 HTTP/1.1",
+          "headers": {
+            "x-case": "cancel",
+            "x-forwarded-host": "manual.test",
+            "x-forwarded-for": "127.0.0.1",
+            "x-forwarded-proto": "http",
+            "host": "127.0.0.1:40257"
+          },
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 42976,
+          "line": "GET /api/last?x=%2F&x=2 HTTP/1.1",
+          "headers": {
+            "x-case": "last",
+            "x-forwarded-host": "manual.test",
+            "x-forwarded-for": "127.0.0.1",
+            "x-forwarded-proto": "http",
+            "host": "127.0.0.1:40257"
+          },
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "trailers": {}
+        }
+      ],
+      "client": [
+        {
+          "port": 57090,
+          "line": "HTTP/1.1 200 OK",
+          "headers": {
+            "date": "Mon, 01 Jan 2024 00:00:00 GMT",
+            "x-reply": "empty",
+            "content-type": "application/octet-stream",
+            "content-length": "0"
+          },
+          "complete": true,
+          "body": {
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 57090,
+          "line": "HTTP/1.1 200 OK",
+          "headers": {
+            "date": "Mon, 01 Jan 2024 00:00:00 GMT",
+            "x-reply": "small",
+            "content-type": "application/octet-stream",
+            "content-length": "1024"
+          },
+          "complete": true,
+          "body": {
+            "size": 1024,
+            "sha256": "1f892df164238a1262446d4c3034a809e2af850c34cb94ddd9dbe10339c65d35"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 57090,
+          "line": "HTTP/1.1 200 OK",
+          "headers": {
+            "date": "Mon, 01 Jan 2024 00:00:00 GMT",
+            "x-reply": "medium",
+            "content-type": "application/octet-stream",
+            "content-length": "65536"
+          },
+          "complete": true,
+          "body": {
+            "size": 65536,
+            "sha256": "a078e125202841d321146646887c14e4085463b35d54408e903c31685b0527b6"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 57090,
+          "line": "HTTP/1.1 200 OK",
+          "headers": {
+            "date": "Mon, 01 Jan 2024 00:00:00 GMT",
+            "x-reply": "large",
+            "content-type": "application/octet-stream",
+            "content-length": "2097195"
+          },
+          "complete": true,
+          "body": {
+            "size": 2097195,
+            "sha256": "75aeeb74cc2e75ae67c3c08af494cd15787cceb962826f9f6d546345dfd77e7d"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 57090,
+          "line": "HTTP/1.1 200 OK",
+          "headers": {
+            "date": "Mon, 01 Jan 2024 00:00:00 GMT",
+            "x-reply": "again",
+            "content-type": "application/octet-stream",
+            "content-length": "1024"
+          },
+          "complete": true,
+          "body": {
+            "size": 1024,
+            "sha256": "8f858a3ddf51e4a419aeb7f82d2a04109e59ab64cc938c0fdc28ab2daa4d32db"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 57090,
+          "line": "HTTP/1.1 200 OK",
+          "headers": {
+            "date": "Mon, 01 Jan 2024 00:00:00 GMT",
+            "x-reply": "trailers",
+            "content-type": "application/octet-stream",
+            "trailer": "X-End",
+            "transfer-encoding": "chunked"
+          },
+          "complete": true,
+          "body": {
+            "size": 65541,
+            "sha256": "2005061cec3bd4756bcad77a5e2d3e5c862aca4d80350b08d3f0dded7da97d95"
+          },
+          "trailers": {
+            "x-end": "downloaded"
+          }
+        },
+        {
+          "port": 57090,
+          "line": "HTTP/1.1 200 OK",
+          "headers": {
+            "date": "Mon, 01 Jan 2024 00:00:00 GMT",
+            "x-reply": "idle",
+            "content-type": "application/octet-stream",
+            "content-length": "1024"
+          },
+          "complete": true,
+          "body": {
+            "size": 1024,
+            "sha256": "401b75425ae428b8d1b032707db2fca070a425bf8898eafe8017ace6c23ac880"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 57090,
+          "line": "HTTP/1.1 200 OK",
+          "headers": {
+            "date": "Mon, 01 Jan 2024 00:00:00 GMT",
+            "x-reply": "close",
+            "content-type": "application/octet-stream",
+            "content-length": "65536"
+          },
+          "complete": true,
+          "body": {
+            "size": 65536,
+            "sha256": "38c3a59b81bebe0bf5d8c99b803ace19c679db122bd4a5ca4ff8ef8a7c6eec23"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 57090,
+          "line": "HTTP/1.1 200 OK",
+          "headers": {
+            "date": "Mon, 01 Jan 2024 00:00:00 GMT",
+            "x-reply": "cut",
+            "content-type": "application/octet-stream",
+            "content-length": "65536"
+          },
+          "complete": false,
+          "body": {
+            "size": 4096,
+            "sha256": "09c374febfe39be52d87f47c8b3a0675ee89b7175201f2f539b6841561918ed9"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 57100,
+          "line": "HTTP/1.1 200 OK",
+          "headers": {
+            "date": "Mon, 01 Jan 2024 00:00:00 GMT",
+            "x-reply": "recovered",
+            "content-type": "application/octet-stream",
+            "content-length": "1024"
+          },
+          "complete": true,
+          "body": {
+            "size": 1024,
+            "sha256": "1ce9e031b30da600fb7e6836802803c09f05f04a76e9151d33a0ae19fe97bdcd"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 57100,
+          "line": "HTTP/1.1 200 OK",
+          "headers": {
+            "date": "Mon, 01 Jan 2024 00:00:00 GMT",
+            "x-reply": "cancel",
+            "content-type": "application/octet-stream",
+            "content-length": "65536"
+          },
+          "complete": false,
+          "body": {
+            "size": 4096,
+            "sha256": "07e18433283ceeefc57c7cdcf05545b7e123011d990a2fb3864e130dca2a3e89"
+          },
+          "trailers": {}
+        },
+        {
+          "port": 57104,
+          "line": "HTTP/1.1 200 OK",
+          "headers": {
+            "date": "Mon, 01 Jan 2024 00:00:00 GMT",
+            "x-reply": "last",
+            "content-type": "application/octet-stream",
+            "content-length": "1024"
+          },
+          "complete": true,
+          "body": {
+            "size": 1024,
+            "sha256": "b4a59715e8c86369c1b52f0fbd3f18dd1b4aa2ef175258ca28aa7388c7ecaa2b"
+          },
+          "trailers": {}
+        }
+      ],
+      "errors": [],
+      "closed": [
+        "idle",
+        "close",
+        "cut",
+        "cancel"
+      ],
+      "final": {
+        "1xx": 0,
+        "2xx": 12,
+        "3xx": 0,
+        "4xx": 0,
+        "5xx": 0,
+        "aborted": 0,
+        "active_requests": 0,
+        "bytes_total": 2307120,
+        "certificate_expires_seconds": 0,
+        "connections": 0,
+        "healthy_targets": 1,
+        "log_dropped_total": 0,
+        "rejected_total": 0,
+        "reload_failure_total": 0,
+        "reload_success_total": 0,
+        "requests_total": 12,
+        "runtime_tasks": 3,
+        "targets": [
+          [
+            true
+          ]
+        ]
+      },
+      "exit_code": 0,
+      "control_removed": true
+    },
+    "elapsed_s": 0.18874011503066868
+  },
+  "elapsed_s": 13.934229867067188,
+  "updated": "2026-12-15T07:41:57+00:00",
+  "equivalence": {
+    "origin_port": 38627,
+    "inputs": [
+      {
+        "method": "GET",
+        "target": "/api",
+        "headers": [
+          [
+            "Host",
+            "localhost"
+          ],
+          [
+            "X-Trace",
+            "first-1"
+          ],
+          [
+            "X-Trace",
+            "second-1"
+          ],
+          [
+            "X-Route",
+            "input-1"
+          ],
+          [
+            "Cookie",
+            "id=1"
+          ],
+          [
+            "Cookie",
+            "grant=no"
+          ],
+          [
+            "X-Forwarded-For",
+            "forged"
+          ],
+          [
+            "X-Forwarded-For",
+            "second"
+          ],
+          [
+            "X-Forwarded-Host",
+            "untrusted"
+          ],
+          [
+            "X-Forwarded-Proto",
+            "https"
+          ],
+          [
+            "X-Forwarded-Uri",
+            "/untrusted"
+          ],
+          [
+            "X-Forwarded-Method",
+            "DELETE"
+          ],
+          [
+            "Forwarded",
+            "for=untrusted"
+          ],
+          [
+            "X-Real-IP",
+            "untrusted"
+          ],
+          [
+            "CF-Connecting-IP",
+            "untrusted"
+          ],
+          [
+            "True-Client-IP",
+            "untrusted"
+          ],
+          [
+            "Connection",
+            "X-Drop"
+          ],
+          [
+            "Connection",
+            "keep-alive, X-Other"
+          ],
+          [
+            "X-Drop",
+            "one"
+          ],
+          [
+            "X-Other",
+            "two"
+          ],
+          [
+            "Proxy-Authorization",
+            "fixture"
+          ]
+        ],
+        "body_hex": ""
+      },
+      {
+        "method": "GET",
+        "target": "/api",
+        "headers": [
+          [
+            "Host",
+            "api.localhost"
+          ],
+          [
+            "X-Trace",
+            "first-2"
+          ],
+          [
+            "X-Trace",
+            "second-2"
+          ],
+          [
+            "X-Route",
+            "input-2"
+          ],
+          [
+            "Cookie",
+            "id=2"
+          ],
+          [
+            "Cookie",
+            "grant=no"
+          ],
+          [
+            "X-Forwarded-For",
+            "forged"
+          ],
+          [
+            "X-Forwarded-For",
+            "second"
+          ],
+          [
+            "X-Forwarded-Host",
+            "untrusted"
+          ],
+          [
+            "X-Forwarded-Proto",
+            "https"
+          ],
+          [
+            "X-Forwarded-Uri",
+            "/untrusted"
+          ],
+          [
+            "X-Forwarded-Method",
+            "DELETE"
+          ],
+          [
+            "Forwarded",
+            "for=untrusted"
+          ],
+          [
+            "X-Real-IP",
+            "untrusted"
+          ],
+          [
+            "CF-Connecting-IP",
+            "untrusted"
+          ],
+          [
+            "True-Client-IP",
+            "untrusted"
+          ]
+        ],
+        "body_hex": ""
+      },
+      {
+        "method": "GET",
+        "target": "/fixed?x=%2F&x=2",
+        "headers": [
+          [
+            "Host",
+            "LOCALHOST:8001"
+          ],
+          [
+            "X-Trace",
+            "first-3"
+          ],
+          [
+            "X-Trace",
+            "second-3"
+          ],
+          [
+            "X-Route",
+            "input-3"
+          ],
+          [
+            "Cookie",
+            "id=3"
+          ],
+          [
+            "Cookie",
+            "grant=no"
+          ],
+          [
+            "X-Forwarded-For",
+            "forged"
+          ],
+          [
+            "X-Forwarded-For",
+            "second"
+          ],
+          [
+            "X-Forwarded-Host",
+            "untrusted"
+          ],
+          [
+            "X-Forwarded-Proto",
+            "https"
+          ],
+          [
+            "X-Forwarded-Uri",
+            "/untrusted"
+          ],
+          [
+            "X-Forwarded-Method",
+            "DELETE"
+          ],
+          [
+            "Forwarded",
+            "for=untrusted"
+          ],
+          [
+            "X-Real-IP",
+            "untrusted"
+          ],
+          [
+            "CF-Connecting-IP",
+            "untrusted"
+          ],
+          [
+            "True-Client-IP",
+            "untrusted"
+          ],
+          [
+            "Connection",
+            "X-Drop"
+          ],
+          [
+            "Connection",
+            "keep-alive, X-Other"
+          ],
+          [
+            "X-Drop",
+            "one"
+          ],
+          [
+            "X-Other",
+            "two"
+          ],
+          [
+            "Proxy-Authorization",
+            "fixture"
+          ]
+        ],
+        "body_hex": ""
+      },
+      {
+        "method": "GET",
+        "target": "/private?x=%2F",
+        "headers": [
+          [
+            "Host",
+            "api.localhost"
+          ],
+          [
+            "X-Trace",
+            "first-4"
+          ],
+          [
+            "X-Trace",
+            "second-4"
+          ],
+          [
+            "X-Route",
+            "input-4"
+          ],
+          [
+            "Cookie",
+            "id=4"
+          ],
+          [
+            "Cookie",
+            "grant=no"
+          ],
+          [
+            "X-Forwarded-For",
+            "forged"
+          ],
+          [
+            "X-Forwarded-For",
+            "second"
+          ],
+          [
+            "X-Forwarded-Host",
+            "untrusted"
+          ],
+          [
+            "X-Forwarded-Proto",
+            "https"
+          ],
+          [
+            "X-Forwarded-Uri",
+            "/untrusted"
+          ],
+          [
+            "X-Forwarded-Method",
+            "DELETE"
+          ],
+          [
+            "Forwarded",
+            "for=untrusted"
+          ],
+          [
+            "X-Real-IP",
+            "untrusted"
+          ],
+          [
+            "CF-Connecting-IP",
+            "untrusted"
+          ],
+          [
+            "True-Client-IP",
+            "untrusted"
+          ],
+          [
+            "Authorization",
+            "Fixture local"
+          ]
+        ],
+        "body_hex": ""
+      },
+      {
+        "method": "POST",
+        "target": "/%61pi/a%20b?z=+&z=%20",
+        "headers": [
+          [
+            "Host",
+            "localhost"
+          ],
+          [
+            "X-Trace",
+            "first-5"
+          ],
+          [
+            "X-Trace",
+            "second-5"
+          ],
+          [
+            "X-Route",
+            "input-5"
+          ],
+          [
+            "Cookie",
+            "id=5"
+          ],
+          [
+            "Cookie",
+            "grant=no"
+          ],
+          [
+            "X-Forwarded-For",
+            "forged"
+          ],
+          [
+            "X-Forwarded-For",
+            "second"
+          ],
+          [
+            "X-Forwarded-Host",
+            "untrusted"
+          ],
+          [
+            "X-Forwarded-Proto",
+            "https"
+          ],
+          [
+            "X-Forwarded-Uri",
+            "/untrusted"
+          ],
+          [
+            "X-Forwarded-Method",
+            "DELETE"
+          ],
+          [
+            "Forwarded",
+            "for=untrusted"
+          ],
+          [
+            "X-Real-IP",
+            "untrusted"
+          ],
+          [
+            "CF-Connecting-IP",
+            "untrusted"
+          ],
+          [
+            "True-Client-IP",
+            "untrusted"
+          ],
+          [
+            "Connection",
+            "X-Drop"
+          ],
+          [
+            "Connection",
+            "keep-alive, X-Other"
+          ],
+          [
+            "X-Drop",
+            "one"
+          ],
+          [
+            "X-Other",
+            "two"
+          ],
+          [
+            "Proxy-Authorization",
+            "fixture"
+          ],
+          [
+            "Content-Length",
+            "7"
+          ]
+        ],
+        "body_hex": "ff0068656c6c6f"
+      },
+      {
+        "method": "POST",
+        "target": "/private?x=one&x=two",
+        "headers": [
+          [
+            "Host",
+            "API.localhost:8100"
+          ],
+          [
+            "X-Trace",
+            "first-6"
+          ],
+          [
+            "X-Trace",
+            "second-6"
+          ],
+          [
+            "X-Route",
+            "input-6"
+          ],
+          [
+            "Cookie",
+            "id=6"
+          ],
+          [
+            "Cookie",
+            "grant=yes"
+          ],
+          [
+            "X-Forwarded-For",
+            "forged"
+          ],
+          [
+            "X-Forwarded-For",
+            "second"
+          ],
+          [
+            "X-Forwarded-Host",
+            "untrusted"
+          ],
+          [
+            "X-Forwarded-Proto",
+            "https"
+          ],
+          [
+            "X-Forwarded-Uri",
+            "/untrusted"
+          ],
+          [
+            "X-Forwarded-Method",
+            "DELETE"
+          ],
+          [
+            "Forwarded",
+            "for=untrusted"
+          ],
+          [
+            "X-Real-IP",
+            "untrusted"
+          ],
+          [
+            "CF-Connecting-IP",
+            "untrusted"
+          ],
+          [
+            "True-Client-IP",
+            "untrusted"
+          ],
+          [
+            "Authorization",
+            "Fixture local"
+          ],
+          [
+            "Content-Length",
+            "9"
+          ]
+        ],
+        "body_hex": "617574682d626f6479"
+      },
+      {
+        "method": "HEAD",
+        "target": "/plain/item",
+        "headers": [
+          [
+            "Host",
+            "localhost"
+          ],
+          [
+            "X-Trace",
+            "first-7"
+          ],
+          [
+            "X-Trace",
+            "second-7"
+          ],
+          [
+            "X-Route",
+            "input-7"
+          ],
+          [
+            "Cookie",
+            "id=7"
+          ],
+          [
+            "Cookie",
+            "grant=no"
+          ],
+          [
+            "X-Forwarded-For",
+            "forged"
+          ],
+          [
+            "X-Forwarded-For",
+            "second"
+          ],
+          [
+            "X-Forwarded-Host",
+            "untrusted"
+          ],
+          [
+            "X-Forwarded-Proto",
+            "https"
+          ],
+          [
+            "X-Forwarded-Uri",
+            "/untrusted"
+          ],
+          [
+            "X-Forwarded-Method",
+            "DELETE"
+          ],
+          [
+            "Forwarded",
+            "for=untrusted"
+          ],
+          [
+            "X-Real-IP",
+            "untrusted"
+          ],
+          [
+            "CF-Connecting-IP",
+            "untrusted"
+          ],
+          [
+            "True-Client-IP",
+            "untrusted"
+          ],
+          [
+            "Connection",
+            "X-Drop"
+          ],
+          [
+            "Connection",
+            "keep-alive, X-Other"
+          ],
+          [
+            "X-Drop",
+            "one"
+          ],
+          [
+            "X-Other",
+            "two"
+          ],
+          [
+            "Proxy-Authorization",
+            "fixture"
+          ]
+        ],
+        "body_hex": ""
+      },
+      {
+        "method": "GET",
+        "target": "/old",
+        "headers": [
+          [
+            "Host",
+            "api.localhost"
+          ],
+          [
+            "X-Trace",
+            "first-8"
+          ],
+          [
+            "X-Trace",
+            "second-8"
+          ],
+          [
+            "X-Route",
+            "input-8"
+          ],
+          [
+            "Cookie",
+            "id=8"
+          ],
+          [
+            "Cookie",
+            "grant=no"
+          ],
+          [
+            "X-Forwarded-For",
+            "forged"
+          ],
+          [
+            "X-Forwarded-For",
+            "second"
+          ],
+          [
+            "X-Forwarded-Host",
+            "untrusted"
+          ],
+          [
+            "X-Forwarded-Proto",
+            "https"
+          ],
+          [
+            "X-Forwarded-Uri",
+            "/untrusted"
+          ],
+          [
+            "X-Forwarded-Method",
+            "DELETE"
+          ],
+          [
+            "Forwarded",
+            "for=untrusted"
+          ],
+          [
+            "X-Real-IP",
+            "untrusted"
+          ],
+          [
+            "CF-Connecting-IP",
+            "untrusted"
+          ],
+          [
+            "True-Client-IP",
+            "untrusted"
+          ]
+        ],
+        "body_hex": ""
+      },
+      {
+        "method": "POST",
+        "target": "/api?empty=",
+        "headers": [
+          [
+            "Host",
+            "localhost"
+          ],
+          [
+            "X-Trace",
+            "first-9"
+          ],
+          [
+            "X-Trace",
+            "second-9"
+          ],
+          [
+            "X-Route",
+            "input-9"
+          ],
+          [
+            "Cookie",
+            "id=9"
+          ],
+          [
+            "Cookie",
+            "grant=no"
+          ],
+          [
+            "X-Forwarded-For",
+            "forged"
+          ],
+          [
+            "X-Forwarded-For",
+            "second"
+          ],
+          [
+            "X-Forwarded-Host",
+            "untrusted"
+          ],
+          [
+            "X-Forwarded-Proto",
+            "https"
+          ],
+          [
+            "X-Forwarded-Uri",
+            "/untrusted"
+          ],
+          [
+            "X-Forwarded-Method",
+            "DELETE"
+          ],
+          [
+            "Forwarded",
+            "for=untrusted"
+          ],
+          [
+            "X-Real-IP",
+            "untrusted"
+          ],
+          [
+            "CF-Connecting-IP",
+            "untrusted"
+          ],
+          [
+            "True-Client-IP",
+            "untrusted"
+          ],
+          [
+            "Connection",
+            "X-Drop"
+          ],
+          [
+            "Connection",
+            "keep-alive, X-Other"
+          ],
+          [
+            "X-Drop",
+            "one"
+          ],
+          [
+            "X-Other",
+            "two"
+          ],
+          [
+            "Proxy-Authorization",
+            "fixture"
+          ],
+          [
+            "Content-Length",
+            "0"
+          ]
+        ],
+        "body_hex": ""
+      },
+      {
+        "method": "GET",
+        "target": "/kb",
+        "headers": [
+          [
+            "Host",
+            "api.localhost"
+          ],
+          [
+            "X-Trace",
+            "first-10"
+          ],
+          [
+            "X-Trace",
+            "second-10"
+          ],
+          [
+            "X-Route",
+            "input-10"
+          ],
+          [
+            "Cookie",
+            "id=10"
+          ],
+          [
+            "Cookie",
+            "grant=no"
+          ],
+          [
+            "X-Forwarded-For",
+            "forged"
+          ],
+          [
+            "X-Forwarded-For",
+            "second"
+          ],
+          [
+            "X-Forwarded-Host",
+            "untrusted"
+          ],
+          [
+            "X-Forwarded-Proto",
+            "https"
+          ],
+          [
+            "X-Forwarded-Uri",
+            "/untrusted"
+          ],
+          [
+            "X-Forwarded-Method",
+            "DELETE"
+          ],
+          [
+            "Forwarded",
+            "for=untrusted"
+          ],
+          [
+            "X-Real-IP",
+            "untrusted"
+          ],
+          [
+            "CF-Connecting-IP",
+            "untrusted"
+          ],
+          [
+            "True-Client-IP",
+            "untrusted"
+          ]
+        ],
+        "body_hex": ""
+      },
+      {
+        "method": "PUT",
+        "target": "/fixed?y=%23",
+        "headers": [
+          [
+            "Host",
+            "localhost"
+          ],
+          [
+            "X-Trace",
+            "first-11"
+          ],
+          [
+            "X-Trace",
+            "second-11"
+          ],
+          [
+            "X-Route",
+            "input-11"
+          ],
+          [
+            "Cookie",
+            "id=11"
+          ],
+          [
+            "Cookie",
+            "grant=no"
+          ],
+          [
+            "X-Forwarded-For",
+            "forged"
+          ],
+          [
+            "X-Forwarded-For",
+            "second"
+          ],
+          [
+            "X-Forwarded-Host",
+            "untrusted"
+          ],
+          [
+            "X-Forwarded-Proto",
+            "https"
+          ],
+          [
+            "X-Forwarded-Uri",
+            "/untrusted"
+          ],
+          [
+            "X-Forwarded-Method",
+            "DELETE"
+          ],
+          [
+            "Forwarded",
+            "for=untrusted"
+          ],
+          [
+            "X-Real-IP",
+            "untrusted"
+          ],
+          [
+            "CF-Connecting-IP",
+            "untrusted"
+          ],
+          [
+            "True-Client-IP",
+            "untrusted"
+          ],
+          [
+            "Connection",
+            "X-Drop"
+          ],
+          [
+            "Connection",
+            "keep-alive, X-Other"
+          ],
+          [
+            "X-Drop",
+            "one"
+          ],
+          [
+            "X-Other",
+            "two"
+          ],
+          [
+            "Proxy-Authorization",
+            "fixture"
+          ],
+          [
+            "Content-Length",
+            "1024"
+          ]
+        ],
+        "body_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff"
+      },
+      {
+        "method": "GET",
+        "target": "/empty",
+        "headers": [
+          [
+            "Host",
+            "api.localhost"
+          ],
+          [
+            "X-Trace",
+            "first-12"
+          ],
+          [
+            "X-Trace",
+            "second-12"
+          ],
+          [
+            "X-Route",
+            "input-12"
+          ],
+          [
+            "Cookie",
+            "id=12"
+          ],
+          [
+            "Cookie",
+            "grant=no"
+          ],
+          [
+            "X-Forwarded-For",
+            "forged"
+          ],
+          [
+            "X-Forwarded-For",
+            "second"
+          ],
+          [
+            "X-Forwarded-Host",
+            "untrusted"
+          ],
+          [
+            "X-Forwarded-Proto",
+            "https"
+          ],
+          [
+            "X-Forwarded-Uri",
+            "/untrusted"
+          ],
+          [
+            "X-Forwarded-Method",
+            "DELETE"
+          ],
+          [
+            "Forwarded",
+            "for=untrusted"
+          ],
+          [
+            "X-Real-IP",
+            "untrusted"
+          ],
+          [
+            "CF-Connecting-IP",
+            "untrusted"
+          ],
+          [
+            "True-Client-IP",
+            "untrusted"
+          ]
+        ],
+        "body_hex": ""
+      },
+      {
+        "method": "GET",
+        "target": "/plain/no-edits",
+        "headers": [
+          [
+            "Host",
+            "localhost"
+          ]
+        ],
+        "body_hex": ""
+      },
+      {
+        "method": "GET",
+        "target": "/filter?mode=a+b&mode=no&k=%2B",
+        "headers": [
+          [
+            "Host",
+            "api.localhost"
+          ],
+          [
+            "X-Trace",
+            "first-14"
+          ],
+          [
+            "X-Trace",
+            "second-14"
+          ],
+          [
+            "X-Route",
+            "input-14"
+          ],
+          [
+            "Cookie",
+            "id=14"
+          ],
+          [
+            "Cookie",
+            "grant=no"
+          ],
+          [
+            "X-Forwarded-For",
+            "forged"
+          ],
+          [
+            "X-Forwarded-For",
+            "second"
+          ],
+          [
+            "X-Forwarded-Host",
+            "untrusted"
+          ],
+          [
+            "X-Forwarded-Proto",
+            "https"
+          ],
+          [
+            "X-Forwarded-Uri",
+            "/untrusted"
+          ],
+          [
+            "X-Forwarded-Method",
+            "DELETE"
+          ],
+          [
+            "Forwarded",
+            "for=untrusted"
+          ],
+          [
+            "X-Real-IP",
+            "untrusted"
+          ],
+          [
+            "CF-Connecting-IP",
+            "untrusted"
+          ],
+          [
+            "True-Client-IP",
+            "untrusted"
+          ],
+          [
+            "X-Match",
+            "wrong"
+          ],
+          [
+            "X-Match",
+            "ok"
+          ],
+          [
+            "X-Private",
+            "remove-me"
+          ]
+        ],
+        "body_hex": ""
+      },
+      {
+        "method": "GET",
+        "target": "/filter?mode=no&k=%2B",
+        "headers": [
+          [
+            "Host",
+            "api.localhost"
+          ],
+          [
+            "X-Trace",
+            "first-15"
+          ],
+          [
+            "X-Trace",
+            "second-15"
+          ],
+          [
+            "X-Route",
+            "input-15"
+          ],
+          [
+            "Cookie",
+            "id=15"
+          ],
+          [
+            "Cookie",
+            "grant=no"
+          ],
+          [
+            "X-Forwarded-For",
+            "forged"
+          ],
+          [
+            "X-Forwarded-For",
+            "second"
+          ],
+          [
+            "X-Forwarded-Host",
+            "untrusted"
+          ],
+          [
+            "X-Forwarded-Proto",
+            "https"
+          ],
+          [
+            "X-Forwarded-Uri",
+            "/untrusted"
+          ],
+          [
+            "X-Forwarded-Method",
+            "DELETE"
+          ],
+          [
+            "Forwarded",
+            "for=untrusted"
+          ],
+          [
+            "X-Real-IP",
+            "untrusted"
+          ],
+          [
+            "CF-Connecting-IP",
+            "untrusted"
+          ],
+          [
+            "True-Client-IP",
+            "untrusted"
+          ],
+          [
+            "Connection",
+            "X-Drop"
+          ],
+          [
+            "Connection",
+            "keep-alive, X-Other"
+          ],
+          [
+            "X-Drop",
+            "one"
+          ],
+          [
+            "X-Other",
+            "two"
+          ],
+          [
+            "Proxy-Authorization",
+            "fixture"
+          ],
+          [
+            "X-Match",
+            "wrong"
+          ],
+          [
+            "X-Match",
+            "ok"
+          ],
+          [
+            "X-Private",
+            "remove-me"
+          ]
+        ],
+        "body_hex": ""
+      },
+      {
+        "method": "GET",
+        "target": "/api/conflict",
+        "headers": [
+          [
+            "Host",
+            "localhost"
+          ],
+          [
+            "X-Trace",
+            "first-16"
+          ],
+          [
+            "X-Trace",
+            "second-16"
+          ],
+          [
+            "X-Route",
+            "input-16"
+          ],
+          [
+            "Cookie",
+            "id=16"
+          ],
+          [
+            "Cookie",
+            "grant=no"
+          ],
+          [
+            "X-Forwarded-For",
+            "forged"
+          ],
+          [
+            "X-Forwarded-For",
+            "second"
+          ],
+          [
+            "X-Forwarded-Host",
+            "untrusted"
+          ],
+          [
+            "X-Forwarded-Proto",
+            "https"
+          ],
+          [
+            "X-Forwarded-Uri",
+            "/untrusted"
+          ],
+          [
+            "X-Forwarded-Method",
+            "DELETE"
+          ],
+          [
+            "Forwarded",
+            "for=untrusted"
+          ],
+          [
+            "X-Real-IP",
+            "untrusted"
+          ],
+          [
+            "CF-Connecting-IP",
+            "untrusted"
+          ],
+          [
+            "True-Client-IP",
+            "untrusted"
+          ],
+          [
+            "Connection",
+            "x-RoUtE"
+          ]
+        ],
+        "body_hex": ""
+      },
+      {
+        "method": "GET",
+        "target": "/api",
+        "headers": [
+          [
+            "Host",
+            "unknown.localhost"
+          ],
+          [
+            "X-Trace",
+            "first-17"
+          ],
+          [
+            "X-Trace",
+            "second-17"
+          ],
+          [
+            "X-Route",
+            "input-17"
+          ],
+          [
+            "Cookie",
+            "id=17"
+          ],
+          [
+            "Cookie",
+            "grant=no"
+          ],
+          [
+            "X-Forwarded-For",
+            "forged"
+          ],
+          [
+            "X-Forwarded-For",
+            "second"
+          ],
+          [
+            "X-Forwarded-Host",
+            "untrusted"
+          ],
+          [
+            "X-Forwarded-Proto",
+            "https"
+          ],
+          [
+            "X-Forwarded-Uri",
+            "/untrusted"
+          ],
+          [
+            "X-Forwarded-Method",
+            "DELETE"
+          ],
+          [
+            "Forwarded",
+            "for=untrusted"
+          ],
+          [
+            "X-Real-IP",
+            "untrusted"
+          ],
+          [
+            "CF-Connecting-IP",
+            "untrusted"
+          ],
+          [
+            "True-Client-IP",
+            "untrusted"
+          ],
+          [
+            "Connection",
+            "X-Drop"
+          ],
+          [
+            "Connection",
+            "keep-alive, X-Other"
+          ],
+          [
+            "X-Drop",
+            "one"
+          ],
+          [
+            "X-Other",
+            "two"
+          ],
+          [
+            "Proxy-Authorization",
+            "fixture"
+          ]
+        ],
+        "body_hex": ""
+      },
+      {
+        "method": "GET",
+        "target": "/api/next?x=3",
+        "headers": [
+          [
+            "Host",
+            "localhost.:8002"
+          ],
+          [
+            "X-Trace",
+            "first-18"
+          ],
+          [
+            "X-Trace",
+            "second-18"
+          ],
+          [
+            "X-Route",
+            "input-18"
+          ],
+          [
+            "Cookie",
+            "id=18"
+          ],
+          [
+            "Cookie",
+            "grant=no"
+          ],
+          [
+            "X-Forwarded-For",
+            "forged"
+          ],
+          [
+            "X-Forwarded-For",
+            "second"
+          ],
+          [
+            "X-Forwarded-Host",
+            "untrusted"
+          ],
+          [
+            "X-Forwarded-Proto",
+            "https"
+          ],
+          [
+            "X-Forwarded-Uri",
+            "/untrusted"
+          ],
+          [
+            "X-Forwarded-Method",
+            "DELETE"
+          ],
+          [
+            "Forwarded",
+            "for=untrusted"
+          ],
+          [
+            "X-Real-IP",
+            "untrusted"
+          ],
+          [
+            "CF-Connecting-IP",
+            "untrusted"
+          ],
+          [
+            "True-Client-IP",
+            "untrusted"
+          ]
+        ],
+        "body_hex": ""
+      }
+    ],
+    "rules": {
+      "date": "Validate and mask Hyper Date on local replies only. The origin sends a fixed Date.",
+      "headers": "Keep raw fields. Compare names case-insensitively, preserving all values in wire order per name. Same-name duplicates, including cookies, stay separate.",
+      "request_id": "Fresh processes, one connection, exact sequential IDs starting at 1."
+    },
+    "A": {
+      "sha256": "b3ca2669d684270b0c30edd26990a850fbb916e96b5538af2fce9668a9c34709",
+      "port": 56023,
+      "config": "[server]\nhttp_listen = \"127.0.0.1:56023\"\naccess_log = true\n[upstream.shared]\ntargets = [\"http://127.0.0.1:38627\"]\nmax_in_flight = 128\nmax_idle = 32\n\n[[site]]\nhost = \"localhost\"\ntls = \"off\"\n[[site.route]]\npath_prefix = \"/api\"\nstrip_prefix = true\nrequest_headers = { x-route = \"strip\" }\nresponse_headers = { x-result = \"strip\" }\nupstream = \"shared\"\n[[site.route]]\npath = \"/fixed\"\nrewrite = \"/changed\"\nrequest_headers = { x-route = \"rewrite\" }\nresponse_headers = { x-result = \"rewrite\" }\nupstream = \"shared\"\n[[site.route]]\npath_prefix = \"/plain\"\nupstream = \"shared\"\n\n[[site]]\nhost = \"api.localhost\"\ntls = \"off\"\n[[site.route]]\npath = \"/old\"\nredirect = \"/new\"\n[[site.route]]\npath = \"/private\"\nforward_auth = \"http://127.0.0.1:38627/auth?mode=check\"\nrewrite = \"/secret\"\nrequest_headers = { x-route = \"verified\" }\nresponse_headers = { x-result = \"verified\" }\nupstream = \"shared\"\n[[site.route]]\npath = \"/filter\"\nquery = { mode = \"a b\", k = \"+\" }\nheaders = { x-match = \"ok\" }\nrewrite = \"/match\"\nremove_request_headers = [\"x-private\"]\nrequest_headers = { x-route = \"matched\" }\nresponse_headers = { x-result = \"matched\" }\nupstream = \"shared\"\n[[site.route]]\nupstream = \"shared\"\n",
+      "peer_ports": [
+        54104,
+        54104,
+        54104,
+        54104,
+        54104,
+        54104,
+        54104,
+        54104,
+        54104,
+        54104,
+        54104,
+        54104,
+        54104,
+        54104,
+        54104,
+        54104,
+        54104,
+        54104
+      ],
+      "initial": {
+        "1xx": 0,
+        "2xx": 0,
+        "3xx": 0,
+        "4xx": 0,
+        "5xx": 0,
+        "aborted": 0,
+        "active_requests": 0,
+        "bytes_total": 0,
+        "certificate_expires_seconds": 0,
+        "connections": 0,
+        "healthy_targets": 2,
+        "log_dropped_total": 0,
+        "rejected_total": 0,
+        "reload_failure_total": 0,
+        "reload_success_total": 0,
+        "requests_total": 0,
+        "runtime_tasks": 1,
+        "targets": [
+          [
+            true
+          ],
+          [
+            true
+          ]
+        ]
+      },
+      "final": {
+        "1xx": 0,
+        "2xx": 14,
+        "3xx": 1,
+        "4xx": 3,
+        "5xx": 0,
+        "aborted": 0,
+        "active_requests": 0,
+        "bytes_total": 2235,
+        "certificate_expires_seconds": 0,
+        "connections": 1,
+        "healthy_targets": 2,
+        "log_dropped_total": 0,
+        "rejected_total": 0,
+        "reload_failure_total": 0,
+        "reload_success_total": 0,
+        "requests_total": 18,
+        "runtime_tasks": 6,
+        "targets": [
+          [
+            true
+          ],
+          [
+            true
+          ]
+        ]
+      },
+      "exit_code": 0,
+      "control_removed": true,
+      "client": [
+        {
+          "version": 11,
+          "status": 200,
+          "reason": "OK",
+          "headers": [
+            [
+              "date",
+              "Mon, 01 Jan 2024 00:00:00 GMT"
+            ],
+            [
+              "content-length",
+              "2"
+            ],
+            [
+              "x-result",
+              "strip"
+            ],
+            [
+              "set-cookie",
+              "a=1"
+            ],
+            [
+              "set-cookie",
+              "b=2"
+            ],
+            [
+              "x-request-id",
+              "1"
+            ]
+          ],
+          "prefix_hex": "",
+          "body_hex": "2f00"
+        },
+        {
+          "version": 11,
+          "status": 200,
+          "reason": "OK",
+          "headers": [
+            [
+              "date",
+              "Mon, 01 Jan 2024 00:00:00 GMT"
+            ],
+            [
+              "content-length",
+              "5"
+            ],
+            [
+              "x-result",
+              "origin"
+            ],
+            [
+              "set-cookie",
+              "a=1"
+            ],
+            [
+              "set-cookie",
+              "b=2"
+            ],
+            [
+              "x-request-id",
+              "2"
+            ]
+          ],
+          "prefix_hex": "",
+          "body_hex": "2f61706900"
+        },
+        {
+          "version": 11,
+          "status": 200,
+          "reason": "OK",
+          "headers": [
+            [
+              "date",
+              "Mon, 01 Jan 2024 00:00:00 GMT"
+            ],
+            [
+              "content-length",
+              "19"
+            ],
+            [
+              "x-result",
+              "rewrite"
+            ],
+            [
+              "set-cookie",
+              "a=1"
+            ],
+            [
+              "set-cookie",
+              "b=2"
+            ],
+            [
+              "x-request-id",
+              "3"
+            ]
+          ],
+          "prefix_hex": "",
+          "body_hex": "2f6368616e6765643f783d25324626783d3200"
+        },
+        {
+          "version": 11,
+          "status": 403,
+          "reason": "Forbidden",
+          "headers": [
+            [
+              "date",
+              "Mon, 01 Jan 2024 00:00:00 GMT"
+            ],
+            [
+              "content-length",
+              "6"
+            ],
+            [
+              "x-request-id",
+              "4"
+            ]
+          ],
+          "prefix_hex": "",
+          "body_hex": "64656e696564"
+        },
+        {
+          "version": 11,
+          "status": 200,
+          "reason": "OK",
+          "headers": [
+            [
+              "date",
+              "Mon, 01 Jan 2024 00:00:00 GMT"
+            ],
+            [
+              "content-length",
+              "24"
+            ],
+            [
+              "x-result",
+              "strip"
+            ],
+            [
+              "set-cookie",
+              "a=1"
+            ],
+            [
+              "set-cookie",
+              "b=2"
+            ],
+            [
+              "x-request-id",
+              "5"
+            ]
+          ],
+          "prefix_hex": "",
+          "body_hex": "2f61253230623f7a3d2b267a3d25323000ff0068656c6c6f"
+        },
+        {
+          "version": 11,
+          "status": 200,
+          "reason": "OK",
+          "headers": [
+            [
+              "date",
+              "Mon, 01 Jan 2024 00:00:00 GMT"
+            ],
+            [
+              "content-length",
+              "29"
+            ],
+            [
+              "x-result",
+              "verified"
+            ],
+            [
+              "set-cookie",
+              "a=1"
+            ],
+            [
+              "set-cookie",
+              "b=2"
+            ],
+            [
+              "x-request-id",
+              "6"
+            ]
+          ],
+          "prefix_hex": "",
+          "body_hex": "2f7365637265743f783d6f6e6526783d74776f00617574682d626f6479"
+        },
+        {
+          "version": 11,
+          "status": 200,
+          "reason": "OK",
+          "headers": [
+            [
+              "date",
+              "Mon, 01 Jan 2024 00:00:00 GMT"
+            ],
+            [
+              "content-length",
+              "12"
+            ],
+            [
+              "x-result",
+              "origin"
+            ],
+            [
+              "set-cookie",
+              "a=1"
+            ],
+            [
+              "set-cookie",
+              "b=2"
+            ],
+            [
+              "x-request-id",
+              "7"
+            ]
+          ],
+          "prefix_hex": "",
+          "body_hex": ""
+        },
+        {
+          "version": 11,
+          "status": 308,
+          "reason": "Permanent Redirect",
+          "headers": [
+            [
+              "content-type",
+              "text/plain; charset=utf-8"
+            ],
+            [
+              "location",
+              "/new"
+            ],
+            [
+              "x-request-id",
+              "8"
+            ],
+            [
+              "content-length",
+              "0"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 07:41:44 GMT"
+            ]
+          ],
+          "prefix_hex": "",
+          "body_hex": ""
+        },
+        {
+          "version": 11,
+          "status": 200,
+          "reason": "OK",
+          "headers": [
+            [
+              "date",
+              "Mon, 01 Jan 2024 00:00:00 GMT"
+            ],
+            [
+              "content-length",
+              "9"
+            ],
+            [
+              "x-result",
+              "strip"
+            ],
+            [
+              "set-cookie",
+              "a=1"
+            ],
+            [
+              "set-cookie",
+              "b=2"
+            ],
+            [
+              "x-request-id",
+              "9"
+            ]
+          ],
+          "prefix_hex": "",
+          "body_hex": "2f3f656d7074793d00"
+        },
+        {
+          "version": 11,
+          "status": 200,
+          "reason": "OK",
+          "headers": [
+            [
+              "date",
+              "Mon, 01 Jan 2024 00:00:00 GMT"
+            ],
+            [
+              "content-length",
+              "1024"
+            ],
+            [
+              "x-request-id",
+              "10"
+            ]
+          ],
+          "prefix_hex": "",
+          "body_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff"
+        },
+        {
+          "version": 11,
+          "status": 201,
+          "reason": "Created",
+          "headers": [
+            [
+              "date",
+              "Mon, 01 Jan 2024 00:00:00 GMT"
+            ],
+            [
+              "content-length",
+              "1039"
+            ],
+            [
+              "x-result",
+              "rewrite"
+            ],
+            [
+              "set-cookie",
+              "a=1"
+            ],
+            [
+              "set-cookie",
+              "b=2"
+            ],
+            [
+              "x-request-id",
+              "11"
+            ]
+          ],
+          "prefix_hex": "2f6368616e676564",
+          "body_hex": "2f6368616e6765643f793d25323300000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff"
+        },
+        {
+          "version": 11,
+          "status": 204,
+          "reason": "No Content",
+          "headers": [
+            [
+              "date",
+              "Mon, 01 Jan 2024 00:00:00 GMT"
+            ],
+            [
+              "x-request-id",
+              "12"
+            ]
+          ],
+          "prefix_hex": "",
+          "body_hex": ""
+        },
+        {
+          "version": 11,
+          "status": 200,
+          "reason": "OK",
+          "headers": [
+            [
+              "date",
+              "Mon, 01 Jan 2024 00:00:00 GMT"
+            ],
+            [
+              "content-length",
+              "16"
+            ],
+            [
+              "x-result",
+              "origin"
+            ],
+            [
+              "set-cookie",
+              "a=1"
+            ],
+            [
+              "set-cookie",
+              "b=2"
+            ],
+            [
+              "x-request-id",
+              "13"
+            ]
+          ],
+          "prefix_hex": "",
+          "body_hex": "2f706c61696e2f6e6f2d656469747300"
+        },
+        {
+          "version": 11,
+          "status": 200,
+          "reason": "OK",
+          "headers": [
+            [
+              "date",
+              "Mon, 01 Jan 2024 00:00:00 GMT"
+            ],
+            [
+              "content-length",
+              "30"
+            ],
+            [
+              "x-result",
+              "matched"
+            ],
+            [
+              "set-cookie",
+              "a=1"
+            ],
+            [
+              "set-cookie",
+              "b=2"
+            ],
+            [
+              "x-request-id",
+              "14"
+            ]
+          ],
+          "prefix_hex": "",
+          "body_hex": "2f6d617463683f6d6f64653d612b62266d6f64653d6e6f266b3d25324200"
+        },
+        {
+          "version": 11,
+          "status": 200,
+          "reason": "OK",
+          "headers": [
+            [
+              "date",
+              "Mon, 01 Jan 2024 00:00:00 GMT"
+            ],
+            [
+              "content-length",
+              "22"
+            ],
+            [
+              "x-result",
+              "origin"
+            ],
+            [
+              "set-cookie",
+              "a=1"
+            ],
+            [
+              "set-cookie",
+              "b=2"
+            ],
+            [
+              "x-request-id",
+              "15"
+            ]
+          ],
+          "prefix_hex": "",
+          "body_hex": "2f66696c7465723f6d6f64653d6e6f266b3d25324200"
+        },
+        {
+          "version": 11,
+          "status": 400,
+          "reason": "Bad Request",
+          "headers": [
+            [
+              "content-type",
+              "text/plain; charset=utf-8"
+            ],
+            [
+              "x-request-id",
+              "16"
+            ],
+            [
+              "content-length",
+              "0"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 07:41:44 GMT"
+            ]
+          ],
+          "prefix_hex": "",
+          "body_hex": ""
+        },
+        {
+          "version": 11,
+          "status": 404,
+          "reason": "Not Found",
+          "headers": [
+            [
+              "content-type",
+              "text/plain; charset=utf-8"
+            ],
+            [
+              "x-request-id",
+              "17"
+            ],
+            [
+              "content-length",
+              "0"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 07:41:44 GMT"
+            ]
+          ],
+          "prefix_hex": "",
+          "body_hex": ""
+        },
+        {
+          "version": 11,
+          "status": 200,
+          "reason": "OK",
+          "headers": [
+            [
+              "date",
+              "Mon, 01 Jan 2024 00:00:00 GMT"
+            ],
+            [
+              "content-length",
+              "10"
+            ],
+            [
+              "x-result",
+              "strip"
+            ],
+            [
+              "set-cookie",
+              "a=1"
+            ],
+            [
+              "set-cookie",
+              "b=2"
+            ],
+            [
+              "x-request-id",
+              "18"
+            ]
+          ],
+          "prefix_hex": "",
+          "body_hex": "2f6e6578743f783d3300"
+        }
+      ],
+      "origin": [
+        {
+          "method": "GET",
+          "target": "/",
+          "version": "HTTP/1.1",
+          "headers": [
+            [
+              "cookie",
+              "id=1"
+            ],
+            [
+              "cookie",
+              "grant=no"
+            ],
+            [
+              "x-trace",
+              "first-1"
+            ],
+            [
+              "x-trace",
+              "second-1"
+            ],
+            [
+              "x-route",
+              "strip"
+            ],
+            [
+              "x-forwarded-host",
+              "localhost"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "http"
+            ],
+            [
+              "host",
+              "127.0.0.1:38627"
+            ]
+          ],
+          "body_hex": "",
+          "prefix_hex": ""
+        },
+        {
+          "method": "GET",
+          "target": "/api",
+          "version": "HTTP/1.1",
+          "headers": [
+            [
+              "cookie",
+              "id=2"
+            ],
+            [
+              "cookie",
+              "grant=no"
+            ],
+            [
+              "x-trace",
+              "first-2"
+            ],
+            [
+              "x-trace",
+              "second-2"
+            ],
+            [
+              "x-route",
+              "input-2"
+            ],
+            [
+              "x-forwarded-host",
+              "api.localhost"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "http"
+            ],
+            [
+              "host",
+              "127.0.0.1:38627"
+            ]
+          ],
+          "body_hex": "",
+          "prefix_hex": ""
+        },
+        {
+          "method": "GET",
+          "target": "/changed?x=%2F&x=2",
+          "version": "HTTP/1.1",
+          "headers": [
+            [
+              "cookie",
+              "id=3"
+            ],
+            [
+              "cookie",
+              "grant=no"
+            ],
+            [
+              "x-trace",
+              "first-3"
+            ],
+            [
+              "x-trace",
+              "second-3"
+            ],
+            [
+              "x-route",
+              "rewrite"
+            ],
+            [
+              "x-forwarded-host",
+              "LOCALHOST:8001"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "http"
+            ],
+            [
+              "host",
+              "127.0.0.1:38627"
+            ]
+          ],
+          "body_hex": "",
+          "prefix_hex": ""
+        },
+        {
+          "method": "GET",
+          "target": "/auth?mode=check",
+          "version": "HTTP/1.1",
+          "headers": [
+            [
+              "x-forwarded-uri",
+              "/private?x=%2F"
+            ],
+            [
+              "authorization",
+              "Fixture local"
+            ],
+            [
+              "cookie",
+              "id=4"
+            ],
+            [
+              "cookie",
+              "grant=no"
+            ],
+            [
+              "x-forwarded-method",
+              "GET"
+            ],
+            [
+              "x-forwarded-host",
+              "api.localhost"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "http"
+            ],
+            [
+              "host",
+              "127.0.0.1:38627"
+            ]
+          ],
+          "body_hex": "",
+          "prefix_hex": ""
+        },
+        {
+          "method": "POST",
+          "target": "/a%20b?z=+&z=%20",
+          "version": "HTTP/1.1",
+          "headers": [
+            [
+              "content-length",
+              "7"
+            ],
+            [
+              "x-trace",
+              "first-5"
+            ],
+            [
+              "x-trace",
+              "second-5"
+            ],
+            [
+              "x-route",
+              "strip"
+            ],
+            [
+              "cookie",
+              "id=5"
+            ],
+            [
+              "cookie",
+              "grant=no"
+            ],
+            [
+              "x-forwarded-host",
+              "localhost"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "http"
+            ],
+            [
+              "host",
+              "127.0.0.1:38627"
+            ]
+          ],
+          "body_hex": "ff0068656c6c6f",
+          "prefix_hex": ""
+        },
+        {
+          "method": "GET",
+          "target": "/auth?mode=check",
+          "version": "HTTP/1.1",
+          "headers": [
+            [
+              "x-forwarded-uri",
+              "/private?x=one&x=two"
+            ],
+            [
+              "authorization",
+              "Fixture local"
+            ],
+            [
+              "cookie",
+              "id=6"
+            ],
+            [
+              "cookie",
+              "grant=yes"
+            ],
+            [
+              "x-forwarded-method",
+              "POST"
+            ],
+            [
+              "x-forwarded-host",
+              "API.localhost:8100"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "http"
+            ],
+            [
+              "host",
+              "127.0.0.1:38627"
+            ]
+          ],
+          "body_hex": "",
+          "prefix_hex": ""
+        },
+        {
+          "method": "POST",
+          "target": "/secret?x=one&x=two",
+          "version": "HTTP/1.1",
+          "headers": [
+            [
+              "content-length",
+              "9"
+            ],
+            [
+              "x-trace",
+              "first-6"
+            ],
+            [
+              "x-trace",
+              "second-6"
+            ],
+            [
+              "x-route",
+              "verified"
+            ],
+            [
+              "cookie",
+              "id=6"
+            ],
+            [
+              "cookie",
+              "grant=yes"
+            ],
+            [
+              "authorization",
+              "Fixture local"
+            ],
+            [
+              "x-forwarded-host",
+              "API.localhost:8100"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "http"
+            ],
+            [
+              "host",
+              "127.0.0.1:38627"
+            ]
+          ],
+          "body_hex": "617574682d626f6479",
+          "prefix_hex": ""
+        },
+        {
+          "method": "HEAD",
+          "target": "/plain/item",
+          "version": "HTTP/1.1",
+          "headers": [
+            [
+              "cookie",
+              "id=7"
+            ],
+            [
+              "cookie",
+              "grant=no"
+            ],
+            [
+              "x-trace",
+              "first-7"
+            ],
+            [
+              "x-trace",
+              "second-7"
+            ],
+            [
+              "x-route",
+              "input-7"
+            ],
+            [
+              "x-forwarded-host",
+              "localhost"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "http"
+            ],
+            [
+              "host",
+              "127.0.0.1:38627"
+            ]
+          ],
+          "body_hex": "",
+          "prefix_hex": ""
+        },
+        {
+          "method": "POST",
+          "target": "/?empty=",
+          "version": "HTTP/1.1",
+          "headers": [
+            [
+              "content-length",
+              "0"
+            ],
+            [
+              "x-trace",
+              "first-9"
+            ],
+            [
+              "x-trace",
+              "second-9"
+            ],
+            [
+              "x-route",
+              "strip"
+            ],
+            [
+              "cookie",
+              "id=9"
+            ],
+            [
+              "cookie",
+              "grant=no"
+            ],
+            [
+              "x-forwarded-host",
+              "localhost"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "http"
+            ],
+            [
+              "host",
+              "127.0.0.1:38627"
+            ]
+          ],
+          "body_hex": "",
+          "prefix_hex": ""
+        },
+        {
+          "method": "GET",
+          "target": "/kb",
+          "version": "HTTP/1.1",
+          "headers": [
+            [
+              "cookie",
+              "id=10"
+            ],
+            [
+              "cookie",
+              "grant=no"
+            ],
+            [
+              "x-trace",
+              "first-10"
+            ],
+            [
+              "x-trace",
+              "second-10"
+            ],
+            [
+              "x-route",
+              "input-10"
+            ],
+            [
+              "x-forwarded-host",
+              "api.localhost"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "http"
+            ],
+            [
+              "host",
+              "127.0.0.1:38627"
+            ]
+          ],
+          "body_hex": "",
+          "prefix_hex": ""
+        },
+        {
+          "method": "PUT",
+          "target": "/changed?y=%23",
+          "version": "HTTP/1.1",
+          "headers": [
+            [
+              "content-length",
+              "1024"
+            ],
+            [
+              "x-trace",
+              "first-11"
+            ],
+            [
+              "x-trace",
+              "second-11"
+            ],
+            [
+              "x-route",
+              "rewrite"
+            ],
+            [
+              "cookie",
+              "id=11"
+            ],
+            [
+              "cookie",
+              "grant=no"
+            ],
+            [
+              "x-forwarded-host",
+              "localhost"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "http"
+            ],
+            [
+              "host",
+              "127.0.0.1:38627"
+            ]
+          ],
+          "body_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+          "prefix_hex": "0001020304050607"
+        },
+        {
+          "method": "GET",
+          "target": "/empty",
+          "version": "HTTP/1.1",
+          "headers": [
+            [
+              "cookie",
+              "id=12"
+            ],
+            [
+              "cookie",
+              "grant=no"
+            ],
+            [
+              "x-trace",
+              "first-12"
+            ],
+            [
+              "x-trace",
+              "second-12"
+            ],
+            [
+              "x-route",
+              "input-12"
+            ],
+            [
+              "x-forwarded-host",
+              "api.localhost"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "http"
+            ],
+            [
+              "host",
+              "127.0.0.1:38627"
+            ]
+          ],
+          "body_hex": "",
+          "prefix_hex": ""
+        },
+        {
+          "method": "GET",
+          "target": "/plain/no-edits",
+          "version": "HTTP/1.1",
+          "headers": [
+            [
+              "x-forwarded-host",
+              "localhost"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "http"
+            ],
+            [
+              "host",
+              "127.0.0.1:38627"
+            ]
+          ],
+          "body_hex": "",
+          "prefix_hex": ""
+        },
+        {
+          "method": "GET",
+          "target": "/match?mode=a+b&mode=no&k=%2B",
+          "version": "HTTP/1.1",
+          "headers": [
+            [
+              "x-match",
+              "wrong"
+            ],
+            [
+              "x-match",
+              "ok"
+            ],
+            [
+              "x-trace",
+              "first-14"
+            ],
+            [
+              "x-trace",
+              "second-14"
+            ],
+            [
+              "x-route",
+              "matched"
+            ],
+            [
+              "cookie",
+              "id=14"
+            ],
+            [
+              "cookie",
+              "grant=no"
+            ],
+            [
+              "x-forwarded-host",
+              "api.localhost"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "http"
+            ],
+            [
+              "host",
+              "127.0.0.1:38627"
+            ]
+          ],
+          "body_hex": "",
+          "prefix_hex": ""
+        },
+        {
+          "method": "GET",
+          "target": "/filter?mode=no&k=%2B",
+          "version": "HTTP/1.1",
+          "headers": [
+            [
+              "x-private",
+              "remove-me"
+            ],
+            [
+              "x-trace",
+              "first-15"
+            ],
+            [
+              "x-trace",
+              "second-15"
+            ],
+            [
+              "x-route",
+              "input-15"
+            ],
+            [
+              "cookie",
+              "id=15"
+            ],
+            [
+              "cookie",
+              "grant=no"
+            ],
+            [
+              "x-match",
+              "wrong"
+            ],
+            [
+              "x-match",
+              "ok"
+            ],
+            [
+              "x-forwarded-host",
+              "api.localhost"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "http"
+            ],
+            [
+              "host",
+              "127.0.0.1:38627"
+            ]
+          ],
+          "body_hex": "",
+          "prefix_hex": ""
+        },
+        {
+          "method": "GET",
+          "target": "/next?x=3",
+          "version": "HTTP/1.1",
+          "headers": [
+            [
+              "cookie",
+              "id=18"
+            ],
+            [
+              "cookie",
+              "grant=no"
+            ],
+            [
+              "x-trace",
+              "first-18"
+            ],
+            [
+              "x-trace",
+              "second-18"
+            ],
+            [
+              "x-route",
+              "strip"
+            ],
+            [
+              "x-forwarded-host",
+              "localhost.:8002"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "http"
+            ],
+            [
+              "host",
+              "127.0.0.1:38627"
+            ]
+          ],
+          "body_hex": "",
+          "prefix_hex": ""
+        }
+      ],
+      "origin_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1
+      ]
+    },
+    "B": {
+      "sha256": "e21cb3803032d768e5f404902890150dc6f985ce8f75d55e75a7774a364cab17",
+      "port": 42969,
+      "config": "[server]\nhttp_listen = \"127.0.0.1:42969\"\naccess_log = true\n[upstream.shared]\ntargets = [\"http://127.0.0.1:38627\"]\nmax_in_flight = 128\nmax_idle = 32\n\n[[site]]\nhost = \"localhost\"\ntls = \"off\"\n[[site.route]]\npath_prefix = \"/api\"\nstrip_prefix = true\nrequest_headers = { x-route = \"strip\" }\nresponse_headers = { x-result = \"strip\" }\nupstream = \"shared\"\n[[site.route]]\npath = \"/fixed\"\nrewrite = \"/changed\"\nrequest_headers = { x-route = \"rewrite\" }\nresponse_headers = { x-result = \"rewrite\" }\nupstream = \"shared\"\n[[site.route]]\npath_prefix = \"/plain\"\nupstream = \"shared\"\n\n[[site]]\nhost = \"api.localhost\"\ntls = \"off\"\n[[site.route]]\npath = \"/old\"\nredirect = \"/new\"\n[[site.route]]\npath = \"/private\"\nforward_auth = \"http://127.0.0.1:38627/auth?mode=check\"\nrewrite = \"/secret\"\nrequest_headers = { x-route = \"verified\" }\nresponse_headers = { x-result = \"verified\" }\nupstream = \"shared\"\n[[site.route]]\npath = \"/filter\"\nquery = { mode = \"a b\", k = \"+\" }\nheaders = { x-match = \"ok\" }\nrewrite = \"/match\"\nremove_request_headers = [\"x-private\"]\nrequest_headers = { x-route = \"matched\" }\nresponse_headers = { x-result = \"matched\" }\nupstream = \"shared\"\n[[site.route]]\nupstream = \"shared\"\n",
+      "peer_ports": [
+        50886,
+        50886,
+        50886,
+        50886,
+        50886,
+        50886,
+        50886,
+        50886,
+        50886,
+        50886,
+        50886,
+        50886,
+        50886,
+        50886,
+        50886,
+        50886,
+        50886,
+        50886
+      ],
+      "initial": {
+        "1xx": 0,
+        "2xx": 0,
+        "3xx": 0,
+        "4xx": 0,
+        "5xx": 0,
+        "aborted": 0,
+        "active_requests": 0,
+        "bytes_total": 0,
+        "certificate_expires_seconds": 0,
+        "connections": 0,
+        "healthy_targets": 2,
+        "log_dropped_total": 0,
+        "rejected_total": 0,
+        "reload_failure_total": 0,
+        "reload_success_total": 0,
+        "requests_total": 0,
+        "runtime_tasks": 1,
+        "targets": [
+          [
+            true
+          ],
+          [
+            true
+          ]
+        ]
+      },
+      "final": {
+        "1xx": 0,
+        "2xx": 14,
+        "3xx": 1,
+        "4xx": 3,
+        "5xx": 0,
+        "aborted": 0,
+        "active_requests": 0,
+        "bytes_total": 2235,
+        "certificate_expires_seconds": 0,
+        "connections": 1,
+        "healthy_targets": 2,
+        "log_dropped_total": 0,
+        "rejected_total": 0,
+        "reload_failure_total": 0,
+        "reload_success_total": 0,
+        "requests_total": 18,
+        "runtime_tasks": 6,
+        "targets": [
+          [
+            true
+          ],
+          [
+            true
+          ]
+        ]
+      },
+      "exit_code": 0,
+      "control_removed": true,
+      "client": [
+        {
+          "version": 11,
+          "status": 200,
+          "reason": "OK",
+          "headers": [
+            [
+              "date",
+              "Mon, 01 Jan 2024 00:00:00 GMT"
+            ],
+            [
+              "content-length",
+              "2"
+            ],
+            [
+              "x-result",
+              "strip"
+            ],
+            [
+              "set-cookie",
+              "a=1"
+            ],
+            [
+              "set-cookie",
+              "b=2"
+            ],
+            [
+              "x-request-id",
+              "1"
+            ]
+          ],
+          "prefix_hex": "",
+          "body_hex": "2f00"
+        },
+        {
+          "version": 11,
+          "status": 200,
+          "reason": "OK",
+          "headers": [
+            [
+              "date",
+              "Mon, 01 Jan 2024 00:00:00 GMT"
+            ],
+            [
+              "content-length",
+              "5"
+            ],
+            [
+              "x-result",
+              "origin"
+            ],
+            [
+              "set-cookie",
+              "a=1"
+            ],
+            [
+              "set-cookie",
+              "b=2"
+            ],
+            [
+              "x-request-id",
+              "2"
+            ]
+          ],
+          "prefix_hex": "",
+          "body_hex": "2f61706900"
+        },
+        {
+          "version": 11,
+          "status": 200,
+          "reason": "OK",
+          "headers": [
+            [
+              "date",
+              "Mon, 01 Jan 2024 00:00:00 GMT"
+            ],
+            [
+              "content-length",
+              "19"
+            ],
+            [
+              "x-result",
+              "rewrite"
+            ],
+            [
+              "set-cookie",
+              "a=1"
+            ],
+            [
+              "set-cookie",
+              "b=2"
+            ],
+            [
+              "x-request-id",
+              "3"
+            ]
+          ],
+          "prefix_hex": "",
+          "body_hex": "2f6368616e6765643f783d25324626783d3200"
+        },
+        {
+          "version": 11,
+          "status": 403,
+          "reason": "Forbidden",
+          "headers": [
+            [
+              "date",
+              "Mon, 01 Jan 2024 00:00:00 GMT"
+            ],
+            [
+              "content-length",
+              "6"
+            ],
+            [
+              "x-request-id",
+              "4"
+            ]
+          ],
+          "prefix_hex": "",
+          "body_hex": "64656e696564"
+        },
+        {
+          "version": 11,
+          "status": 200,
+          "reason": "OK",
+          "headers": [
+            [
+              "date",
+              "Mon, 01 Jan 2024 00:00:00 GMT"
+            ],
+            [
+              "content-length",
+              "24"
+            ],
+            [
+              "x-result",
+              "strip"
+            ],
+            [
+              "set-cookie",
+              "a=1"
+            ],
+            [
+              "set-cookie",
+              "b=2"
+            ],
+            [
+              "x-request-id",
+              "5"
+            ]
+          ],
+          "prefix_hex": "",
+          "body_hex": "2f61253230623f7a3d2b267a3d25323000ff0068656c6c6f"
+        },
+        {
+          "version": 11,
+          "status": 200,
+          "reason": "OK",
+          "headers": [
+            [
+              "date",
+              "Mon, 01 Jan 2024 00:00:00 GMT"
+            ],
+            [
+              "content-length",
+              "29"
+            ],
+            [
+              "x-result",
+              "verified"
+            ],
+            [
+              "set-cookie",
+              "a=1"
+            ],
+            [
+              "set-cookie",
+              "b=2"
+            ],
+            [
+              "x-request-id",
+              "6"
+            ]
+          ],
+          "prefix_hex": "",
+          "body_hex": "2f7365637265743f783d6f6e6526783d74776f00617574682d626f6479"
+        },
+        {
+          "version": 11,
+          "status": 200,
+          "reason": "OK",
+          "headers": [
+            [
+              "date",
+              "Mon, 01 Jan 2024 00:00:00 GMT"
+            ],
+            [
+              "content-length",
+              "12"
+            ],
+            [
+              "x-result",
+              "origin"
+            ],
+            [
+              "set-cookie",
+              "a=1"
+            ],
+            [
+              "set-cookie",
+              "b=2"
+            ],
+            [
+              "x-request-id",
+              "7"
+            ]
+          ],
+          "prefix_hex": "",
+          "body_hex": ""
+        },
+        {
+          "version": 11,
+          "status": 308,
+          "reason": "Permanent Redirect",
+          "headers": [
+            [
+              "content-type",
+              "text/plain; charset=utf-8"
+            ],
+            [
+              "location",
+              "/new"
+            ],
+            [
+              "x-request-id",
+              "8"
+            ],
+            [
+              "content-length",
+              "0"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 07:41:44 GMT"
+            ]
+          ],
+          "prefix_hex": "",
+          "body_hex": ""
+        },
+        {
+          "version": 11,
+          "status": 200,
+          "reason": "OK",
+          "headers": [
+            [
+              "date",
+              "Mon, 01 Jan 2024 00:00:00 GMT"
+            ],
+            [
+              "content-length",
+              "9"
+            ],
+            [
+              "x-result",
+              "strip"
+            ],
+            [
+              "set-cookie",
+              "a=1"
+            ],
+            [
+              "set-cookie",
+              "b=2"
+            ],
+            [
+              "x-request-id",
+              "9"
+            ]
+          ],
+          "prefix_hex": "",
+          "body_hex": "2f3f656d7074793d00"
+        },
+        {
+          "version": 11,
+          "status": 200,
+          "reason": "OK",
+          "headers": [
+            [
+              "date",
+              "Mon, 01 Jan 2024 00:00:00 GMT"
+            ],
+            [
+              "content-length",
+              "1024"
+            ],
+            [
+              "x-request-id",
+              "10"
+            ]
+          ],
+          "prefix_hex": "",
+          "body_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff"
+        },
+        {
+          "version": 11,
+          "status": 201,
+          "reason": "Created",
+          "headers": [
+            [
+              "date",
+              "Mon, 01 Jan 2024 00:00:00 GMT"
+            ],
+            [
+              "content-length",
+              "1039"
+            ],
+            [
+              "x-result",
+              "rewrite"
+            ],
+            [
+              "set-cookie",
+              "a=1"
+            ],
+            [
+              "set-cookie",
+              "b=2"
+            ],
+            [
+              "x-request-id",
+              "11"
+            ]
+          ],
+          "prefix_hex": "2f6368616e676564",
+          "body_hex": "2f6368616e6765643f793d25323300000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff"
+        },
+        {
+          "version": 11,
+          "status": 204,
+          "reason": "No Content",
+          "headers": [
+            [
+              "date",
+              "Mon, 01 Jan 2024 00:00:00 GMT"
+            ],
+            [
+              "x-request-id",
+              "12"
+            ]
+          ],
+          "prefix_hex": "",
+          "body_hex": ""
+        },
+        {
+          "version": 11,
+          "status": 200,
+          "reason": "OK",
+          "headers": [
+            [
+              "date",
+              "Mon, 01 Jan 2024 00:00:00 GMT"
+            ],
+            [
+              "content-length",
+              "16"
+            ],
+            [
+              "x-result",
+              "origin"
+            ],
+            [
+              "set-cookie",
+              "a=1"
+            ],
+            [
+              "set-cookie",
+              "b=2"
+            ],
+            [
+              "x-request-id",
+              "13"
+            ]
+          ],
+          "prefix_hex": "",
+          "body_hex": "2f706c61696e2f6e6f2d656469747300"
+        },
+        {
+          "version": 11,
+          "status": 200,
+          "reason": "OK",
+          "headers": [
+            [
+              "date",
+              "Mon, 01 Jan 2024 00:00:00 GMT"
+            ],
+            [
+              "content-length",
+              "30"
+            ],
+            [
+              "x-result",
+              "matched"
+            ],
+            [
+              "set-cookie",
+              "a=1"
+            ],
+            [
+              "set-cookie",
+              "b=2"
+            ],
+            [
+              "x-request-id",
+              "14"
+            ]
+          ],
+          "prefix_hex": "",
+          "body_hex": "2f6d617463683f6d6f64653d612b62266d6f64653d6e6f266b3d25324200"
+        },
+        {
+          "version": 11,
+          "status": 200,
+          "reason": "OK",
+          "headers": [
+            [
+              "date",
+              "Mon, 01 Jan 2024 00:00:00 GMT"
+            ],
+            [
+              "content-length",
+              "22"
+            ],
+            [
+              "x-result",
+              "origin"
+            ],
+            [
+              "set-cookie",
+              "a=1"
+            ],
+            [
+              "set-cookie",
+              "b=2"
+            ],
+            [
+              "x-request-id",
+              "15"
+            ]
+          ],
+          "prefix_hex": "",
+          "body_hex": "2f66696c7465723f6d6f64653d6e6f266b3d25324200"
+        },
+        {
+          "version": 11,
+          "status": 400,
+          "reason": "Bad Request",
+          "headers": [
+            [
+              "content-type",
+              "text/plain; charset=utf-8"
+            ],
+            [
+              "x-request-id",
+              "16"
+            ],
+            [
+              "content-length",
+              "0"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 07:41:44 GMT"
+            ]
+          ],
+          "prefix_hex": "",
+          "body_hex": ""
+        },
+        {
+          "version": 11,
+          "status": 404,
+          "reason": "Not Found",
+          "headers": [
+            [
+              "content-type",
+              "text/plain; charset=utf-8"
+            ],
+            [
+              "x-request-id",
+              "17"
+            ],
+            [
+              "content-length",
+              "0"
+            ],
+            [
+              "date",
+              "Tue, 15 Dec 2026 07:41:44 GMT"
+            ]
+          ],
+          "prefix_hex": "",
+          "body_hex": ""
+        },
+        {
+          "version": 11,
+          "status": 200,
+          "reason": "OK",
+          "headers": [
+            [
+              "date",
+              "Mon, 01 Jan 2024 00:00:00 GMT"
+            ],
+            [
+              "content-length",
+              "10"
+            ],
+            [
+              "x-result",
+              "strip"
+            ],
+            [
+              "set-cookie",
+              "a=1"
+            ],
+            [
+              "set-cookie",
+              "b=2"
+            ],
+            [
+              "x-request-id",
+              "18"
+            ]
+          ],
+          "prefix_hex": "",
+          "body_hex": "2f6e6578743f783d3300"
+        }
+      ],
+      "origin": [
+        {
+          "method": "GET",
+          "target": "/",
+          "version": "HTTP/1.1",
+          "headers": [
+            [
+              "cookie",
+              "id=1"
+            ],
+            [
+              "cookie",
+              "grant=no"
+            ],
+            [
+              "x-trace",
+              "first-1"
+            ],
+            [
+              "x-trace",
+              "second-1"
+            ],
+            [
+              "x-route",
+              "strip"
+            ],
+            [
+              "x-forwarded-host",
+              "localhost"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "http"
+            ],
+            [
+              "host",
+              "127.0.0.1:38627"
+            ]
+          ],
+          "body_hex": "",
+          "prefix_hex": ""
+        },
+        {
+          "method": "GET",
+          "target": "/api",
+          "version": "HTTP/1.1",
+          "headers": [
+            [
+              "cookie",
+              "id=2"
+            ],
+            [
+              "cookie",
+              "grant=no"
+            ],
+            [
+              "x-trace",
+              "first-2"
+            ],
+            [
+              "x-trace",
+              "second-2"
+            ],
+            [
+              "x-route",
+              "input-2"
+            ],
+            [
+              "x-forwarded-host",
+              "api.localhost"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "http"
+            ],
+            [
+              "host",
+              "127.0.0.1:38627"
+            ]
+          ],
+          "body_hex": "",
+          "prefix_hex": ""
+        },
+        {
+          "method": "GET",
+          "target": "/changed?x=%2F&x=2",
+          "version": "HTTP/1.1",
+          "headers": [
+            [
+              "cookie",
+              "id=3"
+            ],
+            [
+              "cookie",
+              "grant=no"
+            ],
+            [
+              "x-trace",
+              "first-3"
+            ],
+            [
+              "x-trace",
+              "second-3"
+            ],
+            [
+              "x-route",
+              "rewrite"
+            ],
+            [
+              "x-forwarded-host",
+              "LOCALHOST:8001"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "http"
+            ],
+            [
+              "host",
+              "127.0.0.1:38627"
+            ]
+          ],
+          "body_hex": "",
+          "prefix_hex": ""
+        },
+        {
+          "method": "GET",
+          "target": "/auth?mode=check",
+          "version": "HTTP/1.1",
+          "headers": [
+            [
+              "x-forwarded-uri",
+              "/private?x=%2F"
+            ],
+            [
+              "authorization",
+              "Fixture local"
+            ],
+            [
+              "cookie",
+              "id=4"
+            ],
+            [
+              "cookie",
+              "grant=no"
+            ],
+            [
+              "x-forwarded-method",
+              "GET"
+            ],
+            [
+              "x-forwarded-host",
+              "api.localhost"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "http"
+            ],
+            [
+              "host",
+              "127.0.0.1:38627"
+            ]
+          ],
+          "body_hex": "",
+          "prefix_hex": ""
+        },
+        {
+          "method": "POST",
+          "target": "/a%20b?z=+&z=%20",
+          "version": "HTTP/1.1",
+          "headers": [
+            [
+              "content-length",
+              "7"
+            ],
+            [
+              "x-trace",
+              "first-5"
+            ],
+            [
+              "x-trace",
+              "second-5"
+            ],
+            [
+              "x-route",
+              "strip"
+            ],
+            [
+              "cookie",
+              "id=5"
+            ],
+            [
+              "cookie",
+              "grant=no"
+            ],
+            [
+              "x-forwarded-host",
+              "localhost"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "http"
+            ],
+            [
+              "host",
+              "127.0.0.1:38627"
+            ]
+          ],
+          "body_hex": "ff0068656c6c6f",
+          "prefix_hex": ""
+        },
+        {
+          "method": "GET",
+          "target": "/auth?mode=check",
+          "version": "HTTP/1.1",
+          "headers": [
+            [
+              "x-forwarded-uri",
+              "/private?x=one&x=two"
+            ],
+            [
+              "authorization",
+              "Fixture local"
+            ],
+            [
+              "cookie",
+              "id=6"
+            ],
+            [
+              "cookie",
+              "grant=yes"
+            ],
+            [
+              "x-forwarded-method",
+              "POST"
+            ],
+            [
+              "x-forwarded-host",
+              "API.localhost:8100"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "http"
+            ],
+            [
+              "host",
+              "127.0.0.1:38627"
+            ]
+          ],
+          "body_hex": "",
+          "prefix_hex": ""
+        },
+        {
+          "method": "POST",
+          "target": "/secret?x=one&x=two",
+          "version": "HTTP/1.1",
+          "headers": [
+            [
+              "content-length",
+              "9"
+            ],
+            [
+              "x-trace",
+              "first-6"
+            ],
+            [
+              "x-trace",
+              "second-6"
+            ],
+            [
+              "x-route",
+              "verified"
+            ],
+            [
+              "cookie",
+              "id=6"
+            ],
+            [
+              "cookie",
+              "grant=yes"
+            ],
+            [
+              "authorization",
+              "Fixture local"
+            ],
+            [
+              "x-forwarded-host",
+              "API.localhost:8100"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "http"
+            ],
+            [
+              "host",
+              "127.0.0.1:38627"
+            ]
+          ],
+          "body_hex": "617574682d626f6479",
+          "prefix_hex": ""
+        },
+        {
+          "method": "HEAD",
+          "target": "/plain/item",
+          "version": "HTTP/1.1",
+          "headers": [
+            [
+              "cookie",
+              "id=7"
+            ],
+            [
+              "cookie",
+              "grant=no"
+            ],
+            [
+              "x-trace",
+              "first-7"
+            ],
+            [
+              "x-trace",
+              "second-7"
+            ],
+            [
+              "x-route",
+              "input-7"
+            ],
+            [
+              "x-forwarded-host",
+              "localhost"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "http"
+            ],
+            [
+              "host",
+              "127.0.0.1:38627"
+            ]
+          ],
+          "body_hex": "",
+          "prefix_hex": ""
+        },
+        {
+          "method": "POST",
+          "target": "/?empty=",
+          "version": "HTTP/1.1",
+          "headers": [
+            [
+              "content-length",
+              "0"
+            ],
+            [
+              "x-trace",
+              "first-9"
+            ],
+            [
+              "x-trace",
+              "second-9"
+            ],
+            [
+              "x-route",
+              "strip"
+            ],
+            [
+              "cookie",
+              "id=9"
+            ],
+            [
+              "cookie",
+              "grant=no"
+            ],
+            [
+              "x-forwarded-host",
+              "localhost"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "http"
+            ],
+            [
+              "host",
+              "127.0.0.1:38627"
+            ]
+          ],
+          "body_hex": "",
+          "prefix_hex": ""
+        },
+        {
+          "method": "GET",
+          "target": "/kb",
+          "version": "HTTP/1.1",
+          "headers": [
+            [
+              "cookie",
+              "id=10"
+            ],
+            [
+              "cookie",
+              "grant=no"
+            ],
+            [
+              "x-trace",
+              "first-10"
+            ],
+            [
+              "x-trace",
+              "second-10"
+            ],
+            [
+              "x-route",
+              "input-10"
+            ],
+            [
+              "x-forwarded-host",
+              "api.localhost"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "http"
+            ],
+            [
+              "host",
+              "127.0.0.1:38627"
+            ]
+          ],
+          "body_hex": "",
+          "prefix_hex": ""
+        },
+        {
+          "method": "PUT",
+          "target": "/changed?y=%23",
+          "version": "HTTP/1.1",
+          "headers": [
+            [
+              "content-length",
+              "1024"
+            ],
+            [
+              "x-trace",
+              "first-11"
+            ],
+            [
+              "x-trace",
+              "second-11"
+            ],
+            [
+              "x-route",
+              "rewrite"
+            ],
+            [
+              "cookie",
+              "id=11"
+            ],
+            [
+              "cookie",
+              "grant=no"
+            ],
+            [
+              "x-forwarded-host",
+              "localhost"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "http"
+            ],
+            [
+              "host",
+              "127.0.0.1:38627"
+            ]
+          ],
+          "body_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+          "prefix_hex": "0001020304050607"
+        },
+        {
+          "method": "GET",
+          "target": "/empty",
+          "version": "HTTP/1.1",
+          "headers": [
+            [
+              "cookie",
+              "id=12"
+            ],
+            [
+              "cookie",
+              "grant=no"
+            ],
+            [
+              "x-trace",
+              "first-12"
+            ],
+            [
+              "x-trace",
+              "second-12"
+            ],
+            [
+              "x-route",
+              "input-12"
+            ],
+            [
+              "x-forwarded-host",
+              "api.localhost"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "http"
+            ],
+            [
+              "host",
+              "127.0.0.1:38627"
+            ]
+          ],
+          "body_hex": "",
+          "prefix_hex": ""
+        },
+        {
+          "method": "GET",
+          "target": "/plain/no-edits",
+          "version": "HTTP/1.1",
+          "headers": [
+            [
+              "x-forwarded-host",
+              "localhost"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "http"
+            ],
+            [
+              "host",
+              "127.0.0.1:38627"
+            ]
+          ],
+          "body_hex": "",
+          "prefix_hex": ""
+        },
+        {
+          "method": "GET",
+          "target": "/match?mode=a+b&mode=no&k=%2B",
+          "version": "HTTP/1.1",
+          "headers": [
+            [
+              "x-match",
+              "wrong"
+            ],
+            [
+              "x-match",
+              "ok"
+            ],
+            [
+              "x-trace",
+              "first-14"
+            ],
+            [
+              "x-trace",
+              "second-14"
+            ],
+            [
+              "x-route",
+              "matched"
+            ],
+            [
+              "cookie",
+              "id=14"
+            ],
+            [
+              "cookie",
+              "grant=no"
+            ],
+            [
+              "x-forwarded-host",
+              "api.localhost"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "http"
+            ],
+            [
+              "host",
+              "127.0.0.1:38627"
+            ]
+          ],
+          "body_hex": "",
+          "prefix_hex": ""
+        },
+        {
+          "method": "GET",
+          "target": "/filter?mode=no&k=%2B",
+          "version": "HTTP/1.1",
+          "headers": [
+            [
+              "x-private",
+              "remove-me"
+            ],
+            [
+              "x-trace",
+              "first-15"
+            ],
+            [
+              "x-trace",
+              "second-15"
+            ],
+            [
+              "x-route",
+              "input-15"
+            ],
+            [
+              "cookie",
+              "id=15"
+            ],
+            [
+              "cookie",
+              "grant=no"
+            ],
+            [
+              "x-match",
+              "wrong"
+            ],
+            [
+              "x-match",
+              "ok"
+            ],
+            [
+              "x-forwarded-host",
+              "api.localhost"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "http"
+            ],
+            [
+              "host",
+              "127.0.0.1:38627"
+            ]
+          ],
+          "body_hex": "",
+          "prefix_hex": ""
+        },
+        {
+          "method": "GET",
+          "target": "/next?x=3",
+          "version": "HTTP/1.1",
+          "headers": [
+            [
+              "cookie",
+              "id=18"
+            ],
+            [
+              "cookie",
+              "grant=no"
+            ],
+            [
+              "x-trace",
+              "first-18"
+            ],
+            [
+              "x-trace",
+              "second-18"
+            ],
+            [
+              "x-route",
+              "strip"
+            ],
+            [
+              "x-forwarded-host",
+              "localhost.:8002"
+            ],
+            [
+              "x-forwarded-for",
+              "127.0.0.1"
+            ],
+            [
+              "x-forwarded-proto",
+              "http"
+            ],
+            [
+              "host",
+              "127.0.0.1:38627"
+            ]
+          ],
+          "body_hex": "",
+          "prefix_hex": ""
+        }
+      ],
+      "origin_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1
+      ]
+    }
+  },
+  "gate": {
+    "origin": 39239,
+    "origin_errors": [],
+    "trials": {
+      "A": {
+        "port": 51403,
+        "sha256": "b3ca2669d684270b0c30edd26990a850fbb916e96b5538af2fce9668a9c34709",
+        "config": "[server]\nhttp_listen = \"127.0.0.1:51403\"\n\n[upstream.api]\ntargets = [\"http://127.0.0.1:39239\"]\nmax_in_flight = 128\nmax_queue = 0\nmax_idle = 32\nretries = 0\n\n[[site]]\nhost = \"manual.test\"\ntls = \"off\"\n[[site.route]]\npath_prefix = \"/api\"\nupstream = \"api\"\n",
+        "points": {
+          "initial": {
+            "entries": 0,
+            "status": {
+              "1xx": 0,
+              "2xx": 0,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 0,
+              "aborted": 0,
+              "active_requests": 0,
+              "bytes_total": 0,
+              "certificate_expires_seconds": 0,
+              "connections": 0,
+              "healthy_targets": 1,
+              "log_dropped_total": 0,
+              "rejected_total": 0,
+              "reload_failure_total": 0,
+              "reload_success_total": 0,
+              "requests_total": 0,
+              "runtime_tasks": 1,
+              "targets": [
+                [
+                  true
+                ]
+              ]
+            }
+          },
+          "at127": {
+            "entries": 127,
+            "status": {
+              "1xx": 0,
+              "2xx": 0,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 0,
+              "aborted": 0,
+              "active_requests": 127,
+              "bytes_total": 0,
+              "certificate_expires_seconds": 0,
+              "connections": 127,
+              "healthy_targets": 1,
+              "log_dropped_total": 0,
+              "rejected_total": 0,
+              "reload_failure_total": 0,
+              "reload_success_total": 0,
+              "requests_total": 127,
+              "runtime_tasks": 255,
+              "targets": [
+                [
+                  true
+                ]
+              ]
+            }
+          },
+          "at128": {
+            "entries": 128,
+            "status": {
+              "1xx": 0,
+              "2xx": 1,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 0,
+              "aborted": 0,
+              "active_requests": 128,
+              "bytes_total": 0,
+              "certificate_expires_seconds": 0,
+              "connections": 128,
+              "healthy_targets": 1,
+              "log_dropped_total": 0,
+              "rejected_total": 0,
+              "reload_failure_total": 0,
+              "reload_success_total": 0,
+              "requests_total": 128,
+              "runtime_tasks": 258,
+              "targets": [
+                [
+                  true
+                ]
+              ]
+            }
+          },
+          "refused": {
+            "entries": 128,
+            "status": {
+              "1xx": 0,
+              "2xx": 1,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 1,
+              "aborted": 0,
+              "active_requests": 128,
+              "bytes_total": 20,
+              "certificate_expires_seconds": 0,
+              "connections": 128,
+              "healthy_targets": 1,
+              "log_dropped_total": 0,
+              "rejected_total": 0,
+              "reload_failure_total": 0,
+              "reload_success_total": 0,
+              "requests_total": 129,
+              "runtime_tasks": 258,
+              "targets": [
+                [
+                  true
+                ]
+              ]
+            }
+          },
+          "released": {
+            "entries": 128,
+            "status": {
+              "1xx": 0,
+              "2xx": 2,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 1,
+              "aborted": 0,
+              "active_requests": 127,
+              "bytes_total": 1044,
+              "certificate_expires_seconds": 0,
+              "connections": 127,
+              "healthy_targets": 1,
+              "log_dropped_total": 0,
+              "rejected_total": 0,
+              "reload_failure_total": 0,
+              "reload_success_total": 0,
+              "requests_total": 129,
+              "runtime_tasks": 256,
+              "targets": [
+                [
+                  true
+                ]
+              ]
+            }
+          },
+          "refilled": {
+            "entries": 129,
+            "status": {
+              "1xx": 0,
+              "2xx": 2,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 1,
+              "aborted": 0,
+              "active_requests": 128,
+              "bytes_total": 1044,
+              "certificate_expires_seconds": 0,
+              "connections": 128,
+              "healthy_targets": 1,
+              "log_dropped_total": 0,
+              "rejected_total": 0,
+              "reload_failure_total": 0,
+              "reload_success_total": 0,
+              "requests_total": 130,
+              "runtime_tasks": 258,
+              "targets": [
+                [
+                  true
+                ]
+              ]
+            }
+          },
+          "before_headers": {
+            "entries": 129,
+            "status": {
+              "1xx": 0,
+              "2xx": 2,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 1,
+              "aborted": 1,
+              "active_requests": 127,
+              "bytes_total": 1044,
+              "certificate_expires_seconds": 0,
+              "connections": 127,
+              "healthy_targets": 1,
+              "log_dropped_total": 0,
+              "rejected_total": 0,
+              "reload_failure_total": 0,
+              "reload_success_total": 0,
+              "requests_total": 130,
+              "runtime_tasks": 256,
+              "targets": [
+                [
+                  true
+                ]
+              ]
+            }
+          },
+          "before_headers_refill": {
+            "entries": 130,
+            "status": {
+              "1xx": 0,
+              "2xx": 2,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 1,
+              "aborted": 1,
+              "active_requests": 128,
+              "bytes_total": 1044,
+              "certificate_expires_seconds": 0,
+              "connections": 128,
+              "healthy_targets": 1,
+              "log_dropped_total": 0,
+              "rejected_total": 0,
+              "reload_failure_total": 0,
+              "reload_success_total": 0,
+              "requests_total": 131,
+              "runtime_tasks": 258,
+              "targets": [
+                [
+                  true
+                ]
+              ]
+            }
+          },
+          "during_body": {
+            "entries": 130,
+            "status": {
+              "1xx": 0,
+              "2xx": 2,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 1,
+              "aborted": 1,
+              "active_requests": 127,
+              "bytes_total": 1056,
+              "certificate_expires_seconds": 0,
+              "connections": 127,
+              "healthy_targets": 1,
+              "log_dropped_total": 0,
+              "rejected_total": 0,
+              "reload_failure_total": 0,
+              "reload_success_total": 0,
+              "requests_total": 131,
+              "runtime_tasks": 255,
+              "targets": [
+                [
+                  true
+                ]
+              ]
+            }
+          },
+          "during_body_refill": {
+            "entries": 131,
+            "status": {
+              "1xx": 0,
+              "2xx": 2,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 1,
+              "aborted": 1,
+              "active_requests": 128,
+              "bytes_total": 1056,
+              "certificate_expires_seconds": 0,
+              "connections": 128,
+              "healthy_targets": 1,
+              "log_dropped_total": 0,
+              "rejected_total": 0,
+              "reload_failure_total": 0,
+              "reload_success_total": 0,
+              "requests_total": 132,
+              "runtime_tasks": 257,
+              "targets": [
+                [
+                  true
+                ]
+              ]
+            }
+          },
+          "drained": {
+            "entries": 131,
+            "status": {
+              "1xx": 0,
+              "2xx": 130,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 1,
+              "aborted": 1,
+              "active_requests": 0,
+              "bytes_total": 132128,
+              "certificate_expires_seconds": 0,
+              "connections": 0,
+              "healthy_targets": 1,
+              "log_dropped_total": 0,
+              "rejected_total": 0,
+              "reload_failure_total": 0,
+              "reload_success_total": 0,
+              "requests_total": 132,
+              "runtime_tasks": 1,
+              "targets": [
+                [
+                  true
+                ]
+              ]
+            }
+          },
+          "fresh128": {
+            "entries": 259,
+            "status": {
+              "1xx": 0,
+              "2xx": 130,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 1,
+              "aborted": 1,
+              "active_requests": 128,
+              "bytes_total": 132128,
+              "certificate_expires_seconds": 0,
+              "connections": 128,
+              "healthy_targets": 1,
+              "log_dropped_total": 0,
+              "rejected_total": 0,
+              "reload_failure_total": 0,
+              "reload_success_total": 0,
+              "requests_total": 260,
+              "runtime_tasks": 257,
+              "targets": [
+                [
+                  true
+                ]
+              ]
+            }
+          },
+          "empty": {
+            "entries": 259,
+            "status": {
+              "1xx": 0,
+              "2xx": 258,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 2,
+              "aborted": 1,
+              "active_requests": 0,
+              "bytes_total": 263220,
+              "certificate_expires_seconds": 0,
+              "connections": 0,
+              "healthy_targets": 1,
+              "log_dropped_total": 0,
+              "rejected_total": 0,
+              "reload_failure_total": 0,
+              "reload_success_total": 0,
+              "requests_total": 261,
+              "runtime_tasks": 1,
+              "targets": [
+                [
+                  true
+                ]
+              ]
+            }
+          }
+        },
+        "response129": 503,
+        "response128": 200,
+        "finished": 128,
+        "fresh129": 503,
+        "fresh_finished": 128,
+        "exit_code": 0,
+        "control_removed": true
+      },
+      "B": {
+        "port": 60579,
+        "sha256": "e21cb3803032d768e5f404902890150dc6f985ce8f75d55e75a7774a364cab17",
+        "config": "[server]\nhttp_listen = \"127.0.0.1:60579\"\n\n[upstream.api]\ntargets = [\"http://127.0.0.1:39239\"]\nmax_in_flight = 128\nmax_queue = 0\nmax_idle = 32\nretries = 0\n\n[[site]]\nhost = \"manual.test\"\ntls = \"off\"\n[[site.route]]\npath_prefix = \"/api\"\nupstream = \"api\"\n",
+        "points": {
+          "initial": {
+            "entries": 0,
+            "status": {
+              "1xx": 0,
+              "2xx": 0,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 0,
+              "aborted": 0,
+              "active_requests": 0,
+              "bytes_total": 0,
+              "certificate_expires_seconds": 0,
+              "connections": 0,
+              "healthy_targets": 1,
+              "log_dropped_total": 0,
+              "rejected_total": 0,
+              "reload_failure_total": 0,
+              "reload_success_total": 0,
+              "requests_total": 0,
+              "runtime_tasks": 1,
+              "targets": [
+                [
+                  true
+                ]
+              ]
+            }
+          },
+          "at127": {
+            "entries": 127,
+            "status": {
+              "1xx": 0,
+              "2xx": 0,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 0,
+              "aborted": 0,
+              "active_requests": 127,
+              "bytes_total": 0,
+              "certificate_expires_seconds": 0,
+              "connections": 127,
+              "healthy_targets": 1,
+              "log_dropped_total": 0,
+              "rejected_total": 0,
+              "reload_failure_total": 0,
+              "reload_success_total": 0,
+              "requests_total": 127,
+              "runtime_tasks": 255,
+              "targets": [
+                [
+                  true
+                ]
+              ]
+            }
+          },
+          "at128": {
+            "entries": 128,
+            "status": {
+              "1xx": 0,
+              "2xx": 1,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 0,
+              "aborted": 0,
+              "active_requests": 128,
+              "bytes_total": 0,
+              "certificate_expires_seconds": 0,
+              "connections": 128,
+              "healthy_targets": 1,
+              "log_dropped_total": 0,
+              "rejected_total": 0,
+              "reload_failure_total": 0,
+              "reload_success_total": 0,
+              "requests_total": 128,
+              "runtime_tasks": 258,
+              "targets": [
+                [
+                  true
+                ]
+              ]
+            }
+          },
+          "refused": {
+            "entries": 128,
+            "status": {
+              "1xx": 0,
+              "2xx": 1,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 1,
+              "aborted": 0,
+              "active_requests": 128,
+              "bytes_total": 20,
+              "certificate_expires_seconds": 0,
+              "connections": 128,
+              "healthy_targets": 1,
+              "log_dropped_total": 0,
+              "rejected_total": 0,
+              "reload_failure_total": 0,
+              "reload_success_total": 0,
+              "requests_total": 129,
+              "runtime_tasks": 258,
+              "targets": [
+                [
+                  true
+                ]
+              ]
+            }
+          },
+          "released": {
+            "entries": 128,
+            "status": {
+              "1xx": 0,
+              "2xx": 2,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 1,
+              "aborted": 0,
+              "active_requests": 127,
+              "bytes_total": 1044,
+              "certificate_expires_seconds": 0,
+              "connections": 127,
+              "healthy_targets": 1,
+              "log_dropped_total": 0,
+              "rejected_total": 0,
+              "reload_failure_total": 0,
+              "reload_success_total": 0,
+              "requests_total": 129,
+              "runtime_tasks": 256,
+              "targets": [
+                [
+                  true
+                ]
+              ]
+            }
+          },
+          "refilled": {
+            "entries": 129,
+            "status": {
+              "1xx": 0,
+              "2xx": 2,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 1,
+              "aborted": 0,
+              "active_requests": 128,
+              "bytes_total": 1044,
+              "certificate_expires_seconds": 0,
+              "connections": 128,
+              "healthy_targets": 1,
+              "log_dropped_total": 0,
+              "rejected_total": 0,
+              "reload_failure_total": 0,
+              "reload_success_total": 0,
+              "requests_total": 130,
+              "runtime_tasks": 258,
+              "targets": [
+                [
+                  true
+                ]
+              ]
+            }
+          },
+          "before_headers": {
+            "entries": 129,
+            "status": {
+              "1xx": 0,
+              "2xx": 2,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 1,
+              "aborted": 1,
+              "active_requests": 127,
+              "bytes_total": 1044,
+              "certificate_expires_seconds": 0,
+              "connections": 127,
+              "healthy_targets": 1,
+              "log_dropped_total": 0,
+              "rejected_total": 0,
+              "reload_failure_total": 0,
+              "reload_success_total": 0,
+              "requests_total": 130,
+              "runtime_tasks": 256,
+              "targets": [
+                [
+                  true
+                ]
+              ]
+            }
+          },
+          "before_headers_refill": {
+            "entries": 130,
+            "status": {
+              "1xx": 0,
+              "2xx": 2,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 1,
+              "aborted": 1,
+              "active_requests": 128,
+              "bytes_total": 1044,
+              "certificate_expires_seconds": 0,
+              "connections": 128,
+              "healthy_targets": 1,
+              "log_dropped_total": 0,
+              "rejected_total": 0,
+              "reload_failure_total": 0,
+              "reload_success_total": 0,
+              "requests_total": 131,
+              "runtime_tasks": 258,
+              "targets": [
+                [
+                  true
+                ]
+              ]
+            }
+          },
+          "during_body": {
+            "entries": 130,
+            "status": {
+              "1xx": 0,
+              "2xx": 2,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 1,
+              "aborted": 1,
+              "active_requests": 127,
+              "bytes_total": 1056,
+              "certificate_expires_seconds": 0,
+              "connections": 127,
+              "healthy_targets": 1,
+              "log_dropped_total": 0,
+              "rejected_total": 0,
+              "reload_failure_total": 0,
+              "reload_success_total": 0,
+              "requests_total": 131,
+              "runtime_tasks": 255,
+              "targets": [
+                [
+                  true
+                ]
+              ]
+            }
+          },
+          "during_body_refill": {
+            "entries": 131,
+            "status": {
+              "1xx": 0,
+              "2xx": 2,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 1,
+              "aborted": 1,
+              "active_requests": 128,
+              "bytes_total": 1056,
+              "certificate_expires_seconds": 0,
+              "connections": 128,
+              "healthy_targets": 1,
+              "log_dropped_total": 0,
+              "rejected_total": 0,
+              "reload_failure_total": 0,
+              "reload_success_total": 0,
+              "requests_total": 132,
+              "runtime_tasks": 257,
+              "targets": [
+                [
+                  true
+                ]
+              ]
+            }
+          },
+          "drained": {
+            "entries": 131,
+            "status": {
+              "1xx": 0,
+              "2xx": 130,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 1,
+              "aborted": 1,
+              "active_requests": 0,
+              "bytes_total": 132128,
+              "certificate_expires_seconds": 0,
+              "connections": 0,
+              "healthy_targets": 1,
+              "log_dropped_total": 0,
+              "rejected_total": 0,
+              "reload_failure_total": 0,
+              "reload_success_total": 0,
+              "requests_total": 132,
+              "runtime_tasks": 1,
+              "targets": [
+                [
+                  true
+                ]
+              ]
+            }
+          },
+          "fresh128": {
+            "entries": 259,
+            "status": {
+              "1xx": 0,
+              "2xx": 130,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 1,
+              "aborted": 1,
+              "active_requests": 128,
+              "bytes_total": 132128,
+              "certificate_expires_seconds": 0,
+              "connections": 128,
+              "healthy_targets": 1,
+              "log_dropped_total": 0,
+              "rejected_total": 0,
+              "reload_failure_total": 0,
+              "reload_success_total": 0,
+              "requests_total": 260,
+              "runtime_tasks": 257,
+              "targets": [
+                [
+                  true
+                ]
+              ]
+            }
+          },
+          "empty": {
+            "entries": 259,
+            "status": {
+              "1xx": 0,
+              "2xx": 258,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 2,
+              "aborted": 1,
+              "active_requests": 0,
+              "bytes_total": 263220,
+              "certificate_expires_seconds": 0,
+              "connections": 0,
+              "healthy_targets": 1,
+              "log_dropped_total": 0,
+              "rejected_total": 0,
+              "reload_failure_total": 0,
+              "reload_success_total": 0,
+              "requests_total": 261,
+              "runtime_tasks": 1,
+              "targets": [
+                [
+                  true
+                ]
+              ]
+            }
+          }
+        },
+        "response129": 503,
+        "response128": 200,
+        "finished": 128,
+        "fresh129": 503,
+        "fresh_finished": 128,
+        "exit_code": 0,
+        "control_removed": true
+      }
+    },
+    "direct_held": 129,
+    "direct_ok": 129,
+    "origin_entries": 647,
+    "attempts": 651,
+    "elapsed_s": 0.17422452301252633
+  },
+  "protocols": [
+    {
+      "job": {
+        "variant": "A",
+        "case": "closed",
+        "group": "protocol"
+      },
+      "origin": {
+        "addr": "127.0.0.1:43381",
+        "pid": 3745217,
+        "info": {
+          "cpus": [
+            4,
+            5
+          ],
+          "threads": 3,
+          "quota": {
+            "cpu.max": "max 100000",
+            "memory.max": "max"
+          },
+          "fd_limit": [
+            "4096",
+            "524288"
+          ],
+          "limits": {
+            "lineage": [
+              {
+                "path": "/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-3a1f30cd91554c738c51e282bc6e30da.scope",
+                "cpu.max": "max 100000",
+                "cpuset.cpus.effective": null
+              },
+              {
+                "path": "/user.slice/user-1000.slice/user@1000.service/app.slice",
+                "cpu.max": "max 100000",
+                "cpuset.cpus.effective": null
+              },
+              {
+                "path": "/user.slice/user-1000.slice/user@1000.service",
+                "cpu.max": "max 100000",
+                "cpuset.cpus.effective": null
+              },
+              {
+                "path": "/user.slice/user-1000.slice",
+                "cpu.max": "max 100000",
+                "cpuset.cpus.effective": null
+              },
+              {
+                "path": "/user.slice",
+                "cpu.max": "max 100000",
+                "cpuset.cpus.effective": "0-11"
+              },
+              {
+                "path": "/",
+                "cpu.max": null,
+                "cpuset.cpus.effective": "0-11"
+              }
+            ],
+            "cpuset_effective": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11
+            ],
+            "quota_cpus": null
+          }
+        }
+      },
+      "binary": "A",
+      "instances": [
+        {
+          "path": "/home/andrew/.codex/tmp/storage/kubio.nliBRDFy/m4y0a_ahs/protocolA/s0",
+          "http": 48481,
+          "tls": 45009,
+          "config": "[server]\nhttp_listen = \"127.0.0.1:48481\"\nhttps_listen = \"127.0.0.1:45009\"\n\n[server.limits]\nconnections = 2048\nrequests = 2048\nlog_buffer = 1024\n\n[upstream.api]\ntargets = [\"http://127.0.0.1:43381\"]\nmax_idle = 32\nmax_in_flight = 128\nmax_queue = 0\nconnect_timeout_ms = 3000\nheader_timeout_ms = 30000\nidle_timeout_ms = 30000\nretries = 0\n\n[[site]]\nhost = \"manual.test\"\ntls = { cert = \"/home/andrew/.codex/tmp/storage/kubio.nliBRDFy/m8-certs/leaf.pem\", key = \"/home/andrew/.codex/tmp/storage/kubio.nliBRDFy/m8-certs/leaf.key\" }\nhttp_exceptions = [\"/api\", \"/api/\", \"/api/echo\", \"/api/big\", \"/api/users\", \"/api/small\", \"/apix\", \"/missing\", \"/healthz\"]\n\n[[site.route]]\npath_prefix = \"/api\"\nupstream = \"api\"\n",
+          "sha256": "aa2e098f5d51189161e60a119f91db346f49c185e0dd7298491244dca3483e66"
+        }
+      ],
+      "processes": [
+        {
+          "pid": 3745228,
+          "info": {
+            "cpus": [
+              0,
+              1
+            ],
+            "threads": 5,
+            "quota": {
+              "cpu.max": "max 100000",
+              "memory.max": "max"
+            },
+            "fd_limit": [
+              "4096",
+              "4096"
+            ],
+            "limits": {
+              "lineage": [
+                {
+                  "path": "/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-d08bf384fb84486a83842bdfefb06725.scope",
+                  "cpu.max": "max 100000",
+                  "cpuset.cpus.effective": null
+                },
+                {
+                  "path": "/user.slice/user-1000.slice/user@1000.service/app.slice",
+                  "cpu.max": "max 100000",
+                  "cpuset.cpus.effective": null
+                },
+                {
+                  "path": "/user.slice/user-1000.slice/user@1000.service",
+                  "cpu.max": "max 100000",
+                  "cpuset.cpus.effective": null
+                },
+                {
+                  "path": "/user.slice/user-1000.slice",
+                  "cpu.max": "max 100000",
+                  "cpuset.cpus.effective": null
+                },
+                {
+                  "path": "/user.slice",
+                  "cpu.max": "max 100000",
+                  "cpuset.cpus.effective": "0-11"
+                },
+                {
+                  "path": "/",
+                  "cpu.max": null,
+                  "cpuset.cpus.effective": "0-11"
+                }
+              ],
+              "cpuset_effective": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11
+              ],
+              "quota_cpus": null
+            }
+          },
+          "command": [
+            "prlimit",
+            "--nofile=4096:4096",
+            "--",
+            "/home/andrew/.codex/tmp/storage/kubio.nliBRDFy/A17",
+            "run",
+            "-c",
+            "/home/andrew/.codex/tmp/storage/kubio.nliBRDFy/m4y0a_ahs/protocolA/s0/kubio.toml"
+          ],
+          "sha256": "b3ca2669d684270b0c30edd26990a850fbb916e96b5538af2fce9668a9c34709",
+          "preload": [],
+          "exit_code": 0,
+          "control_removed": true
+        }
+      ],
+      "initial": [
+        {
+          "1xx": 0,
+          "2xx": 0,
+          "3xx": 0,
+          "4xx": 0,
+          "5xx": 0,
+          "aborted": 0,
+          "active_requests": 0,
+          "bytes_total": 0,
+          "certificate_expires_seconds": 1797406217,
+          "connections": 0,
+          "healthy_targets": 1,
+          "log_dropped_total": 0,
+          "rejected_total": 0,
+          "reload_failure_total": 0,
+          "reload_success_total": 0,
+          "requests_total": 0,
+          "runtime_tasks": 2,
+          "targets": [
+            [
+              true
+            ]
+          ]
+        }
+      ],
+      "targets": [
+        48481,
+        48481
+      ],
+      "prewarm": [
+        {
+          "1xx": 0,
+          "2xx": 0,
+          "3xx": 0,
+          "4xx": 0,
+          "5xx": 0,
+          "aborted": 0,
+          "active_requests": 0,
+          "bytes_total": 0,
+          "certificate_expires_seconds": 1797406217,
+          "connections": 0,
+          "healthy_targets": 1,
+          "log_dropped_total": 0,
+          "rejected_total": 0,
+          "reload_failure_total": 0,
+          "reload_success_total": 0,
+          "requests_total": 0,
+          "runtime_tasks": 2,
+          "targets": [
+            [
+              true
+            ]
+          ]
+        }
+      ],
+      "parity": [
+        {
+          "path": "/api",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/users?x=%2F",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/big",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1048576,
+          "sha256": "aca1cd027e979588d14b877b7b0cb8585ad9fec599eb45801992ee5382b3760f",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1048576",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo?q=%2F",
+          "method": "POST",
+          "status": 200,
+          "bytes": 20,
+          "sha256": "81613f6a1e22f3f16eee4ffdf846d62df4f3b333844c6805e30091c498b94975",
+          "mime": "text/plain; charset=utf-8",
+          "length": "20",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 200,
+          "bytes": 4106,
+          "sha256": "3f77c5dacb696c45acb661763b4dc253edd5165926e18e24f028716575f9aa67",
+          "mime": "text/plain; charset=utf-8",
+          "length": "4106",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/apix",
+          "method": "GET",
+          "status": 404,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "mime": "text/plain; charset=utf-8",
+          "length": "0",
+          "encoding": null,
+          "origin_calls": 0
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 413,
+          "bytes": 10,
+          "sha256": "ff1f0810612c5aee19f8d127171ed327c1f17bb51ff4118025e94e3226347ae3",
+          "mime": "text/plain; charset=utf-8",
+          "length": "10",
+          "encoding": null,
+          "origin_calls": 1
+        }
+      ],
+      "tls": {
+        "http/1.1": {
+          "tls": "TLSv1.3",
+          "alpn": "http/1.1",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        },
+        "h2": {
+          "tls": "TLSv1.3",
+          "alpn": "h2",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        }
+      }
+    },
+    {
+      "job": {
+        "variant": "B",
+        "case": "closed",
+        "group": "protocol"
+      },
+      "origin": {
+        "addr": "127.0.0.1:35045",
+        "pid": 3745323,
+        "info": {
+          "cpus": [
+            4,
+            5
+          ],
+          "threads": 3,
+          "quota": {
+            "cpu.max": "max 100000",
+            "memory.max": "max"
+          },
+          "fd_limit": [
+            "4096",
+            "524288"
+          ],
+          "limits": {
+            "lineage": [
+              {
+                "path": "/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-bcdfd39612194a15b37e6c11727fbcef.scope",
+                "cpu.max": "max 100000",
+                "cpuset.cpus.effective": null
+              },
+              {
+                "path": "/user.slice/user-1000.slice/user@1000.service/app.slice",
+                "cpu.max": "max 100000",
+                "cpuset.cpus.effective": null
+              },
+              {
+                "path": "/user.slice/user-1000.slice/user@1000.service",
+                "cpu.max": "max 100000",
+                "cpuset.cpus.effective": null
+              },
+              {
+                "path": "/user.slice/user-1000.slice",
+                "cpu.max": "max 100000",
+                "cpuset.cpus.effective": null
+              },
+              {
+                "path": "/user.slice",
+                "cpu.max": "max 100000",
+                "cpuset.cpus.effective": "0-11"
+              },
+              {
+                "path": "/",
+                "cpu.max": null,
+                "cpuset.cpus.effective": "0-11"
+              }
+            ],
+            "cpuset_effective": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11
+            ],
+            "quota_cpus": null
+          }
+        }
+      },
+      "binary": "B",
+      "instances": [
+        {
+          "path": "/home/andrew/.codex/tmp/storage/kubio.nliBRDFy/m4y0a_ahs/protocolB/s0",
+          "http": 47237,
+          "tls": 57491,
+          "config": "[server]\nhttp_listen = \"127.0.0.1:47237\"\nhttps_listen = \"127.0.0.1:57491\"\n\n[server.limits]\nconnections = 2048\nrequests = 2048\nlog_buffer = 1024\n\n[upstream.api]\ntargets = [\"http://127.0.0.1:35045\"]\nmax_idle = 32\nmax_in_flight = 128\nmax_queue = 0\nconnect_timeout_ms = 3000\nheader_timeout_ms = 30000\nidle_timeout_ms = 30000\nretries = 0\n\n[[site]]\nhost = \"manual.test\"\ntls = { cert = \"/home/andrew/.codex/tmp/storage/kubio.nliBRDFy/m8-certs/leaf.pem\", key = \"/home/andrew/.codex/tmp/storage/kubio.nliBRDFy/m8-certs/leaf.key\" }\nhttp_exceptions = [\"/api\", \"/api/\", \"/api/echo\", \"/api/big\", \"/api/users\", \"/api/small\", \"/apix\", \"/missing\", \"/healthz\"]\n\n[[site.route]]\npath_prefix = \"/api\"\nupstream = \"api\"\n",
+          "sha256": "92089de46e16ad1717f2dadf438f35f85e359a8ae3f6febd1caa3dc87b577a4f"
+        }
+      ],
+      "processes": [
+        {
+          "pid": 3745326,
+          "info": {
+            "cpus": [
+              0,
+              1
+            ],
+            "threads": 5,
+            "quota": {
+              "cpu.max": "max 100000",
+              "memory.max": "max"
+            },
+            "fd_limit": [
+              "4096",
+              "4096"
+            ],
+            "limits": {
+              "lineage": [
+                {
+                  "path": "/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-dec71fac448b47028cffaa9aa222f9a2.scope",
+                  "cpu.max": "max 100000",
+                  "cpuset.cpus.effective": null
+                },
+                {
+                  "path": "/user.slice/user-1000.slice/user@1000.service/app.slice",
+                  "cpu.max": "max 100000",
+                  "cpuset.cpus.effective": null
+                },
+                {
+                  "path": "/user.slice/user-1000.slice/user@1000.service",
+                  "cpu.max": "max 100000",
+                  "cpuset.cpus.effective": null
+                },
+                {
+                  "path": "/user.slice/user-1000.slice",
+                  "cpu.max": "max 100000",
+                  "cpuset.cpus.effective": null
+                },
+                {
+                  "path": "/user.slice",
+                  "cpu.max": "max 100000",
+                  "cpuset.cpus.effective": "0-11"
+                },
+                {
+                  "path": "/",
+                  "cpu.max": null,
+                  "cpuset.cpus.effective": "0-11"
+                }
+              ],
+              "cpuset_effective": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11
+              ],
+              "quota_cpus": null
+            }
+          },
+          "command": [
+            "prlimit",
+            "--nofile=4096:4096",
+            "--",
+            "/home/andrew/.codex/tmp/storage/kubio.nliBRDFy/B17",
+            "run",
+            "-c",
+            "/home/andrew/.codex/tmp/storage/kubio.nliBRDFy/m4y0a_ahs/protocolB/s0/kubio.toml"
+          ],
+          "sha256": "e21cb3803032d768e5f404902890150dc6f985ce8f75d55e75a7774a364cab17",
+          "preload": [],
+          "exit_code": 0,
+          "control_removed": true
+        }
+      ],
+      "initial": [
+        {
+          "1xx": 0,
+          "2xx": 0,
+          "3xx": 0,
+          "4xx": 0,
+          "5xx": 0,
+          "aborted": 0,
+          "active_requests": 0,
+          "bytes_total": 0,
+          "certificate_expires_seconds": 1797406217,
+          "connections": 0,
+          "healthy_targets": 1,
+          "log_dropped_total": 0,
+          "rejected_total": 0,
+          "reload_failure_total": 0,
+          "reload_success_total": 0,
+          "requests_total": 0,
+          "runtime_tasks": 2,
+          "targets": [
+            [
+              true
+            ]
+          ]
+        }
+      ],
+      "targets": [
+        47237,
+        47237
+      ],
+      "prewarm": [
+        {
+          "1xx": 0,
+          "2xx": 0,
+          "3xx": 0,
+          "4xx": 0,
+          "5xx": 0,
+          "aborted": 0,
+          "active_requests": 0,
+          "bytes_total": 0,
+          "certificate_expires_seconds": 1797406217,
+          "connections": 0,
+          "healthy_targets": 1,
+          "log_dropped_total": 0,
+          "rejected_total": 0,
+          "reload_failure_total": 0,
+          "reload_success_total": 0,
+          "requests_total": 0,
+          "runtime_tasks": 2,
+          "targets": [
+            [
+              true
+            ]
+          ]
+        }
+      ],
+      "parity": [
+        {
+          "path": "/api",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/users?x=%2F",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/big",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1048576,
+          "sha256": "aca1cd027e979588d14b877b7b0cb8585ad9fec599eb45801992ee5382b3760f",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1048576",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo?q=%2F",
+          "method": "POST",
+          "status": 200,
+          "bytes": 20,
+          "sha256": "81613f6a1e22f3f16eee4ffdf846d62df4f3b333844c6805e30091c498b94975",
+          "mime": "text/plain; charset=utf-8",
+          "length": "20",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 200,
+          "bytes": 4106,
+          "sha256": "3f77c5dacb696c45acb661763b4dc253edd5165926e18e24f028716575f9aa67",
+          "mime": "text/plain; charset=utf-8",
+          "length": "4106",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/apix",
+          "method": "GET",
+          "status": 404,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "mime": "text/plain; charset=utf-8",
+          "length": "0",
+          "encoding": null,
+          "origin_calls": 0
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 413,
+          "bytes": 10,
+          "sha256": "ff1f0810612c5aee19f8d127171ed327c1f17bb51ff4118025e94e3226347ae3",
+          "mime": "text/plain; charset=utf-8",
+          "length": "10",
+          "encoding": null,
+          "origin_calls": 1
+        }
+      ],
+      "tls": {
+        "http/1.1": {
+          "tls": "TLSv1.3",
+          "alpn": "http/1.1",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        },
+        "h2": {
+          "tls": "TLSv1.3",
+          "alpn": "h2",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        }
+      }
+    }
+  ],
+  "tests": [
+    {
+      "command": [
+        "python3",
+        "-B",
+        "tests/proxy.py"
+      ],
+      "elapsed_s": 7.849632051074877,
+      "code": 0,
+      "sha256": "e21cb3803032d768e5f404902890150dc6f985ce8f75d55e75a7774a364cab17",
+      "output": "reloaded\nM3 exact B: rotation, failure, active recovery and all-down [502, 502, 503, 503]\nM3 32 MiB upload + slow download: sampled RSS 9672 \u2192 10108 KiB\nM3 headers, pooling, retry guard (POST count 1), timeouts, SSE 0.57 ms, saturation recovery, cancellation and WebSocket OK\n"
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "tests/proxy_grpc.py"
+      ],
+      "elapsed_s": 1.2218363769352436,
+      "code": 0,
+      "sha256": "e21cb3803032d768e5f404902890150dc6f985ce8f75d55e75a7774a364cab17",
+      "output": "I1215 16:41:53.359020 3746561 ssl_transport_security.cc:2630] Handshake failed with error SSL_ERROR_SSL: error:10000418:SSL routines:OPENSSL_internal:TLSV1_ALERT_UNKNOWN_CA\nE1215 16:41:53.630584 3746569 ssl_transport_security.cc:3310] No match found for server name: localhost\nI1215 16:41:53.631962 3746563 ssl_transport_security.cc:2630] Handshake failed with error SSL_ERROR_SSL: error:10000412:SSL routines:OPENSSL_internal:SSLV3_ALERT_BAD_CERTIFICATE\nM4 gRPC streams, initial metadata and trailers, h2c + verified h2 upstream, unknown CA and mismatched SAN rejected\n"
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "tests/reload.py"
+      ],
+      "elapsed_s": 2.3448160990374163,
+      "code": 0,
+      "sha256": "e21cb3803032d768e5f404902890150dc6f985ce8f75d55e75a7774a364cab17",
+      "output": "M5 load successes=723 failures=0 poison=0 samples=[{'rss_kib': 10216, 'fds': 16, 'threads': 11, 'tasks': 7}, {'rss_kib': 10348, 'fds': 16, 'threads': 11, 'tasks': 7}, {'rss_kib': 10436, 'fds': 16, 'threads': 11, 'tasks': 7}, {'rss_kib': 10484, 'fds': 16, 'threads': 11, 'tasks': 7}]\nM5 old response completed, long stream stopped after 1.003s, bind rollback, new listener, private control, log redaction OK\n"
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "tests/tls.py",
+        "--h2"
+      ],
+      "elapsed_s": 0.3426253760699183,
+      "code": 0,
+      "sha256": "e21cb3803032d768e5f404902890150dc6f985ce8f75d55e75a7774a364cab17",
+      "output": "$KUBIO_WORK/m4y0a_ahs/tmpz95ds_ql/test.toml OK\nreloaded\nTLS OK: verified local CA, reserved name, manual wildcard, SNI, ALPN, redirect, restart + H2 reload\n"
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "tests/http3.py"
+      ],
+      "elapsed_s": 0.7526734219864011,
+      "code": 0,
+      "sha256": "e21cb3803032d768e5f404902890150dc6f985ce8f75d55e75a7774a364cab17",
+      "output": "M6 OK: verified ALPN h3, concurrent static/proxy, reload, Alt-Svc, UDP off, h2 and h1\n"
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "tests/core.py"
+      ],
+      "elapsed_s": 0.6463291340041906,
+      "code": 0,
+      "sha256": "e21cb3803032d768e5f404902890150dc6f985ce8f75d55e75a7774a364cab17",
+      "output": "M1 OK: check, run, keep-alive, GET/HEAD, POST, query, 404, invalid configurations, SIGTERM\nM2 OK: matching, host isolation, redirect, transformations, auth gates, custom errors\nLimits and control OK: deep path, metrics, body limit, failed reload, stop\n"
+    }
+  ]
+}

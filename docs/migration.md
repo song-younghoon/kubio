@@ -1,5 +1,19 @@
 # Caddy 2에서 단계적으로 옮기기
 
+## 검증한 세 서비스 조합
+
+[기능 ID와 차이](m22-matrix.md) · [JSON](m22-matrix.json) · [검산과 재현](../bench/results/m22/reproduce.md). 아래 설정은 운영 데이터를 쓰지 않는 합성 사이트다. 포트 자리표시자와 인증 시험값을 그대로 운영에 쓰지 않는다.
+
+| 서비스 | 실제 설정 쌍 | 이식 전 확인 |
+|---|---|---|
+| SPA와 API | [Caddy](../examples/m22/sites/Caddyfile.in) · [TOML](../examples/m22/sites/kubio.toml.in) | `spa.test`에서 `/api/*`는 descendants_only와 strip_prefix로 접두어를 제거한다. `/api`는 별도 정확 매칭으로 유지한다. `/apix`만 SPA로 가는지, 원점 404와 누락 자원 404가 서로 다른지 확인한다. |
+| 다중 호스트 | 같은 파일의 `rules.test`와 `other.test` | Caddy가 정렬한 `/priority`와 route가 명시한 `/explicit`을 최종 실행 순서로 각각 옮긴다. `/submit`의 POST와 헤더·쿼리, Host 포트, 본문, 두 쿠키를 원점과 응답에서 대조한다. |
+| 인증과 스트리밍 | [Caddy](../examples/m22/streams/Caddyfile.in) · [TOML](../examples/m22/streams/kubio.toml.in) | 인증을 모든 선택 경로에 적용하고 원점으로 자격 증명이 넘어가지 않게 한다. 401, 기존 SSE·터널·gRPC 유지, 취소 후 반납, 새 설정 요청과 롤백을 시험한다. |
+
+[Caddy 기본 순서](https://caddyserver.com/docs/caddyfile/directives), [매처](https://caddyserver.com/docs/caddyfile/matchers), [handle_path](https://caddyserver.com/docs/caddyfile/directives/handle_path)의 실제 변환 결과를 먼저 확인한다. Kubio는 선언 순서대로 처음 일치한 하나를 실행한다. API와 인증이 필요한 경로에서 대소문자 처리도 일관되게 지정한다. 일반 문자열 패턴이나 정규식, 조건식의 의미를 보장할 수 없다면 변환을 중단한다. [프록시](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy)로 보내는 Host와 원점 접속 주소를 분리해 검토한다. 백엔드가 공개 Host로 테넌트를 고른다면 평문 HTTP 풀에서만 `preserve_host`를 선택한다. [일반 구성 패턴](https://caddyserver.com/docs/caddyfile/patterns)을 그대로 옮길 수 있다고 가정하지 않는다.
+
+아래 단순 예제는 기능별 출발점이다. 실제 이식 판정은 위 계약별 설정과 원장을 기준으로 한다.
+
 각 절에서 Caddyfile과 같은 용도의 Kubio 설정을 차례로 제시한다. 첫 네 사례에서는 개발용 HTTP 주소만 열며, 실제 실행 시에는 한 서버씩 선택한다. 각 서버는 설정 파일이 있는 디렉터리에서 시작한다고 가정한다. Kubio의 상대 경로 기준은 항상 설정 파일이다. 모든 TOML 예제는 `tests/docs.py`에서 `kubio check`로 확인한다. Caddy가 있으면 Caddyfile도 `caddy adapt`로 검사한다.
 
 | 구성 | Caddy 2 | Kubio |

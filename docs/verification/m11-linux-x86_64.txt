@@ -1,0 +1,73 @@
+Kubio M11 단기 검증 · 2026-12-15 KST · Preliminary
+기준 841a8b9c086c9241329c795686012fa309aa7eb6 + M7~M10 미커밋 작업
+입력 상태 bench/results/m11/start.json (기존 227개 파일)
+결과와 재현 절차 bench/M11.md
+지시문 docs/Kubio_M11_Codex_Prompt.md
+
+환경
+Linux 7.0.0-44-generic x86_64 glibc 2.43, Ryzen 5 7600
+rustc 1.98.0 stable, Cargo.lock, 기본 http3 포함 release, Tokio 1.54.2
+Go 1.26.8, Python 3.13.14, OpenSSL 3.5.7
+CPU 허용 0~11, 물리 6코어, P=0 Q=1, 원점 5·4, 발생기 2·3·8·9
+전용 cgroup v2 사용자 scope, 상위 그룹 quota 제한 없음, 테스트 CA와 루프백
+제품 코드·운영 서비스·커널 설정·신뢰 저장소 변경 없음
+
+빌드와 정적 분석 (초, 부하 시험과 분리)
+uv venv 0.044, Python 의존성 0.402, 고정 제품 준비 5.055
+Go load 4.159, load.test 1.171, m10load 0.241, m10load.test 0.249
+기본 cargo build --release --locked 42.608, 원점 release 8.893
+M10 때의 빌드 경로에 임시 심볼릭 링크를 만들고 기본 빌드 직후 제거했다.
+cargo fmt --all -- --check 0.072, cargo clippy --locked --workspace --all-targets -- -D warnings 15.109
+cargo test --locked --bin kubio --no-run 22.004
+독립 빌드 bench/build_m11.sh 55.048 (score11 48.731, diag11 6.202)
+격리 임시 소스와 target에만 --cfg tokio_unstable 적용
+기본 제품과 score11의 src/server.rs 동일, diag11에만 M10 요청별 계측 추가
+Rust 식별 소스 rustfmt, 셸 구문과 패치 적용 검사 통과
+
+모든 부하 시험은 동일 옵션으로 dry-run 후 실행했다.
+L1 실서버 24초 예상, 8.843초, 실패 시 자식 프로세스와 경로 정리 및 네 배치 모두 검증
+시작 순서와 워커 순서가 다른 경우, 미식별·교체·TID 재사용, CPU 지정 오류,
+blocking 마스크 상속, 중간 관측 누락과 잘못된 히스토그램 거절 검사 포함
+L1 proxy 24초 예상, 11.481초, Rust 단위 9개 및 proxy.py, proxy_grpc.py, reload.py 통과
+32 MiB 요청·느린 응답, SSE·WebSocket, 취소·복구, POST 재시도 방지, gRPC 트레일러
+신뢰하지 않는 CA와 잘못된 SAN 거부, 재로드 중 성공 719건, 실패와 오염 0건
+L1 bench/test_m10.sh 16초 예상, 8.751초, Go 4+9개 및 Python 78개 통과
+M11 전용 오프라인 검사 최종 17개 통과 (전체 Python 검사에 포함)
+과거 M9의 205초 대조군 경고는 보존된 실패 자료의 검사다.
+
+L2-1 primary.json 162초 예상, 124.335초 (외부 경과 124.548초)
+동시 32 성공 4,038,781건, 12k 성공 479,954건, 오류 0건, 누락 46건, 10/10회 통과
+L2-2 structure.json 162초 예상, 125.119초 (외부 경과 125.316초)
+동시 32 성공 6,523,758건, 12k 성공 191,987건, 오류 0건, 누락 13건, 4/4회 통과
+두 합계는 채점 시료만 포함한다. 각 20개 채점, 4개 계측. 중단 및 재개 없음
+60개 서버 프로세스에서 측정 중 19회씩 TID와 CPU 마스크를 대조했다.
+L3 4종 실행 파일과 도구, 입력, 환경 및 설정 대조 통과. M10 51개 시료를 인용했다.
+로컬 테스트 CA와 leaf만 다르다. L4 미실행
+
+SHA-256
+product sources 7e403fa9dcb6cd4d9ab881d73c705126d5b4573f731d577b4bed502a0a962f29
+load 3e9ba6a2509311e9a93b417a3aa3770aaf19de71d8445cec8d30c58e257d626d
+caddy a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf
+rust d6532af712eafff71781b5e2777a550efbd2fefd3e10ed9b1b679387e139ee10
+kubio a34e05c2f5e2565abfc1b35489130dbc911b25d2da54a276d9fb62afc8f005a6
+nginx c72385aa18a4d69f1bd98d3a8d1678ac5cb6f62b30620b6cc4dd367d070911f7
+traefik aab2e9145e7693e6d097d2bd4ef4e3606292e7c569b2774e7a62f812ed53a5c8
+driver 87d82c868b371a1e0934b6c576d39e7722141716110f4445b95f32d47cd48054
+score11 35dc992018efbef70eb5ce66a6598653c00024e42ef547c8657b8c51a1519505
+diag11 597b670cb8519e36be379191490dda654d734380c27f697ff86dbd2076d5c4f7
+docs/Kubio_M11_Codex_Prompt.md 89d28fe72d68cf59f756237633a544827ed20fc1e37860bdc35d39cc009bfe53
+bench/M11.md c55e21196cabea195ab09dd97ac99d7d15dd0746c78b2958dc595b25737a0731
+bench/build_m11.sh a203b0787fa17779f3d92f5374a2d3b9d75a0246e937536767362983c917017c
+bench/m11.py 79257ae3998137a3a2610f56ef4f1f476e31dfa6a0292f4d9df734020a02fa2f
+bench/m11_affinity.py 432c11355f75a93dc36d469f0fea1e331e66ae80dde5735dc6e6540d95b9e32f
+bench/m11_cpu.py 9d5395b181e8ef09a96ab9508158ff00f8186f5abf9cd86937b9f39cb1f3eeff
+bench/m11_identity.patch deef0db47f4f162ff4be27bc528a332f15e1d0576e92ab2c2ff2d8efcf029fee
+bench/m11_identity.rs eadce9b2041d409863b2e9bcc280a8ffa32866981cecba5dd1209a44ef43ba9d
+bench/m11_plan.py 202a0b869be981f5ab76020c46c18612e5cc0d5dc082acdc3fc08e0bad4b8a86
+bench/m11_reference.py 0ba4021d7541edc5acbb2bff1db56c9312df5150b5f22de68c4069e0b8443447
+bench/m11_report.py aacd8d4f594fb17408f14fc785eb60e34b71531785eef75b7caa873fac09b0bd
+bench/m11_summary.py 8e92835fc9f40e29708070c23208614203dfc63fc72f0d5629cf66806a407b44
+bench/test_m11.py f9bbeabdd125cc2a675570224c5d998eaaba12b3cc8c6d5f74664e7f586523b9
+bench/test_m11_affinity.py 392c01da35ae29595a621df421d8efaca40eaa44858a662f4c07e12ce466594b
+bench/test_m11_cpu.py ded95ad3c057ddf26f757bbadbb3d2e5f647eac04ead754a8a2dd66360257cd8
+bench/test_m11_summary.py 57fb566c37384dff8dcf50e30a659e780ccbc5c7dad1d7e71ec7e7f813825577

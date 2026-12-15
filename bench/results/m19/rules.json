@@ -1,0 +1,24 @@
+{
+  "rules": {
+    "valid": "Fresh processes, disjoint windows, identical templates, binary hashes, verified bytes, sockets and pooled histograms. No throttling. Direct > proxy peak. Investigate origin >=1.9 or generator >=3.8 logical CPUs during proxy trials.",
+    "screen": "2 KiB x 48, 1+2s. Prefer P if >=2 CPU wins vs L, median CPU <=-2%, median RPS >=-3%. Also disclose P/A. Otherwise prefer L. With two builds, advance the only valid challenger. Never use these observations as primary.",
+    "primary": "1 KiB x 32 or 128, 1+3s. A=(A1+A2)/2. delta=100*(X/A-1), AA=100*abs(A2-A1)/A. Use raw differences throughout a series with a zero base. Require zero errors, timeouts and misses. Require at least one median gain strictly above max(metric AA median, 3% CPU or 5% RPS), >=3/4 wins and positive median gain against each control separately.",
+    "guards": "Hold for >3% median CPU increase or RPS loss at either width. Review >=2 p99 ratios >2 or >=3 increases in accepts/10k exceeding the respective AA gap. Keep hold pending explanation. Report unused closures/10k and PSS/FD separately.",
+    "follow": "Always measure 64 KiB x 32 and h2 1x32, 0.5+2s. On primary pass also rate and h2 4x8. Hold per condition for a strict majority with the same regression (throughput <-5%, CPU >+5%, p99 >2x). Report any p99 >3x separately. At 12000/s require each measured p99 <=10 ms from scheduled arrival and 1000*(errors+misses) <=24000. Audit response correctness independently.",
+    "deployment": "No numerical result alone authorises adoption. Require L1, complete linked comparisons, resource return, compatibility and reproducibility review. No general default if same-strip bytes >110% of A. P only by explicit opt-in."
+  },
+  "criteria": "26875d9403dafc1759da0457ef10f38f9fc91a9a0f18dd125df3ecba91bef4cc",
+  "limits": {
+    "train": 35,
+    "smoke": 25,
+    "screen": 45,
+    "primary": 135,
+    "follow": 90
+  },
+  "llvm": {
+    "version": "LLVM (http://llvm.org/):\n  LLVM version 22.1.8-rust-1.98.0-stable\n  Optimized build.",
+    "sha256": "de5e49ed868f4127fe8910d696f7a29dab71fdb9b84e8eed3dc2c28e2049b995",
+    "path": "/home/andrew/.codex/tmp/storage/kubio.fDluSfQe/llvm-tools-1.98.0-x86_64-unknown-linux-gnu/llvm-tools-preview/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-profdata"
+  },
+  "training": "3592ba0d9b5181acc54fcdf55b172ccb815ff7cbb06e26e1a729f8263dcb5248"
+}

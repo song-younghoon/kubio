@@ -1,6 +1,10 @@
 # Kubio
 
-Linux x86_64에서 동작하는 Rust 웹 서버와 리버스 프록시다. 기본 배포 단위는 `kubio` 실행 파일 하나다. TOML로 사이트를 구성하고 HTTP/1.1, HTTPS, HTTP/2, 선택적 HTTP/3으로 같은 경로 규칙을 사용한다. Caddy는 비교할 때만 필요하다.
+[M22 결과](bench/M22.md) · [지연 산점도](bench/results/m22/latency.svg) · [Caddy 이식 판단표](docs/m22-matrix.md) · [설정 쌍](examples/m22/sites/) · [인증 스트리밍](examples/m22/streams/). 현재 일반판 X는 세 서비스 계약 46건을 통과했다. 단일 호스트 결과라 운영 전환은 보류한다. [검산 환경](bench/results/m22/reproduce.md)에서 `python3 -B bench/m22_verify.py | cmp - bench/results/m22/decision.json`을 실행하면 서버를 시작하지 않고 결과를 확인할 수 있다.
+
+Linux x86_64에서 동작하는 Rust 웹 서버와 리버스 프록시다. 기본 배포 단위는 `kubio` 실행 파일 하나다. TOML로 사이트를 구성하고 HTTP/1.1, HTTPS, HTTP/2, 선택적 HTTP/3으로 같은 경로 규칙을 사용한다. Caddy, NGINX OSS, Traefik Proxy는 비교할 때만 필요하다.
+
+[M21 로컬 복구 리허설](bench/M21.md) · [운영자 절차와 지표](docs/operations.md) · [예제](examples/operations.toml) · [장애 타임라인](bench/results/m21/rehearsal.svg). 복구와 재로드를 현재 일반판에 반영했다. 고정 부하 지연의 후속 대조는 M22에 기록했다.
 
 ## 첫 실행
 
@@ -55,6 +59,22 @@ source "$KUBIO_WORK/venv/bin/activate"
 ```
 
 기본 빌드와 `--no-default-features` 빌드를 모두 점검한다. [Pebble 준비 절차](docs/tls.md#자동-검증)에 따라 두 실행 파일의 환경 변수를 설정하면 `./scripts/check.sh --pebble`로 ACME 검증도 추가한다. 자체 로컬 CA를 시스템 신뢰 저장소에 등록할 필요가 없다. 예제 상태와 키가 생성되는 `.kubio/`는 공유하지 않는다.
+
+[M19 배포 빌드](docs/release.md)는 기존 일반 release를 유지하며 선택형 PGO를 추가한다. 일반 빌드에는 학습이나 LLVM 프로파일이 필요 없다. [측정 결과](bench/M19.md)와 [M20 산출물 해시](bench/results/m19/m20.json)에서 성능, 빌드 비용과 재현 조건을 확인할 수 있다.
+
+[M18 전송 경로 개선](bench/M18.md)을 제품에 반영했다. 공개 설정과 한도는 유지했다. [진단·주 실험·후속 원본](bench/results/m18/)에서 동시성별 CPU, 처리량, 접속 수와 짧은 시험의 변동을 확인할 수 있다. h3는 스트림별 취소와 복구를 기능 검사로 확인했다.
+
+[M16 리버스 프록시 통합 개선](bench/M16.md)을 제품에 반영했다. 물리 코어 2개와 1 KiB 응답을 쓴 단기 비교에서 성공당 CPU는 동시성 32·128에서 각각 6.64%·6.92% 감소했다. 32의 처리량 증가는 대조 변동보다 작았다. [검산 명령](bench/M16.md#저장본-검산)과 [남은 검증](docs/deferred-validation.md)을 참고한다. M10의 네 제품 비교는 과거 자료다.
+
+[M15 요청당 CPU와 할당 분석](bench/M15.md)에서 연결별 IP 헤더 값 재사용을 시험했다. 동시성 32의 성공당 CPU가 네 블록 모두 증가해 현행 제품을 유지했다. [시료별 결과](bench/results/m15/samples.csv)와 [검산 명령](bench/M15.md#저장본-검산)을 함께 제공한다.
+
+[M14 원점 요청 한도 공유 검증](bench/M14.md)과 [실행 절차](bench/README.md)에서 앞선 구조 실험의 결론을 확인할 수 있다. [M13](bench/M13.md)은 단일 포트에서의 실행 구조 비교를 다룬다. [M12](bench/M12.md)는 독립 런타임의 두 포트 대조 결과를 담았다. [M11](bench/M11.md)은 워커 CPU 고정과 프로세스 격리, [M10](bench/M10.md)은 연결 풀 실험과 4종 단기 비교, [M9](bench/M9.md)는 CPU 진단, [M8](bench/M8.md)은 첫 4종 비교와 원점 선정 근거를 담았다. [M7 지속 처리량·동시 수용량·TLS 검증](bench/M7.md)에는 측정 환경과 반복별 결과가 있다. 벤치마크 도구를 따로 검사하려면 위 가상환경에서 Go 1.24 이상으로 다음을 실행한다.
+
+```bash
+go test -race bench/load.go bench/load_test.go
+python3 -B -m unittest discover -s bench -p 'test_*.py'
+python3 -B bench/report.py bench/results/m7/{sustained,proxy-refine,static-refine}.json
+```
 
 ## 운영 자료
 

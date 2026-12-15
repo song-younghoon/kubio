@@ -1,0 +1,847 @@
+{
+  "plan": {
+    "budget_s": 6,
+    "previous_l1_s": 16.655,
+    "setup_s": 1,
+    "rounds_s": 3,
+    "cleanup_s": 1,
+    "kill_s": 1,
+    "warmup_s": 0,
+    "score_s": 0,
+    "rounds": 8,
+    "partial": 8,
+    "closed": 120,
+    "library": "0ff517067f3ffd91097339e58639b5f29ef8fcf00a34597cb4ed95cc69d430e8",
+    "inputs": {
+      "m18_heap.c": "97d1e2dd24af237c6094fcb0c4f22b7eff18e65963d13409748486d904d90e66",
+      "m18_heap.py": "518634397db2f87601242747cfabd288aadc031e93093876da64d0c7c7687e60"
+    },
+    "binaries": {
+      "A": "4c132429921db21d269a985078c922433a642c32bbab4437ca4a40ac9ac04b64",
+      "X": "44c503b22c75601afa3a7f333b9d3efcc68365b1410a825d322435975f968196"
+    },
+    "follow": "132c93292a7f3abbbb19d5f385abd20d98fd5964811de286c9d3424ba0421fd1"
+  },
+  "complete": true,
+  "A": {
+    "config": "[server]\nhttp_listen = \"127.0.0.1:37915\"\n\n[upstream.api]\ntargets = [\"http://127.0.0.1:33291\"]\nmax_in_flight = 128\nmax_queue = 0\nmax_idle = 32\nretries = 0\n\n[[site]]\nhost = \"manual.test\"\ntls = \"off\"\n[[site.route]]\npath_prefix = \"/api\"\nupstream = \"api\"\n",
+    "points": [
+      {
+        "label": "start",
+        "used": 112752,
+        "free": 427920,
+        "mapped": 0,
+        "trim": -1,
+        "status": {
+          "1xx": 0,
+          "2xx": 0,
+          "3xx": 0,
+          "4xx": 0,
+          "5xx": 0,
+          "aborted": 0,
+          "active_requests": 0,
+          "bytes_total": 0,
+          "certificate_expires_seconds": 0,
+          "connections": 0,
+          "healthy_targets": 1,
+          "log_dropped_total": 0,
+          "rejected_total": 0,
+          "reload_failure_total": 0,
+          "reload_success_total": 0,
+          "requests_total": 0,
+          "runtime_tasks": 1,
+          "targets": [
+            [
+              true
+            ]
+          ]
+        },
+        "kib": {
+          "Pss": 5999,
+          "Pss_Dirty": 736,
+          "Pss_Anon": 724,
+          "Pss_File": 5275,
+          "Pss_Shmem": 0,
+          "Private_Dirty": 736
+        },
+        "fds": 13
+      },
+      {
+        "label": "1",
+        "used": 224352,
+        "free": 6095776,
+        "mapped": 0,
+        "trim": -1,
+        "status": {
+          "1xx": 0,
+          "2xx": 128,
+          "3xx": 0,
+          "4xx": 0,
+          "5xx": 0,
+          "aborted": 0,
+          "active_requests": 0,
+          "bytes_total": 122976,
+          "certificate_expires_seconds": 0,
+          "connections": 0,
+          "healthy_targets": 1,
+          "log_dropped_total": 0,
+          "rejected_total": 0,
+          "reload_failure_total": 0,
+          "reload_success_total": 0,
+          "requests_total": 128,
+          "runtime_tasks": 1,
+          "targets": [
+            [
+              true
+            ]
+          ]
+        },
+        "kib": {
+          "Pss": 11149,
+          "Pss_Dirty": 5184,
+          "Pss_Anon": 5172,
+          "Pss_File": 5977,
+          "Pss_Shmem": 0,
+          "Private_Dirty": 5184
+        },
+        "fds": 13
+      },
+      {
+        "label": "2",
+        "used": 229216,
+        "free": 7848096,
+        "mapped": 0,
+        "trim": -1,
+        "status": {
+          "1xx": 0,
+          "2xx": 256,
+          "3xx": 0,
+          "4xx": 0,
+          "5xx": 0,
+          "aborted": 0,
+          "active_requests": 0,
+          "bytes_total": 245952,
+          "certificate_expires_seconds": 0,
+          "connections": 0,
+          "healthy_targets": 1,
+          "log_dropped_total": 0,
+          "rejected_total": 0,
+          "reload_failure_total": 0,
+          "reload_success_total": 0,
+          "requests_total": 256,
+          "runtime_tasks": 1,
+          "targets": [
+            [
+              true
+            ]
+          ]
+        },
+        "kib": {
+          "Pss": 13125,
+          "Pss_Dirty": 7156,
+          "Pss_Anon": 7144,
+          "Pss_File": 5981,
+          "Pss_Shmem": 0,
+          "Private_Dirty": 7156
+        },
+        "fds": 13
+      },
+      {
+        "label": "3",
+        "used": 262192,
+        "free": 10854352,
+        "mapped": 0,
+        "trim": -1,
+        "status": {
+          "1xx": 0,
+          "2xx": 384,
+          "3xx": 0,
+          "4xx": 0,
+          "5xx": 0,
+          "aborted": 0,
+          "active_requests": 0,
+          "bytes_total": 368928,
+          "certificate_expires_seconds": 0,
+          "connections": 0,
+          "healthy_targets": 1,
+          "log_dropped_total": 0,
+          "rejected_total": 0,
+          "reload_failure_total": 0,
+          "reload_success_total": 0,
+          "requests_total": 384,
+          "runtime_tasks": 1,
+          "targets": [
+            [
+              true
+            ]
+          ]
+        },
+        "kib": {
+          "Pss": 15397,
+          "Pss_Dirty": 9428,
+          "Pss_Anon": 9416,
+          "Pss_File": 5981,
+          "Pss_Shmem": 0,
+          "Private_Dirty": 9428
+        },
+        "fds": 13
+      },
+      {
+        "label": "4",
+        "used": 271808,
+        "free": 10984000,
+        "mapped": 0,
+        "trim": -1,
+        "status": {
+          "1xx": 0,
+          "2xx": 512,
+          "3xx": 0,
+          "4xx": 0,
+          "5xx": 0,
+          "aborted": 0,
+          "active_requests": 0,
+          "bytes_total": 491904,
+          "certificate_expires_seconds": 0,
+          "connections": 0,
+          "healthy_targets": 1,
+          "log_dropped_total": 0,
+          "rejected_total": 0,
+          "reload_failure_total": 0,
+          "reload_success_total": 0,
+          "requests_total": 512,
+          "runtime_tasks": 1,
+          "targets": [
+            [
+              true
+            ]
+          ]
+        },
+        "kib": {
+          "Pss": 16229,
+          "Pss_Dirty": 10260,
+          "Pss_Anon": 10248,
+          "Pss_File": 5981,
+          "Pss_Shmem": 0,
+          "Private_Dirty": 10260
+        },
+        "fds": 13
+      },
+      {
+        "label": "5",
+        "used": 278944,
+        "free": 11112032,
+        "mapped": 0,
+        "trim": -1,
+        "status": {
+          "1xx": 0,
+          "2xx": 640,
+          "3xx": 0,
+          "4xx": 0,
+          "5xx": 0,
+          "aborted": 0,
+          "active_requests": 0,
+          "bytes_total": 614880,
+          "certificate_expires_seconds": 0,
+          "connections": 0,
+          "healthy_targets": 1,
+          "log_dropped_total": 0,
+          "rejected_total": 0,
+          "reload_failure_total": 0,
+          "reload_success_total": 0,
+          "requests_total": 640,
+          "runtime_tasks": 1,
+          "targets": [
+            [
+              true
+            ]
+          ]
+        },
+        "kib": {
+          "Pss": 16629,
+          "Pss_Dirty": 10660,
+          "Pss_Anon": 10648,
+          "Pss_File": 5981,
+          "Pss_Shmem": 0,
+          "Private_Dirty": 10660
+        },
+        "fds": 13
+      },
+      {
+        "label": "6",
+        "used": 283296,
+        "free": 11005280,
+        "mapped": 0,
+        "trim": -1,
+        "status": {
+          "1xx": 0,
+          "2xx": 768,
+          "3xx": 0,
+          "4xx": 0,
+          "5xx": 0,
+          "aborted": 0,
+          "active_requests": 0,
+          "bytes_total": 737856,
+          "certificate_expires_seconds": 0,
+          "connections": 0,
+          "healthy_targets": 1,
+          "log_dropped_total": 0,
+          "rejected_total": 0,
+          "reload_failure_total": 0,
+          "reload_success_total": 0,
+          "requests_total": 768,
+          "runtime_tasks": 1,
+          "targets": [
+            [
+              true
+            ]
+          ]
+        },
+        "kib": {
+          "Pss": 17097,
+          "Pss_Dirty": 11128,
+          "Pss_Anon": 11116,
+          "Pss_File": 5981,
+          "Pss_Shmem": 0,
+          "Private_Dirty": 11128
+        },
+        "fds": 13
+      },
+      {
+        "label": "7",
+        "used": 285392,
+        "free": 11007280,
+        "mapped": 0,
+        "trim": -1,
+        "status": {
+          "1xx": 0,
+          "2xx": 896,
+          "3xx": 0,
+          "4xx": 0,
+          "5xx": 0,
+          "aborted": 0,
+          "active_requests": 0,
+          "bytes_total": 860832,
+          "certificate_expires_seconds": 0,
+          "connections": 0,
+          "healthy_targets": 1,
+          "log_dropped_total": 0,
+          "rejected_total": 0,
+          "reload_failure_total": 0,
+          "reload_success_total": 0,
+          "requests_total": 896,
+          "runtime_tasks": 1,
+          "targets": [
+            [
+              true
+            ]
+          ]
+        },
+        "kib": {
+          "Pss": 17257,
+          "Pss_Dirty": 11288,
+          "Pss_Anon": 11276,
+          "Pss_File": 5981,
+          "Pss_Shmem": 0,
+          "Private_Dirty": 11288
+        },
+        "fds": 13
+      },
+      {
+        "label": "8",
+        "used": 287344,
+        "free": 11496848,
+        "mapped": 0,
+        "trim": -1,
+        "status": {
+          "1xx": 0,
+          "2xx": 1024,
+          "3xx": 0,
+          "4xx": 0,
+          "5xx": 0,
+          "aborted": 0,
+          "active_requests": 0,
+          "bytes_total": 983808,
+          "certificate_expires_seconds": 0,
+          "connections": 0,
+          "healthy_targets": 1,
+          "log_dropped_total": 0,
+          "rejected_total": 0,
+          "reload_failure_total": 0,
+          "reload_success_total": 0,
+          "requests_total": 1024,
+          "runtime_tasks": 1,
+          "targets": [
+            [
+              true
+            ]
+          ]
+        },
+        "kib": {
+          "Pss": 17645,
+          "Pss_Dirty": 11676,
+          "Pss_Anon": 11664,
+          "Pss_File": 5981,
+          "Pss_Shmem": 0,
+          "Private_Dirty": 11676
+        },
+        "fds": 13
+      },
+      {
+        "label": "trim",
+        "used": 287376,
+        "free": 11369840,
+        "mapped": 0,
+        "trim": 1,
+        "status": {
+          "1xx": 0,
+          "2xx": 1024,
+          "3xx": 0,
+          "4xx": 0,
+          "5xx": 0,
+          "aborted": 0,
+          "active_requests": 0,
+          "bytes_total": 983808,
+          "certificate_expires_seconds": 0,
+          "connections": 0,
+          "healthy_targets": 1,
+          "log_dropped_total": 0,
+          "rejected_total": 0,
+          "reload_failure_total": 0,
+          "reload_success_total": 0,
+          "requests_total": 1024,
+          "runtime_tasks": 1,
+          "targets": [
+            [
+              true
+            ]
+          ]
+        },
+        "kib": {
+          "Pss": 8373,
+          "Pss_Dirty": 2404,
+          "Pss_Anon": 2392,
+          "Pss_File": 5981,
+          "Pss_Shmem": 0,
+          "Private_Dirty": 2404
+        },
+        "fds": 13
+      }
+    ],
+    "sha256": "4c132429921db21d269a985078c922433a642c32bbab4437ca4a40ac9ac04b64",
+    "entries": 1024,
+    "errors": [],
+    "exit": 0,
+    "removed": true
+  },
+  "X": {
+    "config": "[server]\nhttp_listen = \"127.0.0.1:40869\"\n\n[upstream.api]\ntargets = [\"http://127.0.0.1:42019\"]\nmax_in_flight = 128\nmax_queue = 0\nmax_idle = 32\nretries = 0\n\n[[site]]\nhost = \"manual.test\"\ntls = \"off\"\n[[site.route]]\npath_prefix = \"/api\"\nupstream = \"api\"\n",
+    "points": [
+      {
+        "label": "start",
+        "used": 112656,
+        "free": 428016,
+        "mapped": 0,
+        "trim": -1,
+        "status": {
+          "1xx": 0,
+          "2xx": 0,
+          "3xx": 0,
+          "4xx": 0,
+          "5xx": 0,
+          "aborted": 0,
+          "active_requests": 0,
+          "bytes_total": 0,
+          "certificate_expires_seconds": 0,
+          "connections": 0,
+          "healthy_targets": 1,
+          "log_dropped_total": 0,
+          "rejected_total": 0,
+          "reload_failure_total": 0,
+          "reload_success_total": 0,
+          "requests_total": 0,
+          "runtime_tasks": 1,
+          "targets": [
+            [
+              true
+            ]
+          ]
+        },
+        "kib": {
+          "Pss": 6168,
+          "Pss_Dirty": 732,
+          "Pss_Anon": 720,
+          "Pss_File": 5448,
+          "Pss_Shmem": 0,
+          "Private_Dirty": 732
+        },
+        "fds": 13
+      },
+      {
+        "label": "1",
+        "used": 232832,
+        "free": 6214272,
+        "mapped": 0,
+        "trim": -1,
+        "status": {
+          "1xx": 0,
+          "2xx": 128,
+          "3xx": 0,
+          "4xx": 0,
+          "5xx": 0,
+          "aborted": 0,
+          "active_requests": 0,
+          "bytes_total": 122976,
+          "certificate_expires_seconds": 0,
+          "connections": 0,
+          "healthy_targets": 1,
+          "log_dropped_total": 0,
+          "rejected_total": 0,
+          "reload_failure_total": 0,
+          "reload_success_total": 0,
+          "requests_total": 128,
+          "runtime_tasks": 1,
+          "targets": [
+            [
+              true
+            ]
+          ]
+        },
+        "kib": {
+          "Pss": 11084,
+          "Pss_Dirty": 5180,
+          "Pss_Anon": 5168,
+          "Pss_File": 5916,
+          "Pss_Shmem": 0,
+          "Private_Dirty": 5180
+        },
+        "fds": 13
+      },
+      {
+        "label": "2",
+        "used": 255120,
+        "free": 8211312,
+        "mapped": 0,
+        "trim": -1,
+        "status": {
+          "1xx": 0,
+          "2xx": 256,
+          "3xx": 0,
+          "4xx": 0,
+          "5xx": 0,
+          "aborted": 0,
+          "active_requests": 0,
+          "bytes_total": 245952,
+          "certificate_expires_seconds": 0,
+          "connections": 0,
+          "healthy_targets": 1,
+          "log_dropped_total": 0,
+          "rejected_total": 0,
+          "reload_failure_total": 0,
+          "reload_success_total": 0,
+          "requests_total": 256,
+          "runtime_tasks": 1,
+          "targets": [
+            [
+              true
+            ]
+          ]
+        },
+        "kib": {
+          "Pss": 13232,
+          "Pss_Dirty": 7328,
+          "Pss_Anon": 7316,
+          "Pss_File": 5916,
+          "Pss_Shmem": 0,
+          "Private_Dirty": 7328
+        },
+        "fds": 13
+      },
+      {
+        "label": "3",
+        "used": 277232,
+        "free": 11248912,
+        "mapped": 0,
+        "trim": -1,
+        "status": {
+          "1xx": 0,
+          "2xx": 384,
+          "3xx": 0,
+          "4xx": 0,
+          "5xx": 0,
+          "aborted": 0,
+          "active_requests": 0,
+          "bytes_total": 368928,
+          "certificate_expires_seconds": 0,
+          "connections": 0,
+          "healthy_targets": 1,
+          "log_dropped_total": 0,
+          "rejected_total": 0,
+          "reload_failure_total": 0,
+          "reload_success_total": 0,
+          "requests_total": 384,
+          "runtime_tasks": 1,
+          "targets": [
+            [
+              true
+            ]
+          ]
+        },
+        "kib": {
+          "Pss": 15672,
+          "Pss_Dirty": 9768,
+          "Pss_Anon": 9756,
+          "Pss_File": 5916,
+          "Pss_Shmem": 0,
+          "Private_Dirty": 9768
+        },
+        "fds": 13
+      },
+      {
+        "label": "4",
+        "used": 289296,
+        "free": 11236848,
+        "mapped": 0,
+        "trim": -1,
+        "status": {
+          "1xx": 0,
+          "2xx": 512,
+          "3xx": 0,
+          "4xx": 0,
+          "5xx": 0,
+          "aborted": 0,
+          "active_requests": 0,
+          "bytes_total": 491904,
+          "certificate_expires_seconds": 0,
+          "connections": 0,
+          "healthy_targets": 1,
+          "log_dropped_total": 0,
+          "rejected_total": 0,
+          "reload_failure_total": 0,
+          "reload_success_total": 0,
+          "requests_total": 512,
+          "runtime_tasks": 1,
+          "targets": [
+            [
+              true
+            ]
+          ]
+        },
+        "kib": {
+          "Pss": 16472,
+          "Pss_Dirty": 10568,
+          "Pss_Anon": 10556,
+          "Pss_File": 5916,
+          "Pss_Shmem": 0,
+          "Private_Dirty": 10568
+        },
+        "fds": 13
+      },
+      {
+        "label": "5",
+        "used": 300960,
+        "free": 11352160,
+        "mapped": 0,
+        "trim": -1,
+        "status": {
+          "1xx": 0,
+          "2xx": 640,
+          "3xx": 0,
+          "4xx": 0,
+          "5xx": 0,
+          "aborted": 0,
+          "active_requests": 0,
+          "bytes_total": 614880,
+          "certificate_expires_seconds": 0,
+          "connections": 0,
+          "healthy_targets": 1,
+          "log_dropped_total": 0,
+          "rejected_total": 0,
+          "reload_failure_total": 0,
+          "reload_success_total": 0,
+          "requests_total": 640,
+          "runtime_tasks": 1,
+          "targets": [
+            [
+              true
+            ]
+          ]
+        },
+        "kib": {
+          "Pss": 16804,
+          "Pss_Dirty": 10900,
+          "Pss_Anon": 10888,
+          "Pss_File": 5916,
+          "Pss_Shmem": 0,
+          "Private_Dirty": 10900
+        },
+        "fds": 13
+      },
+      {
+        "label": "6",
+        "used": 306080,
+        "free": 11347040,
+        "mapped": 0,
+        "trim": -1,
+        "status": {
+          "1xx": 0,
+          "2xx": 768,
+          "3xx": 0,
+          "4xx": 0,
+          "5xx": 0,
+          "aborted": 0,
+          "active_requests": 0,
+          "bytes_total": 737856,
+          "certificate_expires_seconds": 0,
+          "connections": 0,
+          "healthy_targets": 1,
+          "log_dropped_total": 0,
+          "rejected_total": 0,
+          "reload_failure_total": 0,
+          "reload_success_total": 0,
+          "requests_total": 768,
+          "runtime_tasks": 1,
+          "targets": [
+            [
+              true
+            ]
+          ]
+        },
+        "kib": {
+          "Pss": 16932,
+          "Pss_Dirty": 11028,
+          "Pss_Anon": 11016,
+          "Pss_File": 5916,
+          "Pss_Shmem": 0,
+          "Private_Dirty": 11028
+        },
+        "fds": 13
+      },
+      {
+        "label": "7",
+        "used": 309696,
+        "free": 11343424,
+        "mapped": 0,
+        "trim": -1,
+        "status": {
+          "1xx": 0,
+          "2xx": 896,
+          "3xx": 0,
+          "4xx": 0,
+          "5xx": 0,
+          "aborted": 0,
+          "active_requests": 0,
+          "bytes_total": 860832,
+          "certificate_expires_seconds": 0,
+          "connections": 0,
+          "healthy_targets": 1,
+          "log_dropped_total": 0,
+          "rejected_total": 0,
+          "reload_failure_total": 0,
+          "reload_success_total": 0,
+          "requests_total": 896,
+          "runtime_tasks": 1,
+          "targets": [
+            [
+              true
+            ]
+          ]
+        },
+        "kib": {
+          "Pss": 17256,
+          "Pss_Dirty": 11352,
+          "Pss_Anon": 11340,
+          "Pss_File": 5916,
+          "Pss_Shmem": 0,
+          "Private_Dirty": 11352
+        },
+        "fds": 13
+      },
+      {
+        "label": "8",
+        "used": 312160,
+        "free": 11607200,
+        "mapped": 0,
+        "trim": -1,
+        "status": {
+          "1xx": 0,
+          "2xx": 1024,
+          "3xx": 0,
+          "4xx": 0,
+          "5xx": 0,
+          "aborted": 0,
+          "active_requests": 0,
+          "bytes_total": 983808,
+          "certificate_expires_seconds": 0,
+          "connections": 0,
+          "healthy_targets": 1,
+          "log_dropped_total": 0,
+          "rejected_total": 0,
+          "reload_failure_total": 0,
+          "reload_success_total": 0,
+          "requests_total": 1024,
+          "runtime_tasks": 1,
+          "targets": [
+            [
+              true
+            ]
+          ]
+        },
+        "kib": {
+          "Pss": 17636,
+          "Pss_Dirty": 11732,
+          "Pss_Anon": 11720,
+          "Pss_File": 5916,
+          "Pss_Shmem": 0,
+          "Private_Dirty": 11732
+        },
+        "fds": 13
+      },
+      {
+        "label": "trim",
+        "used": 312096,
+        "free": 11480288,
+        "mapped": 0,
+        "trim": 1,
+        "status": {
+          "1xx": 0,
+          "2xx": 1024,
+          "3xx": 0,
+          "4xx": 0,
+          "5xx": 0,
+          "aborted": 0,
+          "active_requests": 0,
+          "bytes_total": 983808,
+          "certificate_expires_seconds": 0,
+          "connections": 0,
+          "healthy_targets": 1,
+          "log_dropped_total": 0,
+          "rejected_total": 0,
+          "reload_failure_total": 0,
+          "reload_success_total": 0,
+          "requests_total": 1024,
+          "runtime_tasks": 1,
+          "targets": [
+            [
+              true
+            ]
+          ]
+        },
+        "kib": {
+          "Pss": 8148,
+          "Pss_Dirty": 2244,
+          "Pss_Anon": 2232,
+          "Pss_File": 5916,
+          "Pss_Shmem": 0,
+          "Private_Dirty": 2244
+        },
+        "fds": 13
+      }
+    ],
+    "sha256": "44c503b22c75601afa3a7f333b9d3efcc68365b1410a825d322435975f968196",
+    "entries": 1024,
+    "errors": [],
+    "exit": 0,
+    "removed": true
+  },
+  "elapsed_s": 0.6289702089270577
+}

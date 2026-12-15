@@ -1,0 +1,13 @@
+{
+  "inputs": {
+    "history.json": "63d7cd22446bb1ca432da566e1a5103fbd01c29316c31fdf129ba7d7bada7e09",
+    "diag-a.json": "7fd0815ae56f5fc837e87d86905fba13005bc1ca32d0f24faea0bdbce0b369c7",
+    "diag-a-interrupted.json": "b0874795df44215608ed10c0ee157a732220fdbecdfb79e13a3daab464565c7f",
+    "diag-a-preload.json": "d3c2a79ab9189eeaa0789d33397b828578f36a6c76a292e07b82563aedec3253"
+  },
+  "C": "7422 H dials, 6945 checkout handoffs with started background connect, 7407 idle overflow. Allow a single yield on pooled cleartext HTTP/1 miss. Do not start detached speculative I/O. Unchanged timeout, no extra queue, no replay, same Hyper pool and admission. Omit wake on disabled request queue.",
+  "I": "All upstream H and D writes have one slice. D also has 148712 single-slice downstream writes. Dispatch those to scalar writes. Keep native scatter/gather on multi-buffer writes, preserve TLS.",
+  "M": "D 2 pending body polls per request, 1 timer allocation in allocation profile. Pin optional idle timer inline, retain independent ownership. Bound size of HTTP connection state by boxing TLS-only transport. Eliminate storage for ended uploads. No live 8KiB references can be reclaimed via public Hyper API without changing configured limits.",
+  "budget": "Diagnostics 60 s (both arms including interrupted A and repeated drain). L1 30 s, L2 primary 150 s, follow OR isolation 90 s. No L3/L4.",
+  "fallback": "Keep IM if speculative checkout delay regresses H. Drop IM if D transport overhead dominates. Score only the bundle in primary."
+}

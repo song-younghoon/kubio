@@ -1,0 +1,108 @@
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+http://spa.test:@PORT@ {
+	bind 127.0.0.1
+	root * ./public
+	encode zstd gzip
+
+	# Descendants only. The exact /api branch keeps its prefix.
+	handle_path /api/* {
+		reverse_proxy 127.0.0.1:@A@ {
+			header_up Host {upstream_hostport}
+		}
+	}
+	handle /api {
+		reverse_proxy 127.0.0.1:@A@ {
+			header_up Host {upstream_hostport}
+		}
+	}
+	handle /keep/* {
+		reverse_proxy 127.0.0.1:@A@ {
+			header_up Host {upstream_hostport}
+		}
+	}
+	handle /assets/* {
+		file_server
+	}
+	handle {
+		try_files {path} /index.html
+		file_server
+	}
+	handle_errors 404 {
+		respond "missing asset" 404
+	}
+}
+
+http://rules.test:@PORT@ {
+	bind 127.0.0.1
+
+	# Default sorting puts redir before respond.
+	handle /priority {
+		respond "unreachable" 200
+		redir * /sorted 308
+	}
+	# A route block explicitly overrides the normal sort.
+	handle /explicit {
+		route {
+			respond "explicit" 200
+			redir * /unreachable 308
+		}
+	}
+
+	redir /old /new?{query} 307
+	@write {
+		path /submit
+		method POST
+		header X-Mode blue
+		query lane=fast
+	}
+	handle @write {
+		reverse_proxy 127.0.0.1:@B@ {
+			header_up X-Route primary
+			header_up -X-Discard
+			header_down -X-Internal
+			header_down X-Site public
+		}
+	}
+	handle /rewrite {
+		rewrite * /target?foo=bar
+		reverse_proxy 127.0.0.1:@A@ {
+			header_up Host {upstream_hostport}
+		}
+	}
+	handle /cookies {
+		header {
+			+Set-Cookie "a=one; Path=/"
+			+Set-Cookie "b=two; Path=/"
+		}
+		respond "cookies"
+	}
+	handle /pool {
+		reverse_proxy 127.0.0.1:@A@ 127.0.0.1:@B@ {
+			lb_policy round_robin
+			health_uri /health
+			health_interval 50ms
+			health_timeout 500ms
+			header_up Host {upstream_hostport}
+		}
+	}
+	handle /forward {
+		reverse_proxy 127.0.0.1:@A@ {
+			header_up Host {upstream_hostport}
+		}
+	}
+	handle {
+		respond "unmatched" 404
+	}
+}
+
+http://other.test:@PORT@ {
+	bind 127.0.0.1
+	reverse_proxy 127.0.0.1:@A@ {
+		header_up Host {upstream_hostport}
+	}
+}

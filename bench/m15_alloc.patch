@@ -1,0 +1,48 @@
+--- a/m8_alloc.c
++++ b/m8_alloc.c
+@@ -10,7 +10,10 @@
+ extern void *__libc_calloc(size_t, size_t);
+ static _Atomic unsigned long calls, bytes;
+ 
++static _Atomic unsigned long sizes[32769], reallocs, callocs;
++
+ static void count(size_t size) {
++    atomic_fetch_add_explicit(&sizes[size < 32768 ? size : 32768], 1, memory_order_relaxed);
+     atomic_fetch_add_explicit(&calls, 1, memory_order_relaxed);
+     atomic_fetch_add_explicit(&bytes, size, memory_order_relaxed);
+ }
+@@ -21,11 +24,13 @@
+ }
+ 
+ void *calloc(size_t n, size_t size) {
++    atomic_fetch_add_explicit(&callocs, 1, memory_order_relaxed);
+     count(n * size);
+     return __libc_calloc(n, size);
+ }
+ 
+ void *realloc(void *ptr, size_t size) {
++    atomic_fetch_add_explicit(&reallocs, 1, memory_order_relaxed);
+     count(size);
+     return __libc_realloc(ptr, size);
+ }
+@@ -35,8 +40,19 @@
+     FILE *out = fopen("usage.json", "wx");
+     if (!out || getrusage(RUSAGE_SELF, &r))
+         _exit(72);
++    setbuf(out, NULL);
+     fprintf(out, "{\"alloc_calls\":%lu,\"requested_bytes\":%lu,"
+-                 "\"voluntary_switches\":%ld,\"involuntary_switches\":%ld}\n",
++                 "\"voluntary_switches\":%ld,\"involuntary_switches\":%ld,",
+             atomic_load(&calls), atomic_load(&bytes), r.ru_nvcsw, r.ru_nivcsw);
++    fprintf(out, "\"calloc\":%lu,\"realloc\":%lu,\"sizes\":{", atomic_load(&callocs), atomic_load(&reallocs));
++    const char *sep = "";
++    for (size_t i = 0; i <= 32768; ++i) {
++        unsigned long n = atomic_load(&sizes[i]);
++        if (n) {
++            fprintf(out, "%s\"%zu\":%lu", sep, i, n);
++            sep = ",";
++        }
++    }
++    fprintf(out, "}}\n");
+     fclose(out);
+ }

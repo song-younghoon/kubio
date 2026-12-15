@@ -1,5 +1,6 @@
 """Quick, local-only cost comparison for gzip, access logs and CLI reloads."""
 import argparse
+from scope import LEGACY, legacy
 import gzip
 import http.client
 import io
@@ -24,6 +25,7 @@ MAX_RSS = 262144
 
 
 def config(name, folder, port, mode, version):
+    legacy(name)
     payload = DATA.decode()
     encode, logs = "gzip" in mode, "log" in mode
     if name == "kubio":
@@ -209,7 +211,7 @@ def main():
         parser.error("specify an unused --output path")
     assert platform.machine() == "x86_64" and len(CPUS) == 6
     os.sched_setaffinity(0, CPUS[-1:])
-    bins = {name: Path(os.environ[name.upper()]).resolve() for name in ("kubio", "caddy")}
+    bins = {name: Path(os.environ[name.upper()]).resolve() for name in LEGACY}
     assert sha(bins["caddy"].read_bytes()) == EXE_SHA
     result = dict(platform=platform.platform(), cpu=capture("lscpu").split("Model name:")[-1].splitlines()[0].strip(),
                   affinity=CPUS, fd_limit=resource.getrlimit(resource.RLIMIT_NOFILE),

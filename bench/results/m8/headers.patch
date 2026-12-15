@@ -1,0 +1,79 @@
+diff --git a/src/proxy.rs b/src/proxy.rs
+index 2dbbb70..cc3682b 100644
+--- a/src/proxy.rs
++++ b/src/proxy.rs
+@@ -502,20 +502,22 @@ fn strip_hop(headers: &mut HeaderMap) {
+     for name in nominated {
+         headers.remove(name);
+     }
+-    for name in [
+-        "connection",
+-        "keep-alive",
+-        "proxy-connection",
+-        "proxy-authentication-info",
+-        "proxy-authenticate",
+-        "proxy-authorization",
+-        "te",
+-        "transfer-encoding",
+-        "upgrade",
+-        "http2-settings",
+-    ] {
+-        headers.remove(name);
+-    }
++    // Inspect present names once instead of hashing every possible hop field.
++    headers.retain(|name, _| {
++        !matches!(
++            name.as_str(),
++            "connection"
++                | "keep-alive"
++                | "proxy-connection"
++                | "proxy-authentication-info"
++                | "proxy-authenticate"
++                | "proxy-authorization"
++                | "te"
++                | "transfer-encoding"
++                | "upgrade"
++                | "http2-settings"
++        )
++    });
+ }
+ 
+ fn forward_headers(req: &mut Request<Body>, peer: SocketAddr, tls: bool, ws: bool, auth: bool) {
+@@ -583,6 +585,37 @@ mod tests {
+         assert_eq!(req.version(), Version::HTTP_2);
+     }
+ 
++    #[test]
++    fn strips_repeated_hop_fields_without_losing_end_to_end_values() {
++        let mut headers = HeaderMap::new();
++        for name in [
++            "keep-alive",
++            "proxy-connection",
++            "proxy-authentication-info",
++            "proxy-authenticate",
++            "proxy-authorization",
++            "te",
++            "transfer-encoding",
++            "upgrade",
++            "http2-settings",
++            "one",
++            "two",
++            "three",
++            "set-cookie",
++        ] {
++            headers.append(name, HeaderValue::from_static("a"));
++            headers.append(name, HeaderValue::from_static("b"));
++        }
++        headers.append(CONNECTION, HeaderValue::from_static("One, two"));
++        headers.append(CONNECTION, HeaderValue::from_static("THREE, connection"));
++        strip_hop(&mut headers);
++        assert_eq!(headers.len(), 2);
++        assert_eq!(
++            headers.get_all("set-cookie").iter().collect::<Vec<_>>(),
++            ["a", "b"]
++        );
++    }
++
+     #[test]
+     fn ignores_untrusted_forwarding_and_all_hop_header_lines() {
+         let mut req = Request::builder()

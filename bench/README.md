@@ -1,10 +1,190 @@
 # 벤치마크 실행과 해석
 
+## M22 단기 지연 대조와 Caddy 호환성
+
+[결과](M22.md) · [원본 및 재현](results/m22/reproduce.md) · [요청별 분해](results/m22/latency.svg) · [서비스 이식](../docs/migration.md). `python3 -B bench/m22_verify.py | cmp - bench/results/m22/decision.json`으로 새 부하 없이 확인한다. 아래 M21 검증은 B를 복원한 별도 복사본에서 진행한다.
+
+## M21 로컬 장애와 회귀
+
+[판정](M21.md) · [원본과 재현](results/m21/reproduce.md) · [오프라인 타임라인](results/m21/rehearsal.svg). M20과 같은 일반 설정으로 변경 전후를 비교했다. 고정 부하 지연 경보가 남아 있다. 새 부하 없이 저장소 루트에서 `python3 -B bench/m21_verify.py`로 검산한다. 테스트용 Python 의존성이 필요하다.
+
+## M20 첫 성능 최적화 결산
+
+[오프라인 HTML](M20.html) · [Markdown](M20.md) · [행별 CSV](results/m20/samples.csv) · [단계별 원본과 재현 명령](results/m20/reproduce.md) · [검증 기록](../docs/verification/m20-linux-x86_64.txt)
+
+M19 일반 배포판과 Caddy·NGINX OSS·Traefik Proxy의 단기 비교다. PGO는 같은 블록에서 측정한 별도 배포판이다. H·F·S는 본 측정 8초씩 세 번, 확장 조건은 2초씩 두 번이다. 저장소 루트에서 다음 명령을 실행하면 서버를 기동하지 않고 원본, CSV, 요약과 두 보고서를 대조할 수 있다.
+
+```bash
+python3 -B bench/m20_audit.py --check
+python3 -B bench/m20_present.py bench/results/m20/summary.json --output bench --check
+```
+
+[장시간 검증](../docs/m20-extended.md)은 별도 요청이 있어야 실행한다. 아래는 이전 측정과 당시 제품 상태다.
+
+## M18 원점 연결과 공통 전송 경로
+
+[설계·판정](M18.md) · [오프라인 검산](M18.md#저장본-검산) · [재현 명령](results/m18/reproduce.md) · [56개 구간](results/m18/samples.csv) · [검증 기록](../docs/verification/m18-linux-x86_64.txt)
+
+현재 제품은 M18 X다. M16 채택본 A와 M17 실험 패치 B는 격리 복사본에서 복원한다. `python3 -B bench/m18_report.py bench/results/m18/follow.json`은 원본만 읽어 주·후속 수치 판정을 다시 계산한다. 이전 마일스톤의 제품 검산 명령은 해당 시점 소스에서 실행한다.
+
+## M17 원점 연결과 스트리밍
+
+[통합 후보와 판정](M17.md) · [저장본 검산](M17.md#저장본-검산) · [재현 명령](results/m17/reproduce.md) · [주·후속 40개 구간](results/m17/samples.csv) · [검증 기록](../docs/verification/m17-linux-x86_64.txt)
+
+M16 B를 A로 사용했다. 동시성 128에서의 원점 접속과 CPU 감소에도 후속 동시성 32에서 두 차례 처리량 하락이 발생해 제품을 유지했다. `python3 -B bench/m17_report.py bench/results/m17/follow.json`으로 주 실험 통과와 최종 보류를 함께 검산한다.
+
+## M16 리버스 프록시 통합 개선
+
+[설계·측정·판정](M16.md) · [저장본 검산](M16.md#저장본-검산) · [새 측정](M16.md#새-측정) · [시료별 표](results/m16/samples.csv) · [검증 기록](../docs/verification/m16-linux-x86_64.txt)
+
+성공당 CPU 기준으로 B를 채택했다. M16 당시 제품은 B이고 재현 시 별도 복제본의 통합 패치만 역적용해 A를 준비한다. 새 측정 없이 `python3 -B bench/m16_report.py bench/results/m16/follow.json`으로 주·후속 실험을 다시 계산할 수 있다. M10의 네 제품 비교는 과거 결과다.
+
+## M15 현행 프록시의 성공당 CPU 비용
+
+[분석과 판정](M15.md) · [저장본 검산](M15.md#저장본-검산) · [새 측정](M15.md#새-측정) · [시료별 표](results/m15/samples.csv) · [검증 기록](../docs/verification/m15-linux-x86_64.txt)
+
+연결별 상대 IP 헤더 값 재사용은 할당을 줄였지만 성공당 CPU 기준에 미달했다. 현행 A를 유지한다. 아래 명령은 부하 없이 단계별 원본과 최종 판정을 확인한다.
+
+```bash
+(cd bench/results/m15 && sha256sum --quiet -c SHA256SUMS)
+python3 -B bench/m15_report.py bench/results/m15/primary.json | cmp - bench/results/m15/primary-summary.json
+```
+
+## M14 원점 요청 한도 공유와 503 원인
+
+[설계·결과](M14.md) · [부하 없는 검산](M14.md#저장본-검산) · [새 측정 절차](M14.md#새-측정) · [원본](results/m14/) · [검증 기록](../docs/verification/m14-linux-x86_64.txt)
+
+로컬 한도 거절은 해소됐지만 G의 성능이 기준에 미달했다. 현행 A를 유지하고 구조 실험은 종료했다. 원인별 건수는 `cause.json`, 상세 계측을 끈 비교는 `score.json`으로 검산한다.
+
+```bash
+(cd bench/results/m14 && sha256sum -c SHA256SUMS)
+python3 -B bench/m14_report.py bench/results/m14/cause.json
+python3 -B bench/m14_report.py bench/results/m14/score.json
+```
+
+## M13 단일 포트에서의 실행 구조 비교
+
+[설계·수치·재현](M13.md) · [원본](results/m13/) · [검증 기록](../docs/verification/m13-linux-x86_64.txt)
+
+한 포트의 독립 런타임과 독립 프로세스는 모두 반복 A/A 기준에 미달했다. 아래 명령은 부하 없이 원본을 검증한다. L1은 중단 당시의 파일을 보존했고 L2-1에서 남은 계측을 확인했다. [새 측정](M13.md#새-측정)은 별도 출력 경로를 사용한다.
+
+```bash
+(cd bench/results/m13 && sha256sum -c SHA256SUMS)
+python3 -B bench/m13_report.py bench/results/m13/follow.json
+python3 -B -m unittest discover -s bench -p 'test_m1[23]*.py'
+```
+
+## M12 단일 프로세스의 독립 런타임
+
+[판정과 재현 절차](M12.md) · [원본](results/m12/) · [빌드와 검증](../docs/verification/m12-linux-x86_64.txt)
+
+제품과 분리한 임시 빌드에서 A·S·R·C를 비교했다. 아래 검산은 부하를 발생시키지 않는다. [새 측정](M12.md#새-측정)은 smoke → primary → follow 순으로 앞 단계의 원본을 검증하고 후속 실험을 하나만 선택한다.
+
+```bash
+(cd bench/results/m12 && sha256sum -c SHA256SUMS)
+python3 -B bench/m12_report.py bench/results/m12/follow.json
+python3 -B -m unittest discover -s bench -p 'test_m12*.py'
+```
+
+## M11 실행 워커 CPU 고정과 실행 구조
+
+[판정·절차](M11.md) · [원본](results/m11/) · [빌드와 검증](../docs/verification/m11-linux-x86_64.txt)
+
+아래 명령은 저장된 구간을 재검산한다. 새 실험은 [M11의 준비와 실행 절차](M11.md#재현과-중단-처리)를 따른다. M11의 4종 기준은 M10 L3에서 인용했다.
+
+```bash
+(cd bench/results/m11 && sha256sum -c SHA256SUMS)
+for phase in smoke primary structure; do
+    python3 -B bench/m11_summary.py "bench/results/m11/$phase.json"
+done
+```
+
+## M10 HTTP/1.1 배치와 풀 분리
+
+[판정과 재현 절차](M10.md) · [원본](results/m10/) · [빌드와 검증](../docs/verification/m10-linux-x86_64.txt)
+
+프로세스 격리와 풀 분할을 서로 다른 L2에서 비교했다. 기본 제품과 튜닝한 NGINX의 h2 결과도 분리했다. 아래 검산은 부하를 발생시키지 않는다. 새 진단은 [M10 재현 절차](M10.md#재현-절차)를 따른다.
+
+```bash
+(cd bench/results/m10 && sha256sum -c SHA256SUMS)
+for phase in primary pool h2; do
+    python3 -B bench/m10_report.py "bench/results/m10/$phase.json"
+done
+python3 -B bench/report.py bench/results/m10/standard.json
+```
+
+## M9 CPU 진단과 마감 비교
+
+[결과·재현 절차](M9.md) · [원본](results/m9/) · [작업 지시](../docs/Kubio_M9_Codex_Prompt.md)
+
+제품 변경 후보 두 개를 각각 복원했다. 아래 명령은 저장된 자료만 읽고, A/A와 각 A/B의 순서·CPU 배치·입력을 대조한다. 새 실험은 [준비](#준비) 후 [M9 절차](M9.md#재현-절차)를 따른다. `m9.py`, `m9_h2.py`, `m9_peer.py`는 별도 진단이며 기존 4종 비교는 계속 `m8.py`로 실행한다. 진단용 패치는 제품 작업 트리에 적용하지 않는다.
+
+```bash
+(cd bench/results/m9 && sha256sum -c SHA256SUMS)
+python3 -B bench/m9_pairs.py bench/results/m9/{controls-clean,trial}.json
+python3 -B bench/m9_pairs.py bench/results/m9/{controls-clean,timer-trial}.json
+python3 -B bench/m9_history.py bench/results/m9/standard.json
+```
+
+## M8 기본 비교
+
+[결과와 원본](M8.md) · [시간 정책](../docs/Kubio_M8_Unified_Prompt.md) · [연기 목록](../docs/deferred-validation.md)
+
+공통 리버스 프록시 비교는 Kubio, Caddy, NGINX Open Source, Traefik Proxy 순서에서 시작한다. 각 반복에서 시작 제품을 한 칸씩 옮긴다. 제품별 지원 기능은 따로 검증한다. 정식 보고서에는 네 제품의 상태와 제외 이유, 동일 조건의 원본과 명령을 남긴다. Kubio의 성능 변경은 같은 측정기로 이전 빌드와도 교차 비교한다.
+
+### 준비
+
+현재 CPU 배치는 Linux x86_64에서 0~5번이 서로 다른 물리 코어이고 8·9번이 2·3번의 SMT 형제인 장비 기준이다. 다른 배치라면 [실행기](m8.py)의 CPU 목록과 사전 점검을 조정하고 새 결과로 시작한다. Rust stable, Go 1.24 이상, Python 3.13, OpenSSL, taskset, curl, tar와 dpkg-deb가 필요하다. 고정 NGINX 패키지는 Ubuntu 26.04용이며 OpenSSL 3.5 이상이 필요하다. 기존 Caddy가 구버전이면 아래 준비 명령 전에 `CADDY`를 고정된 실행 파일로 지정한다. 별도 설치나 시스템 설정 변경 없이 제품을 임시 디렉터리에 준비한다.
+
+```bash
+source scripts/env.sh
+export PYTHONDONTWRITEBYTECODE=1 CARGO_HOME="$KUBIO_WORK/cargo" UV_CACHE_DIR="$KUBIO_WORK/uv-cache"
+uv venv --python 3.13 "$KUBIO_WORK/venv"
+uv pip install --python "$KUBIO_WORK/venv/bin/python" -r tests/requirements.txt
+source "$KUBIO_WORK/venv/bin/activate"
+cargo build --release --locked
+cargo build --release --locked --manifest-path bench/rust-origin/Cargo.toml --target-dir "$KUBIO_WORK/origin-target"
+go build -o "$KUBIO_WORK/go-origin" bench/backend.go
+go build -o "$KUBIO_WORK/load" bench/load.go
+go test -c -o "$KUBIO_WORK/load.test" bench/load.go bench/load_test.go
+python3 -B bench/products.py
+out=$(mktemp -d "$KUBIO_WORK/m8.XXXXXXXX")
+```
+
+[고정 목록과 설정](products.py)에 공식 배포본과 실행 파일의 SHA-256, 출처, 제품별 설정 생성기가 있다. 첫 실행 때 임시 경로에 하루짜리 CA와 P-256 인증서를 만든다. 개인키와 실행 파일은 저장소에 넣지 않는다. 성능 시험 중 다른 빌드나 부하를 겹치지 않는다.
+
+### 네 제품을 실행하고 보고서 만들기
+
+```bash
+python3 -B bench/m8.py --dry-run
+python3 -B bench/m8.py --output "$out/quick.json"
+python3 -B bench/report.py "$out/quick.json"
+```
+
+| 등급 | 전체 시간 | 실행 옵션과 용도 |
+|---|---:|---|
+| L1 | 30초 | `--profile smoke`로 기동, 공통 경로·오류, TLS 두 프로토콜과 종료 확인. `bench/smoke.sh harness --dry-run` 이후 `bench/smoke.sh harness`로 계측 도구 회귀 검사 |
+| L2 기본 | 180초 | `--profile quick`으로 1초 예열, 5초씩 2회. `--servers kubio nginx --cases a1 rate --duration 3 --warmup 1 --repeat 2 --time-budget 90`처럼 일부 선택 가능 |
+| L3 마감 | 600초 | `--profile standard`로 기본 `a1 rate h2`를 2초 예열, 8초씩 3회. 부하점은 `--rate 12000`처럼 지정. L3까지 Preliminary |
+| L4 별도 요청 | 별도 계획 | `--profile extended`로 15초 이상 예열, 60초 이상, 5회 이상. [승인 후 사용할 명령](../docs/deferred-validation.md) |
+
+- 각 명령은 먼저 같은 옵션의 `--dry-run`으로 조합과 예산을 확인한다. 실제 기동·직결·검증·예열·모든 조합과 종료를 합친 시간이다. 시간이 부족하면 낮은 우선순위의 조건을 연기한다. 빌드와 정적 분석은 분리한다.
+- `--phase origins`는 Go·Rust 직결 1·2 CPU를 대조한다. 일반 실행은 `--backend rust --backend-cpus 2`가 기본이다. `--backend go` 또는 `--backend-cpus 1 2`로 대조한다. `--phase sample`은 프로파일 전용이고 `--phase trial`은 `$KUBIO_WORK/baseline`과 `$KUBIO`의 교차 실행이다. [링크 맵과 변경 복원](M8.md)을 참고한다.
+- `a1`은 HTTP/1.1 동시 32, `rate`는 같은 경로의 고정 도착률, `h2`와 `tls-h1`은 TLS 1.3의 각 프로토콜, `big`은 단독 1 MiB 프록시다. 고정률 지연은 예정 시각부터 본문 검증까지다. 오류에 타임아웃을 다시 더하지 않는다. 1 KiB의 p99 ≤ 10 ms, 오류와 누락 합계 ≤ 예정량의 0.1%를 반복마다 표시한다. 보고서의 P는 통과, F는 실패다.
+- 원본을 덮어쓰지 않는다. 중단되면 동일 셸·출력 경로에서 같은 명령에 `--resume`을 추가한다. 남은 시간과 기존 순서를 검사하고 장비, 빌드, 프로파일, 설정 템플릿, 인증서, 발생기, 원점과 입력이 일치할 때만 완료된 행을 재사용한다. 중단된 행은 별도 보관한다. L4와 과거 장시간 시험은 명시적 요청 없이는 실행하지 않는다. 기존 `--formal`, `--continuous`에도 `--profile extended`가 필요하다.
+- [계측 범위](load.md)에 따라 cgroup 메모리, PSS, RSS를 별도 열로 읽는다. 전용 cgroup이 없으면 프로세스 트리 표본을 쓴다. 교체된 worker와 표본 사이의 피크를 놓칠 수 있다. 같은 프로세스가 공유한 메모리는 RSS 합계에서 여러 번 집계될 수 있다.
+
+## 과거 2종 재현 경로
+
 측정 대상은 자체 루프백 서버 두 개다. 서버 프로세스는 차례로 실행한다. [비교 설정](Caddyfile)과 [Kubio 설정](kubio.toml.in)은 루프백 포트와 같은 [테스트 원점](backend.go)을 사용한다. [실행 스크립트](run.py)는 별도 임시 디렉터리에 동일한 바이트열로 1 KiB와 1 MiB 파일을 만들고 측정 종료 시 서버와 데이터를 정리한다.
+
+## M7 후속 측정
+
+[지속 처리량·연결·TLS](M7.md)에 정식 도착률과 30분 HTTPS 시험을 별도로 기록했다. 아래 최대 처리량과 기존 단기 결과는 당시 바이너리의 기준점이다. 현재 실행기는 `--rates`에 명시한 모든 단계를 수행하고 통과한 최고 단계 중 낮은 쪽의 80%를 추가한다. 지정하지 않으면 5,000부터 160,000까지 2배씩 늘린다. `--scheduled-only`는 직결 원점을 유지하고 두 서버의 최대 처리량 시험을 생략한다. 각 시료의 서버 프로세스를 새로 시작한다. 중단된 결과에만 동일 조건으로 `--resume`을 사용한다.
 
 ## 재현
 
-Linux x86_64, Rust stable, Go, Python 3, taskset이 필요하다. 이 환경은 Rust 1.98.0, Go 1.26.8, Python 3.13, Ryzen 5 7600, FD 소프트 한도 4096을 사용했다. [Caddy v2.11.9 공식 배포판](https://github.com/caddyserver/caddy/releases/tag/v2.11.9)을 설치하지 않고 임시 작업 경로에서 검증할 수 있다. 저장소 루트에서 실행한다.
+Linux x86_64, Rust stable, Go 1.24 이상, Python 3, taskset이 필요하다. 이 환경은 Rust 1.98.0, Go 1.26.8, Python 3.13, Ryzen 5 7600, FD 소프트 한도 4096을 사용했다. [Caddy v2.11.9 공식 배포판](https://github.com/caddyserver/caddy/releases/tag/v2.11.9)을 설치하지 않고 임시 작업 경로에서 검증할 수 있다. 저장소 루트에서 실행한다.
 
 ```bash
 source scripts/env.sh
@@ -21,14 +201,14 @@ python3 bench/run.py --sweep --output "$KUBIO_WORK/quick.json"
 python3 bench/report.py "$KUBIO_WORK/quick.json"
 ```
 
-기존 결과를 덮어쓰지 않도록 매번 새 출력 파일을 사용한다. `--sweep`을 빼면 동시성 32의 최대 처리량 시험만 수행한다. `--cases static proxy`처럼 항목을 선택할 수 있다. 정식 측정에서는 기본 세 항목을 모두 실행한다.
+기존 결과를 덮어쓰지 않도록 매번 새 출력 파일을 사용한다. `--sweep`을 빼면 동시성 32의 최대 처리량 시험만 수행한다. `--cases static proxy`처럼 항목을 선택할 수 있다. 기존 정식 측정은 기본 세 항목을 모두 사용했다. 아래 정식 명령은 안정성 마일스톤에서 사용한다.
 
 ```bash
-python3 bench/run.py --formal --output "$KUBIO_WORK/formal.json"
+python3 bench/run.py --profile extended --formal --output "$KUBIO_WORK/formal.json"
 python3 bench/report.py "$KUBIO_WORK/formal.json"
 ```
 
-도착률별 지속 시험은 `--formal --sweep`으로 별도 실행한다. 다른 부하 실험과 동시에 실행하지 않는다. [발생기 옵션과 집계 규칙](load.md), [연결과 TLS](connections.md), [느린 수신자 혼합 부하](mixed.md), [압축·로그·재로드](operations.md)의 명령도 같은 환경에서 실행한다.
+도착률별 지속 시험은 `--profile extended --formal --sweep`으로 별도 실행한다. 다른 부하 실험과 동시에 실행하지 않는다. [발생기 옵션과 집계 규칙](load.md), [연결과 TLS](connections.md), [느린 수신자 혼합 부하](mixed.md), [압축·로그·재로드](operations.md)의 명령도 같은 환경에서 실행한다.
 
 ## 비교 기준
 

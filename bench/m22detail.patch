@@ -1,0 +1,116 @@
+--- a/main.go
++++ b/main.go
+@@ -177,7 +177,26 @@
+ 
+ // One HTTP/1.1 transport per worker. For h2 each lane owns one TLS
+ // transport shared by its 8 or 32 workers. Refuse silent replacement.
++type stamp struct {
++	label [1]string
++	epoch time.Time
++	taken int64
++	write atomic.Int64
++}
++type wire struct {
++	net.Conn
++	owner *socket
++}
++
++func (w *wire) Write(p []byte) (int, error) {
++	if mark := w.owner.pending.Swap(nil); mark != nil {
++		mark.write.Store(time.Since(mark.epoch).Nanoseconds())
++	}
++	return w.Conn.Write(p)
++}
++
+ type socket struct {
++	pending                 atomic.Pointer[stamp]
+ 	lane, port, concurrency int
+ 	client                  *http.Client
+ 	local                   atomic.Int64
+@@ -207,7 +226,7 @@
+ 				return nil, err
+ 			}
+ 			s.local.Store(int64(conn.LocalAddr().(*net.TCPAddr).Port))
+-			return conn, nil
++			return &wire{conn, s}, nil
+ 		},
+ 	}
+ 	s.client = &http.Client{Transport: tr, Timeout: 3 * time.Second,
+@@ -239,6 +258,7 @@
+ }
+ 
+ type phase struct {
++	marks           []stamp
+ 	ledger          []entry
+ 	start           time.Time
+ 	duration        time.Duration
+@@ -351,6 +371,8 @@
+ 		panic(err)
+ 	}
+ 	req.Host = host
++	marked := req.Clone(ctx)
++	marked.Header.Set("X-M22-Sample", "")
+ 	buf := make([]byte, len(reference)+1)
+ 	p.ready.Done()
+ 	<-p.begin
+@@ -360,6 +382,19 @@
+ 		if !ok {
+ 			return
+ 		}
++		current := req
++		if p.marks != nil {
++			claimed := time.Since(p.start).Nanoseconds()
++			i := (due.Sub(p.start).Nanoseconds()*12000 + 999999999) / 1000000000
++			if i%119 == 0 {
++				item := &p.marks[i/119]
++				item.taken = claimed
++				item.epoch = p.start
++				marked.Header["X-M22-Sample"] = item.label[:]
++				current = marked
++				s.pending.Store(item)
++			}
++		}
+ 		if c.rate != 0 {
+ 			time.Sleep(time.Until(due))
+ 		}
+@@ -367,7 +402,7 @@
+ 		if !inWindow(launch, end) {
+ 			return
+ 		}
+-		r, err := s.client.Do(req)
++		r, err := s.client.Do(current)
+ 		if err == nil {
+ 			if r.StatusCode == http.StatusServiceUnavailable && c.concurrency == 128 {
+ 				ok = false
+@@ -542,6 +577,10 @@
+ 			return errors.New("ledger requires bounded fixed plaintext load")
+ 		}
+ 		measure.ledger = make([]entry, measure.count)
++		measure.marks = make([]stamp, (measure.count+118)/119)
++		for i := range measure.marks {
++			measure.marks[i].label[0] = strconv.Itoa(i * 119)
++		}
+ 	}
+ 	w := prepare(c, sockets, *warm)
+ 	warmElapsed := w.run()
+@@ -574,6 +613,20 @@
+ 		return err
+ 	}
+ 	if ledger != "" {
++		var points [][3]int64
++		for i := range measure.marks {
++			m := &measure.marks[i]
++			if m.write.Load() > 0 {
++				points = append(points, [3]int64{int64(i * 119), m.taken, m.write.Load()})
++			}
++		}
++		data, err := json.Marshal(points)
++		if err != nil {
++			return err
++		}
++		if err = os.WriteFile("points.json", data, 0600); err != nil {
++			return err
++		}
+ 		f, err := os.OpenFile(ledger, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+ 		if err != nil {
+ 			return err

@@ -1,0 +1,1126 @@
+{
+  "schema": "m9-controls",
+  "cfg": {
+    "profile": "smoke",
+    "phase": "compare",
+    "servers": [
+      "kubio",
+      "nginx"
+    ],
+    "cases": [
+      "a1"
+    ],
+    "backend": "rust",
+    "backend_cpus": [
+      2,
+      4
+    ],
+    "warmup": 1,
+    "duration": 1,
+    "repeat": 1,
+    "rate": 0,
+    "time_budget": 30
+  },
+  "command": [
+    "--smoke",
+    "--output",
+    "/home/andrew/.codex/tmp/storage/kubio.WCSg6nOj/pretest.json"
+  ],
+  "complete": true,
+  "started_utc": "2026-12-15T02:29:01+00:00",
+  "rows": [
+    {
+      "job": {
+        "kind": "local",
+        "concurrency": 1,
+        "product": "kubio",
+        "case": "a1",
+        "backend": "rust",
+        "backend_cpus": 0,
+        "repeat": 0,
+        "rate": 0
+      },
+      "started": "2026-12-15T02:29:02+00:00",
+      "configs": {
+        "kubio.toml": "259bbb1786e2e5c727cc3fcc9ee36b740cc161996e0a5654456c37ddc633f948"
+      },
+      "product_info": {
+        "cpus": [
+          0,
+          1
+        ],
+        "threads": 5,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "client_info": {
+        "cpus": [
+          2,
+          3,
+          8,
+          9
+        ],
+        "threads": 6,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "524287",
+          "524288"
+        ]
+      },
+      "metrics": {
+        "protocol": "HTTP/1.1",
+        "tls_version": "",
+        "alpn": "",
+        "reused": 33005,
+        "planned": 0,
+        "launch_p99_ms": 5e-05,
+        "service_p99_ms": 0.043263,
+        "peak_client_rss_kib": 13656,
+        "peak_client_fds": 8,
+        "rps": 32954.45110154644,
+        "p50_ms": 0.029823,
+        "p95_ms": 0.036863,
+        "p99_ms": 0.043519,
+        "ok": 33005,
+        "errors": 0,
+        "timeouts": 0,
+        "missed": 0,
+        "mib_s": 32.18208115385394,
+        "seconds": 1.001533902,
+        "cpu_s": 1.07556,
+        "server_cpu_s": 0.406033,
+        "rss_kib": 9584,
+        "peak_rss_kib": 9584,
+        "fds": 14,
+        "server": {
+          "cpu_s": 0.406033,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-ea05962b7f604e1eb398065f95eaf3ea.scope",
+          "memory_current_kib": 1332,
+          "memory_peak_kib": 2180,
+          "peak_current_kib": 1336,
+          "peak_pss_kib": 7233,
+          "peak_rss_kib": 9584,
+          "peak_fds": 14,
+          "processes": 1,
+          "churn": false,
+          "samples": 12
+        },
+        "client": {
+          "cpu_s": 1.07556,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-45f937abdf7c4261a52efbeb68c2a0c1.scope",
+          "memory_current_kib": 7852,
+          "memory_peak_kib": 8176,
+          "peak_current_kib": 7852,
+          "peak_pss_kib": 12038,
+          "peak_rss_kib": 13656,
+          "peak_fds": 8,
+          "processes": 1,
+          "churn": false,
+          "samples": 12
+        }
+      },
+      "slo": null,
+      "finished": "2026-12-15T02:29:04+00:00"
+    },
+    {
+      "job": {
+        "kind": "profile",
+        "concurrency": 32,
+        "product": "kubio",
+        "case": "a1",
+        "backend": "rust",
+        "backend_cpus": 2,
+        "repeat": 0,
+        "rate": 0
+      },
+      "started": "2026-12-15T02:29:04+00:00",
+      "backend_info": {
+        "cpus": [
+          4,
+          5
+        ],
+        "threads": 3,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "configs": {
+        "kubio.toml": "0f171ce216e472db2a596123f03161a9ec9c6da790db98496d00904ac9c5739f"
+      },
+      "startup_ms": 11.04364707134664,
+      "product_info": {
+        "cpus": [
+          0,
+          1
+        ],
+        "threads": 5,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "parity": [
+        {
+          "path": "/api",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/users?x=%2F",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/big",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1048576,
+          "sha256": "aca1cd027e979588d14b877b7b0cb8585ad9fec599eb45801992ee5382b3760f",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1048576",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo?q=%2F",
+          "method": "POST",
+          "status": 200,
+          "bytes": 20,
+          "sha256": "81613f6a1e22f3f16eee4ffdf846d62df4f3b333844c6805e30091c498b94975",
+          "mime": "text/plain; charset=utf-8",
+          "length": "20",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 200,
+          "bytes": 4106,
+          "sha256": "3f77c5dacb696c45acb661763b4dc253edd5165926e18e24f028716575f9aa67",
+          "mime": "text/plain; charset=utf-8",
+          "length": "4106",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/apix",
+          "method": "GET",
+          "status": 404,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "mime": "text/plain; charset=utf-8",
+          "length": "0",
+          "encoding": null,
+          "origin_calls": 0
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 413,
+          "bytes": 10,
+          "sha256": "ff1f0810612c5aee19f8d127171ed327c1f17bb51ff4118025e94e3226347ae3",
+          "mime": "text/plain; charset=utf-8",
+          "length": "10",
+          "encoding": null,
+          "origin_calls": 1
+        }
+      ],
+      "tls": {
+        "http/1.1": {
+          "tls": "TLSv1.3",
+          "alpn": "http/1.1",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        },
+        "h2": {
+          "tls": "TLSv1.3",
+          "alpn": "h2",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        }
+      },
+      "client_info": {
+        "cpus": [
+          2,
+          3,
+          8,
+          9
+        ],
+        "threads": 4,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "metrics": {
+        "protocol": "HTTP/1.1",
+        "tls_version": "",
+        "alpn": "",
+        "reused": 94411,
+        "planned": 0,
+        "launch_p99_ms": 5.1e-05,
+        "service_p99_ms": 1.089535,
+        "peak_client_rss_kib": 28432,
+        "peak_client_fds": 39,
+        "rps": 93991.94658731097,
+        "p50_ms": 0.311295,
+        "p95_ms": 0.573439,
+        "p99_ms": 1.089535,
+        "ok": 94411,
+        "errors": 0,
+        "timeouts": 0,
+        "missed": 0,
+        "mib_s": 91.78901033917087,
+        "seconds": 1.004458397,
+        "cpu_s": 2.153814,
+        "server_cpu_s": 1.855624,
+        "rss_kib": 14328,
+        "peak_rss_kib": 14328,
+        "fds": 77,
+        "server": {
+          "cpu_s": 1.855624,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-20fa117bf765413cad0638d785c5d9c6.scope",
+          "memory_current_kib": 5688,
+          "memory_peak_kib": 5864,
+          "peak_current_kib": 5688,
+          "peak_pss_kib": 12001,
+          "peak_rss_kib": 14328,
+          "peak_fds": 77,
+          "processes": 1,
+          "churn": false,
+          "samples": 12
+        },
+        "client": {
+          "cpu_s": 2.153814,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-16c7fb00929848ecb085d5adfe842c6f.scope",
+          "memory_current_kib": 23168,
+          "memory_peak_kib": 23368,
+          "peak_current_kib": 23168,
+          "peak_pss_kib": 27000,
+          "peak_rss_kib": 28432,
+          "peak_fds": 39,
+          "processes": 1,
+          "churn": false,
+          "samples": 12
+        },
+        "origin": {
+          "cpu_s": 0.897624,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-d394d7ad753447fb99dda9f563725cb1.scope",
+          "memory_current_kib": 2648,
+          "memory_peak_kib": 3784,
+          "peak_current_kib": 2648,
+          "peak_pss_kib": 2912,
+          "peak_rss_kib": 5168,
+          "peak_fds": 39,
+          "processes": 1,
+          "churn": false,
+          "samples": 12
+        }
+      },
+      "upstream": {
+        "connections": 36,
+        "calls": 198554,
+        "h1": 198554
+      },
+      "origin_lifetime": {
+        "calls": 198563,
+        "connections": 38,
+        "h1": 198563,
+        "method": "GET",
+        "uri": "/api"
+      },
+      "slo": null,
+      "io_calls": {
+        "syscr": 0,
+        "syscw": 397410
+      },
+      "profile": {
+        "text_samples": 1194,
+        "symbols": {
+          "http::header::name::parse_hdr": 32,
+          "http::header::map::hash_elem_using::<http::header::name::HdrName>": 28,
+          "<hyper_util::client::legacy::client::Client<kubio::proxy::transport::Connector, kubio::proxy::transport::Upload>>::send_request::{closure#0}": 27,
+          "<kubio::server::State>::process::{closure#0}": 25,
+          "<tokio::runtime::scheduler::multi_thread::worker::Context>::run_task": 24,
+          "<&str as http::header::map::as_header_name::Sealed>::find::<http::header::value::HeaderValue> (.llvm.4568831081399836152)": 20,
+          "<hyper::proto::h1::dispatch::Dispatcher<hyper::proto::h1::dispatch::Client<kubio::proxy::transport::Upload>, kubio::proxy::transport::Upload, hyper_rustls::stream::MaybeHttpsStream<hyper_util::rt::tokio::TokioIo<tokio::net::tcp::stream::TcpStream>>, hyper::proto::h1::role::Client>>::poll_catch": 16,
+          "<hyper::proto::h1::dispatch::Dispatcher<hyper::proto::h1::dispatch::Client<kubio::proxy::transport::Upload>, kubio::proxy::transport::Upload, hyper_rustls::stream::MaybeHttpsStream<hyper_util::rt::tokio::TokioIo<tokio::net::tcp::stream::TcpStream>>, hyper::proto::h1::role::Client>>::poll_write": 16,
+          "<kubio::server::Generation>::dispatch::{closure#0} (.llvm.15197745753720741862)": 16,
+          "httparse::parse_headers_iter_uninit": 16,
+          "<hyper::proto::h1::role::Server as hyper::proto::h1::Http1Transaction>::encode": 15,
+          "tokio_util::sync::cancellation_token::tree_node::is_cancelled": 14,
+          "<tokio::runtime::io::scheduled_io::ScheduledIo>::poll_readiness": 14,
+          "<tokio::runtime::scheduler::multi_thread::worker::Context>::run": 14,
+          "bytes::bytes_mut::shared_v_drop": 14,
+          "<std::hash::random::DefaultHasher as core::hash::Hasher>::write (.llvm.15197745753720741862)": 13,
+          "<core::str::pattern::CharSearcher as core::str::pattern::Searcher>::next_match": 13,
+          "<tokio::runtime::time::wheel::Wheel>::insert": 13,
+          "<http::header::name::StandardHeader>::from_bytes": 13,
+          "<http::header::map::HeaderMap>::try_append2::<http::header::name::HeaderName>": 12,
+          "<tokio::runtime::io::registration::Registration>::poll_ready": 12,
+          "<tokio::net::tcp::stream::TcpStream>::poll_read_priv": 12,
+          "<http::uri::authority::Authority as core::cmp::PartialEq>::eq": 12,
+          "<kubio::proxy::Pool>::forward::{closure#0}": 11,
+          "<hyper::proto::h1::role::Server as hyper::proto::h1::Http1Transaction>::parse": 11,
+          "<&std::net::tcp::TcpStream as std::io::Read>::read": 11,
+          "<hyper_util::client::legacy::client::Client<kubio::proxy::transport::Connector, kubio::proxy::transport::Upload> as core::clone::Clone>::clone": 10,
+          "<hyper::server::conn::http1::UpgradeableConnection<hyper_util::rt::tokio::TokioIo<core::pin::Pin<alloc::boxed::Box<tokio_io_timeout::TimeoutStream<kubio::server::Admitted>>>>, hyper::service::util::ServiceFn<kubio::server::http<kubio::server::Admitted>::{closure#0}::{closure#0}, hyper::body::incoming::Incoming>> as core::future::future::Future>::poll": 10,
+          "<hyper::client::conn::http1::upgrades::UpgradeableConnection<hyper_rustls::stream::MaybeHttpsStream<hyper_util::rt::tokio::TokioIo<tokio::net::tcp::stream::TcpStream>>, kubio::proxy::transport::Upload> as core::future::future::Future>::poll": 10,
+          "<core::future::poll_fn::PollFn<kubio::server::http<kubio::server::Admitted>::{closure#0}::{closure#2}> as core::future::future::Future>::poll": 10,
+          "<hyper_util::client::legacy::pool::Checkout<hyper_util::client::legacy::client::PoolClient<kubio::proxy::transport::Upload>, (http::uri::scheme::Scheme, http::uri::authority::Authority)> as core::future::future::Future>::poll": 10,
+          "<http::header::name::HdrName>::from_static::<<&str as http::header::map::into_header_name::Sealed>::try_insert<http::header::value::HeaderValue>::{closure#0}, core::result::Result<core::option::Option<http::header::value::HeaderValue>, http::header::map::MaxSizeReached>> (.llvm.4568831081399836152)": 10,
+          "<tokio::runtime::task::harness::Harness<tokio_util::task::task_tracker::TrackedFuture<kubio::server::serve_tcp::{closure#0}::{closure#0}>, alloc::sync::Arc<tokio::runtime::scheduler::multi_thread::handle::Handle>>>::poll": 9,
+          "<tokio::sync::notify::NotifiedProject>::poll_notified (.llvm.16804741188331071597)": 9,
+          "<tokio::sync::mpsc::list::Rx<hyper::client::dispatch::Envelope<http::request::Request<kubio::proxy::transport::Upload>, http::response::Response<hyper::body::incoming::Incoming>>>>::pop (.llvm.15197745753720741862)": 8,
+          "<tokio_util::task::task_tracker::TrackedFuture<kubio::server::serve_tcp::{closure#0}::{closure#0}> as core::future::future::Future>::poll (.llvm.14239931340908967799)": 8,
+          "rol64": 8,
+          "<httparse::Request>::parse_with_config_and_uninit_headers": 8,
+          "<tokio::task::coop::RestoreOnPending as core::ops::drop::Drop>::drop": 8,
+          "<tokio::time::sleep::Sleep as core::future::future::Future>::poll": 8,
+          "<hyper::proto::h1::dispatch::Dispatcher<hyper::proto::h1::dispatch::Server<hyper::service::util::ServiceFn<kubio::server::http<kubio::server::Admitted>::{closure#0}::{closure#0}, hyper::body::incoming::Incoming>, hyper::body::incoming::Incoming>, http_body_util::combinators::box_body::UnsyncBoxBody<bytes::bytes::Bytes, alloc::boxed::Box<dyn core::error::Error + core::marker::Send + core::marker::Sync>>, hyper_util::rt::tokio::TokioIo<core::pin::Pin<alloc::boxed::Box<tokio_io_timeout::TimeoutStream<kubio::server::Admitted>>>>, hyper::proto::h1::role::Server>>::poll_write": 7,
+          "<http::uri::Uri as core::clone::Clone>::clone": 7,
+          "<tokio_io_timeout::TimeoutStream<kubio::server::Admitted> as tokio::io::async_read::AsyncRead>::poll_read": 7,
+          "<futures_util::future::future::Map<futures_util::future::try_future::MapErr<hyper::client::conn::http1::upgrades::UpgradeableConnection<hyper_rustls::stream::MaybeHttpsStream<hyper_util::rt::tokio::TokioIo<tokio::net::tcp::stream::TcpStream>>, kubio::proxy::transport::Upload>, <hyper_util::client::legacy::client::Client<kubio::proxy::transport::Connector, kubio::proxy::transport::Upload>>::connect_to::{closure#0}::{closure#1}::{closure#0}::{closure#2}>, <hyper_util::client::legacy::client::Client<kubio::proxy::transport::Connector, kubio::proxy::transport::Upload>>::connect_to::{closure#0}::{closure#1}::{closure#0}::{closure#3}> as core::future::future::Future>::poll (.llvm.982264377373567065)": 7,
+          "<tokio::runtime::task::core::Core<core::pin::Pin<alloc::boxed::Box<dyn core::future::future::Future<Output = ()> + core::marker::Send>>, alloc::sync::Arc<tokio::runtime::scheduler::current_thread::Handle>>>::poll": 7,
+          "<http::header::map::HeaderMap>::find::<http::header::name::HeaderName> (.llvm.4568831081399836152)": 7,
+          "<hyper::proto::h1::role::Client as hyper::proto::h1::Http1Transaction>::parse": 7,
+          "<httparse::Response>::parse_with_config_and_uninit_headers": 7,
+          "<tokio::runtime::time::wheel::Wheel>::remove": 7,
+          "tokio::runtime::task::waker::drop_waker": 7,
+          "<tokio::sync::task::atomic_waker::AtomicWaker>::register_by_ref": 7,
+          "<tokio::runtime::task::state::State>::transition_to_running": 7,
+          "<tokio::runtime::task::state::State>::transition_to_notified_by_val": 7,
+          "<tokio::runtime::io::registration::Registration>::poll_io::<usize, <tokio::io::poll_evented::PollEvented<mio::net::tcp::stream::TcpStream>>::poll_write_vectored::{closure#0}>": 7,
+          "<http::header::name::HeaderName>::from_bytes": 7,
+          "<hyper_util::client::legacy::client::Client<kubio::proxy::transport::Connector, kubio::proxy::transport::Upload>>::connect_to": 6,
+          "<hyper::proto::h1::io::Buffered<hyper_rustls::stream::MaybeHttpsStream<hyper_util::rt::tokio::TokioIo<tokio::net::tcp::stream::TcpStream>>, hyper::proto::h1::encode::EncodedBuf<bytes::bytes::Bytes>>>::poll_flush": 6,
+          "<hyper_util::client::legacy::pool::Pool<hyper_util::client::legacy::client::PoolClient<kubio::proxy::transport::Upload>, (http::uri::scheme::Scheme, http::uri::authority::Authority)>>::reuse": 6,
+          "<hyper_util::client::legacy::pool::Pooled<hyper_util::client::legacy::client::PoolClient<kubio::proxy::transport::Upload>, (http::uri::scheme::Scheme, http::uri::authority::Authority)> as core::ops::drop::Drop>::drop": 6,
+          "<alloc::collections::vec_deque::iter::Iter<hyper::proto::h1::encode::EncodedBuf<bytes::bytes::Bytes>> as core::iter::traits::iterator::Iterator>::fold::<usize, core::iter::adapters::map::map_fold<&hyper::proto::h1::encode::EncodedBuf<bytes::bytes::Bytes>, usize, usize, <hyper::proto::h1::encode::EncodedBuf<bytes::bytes::Bytes> as bytes::buf::buf_impl::Buf>::remaining, <usize as core::iter::traits::accum::Sum>::sum<core::iter::adapters::map::Map<alloc::collections::vec_deque::iter::Iter<hyper::proto::h1::encode::EncodedBuf<bytes::bytes::Bytes>>, <hyper::proto::h1::encode::EncodedBuf<bytes::bytes::Bytes> as bytes::buf::buf_impl::Buf>::remaining>>::{closure#0}>::{closure#0}>": 6,
+          "<std::hash::random::RandomState as core::hash::BuildHasher>::hash_one::<&(http::uri::scheme::Scheme, http::uri::authority::Authority)>": 6,
+          "kubio::server::data::host": 6,
+          "hyper::proto::h1::role::write_headers": 6,
+          "<tokio::time::sleep::Sleep>::reset": 6,
+          "<tokio::net::tcp::stream::TcpStream as tokio::io::async_write::AsyncWrite>::poll_write_vectored": 6,
+          "<core::str::pattern::CharSearcher as core::str::pattern::ReverseSearcher>::next_match_back (.llvm.9762892652819174721)": 6,
+          "<&std::net::tcp::TcpStream as std::io::Write>::write_vectored": 6,
+          "kubio::server::http::<kubio::server::Admitted>::{closure#0}::{closure#0}::{closure#0}": 5,
+          "<tokio_io_timeout::TimeoutStream<kubio::server::Admitted> as tokio::io::async_write::AsyncWrite>::poll_write_vectored": 5,
+          "<kubio::proxy::transport::Clients>::request::{closure#0}": 5,
+          "<tokio::sync::oneshot::Receiver<core::result::Result<http::response::Response<hyper::body::incoming::Incoming>, hyper::client::dispatch::TrySendError<http::request::Request<kubio::proxy::transport::Upload>>>> as core::future::future::Future>::poll": 5,
+          "<hyper::proto::h1::io::Buffered<hyper_rustls::stream::MaybeHttpsStream<hyper_util::rt::tokio::TokioIo<tokio::net::tcp::stream::TcpStream>>, hyper::proto::h1::encode::EncodedBuf<bytes::bytes::Bytes>>>::parse::<hyper::proto::h1::role::Client>": 5,
+          "<hyper::proto::h1::io::Buffered<hyper_rustls::stream::MaybeHttpsStream<hyper_util::rt::tokio::TokioIo<tokio::net::tcp::stream::TcpStream>>, hyper::proto::h1::encode::EncodedBuf<bytes::bytes::Bytes>>>::poll_read_from_io": 5,
+          "<hyper::proto::h1::io::Buffered<hyper_util::rt::tokio::TokioIo<core::pin::Pin<alloc::boxed::Box<tokio_io_timeout::TimeoutStream<kubio::server::Admitted>>>>, hyper::proto::h1::encode::EncodedBuf<bytes::bytes::Bytes>>>::poll_flush": 5,
+          "<http::header::map::HeaderMap>::remove::<&str>": 5,
+          "http::header::map::hash_elem_using::<http::header::name::HeaderName>": 5,
+          "__rustc::__rust_no_alloc_shim_is_unstable_v2": 5,
+          "hyper_util::client::legacy::client::origin_form": 5,
+          "<http::header::map::HeaderMap>::find::<http::header::name::HeaderName> (.llvm.10126769540318511276)": 5,
+          "<http::header::map::HeaderMap>::try_reserve_one": 5,
+          "httparse::simd::avx2::match_header_value_vectored": 5,
+          "<tokio::runtime::task::state::State>::transition_to_idle": 5,
+          "<tokio::runtime::io::driver::Driver>::turn (.llvm.9509612839745168671)": 5,
+          "<tokio::runtime::time::handle::Handle>::reregister": 5,
+          "bytes::bytes::shared_drop (.llvm.16913671091521051795)": 5,
+          "bytes::bytes::shared_clone (.llvm.16913671091521051795)": 5,
+          "core::fmt::write": 5,
+          "core::slice::memchr::memchr_aligned": 5,
+          "<tokio::runtime::task::harness::Harness<core::pin::Pin<alloc::boxed::Box<dyn core::future::future::Future<Output = ()> + core::marker::Send>>, alloc::sync::Arc<tokio::runtime::scheduler::multi_thread::handle::Handle>>>::poll": 4,
+          "core::ptr::drop_glue::<kubio::proxy::transport::Connector> (.llvm.17693801866259732555)": 4,
+          "<hyper::proto::h1::conn::Conn<hyper_util::rt::tokio::TokioIo<core::pin::Pin<alloc::boxed::Box<tokio_io_timeout::TimeoutStream<tokio_rustls::server::TlsStream<kubio::server::Admitted>>>>>, bytes::bytes::Bytes, hyper::proto::h1::role::Server>>::write_head": 4,
+          "<core::pin::Pin<alloc::boxed::Box<<kubio::server::State>::process::{closure#0}::{closure#2}>> as core::future::future::Future>::poll": 4,
+          "<hyper::common::buf::BufList<hyper::proto::h1::encode::EncodedBuf<bytes::bytes::Bytes>> as bytes::buf::buf_impl::Buf>::advance": 4,
+          "<hyper_util::client::legacy::pool::PoolInner<hyper_util::client::legacy::client::PoolClient<kubio::proxy::transport::Upload>, (http::uri::scheme::Scheme, http::uri::authority::Authority)>>::put": 4,
+          "<hashbrown::map::HashMap<(http::uri::scheme::Scheme, http::uri::authority::Authority), alloc::vec::Vec<hyper_util::client::legacy::pool::Idle<hyper_util::client::legacy::client::PoolClient<kubio::proxy::transport::Upload>>>, std::hash::random::RandomState>>::rustc_entry": 4,
+          "<kubio::proxy::Target>::route": 4,
+          "<kubio::config::Config>::site": 4,
+          "<kubio::proxy::Pool>::select": 4,
+          "kubio::proxy::forward_headers": 4,
+          "kubio::route::safe_path": 4,
+          "<hyper_util::client::legacy::timer::Timer as hyper::rt::timer::Timer>::now": 4,
+          "<tokio::runtime::task::core::TaskIdGuard>::enter": 4,
+          "<tokio::runtime::scheduler::Handle>::current": 4,
+          "<tokio::sync::semaphore::Semaphore>::try_acquire_owned": 4,
+          "<std::sys::sync::mutex::futex::Mutex>::lock_contended": 4,
+          "<core::fmt::Formatter>::pad_integral": 4,
+          "core::ptr::drop_glue::<http::uri::Uri> (.llvm.17693801866259732555)": 3,
+          "<hyper::proto::h1::io::WriteBuf<hyper::proto::h1::encode::EncodedBuf<bytes::bytes::Bytes>> as bytes::buf::buf_impl::Buf>::chunks_vectored": 3,
+          "<hyper::client::dispatch::Receiver<http::request::Request<kubio::proxy::transport::Upload>, http::response::Response<hyper::body::incoming::Incoming>>>::poll_recv": 3,
+          "<futures_util::future::future::Map<futures_util::future::try_future::into_future::IntoFuture<hyper::client::conn::http1::upgrades::UpgradeableConnection<hyper_rustls::stream::MaybeHttpsStream<hyper_util::rt::tokio::TokioIo<tokio::net::tcp::stream::TcpStream>>, kubio::proxy::transport::Upload>>, futures_util::fns::MapErrFn<<hyper_util::client::legacy::client::Client<kubio::proxy::transport::Connector, kubio::proxy::transport::Upload>>::connect_to::{closure#0}::{closure#1}::{closure#0}::{closure#2}>> as core::future::future::Future>::poll": 3,
+          "<tokio::runtime::task::core::Core<tokio_util::task::task_tracker::TrackedFuture<kubio::server::serve_tcp::{closure#0}::{closure#0}>, alloc::sync::Arc<tokio::runtime::scheduler::current_thread::Handle>>>::poll": 3,
+          "<http::header::map::Entry<http::header::value::HeaderValue>>::or_insert_with::<<hyper_util::client::legacy::client::Client<kubio::proxy::transport::Connector, kubio::proxy::transport::Upload>>::try_send_request::{closure#0}::{closure#0}>": 3,
+          "<http::header::map::HeaderMap>::try_insert_phase_two (.llvm.4568831081399836152)": 3,
+          "<http::header::map::ValueIter<http::header::value::HeaderValue> as core::iter::traits::iterator::Iterator>::next": 3,
+          "<alloc::string::String as core::fmt::Write>::write_str": 3,
+          "core::ptr::drop_glue::<core::option::Option<kubio::server::data::Access>>": 3,
+          "<tokio::time::timeout::Timeout<core::future::poll_fn::PollFn<<kubio::proxy::transport::Clients>::request::{closure#0}::{closure#1}>> as core::future::future::Future>::poll": 3,
+          "<hyper_util::client::legacy::client::ResponseFuture as core::future::future::Future>::poll": 3,
+          "xoshiro128starstar": 3,
+          "jent_keccakp_theta": 3,
+          "jent_keccakp_rho": 3,
+          "jent_keccakp_chi": 3,
+          "<core::str::iter::SplitInternal<char>>::next": 3,
+          "<alloc::sync::Arc<hyper::body::chan::Shared>>::drop_slow": 3,
+          "httparse::simd::avx2::match_uri_vectored": 3,
+          "<tokio_util::sync::cancellation_token::WaitForCancellationFuture as core::future::future::Future>::poll": 3,
+          "tokio::runtime::context::with_scheduler::<(), tokio::runtime::scheduler::multi_thread::worker::with_current<(), <tokio::runtime::scheduler::multi_thread::handle::Handle>::schedule_task::{closure#0}>::{closure#0}>": 3,
+          "tokio::runtime::task::waker::clone_waker": 3,
+          "<tokio::sync::semaphore::OwnedSemaphorePermit as core::ops::drop::Drop>::drop": 3,
+          "<&mio::net::tcp::stream::TcpStream as std::io::Write>::write_vectored": 3,
+          "<http::uri::path::PathAndQuery>::from_shared": 3,
+          "<http::uri::authority::Authority>::port": 3,
+          "http::uri::authority::host": 3,
+          "bytes::bytes::promotable_even_drop": 3,
+          "bytes::bytes_mut::shared_v_clone": 3,
+          "core::str::converts::from_utf8": 3,
+          "core::ptr::drop_glue::<hyper_util::client::legacy::client::Client<kubio::proxy::transport::Connector, kubio::proxy::transport::Upload>>": 2,
+          "<hyper::proto::h1::conn::Conn<hyper_rustls::stream::MaybeHttpsStream<hyper_util::rt::tokio::TokioIo<tokio::net::tcp::stream::TcpStream>>, bytes::bytes::Bytes, hyper::proto::h1::role::Client>>::maybe_notify": 2,
+          "<hyper_util::client::legacy::client::Client<kubio::proxy::transport::Connector, kubio::proxy::transport::Upload>>::request": 2,
+          "<hyper::proto::h1::dispatch::Server<hyper::service::util::ServiceFn<kubio::server::http<tokio_rustls::server::TlsStream<kubio::server::Admitted>>::{closure#0}::{closure#0}, hyper::body::incoming::Incoming>, hyper::body::incoming::Incoming> as hyper::proto::h1::dispatch::Dispatch>::recv_msg": 2,
+          "<hyper::proto::h1::dispatch::Client<kubio::proxy::transport::Upload> as hyper::proto::h1::dispatch::Dispatch>::recv_msg": 2,
+          "<kubio::proxy::transport::StreamingBody as http_body::Body>::poll_frame (.llvm.3136555404607887637)": 2,
+          "<core::slice::iter::Iter<alloc::string::String> as core::iter::traits::iterator::Iterator>::any::<<kubio::server::Generation>::dispatch::{closure#0}::{closure#1}>": 2,
+          "<tokio::sync::mpsc::unbounded::UnboundedSender<hyper::client::dispatch::Envelope<http::request::Request<kubio::proxy::transport::Upload>, http::response::Response<hyper::body::incoming::Incoming>>>>::send": 2,
+          "<tokio::sync::mpsc::chan::Rx<hyper::client::dispatch::Envelope<http::request::Request<kubio::proxy::transport::Upload>, http::response::Response<hyper::body::incoming::Incoming>>, tokio::sync::mpsc::unbounded::Semaphore>>::recv": 2,
+          "<core::future::poll_fn::PollFn<<kubio::server::State>::process::{closure#0}::{closure#4}> as core::future::future::Future>::poll": 2,
+          "<hyper::proto::h1::io::Buffered<hyper_util::rt::tokio::TokioIo<core::pin::Pin<alloc::boxed::Box<tokio_io_timeout::TimeoutStream<kubio::server::Admitted>>>>, hyper::proto::h1::encode::EncodedBuf<bytes::bytes::Bytes>>>::parse::<hyper::proto::h1::role::Server>": 2,
+          "<hyper::proto::h1::io::Buffered<hyper_util::rt::tokio::TokioIo<core::pin::Pin<alloc::boxed::Box<tokio_io_timeout::TimeoutStream<kubio::server::Admitted>>>>, hyper::proto::h1::encode::EncodedBuf<bytes::bytes::Bytes>>>::poll_read_from_io": 2,
+          "<core::iter::adapters::filter_map::FilterMap<core::iter::adapters::flatten::FlatMap<http::header::map::ValueIter<http::header::value::HeaderValue>, core::slice::iter::Split<u8, kubio::proxy::strip_hop::{closure#0}::{closure#0}>, kubio::proxy::strip_hop::{closure#0}>, kubio::proxy::strip_hop::{closure#1}> as core::iter::traits::iterator::Iterator>::next": 2,
+          "<futures_util::future::select::Select<hyper_util::client::legacy::pool::Checkout<hyper_util::client::legacy::client::PoolClient<kubio::proxy::transport::Upload>, (http::uri::scheme::Scheme, http::uri::authority::Authority)>, hyper_util::client::legacy::lazy::Lazy<<hyper_util::client::legacy::client::Client<kubio::proxy::transport::Connector, kubio::proxy::transport::Upload>>::connect_to::{closure#0}, futures_util::future::either::Either<futures_util::future::try_future::AndThen<futures_util::future::try_future::MapErr<hyper_util::service::oneshot::Oneshot<kubio::proxy::transport::Connector, http::uri::Uri>, <hyper_util::client::legacy::client::Client<kubio::proxy::transport::Connector, kubio::proxy::transport::Upload>>::connect_to::{closure#0}::{closure#0}>, futures_util::future::either::Either<core::pin::Pin<alloc::boxed::Box<<hyper_util::client::legacy::client::Client<kubio::proxy::transport::Connector, kubio::proxy::transport::Upload>>::connect_to::{closure#0}::{closure#1}::{closure#0}>>, futures_util::future::ready::Ready<core::result::Result<hyper_util::client::legacy::pool::Pooled<hyper_util::client::legacy::client::PoolClient<kubio::proxy::transport::Upload>, (http::uri::scheme::Scheme, http::uri::authority::Authority)>, hyper_util::client::legacy::client::Error>>>, <hyper_util::client::legacy::client::Client<kubio::proxy::transport::Connector, kubio::proxy::transport::Upload>>::connect_to::{closure#0}::{closure#1}>, futures_util::future::ready::Ready<core::result::Result<hyper_util::client::legacy::pool::Pooled<hyper_util::client::legacy::client::PoolClient<kubio::proxy::transport::Upload>, (http::uri::scheme::Scheme, http::uri::authority::Authority)>, hyper_util::client::legacy::client::Error>>>>> as core::future::future::Future>::poll": 2,
+          "<core::iter::adapters::map::Map<core::iter::adapters::filter_map::FilterMap<http::header::map::ValueIter<http::header::value::HeaderValue>, kubio::proxy::has_token::{closure#0}>, kubio::proxy::has_token::{closure#1}> as core::iter::traits::iterator::Iterator>::try_fold::<(), <core::iter::adapters::flatten::FlattenCompat<_, _>>::iter_try_fold::flatten<core::str::iter::Split<char>, (), core::ops::control_flow::ControlFlow<()>, <core::iter::adapters::flatten::FlattenCompat<_, _> as core::iter::traits::iterator::Iterator>::try_fold::flatten<core::str::iter::Split<char>, (), core::ops::control_flow::ControlFlow<()>, core::iter::traits::iterator::Iterator::any::check<&str, kubio::proxy::has_token::{closure#2}>::{closure#0}>::{closure#0}>::{closure#0}, core::ops::control_flow::ControlFlow<()>>": 2,
+          "<http::extensions::Extensions>::remove::<hyper::ext::informational::OnInformational>": 2,
+          "<http::header::map::HeaderMap>::remove::<http::header::name::HeaderName>": 2,
+          "<http::header::map::HeaderMap>::remove_found (.llvm.4568831081399836152)": 2,
+          "kubio::proxy::has_token (.llvm.4568831081399836152)": 2,
+          "<alloc::sync::Arc<tokio::sync::oneshot::Inner<core::result::Result<http::response::Response<hyper::body::incoming::Incoming>, hyper::client::dispatch::TrySendError<http::request::Request<kubio::proxy::transport::Upload>>>>>>::drop_slow": 2,
+          "<core::hash::sip::Hasher<core::hash::sip::Sip13Rounds> as core::hash::Hasher>::write (.llvm.17222498348684202539)": 2,
+          "<core::str::pattern::CharSearcher as core::str::pattern::Searcher>::next_match (.llvm.17222498348684202539)": 2,
+          "hyper_util::client::legacy::client::extract_domain": 2,
+          "<hyper_util::client::legacy::connect::Extra>::set": 2,
+          "<hyper::proto::h1::role::Client as hyper::proto::h1::Http1Transaction>::encode": 2,
+          "<hyper::proto::h1::role::FastWrite as core::fmt::Write>::write_str": 2,
+          "http::header::map::hash_elem_using::<http::header::name::HeaderName> (.llvm.10126769540318511276)": 2,
+          "<http::header::map::HeaderMap>::clear": 2,
+          "hyper::headers::content_length_parse_all": 2,
+          "<hyper::body::chan::Receiver>::poll_next": 2,
+          "hyper::body::chan::channel": 2,
+          "<hyper::body::chan::Receiver as core::ops::drop::Drop>::drop": 2,
+          "<hyper::body::incoming::Incoming as http_body::Body>::poll_frame": 2,
+          "<hashbrown::raw::RawTable<(core::any::TypeId, alloc::boxed::Box<dyn http::extensions::AnyClone + core::marker::Send + core::marker::Sync>)> as core::ops::drop::Drop>::drop": 2,
+          "tokio_util::sync::cancellation_token::tree_node::increase_handle_refcount": 2,
+          "<tokio::runtime::task::raw::RawTask>::wake_by_val": 2,
+          "<tokio::runtime::task::core::TaskIdGuard as core::ops::drop::Drop>::drop": 2,
+          "tokio::macros::support::thread_rng_n": 2,
+          "<tokio::sync::oneshot::State>::load": 2,
+          "<tokio::runtime::time::handle::Handle>::clear_entry": 2,
+          "<tokio::sync::notify::Notify>::notify_with_strategy (.llvm.16804741188331071597)": 2,
+          "<tokio::sync::notify::Notify>::notified": 2,
+          "<std::thread::local::LocalKey<tokio::runtime::context::Context>>::try_with::<tokio::runtime::context::budget<core::task::poll::Poll<tokio::task::coop::RestoreOnPending>, tokio::task::coop::poll_proceed::{closure#0}>::{closure#0}, core::task::poll::Poll<tokio::task::coop::RestoreOnPending>>": 2,
+          "<atomic_waker::AtomicWaker>::register": 2,
+          "<http::uri::Uri>::port": 2,
+          "<http::method::Method>::from_bytes": 2,
+          "<http::uri::Parts as core::convert::From<http::uri::Uri>>::from": 2,
+          "<hashbrown::raw::RawTable<(core::any::TypeId, alloc::boxed::Box<dyn http::extensions::AnyClone + core::marker::Send + core::marker::Sync>)>>::reserve_rehash::<hashbrown::map::make_hasher<core::any::TypeId, alloc::boxed::Box<dyn http::extensions::AnyClone + core::marker::Send + core::marker::Sync>, core::hash::BuildHasherDefault<http::extensions::IdHasher>>::{closure#0}>": 2,
+          "<http::uri::scheme::Scheme as core::cmp::PartialEq>::eq": 2,
+          "<bytes::bytes::Bytes>::copy_from_slice": 2,
+          "bytes::bytes::promotable_even_clone": 2,
+          "<bytes::bytes_mut::BytesMut>::reserve_inner": 2,
+          "__rustc::__rdl_dealloc": 2,
+          "<std::sys::pal::unix::time::Timespec>::now": 2,
+          "<alloc::raw_vec::RawVecInner>::finish_grow": 2,
+          "alloc::fmt::format::format_inner": 2,
+          "<core::net::parser::Parser>::read_ipv4_addr": 2,
+          "<u8 as core::fmt::Display>::fmt": 2,
+          "<core::net::ip_addr::IpAddr as core::str::traits::FromStr>::from_str": 2,
+          "<hyper::proto::h1::conn::State>::try_keep_alive::<hyper::proto::h1::role::Server>": 1,
+          "core::ptr::drop_glue::<kubio::server::http<tokio_rustls::server::TlsStream<kubio::server::Admitted>>::{closure#0}::{closure#0}::{closure#0}>": 1,
+          "core::ptr::drop_glue::<http::header::map::HeaderMap>": 1,
+          "<kubio::server::State>::process::{closure#0}::{closure#2}": 1,
+          "<hyper::proto::h1::conn::Conn<hyper_rustls::stream::MaybeHttpsStream<hyper_util::rt::tokio::TokioIo<tokio::net::tcp::stream::TcpStream>>, bytes::bytes::Bytes, hyper::proto::h1::role::Client>>::poll_read_body": 1,
+          "core::ptr::drop_glue::<http::header::map::HeaderMap> (.llvm.11179820133410312909)": 1,
+          "core::ptr::drop_glue::<kubio::proxy::Lease> (.llvm.3136555404607887637)": 1,
+          "<kubio::proxy::transport::StreamingBody as http_body::Body>::size_hint (.llvm.3136555404607887637)": 1,
+          "<bool>::then::<http::request::Parts, <kubio::route::Route>::handle::{closure#0}::{closure#0}>": 1,
+          "core::ptr::drop_glue::<<kubio::proxy::transport::Clients>::request::{closure#0}>": 1,
+          "<tokio::sync::oneshot::Sender<core::result::Result<http::response::Response<hyper::body::incoming::Incoming>, hyper::client::dispatch::TrySendError<http::request::Request<kubio::proxy::transport::Upload>>>>>::send": 1,
+          "<hyper::proto::h1::io::WriteBuf<hyper::proto::h1::encode::EncodedBuf<bytes::bytes::Bytes>>>::buffer::<bytes::bytes::Bytes>": 1,
+          "tokio::runtime::task::raw::poll::<core::pin::Pin<alloc::boxed::Box<dyn core::future::future::Future<Output = ()> + core::marker::Send>>, alloc::sync::Arc<tokio::runtime::scheduler::multi_thread::handle::Handle>>": 1,
+          "tokio::runtime::task::raw::schedule::<alloc::sync::Arc<tokio::runtime::scheduler::multi_thread::handle::Handle>>": 1,
+          "<hyper::proto::h1::io::WriteBuf<hyper::proto::h1::encode::EncodedBuf<bytes::bytes::Bytes>>>::can_buffer": 1,
+          "<alloc::vec::Vec<http::header::name::HeaderName> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<http::header::name::HeaderName, core::iter::adapters::filter_map::FilterMap<core::iter::adapters::flatten::FlatMap<http::header::map::ValueIter<http::header::value::HeaderValue>, core::slice::iter::Split<u8, kubio::proxy::strip_hop::{closure#0}::{closure#0}>, kubio::proxy::strip_hop::{closure#0}>, kubio::proxy::strip_hop::{closure#1}>>>::from_iter": 1,
+          "<alloc::vec::into_iter::IntoIter<http::header::name::HeaderName> as core::ops::drop::Drop>::drop": 1,
+          "<hyper_util::client::legacy::pool::Checkout<hyper_util::client::legacy::client::PoolClient<kubio::proxy::transport::Upload>, (http::uri::scheme::Scheme, http::uri::authority::Authority)> as core::ops::drop::Drop>::drop": 1,
+          "<str>::trim_matches::<[char; 2]>": 1,
+          "<http::header::map::HeaderMap>::get::<http::header::name::HeaderName>": 1,
+          "core::ptr::drop_glue::<(http::uri::scheme::Scheme, http::uri::authority::Authority)> (.llvm.4568831081399836152)": 1,
+          "kubio::proxy::strip_hop": 1,
+          "kubio::config::domain": 1,
+          "<kubio::proxy::Lease as core::ops::drop::Drop>::drop": 1,
+          "core::ptr::drop_glue::<core::pin::Pin<alloc::boxed::Box<tokio::time::sleep::Sleep>>>": 1,
+          "core::ptr::drop_glue::<core::option::Option<tokio::runtime::Timer>> (.llvm.17222498348684202539)": 1,
+          "<std::hash::random::RandomState as core::hash::BuildHasher>::hash_one::<&str>": 1,
+          "<kubio::route::Edits>::apply": 1,
+          "<kubio::server::data::Stream as http_body::Body>::poll_frame (.llvm.17222498348684202539)": 1,
+          "<kubio::server::data::Stream as http_body::Body>::is_end_stream (.llvm.17222498348684202539)": 1,
+          "<percent_encoding::PercentDecode>::decode_utf8": 1,
+          "<alloc::borrow::Cow<[u8]> as core::convert::From<percent_encoding::PercentDecode>>::from": 1,
+          "hyper_util::client::legacy::client::get_non_default_port": 1,
+          "<hashbrown::map::HashMap<core::any::TypeId, alloc::boxed::Box<dyn http::extensions::AnyClone + core::marker::Send + core::marker::Sync>, core::hash::BuildHasherDefault<http::extensions::IdHasher>>>::insert": 1,
+          "<http::extensions::Extensions>::insert::<hyper_util::client::legacy::connect::http::HttpInfo>": 1,
+          "<hyper_util::client::legacy::connect::PoisonPill>::poisoned": 1,
+          "jent_get_nstime": 1,
+          "jent_memaccess": 1,
+          "jent_keccakp_iota": 1,
+          "<http::header::name::StandardHeader>::as_str": 1,
+          "<http::header::map::HeaderMap>::try_reserve": 1,
+          "hyper::headers::te_is_trailers": 1,
+          "<hyper::body::chan::Sender>::poll_ready": 1,
+          "<hyper::body::chan::Sender>::try_send_data": 1,
+          "<hyper::proto::h1::io::ReadStrategy>::record": 1,
+          "<hyper::common::time::Time>::now": 1,
+          "<hyper::body::chan::Sender as core::ops::drop::Drop>::drop": 1,
+          "<hyper::body::incoming::Incoming>::new_channel": 1,
+          "<hyper::body::incoming::Incoming as http_body::Body>::is_end_stream": 1,
+          "httparse::parse_reason": 1,
+          "<httparse::ParserConfig>::parse_request_with_uninit_headers": 1,
+          "<alloc::sync::Arc<tokio::runtime::scheduler::multi_thread::handle::Handle> as tokio::runtime::task::Schedule>::schedule": 1,
+          "<tokio::runtime::scheduler::inject::Inject<alloc::sync::Arc<tokio::runtime::scheduler::multi_thread::handle::Handle>>>::pop": 1,
+          "<tokio::runtime::io::scheduled_io::ScheduledIo>::wake": 1,
+          "<tokio::runtime::time::wheel::Wheel>::next_expiration (.llvm.15386157651316112642)": 1,
+          "tokio::runtime::task::waker::wake_by_ref": 1,
+          "<tokio::sync::task::atomic_waker::AtomicWaker>::wake": 1,
+          "<tokio::sync::oneshot::Task>::drop_task": 1,
+          "<tokio::time::instant::Instant>::now": 1,
+          "<tokio::runtime::scheduler::multi_thread::idle::Idle>::transition_worker_to_parked": 1,
+          "<tokio::runtime::scheduler::multi_thread::worker::Context>::park_internal": 1,
+          "<tokio::runtime::time::entry::TimerEntry as core::ops::drop::Drop>::drop": 1,
+          "<tokio::sync::batch_semaphore::Semaphore>::add_permits_locked (.llvm.365596324834362433)": 1,
+          "<tokio::runtime::scheduler::multi_thread::handle::Handle>::schedule_local": 1,
+          "<tokio::sync::notify::Notify>::notify_one": 1,
+          "<tokio::sync::notify::NotifiedProject>::drop_notified (.llvm.16804741188331071597)": 1,
+          "tokio::time::timeout::poll_delay": 1,
+          "<atomic_waker::AtomicWaker>::wake": 1,
+          "<http::uri::Uri>::from_parts": 1,
+          "<http::uri::Uri>::from_shared": 1,
+          "<core::str::iter::SplitInternal<char>>::next_back": 1,
+          "<http::header::value::HeaderValue>::from_shared": 1,
+          "bytes::bytes::static_drop": 1,
+          "<bytes::bytes::Bytes>::slice_ref": 1,
+          "__rustc::__rdl_realloc": 1,
+          "<std::time::Instant>::duration_since": 1,
+          "<std::time::Instant>::now": 1,
+          "<std::sys::pal::unix::time::Timespec>::sub_timespec": 1,
+          "<core::net::parser::Parser>::read_ipv6_addr": 1,
+          "core::slice::memchr::memrchr": 1,
+          "<core::net::parser::Parser>::read_ipv6_addr::read_groups": 1,
+          "<core::fmt::Formatter>::pad_integral::write_prefix": 1
+        },
+        "alloc_calls": 5363411,
+        "requested_bytes": 4174959617,
+        "voluntary_switches": 7422,
+        "involuntary_switches": 83
+      },
+      "diagnostics": {
+        "client_polls": 397174,
+        "client_requests": 198563,
+        "dial_attempts": 38,
+        "dial_successes": 38,
+        "forced_yields": 0,
+        "io_ready": 397258,
+        "lease_drops": 198563,
+        "remote_schedules": 37,
+        "response_pending": 32,
+        "response_polls": 198614,
+        "slot_immediate": 198563,
+        "slot_queued": 0,
+        "slot_rejected": 0,
+        "slot_select": 198563,
+        "slot_wait_failed": 0,
+        "slot_wait_ns": 0,
+        "slot_wait_ok": 0,
+        "spawned": 112,
+        "stream_created": 198566,
+        "stream_polls": 198617,
+        "stream_resets": 198585,
+        "upload_polls": 3,
+        "workers": [
+          {
+            "busy_ns": 1894763494,
+            "local_schedules": 466447,
+            "overflows": 0,
+            "parks": 17522,
+            "polls": 198540,
+            "steal_operations": 15287,
+            "steals": 98465
+          },
+          {
+            "busy_ns": 1917086196,
+            "local_schedules": 468200,
+            "overflows": 0,
+            "parks": 17166,
+            "polls": 200649,
+            "steal_operations": 15547,
+            "steals": 100430
+          }
+        ]
+      },
+      "finished": "2026-12-15T02:29:06+00:00"
+    },
+    {
+      "job": {
+        "kind": "capacity",
+        "concurrency": 32,
+        "product": "nginx",
+        "case": "a1",
+        "backend": "rust",
+        "backend_cpus": 4,
+        "repeat": 0,
+        "rate": 0
+      },
+      "started": "2026-12-15T02:29:06+00:00",
+      "backend_info": {
+        "cpus": [
+          4,
+          5,
+          10,
+          11
+        ],
+        "threads": 5,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "configs": {
+        "nginx.conf": "6f55976529d78e963a9c71481a989606feff1c651a1bc6a21897194752e976e7"
+      },
+      "startup_ms": 15.555922989733517,
+      "product_info": {
+        "cpus": [
+          0,
+          1
+        ],
+        "threads": 1,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "parity": [
+        {
+          "path": "/api",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/users?x=%2F",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/big",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1048576,
+          "sha256": "aca1cd027e979588d14b877b7b0cb8585ad9fec599eb45801992ee5382b3760f",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1048576",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo?q=%2F",
+          "method": "POST",
+          "status": 200,
+          "bytes": 20,
+          "sha256": "81613f6a1e22f3f16eee4ffdf846d62df4f3b333844c6805e30091c498b94975",
+          "mime": "text/plain; charset=utf-8",
+          "length": "20",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 200,
+          "bytes": 4106,
+          "sha256": "3f77c5dacb696c45acb661763b4dc253edd5165926e18e24f028716575f9aa67",
+          "mime": "text/plain; charset=utf-8",
+          "length": "4106",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/apix",
+          "method": "GET",
+          "status": 404,
+          "bytes": 153,
+          "sha256": "b1e6a9c8f79ca2c2a47171fe23028698ab509046070dfc1e9eccf25a7d8ca741",
+          "mime": "text/html",
+          "length": "153",
+          "encoding": null,
+          "origin_calls": 0
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 413,
+          "bytes": 10,
+          "sha256": "ff1f0810612c5aee19f8d127171ed327c1f17bb51ff4118025e94e3226347ae3",
+          "mime": "text/plain; charset=utf-8",
+          "length": "10",
+          "encoding": null,
+          "origin_calls": 1
+        }
+      ],
+      "tls": {
+        "http/1.1": {
+          "tls": "TLSv1.3",
+          "alpn": "http/1.1",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        },
+        "h2": {
+          "tls": "TLSv1.3",
+          "alpn": "h2",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        }
+      },
+      "client_info": {
+        "cpus": [
+          2,
+          3,
+          8,
+          9
+        ],
+        "threads": 6,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "524287",
+          "524288"
+        ]
+      },
+      "metrics": {
+        "protocol": "HTTP/1.1",
+        "tls_version": "",
+        "alpn": "",
+        "reused": 135911,
+        "planned": 0,
+        "launch_p99_ms": 5e-05,
+        "service_p99_ms": 0.561151,
+        "peak_client_rss_kib": 28400,
+        "peak_client_fds": 39,
+        "rps": 135293.10556344333,
+        "p50_ms": 0.217087,
+        "p95_ms": 0.325631,
+        "p99_ms": 0.561151,
+        "ok": 135911,
+        "errors": 0,
+        "timeouts": 0,
+        "missed": 0,
+        "mib_s": 132.12217340180013,
+        "seconds": 1.00456708,
+        "cpu_s": 2.7823559999999996,
+        "server_cpu_s": 1.933508,
+        "rss_kib": 27592,
+        "peak_rss_kib": 27592,
+        "fds": 92,
+        "server": {
+          "cpu_s": 1.933508,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-883748cef83d456b8cbe14e1d60c7d59.scope",
+          "memory_current_kib": 5788,
+          "memory_peak_kib": 7216,
+          "peak_current_kib": 6300,
+          "peak_pss_kib": 6927,
+          "peak_rss_kib": 27592,
+          "peak_fds": 92,
+          "processes": 3,
+          "churn": false,
+          "samples": 12
+        },
+        "client": {
+          "cpu_s": 2.782356,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-c0b992d2ce79470a81887d270e16cc66.scope",
+          "memory_current_kib": 22716,
+          "memory_peak_kib": 22832,
+          "peak_current_kib": 22716,
+          "peak_pss_kib": 26915,
+          "peak_rss_kib": 28400,
+          "peak_fds": 39,
+          "processes": 1,
+          "churn": false,
+          "samples": 12
+        },
+        "origin": {
+          "cpu_s": 1.506972,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-44e631f6fac04143876e8bd42b5670b7.scope",
+          "memory_current_kib": 3392,
+          "memory_peak_kib": 3964,
+          "peak_current_kib": 3812,
+          "peak_pss_kib": 3332,
+          "peak_rss_kib": 5604,
+          "peak_fds": 38,
+          "processes": 1,
+          "churn": false,
+          "samples": 12
+        }
+      },
+      "upstream": {
+        "connections": 66,
+        "calls": 253982,
+        "h1": 253982
+      },
+      "slo": null,
+      "finished": "2026-12-15T02:29:08+00:00"
+    }
+  ],
+  "meta": {
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "cpu": "AMD Ryzen 5 7600 6-Core Processor",
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "fd_limit": [
+      4096,
+      524288
+    ],
+    "go": "go version go1.26.8 linux/amd64",
+    "rust": "rustc 1.98.0 (88d9e12ae 2026-08-18)",
+    "caddy": "v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=",
+    "python": "3.13.14",
+    "openssl": "OpenSSL 3.5.7 9 Jun 2026",
+    "git": "841a8b9c086c9241329c795686012fa309aa7eb6",
+    "dirty": true,
+    "production_dirty": true,
+    "production_sha256": "7e403fa9dcb6cd4d9ab881d73c705126d5b4573f731d577b4bed502a0a962f29",
+    "mem_total_kib": 31422700,
+    "cgroup_limits": {
+      "cpu.max": "max 100000",
+      "memory.max": "max"
+    },
+    "executable": {
+      "load": {
+        "bytes": 9040512,
+        "sha256": "3e9ba6a2509311e9a93b417a3aa3770aaf19de71d8445cec8d30c58e257d626d"
+      },
+      "caddy": {
+        "bytes": 50892960,
+        "sha256": "a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf"
+      },
+      "rust": {
+        "bytes": 1098568,
+        "sha256": "3436b15417a71f0a77159904456632adc952ab531ad551f3094bf0229d1e5162"
+      },
+      "kubio": {
+        "bytes": 12229456,
+        "sha256": "5a2bf2df6c5f7e08974f80ce7da7daeebd96f628bc1233af3bb8b2440b52ac99"
+      },
+      "nginx": {
+        "bytes": 1791920,
+        "sha256": "c72385aa18a4d69f1bd98d3a8d1678ac5cb6f62b30620b6cc4dd367d070911f7"
+      },
+      "diag": {
+        "bytes": 12277560,
+        "sha256": "c10c37312ad1b260778bf28ae3f9dc4feb26a04f602ee5391b6fd846a288cd86"
+      }
+    },
+    "inputs": {
+      "tls.py": "d4eef8b89bda38abd6adf4b395c7532b28ce25468ee53ca15d43cbf8d960baeb",
+      "ca.pem": "d119386f64b1e86596d57294670b329574aace86c832b41509b34727da0d5caa",
+      "leaf.pem": "886fe0b0152c79bf89bf486b56008602a2766c8c1f46056bfa62e88609a21ef3",
+      "experiment.py": "9f59ee84786b1a8db58d1096cd74ccec9cca63bbe87cc3f8df7e98b7534ec79e",
+      "load.go": "6086430ff19c27f566d1197c3c5fd3575c03a1a1929247451b82183cd7682aba",
+      "m8.py": "bb0d4cb4c40275fe2b02533eb80f7ab0856ea3578840b2cc2517958b5c548e52",
+      "m8_server.py": "da42d686045c1dcab7cf1a3d3cbcc9d8dfd86056e1e6a33d19e09892cd92d972",
+      "plan.py": "9e08516fbb384660baea678f9db8d6c9842515cf5c70cb81d6bda4af581e7f4a",
+      "products.py": "63cc41a78046e2157f5a60b81f089e2f70a386b5ea4d8864468c61c5cbd6bcb9",
+      "run.py": "1c3996c3f78049d9c5bf79dde06ac52491d10481acf26cc89ea08e95f4405fcf",
+      "Cargo.lock": "f6ce04e7a35aee18c622d6123bdcafe890bb239947fad9b08e677f7fcc8ea899",
+      "Cargo.toml": "877ff453c493f0ebc79cfd6859b4f05e5119b6717a6d0bba5664c7f07916145f",
+      "main.rs": "ea193c6e9af56e665af9a4d61b7fb66ccdb0ba2835f1b2c77bc6d70606bf4dca",
+      "scope.py": "c97a1af5276ebed750b783877e454fe8e88fafcc4d358fb53585ab4a3f1fca41",
+      "m9.py": "49b0f3147c427c928c7cc315834f60174e14ae03805544917aee5657f6c8d04f",
+      "m9_instrument.patch": "2f395d8f22953a867403ecf5138dd76a181b8e0c5c206f0ac7d5d5eb0d4982b7",
+      "build_m9_diag.sh": "4b90cf64646d458ea71ae8c87a8ce61efedd9e5925ab375d3ffcee28a7e19f0f",
+      "m8_profile.py": "1b0341d9949e0a352e542daff72e1e9e0a09d55b6dfb39d83b28a9041bc6dfc1",
+      "tls_profile.py": "acae2ba0157b7e8f8de7e5d539e858d85cc429f13060d5f46b257d2b8ffeb237",
+      "tls_profile.c": "3eec57b305146a536b84c056b40efb47b4a5ff56844cab053dd4eb8358c93047",
+      "m8_alloc.c": "bb8d5d3cec16ebb9b47f6a88b7298fc8b8394d353ce4a6a4a3e525f63f8fc08b"
+    },
+    "siblings": {
+      "0": "0,6",
+      "1": "1,7",
+      "2": "2,8",
+      "3": "3,9",
+      "4": "4,10",
+      "5": "5,11",
+      "6": "0,6",
+      "7": "1,7",
+      "8": "2,8",
+      "9": "3,9",
+      "10": "4,10",
+      "11": "5,11"
+    },
+    "scope": true,
+    "versions": {
+      "kubio": {
+        "version": "0.1.0",
+        "url": "local Cargo.lock",
+        "sha256": "5a2bf2df6c5f7e08974f80ce7da7daeebd96f628bc1233af3bb8b2440b52ac99",
+        "bytes": 12229456,
+        "output": "kubio 0.1.0",
+        "tls": {
+          "aws-lc-rs": "1.18.0",
+          "aws-lc-sys": "0.44.0",
+          "ring": "0.17.14",
+          "rustls": "0.23.49"
+        },
+        "build": [
+          "cargo build --release --locked",
+          "rustc 1.98.0 (88d9e12ae 2026-08-18)",
+          {
+            "strip": "symbols"
+          },
+          [
+            "http3"
+          ]
+        ]
+      },
+      "nginx": {
+        "version": "1.30.9",
+        "url": "https://nginx.org/packages/ubuntu/pool/nginx/n/nginx/nginx_1.30.9-1~resolute_amd64.deb",
+        "archive_sha256": "4eb5d9bb3393d3ba1920a79a7784b1fe716a01542701c9fdf7053924e713a04d",
+        "sha256": "c72385aa18a4d69f1bd98d3a8d1678ac5cb6f62b30620b6cc4dd367d070911f7",
+        "bytes": 1791920,
+        "output": "nginx version: nginx/1.30.9",
+        "tls": "built with OpenSSL 3.5.5 27 Jan 2026",
+        "build": [
+          "built by gcc 15.2.0 (Ubuntu 15.2.0-16ubuntu1) ",
+          "built with OpenSSL 3.5.5 27 Jan 2026",
+          "TLS SNI support enabled",
+          "configure arguments: --prefix=/etc/nginx --sbin-path=/usr/sbin/nginx --modules-path=/usr/lib/nginx/modules --conf-path=/etc/nginx/nginx.conf --error-log-path=/var/log/nginx/error.log --http-log-path=/var/log/nginx/access.log --pid-path=/run/nginx.pid --lock-path=/run/nginx.lock --http-client-body-temp-path=/var/cache/nginx/client_temp --http-proxy-temp-path=/var/cache/nginx/proxy_temp --http-fastcgi-temp-path=/var/cache/nginx/fastcgi_temp --http-uwsgi-temp-path=/var/cache/nginx/uwsgi_temp --http-scgi-temp-path=/var/cache/nginx/scgi_temp --user=nginx --group=nginx --with-compat --with-file-aio --with-threads --with-http_addition_module --with-http_auth_request_module --with-http_dav_module --with-http_flv_module --with-http_gunzip_module --with-http_gzip_static_module --with-http_mp4_module --with-http_random_index_module --with-http_realip_module --with-http_secure_link_module --with-http_slice_module --with-http_ssl_module --with-http_stub_status_module --with-http_sub_module --with-http_v2_module --with-http_v3_module --with-mail --with-mail_ssl_module --with-stream --with-stream_realip_module --with-stream_ssl_module --with-stream_ssl_preread_module --with-cc-opt='-g -O2 -Werror=implicit-function-declaration -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/home/builder/debuild/nginx-1.30.9/debian/debuild-base/nginx-1.30.9=. -flto=auto -ffat-lto-objects -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fdebug-prefix-map=/home/builder/debuild/nginx-1.30.9/debian/debuild-base/nginx-1.30.9=/usr/src/nginx-1.30.9-1~resolute -fPIC' --with-ld-opt='-Wl,-Bsymbolic-functions -Wl,--package-metadata=%7B%22type%22:%22deb%22%2C%22os%22:%22ubuntu%22%2C%22name%22:%22nginx%22%2C%22version%22:%221.30.9-1~resolute%22%2C%22architecture%22:%22amd64%22%7D -flto=auto -ffat-lto-objects -Wl,-z,relro -Wl,-z,now -Wl,--as-needed -pie'"
+        ]
+      }
+    },
+    "templates": {
+      "kubio": {
+        "kubio.toml": "[server]\nhttp_listen = \"127.0.0.1:18080\"\nhttps_listen = \"127.0.0.1:18443\"\n\n[upstream.api]\ntargets = [\"http://127.0.0.1:19999\"]\nmax_idle = 32\nconnect_timeout_ms = 3000\nheader_timeout_ms = 30000\nidle_timeout_ms = 30000\nretries = 0\n\n[[site]]\nhost = \"manual.test\"\ntls = { cert = \"$CERTS/leaf.pem\", key = \"$CERTS/leaf.key\" }\nhttp_exceptions = [\"/api\", \"/api/\", \"/api/echo\", \"/api/big\", \"/api/users\", \"/api/small\", \"/apix\", \"/missing\", \"/healthz\"]\n\n[[site.route]]\npath_prefix = \"/api\"\nupstream = \"api\"\n"
+      },
+      "nginx": {
+        "nginx.conf": "daemon off;\nmaster_process on;\nworker_processes 2;\npid nginx.pid;\nlock_file nginx.lock;\nerror_log stderr error;\nevents { worker_connections 2048; }\nhttp {\n    access_log off;\n    gzip off;\n    client_body_temp_path body;\n    proxy_temp_path proxy;\n    fastcgi_temp_path fastcgi;\n    scgi_temp_path scgi;\n    uwsgi_temp_path uwsgi;\n    keepalive_timeout 30s;\n    keepalive_requests 1000000;\n    upstream api {\n        server 127.0.0.1:19999;\n        keepalive 16;\n        keepalive_timeout 30s;\n        keepalive_requests 1000000;\n    }\n    server {\n        listen 127.0.0.1:18080;\n        listen 127.0.0.1:18443 ssl;\n        server_name manual.test;\n        http2 on;\n        ssl_certificate \"$CERTS/leaf.pem\";\n        ssl_certificate_key \"$CERTS/leaf.key\";\n        if ($host != manual.test) { return 404; }\n        proxy_http_version 1.1;\n        proxy_set_header Host 127.0.0.1:19999;\n        proxy_set_header Connection \"\";\n        proxy_set_header X-Forwarded-For $remote_addr;\n        proxy_set_header X-Forwarded-Host $host;\n        proxy_set_header X-Forwarded-Proto $scheme;\n        proxy_next_upstream off;\n        proxy_buffering off;\n        proxy_request_buffering off;\n        proxy_connect_timeout 3s;\n        proxy_read_timeout 30s;\n        proxy_send_timeout 30s;\n        location = /api { proxy_pass http://api; }\n        location /api/ { proxy_pass http://api; }\n        location / { return 404; }\n    }\n}\n"
+      },
+      "local": {
+        "kubio.toml": "[server]\nhttp_listen = \"127.0.0.1:18080\"\nhttps_listen = \"127.0.0.1:18443\"\n\n[[site]]\nhost = \"manual.test\"\ntls = { cert = \"$CERTS/leaf.pem\", key = \"$CERTS/leaf.key\" }\nhttp_exceptions = [\"/api\", \"/api/\", \"/api/echo\", \"/api/big\", \"/api/users\", \"/api/small\", \"/apix\", \"/missing\", \"/healthz\"]\n\n[[site.route]]\npath_prefix = \"/api\"\nrespond = {status=200,body=\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}\n"
+      }
+    },
+    "cpu_sets": {
+      "product": [
+        0,
+        1
+      ],
+      "client": [
+        2,
+        3,
+        8,
+        9
+      ],
+      "origin": [
+        5,
+        4
+      ],
+      "origin_smt": [
+        5,
+        4,
+        11,
+        10
+      ]
+    },
+    "concurrency": [
+      1,
+      32
+    ],
+    "max_kib": {
+      "product": 262144,
+      "origin": 262144,
+      "client": 524288
+    },
+    "sampling": {
+      "map_sha256": "9d11d8d08778c681c474d12f68ecd1fc3a75cf0330df38918de5b067daf8ed1b",
+      "sampler_sha256": "3eec57b305146a536b84c056b40efb47b4a5ff56844cab053dd4eb8358c93047",
+      "text_vma": 3192128,
+      "text_size": 8673209,
+      "requested_interval_us": 1000,
+      "method": "glibc profil, main .text PC, whole process lifetime",
+      "allocation_source": "bb8d5d3cec16ebb9b47f6a88b7298fc8b8394d353ce4a6a4a3e525f63f8fc08b",
+      "counters": "glibc malloc/calloc/realloc + getrusage, lifetime"
+    }
+  },
+  "elapsed_s": 6.935961898067035,
+  "updated": "2026-12-15T02:29:08+00:00"
+}

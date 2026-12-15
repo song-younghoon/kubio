@@ -1,0 +1,34 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -1,4 +1,4 @@
+-//! Loopback HTTP/1 origin. Thread count comes from TOKIO_WORKER_THREADS.
++//! Private IPv4 HTTP/1 fixture for an explicitly authorized isolated network. Thread count comes from TOKIO_WORKER_THREADS.
+ use bytes::Bytes;
+ use http_body_util::{BodyExt, Full, Limited};
+ use hyper::{
+@@ -181,10 +181,23 @@
+         stats: Mutex::default(),
+     });
+ 
+-    let listener = TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, port)).await?;
++    let private = |name: &str| {
++        let ip = env::var(name)
++            .expect("explicit test address")
++            .parse::<std::net::Ipv4Addr>()
++            .expect("IPv4 literal");
++        assert!(ip.is_private(), "RFC1918 test endpoints only");
++        ip
++    };
++    let local = private("M22_BIND");
++    let peer = private("M22_PEER");
++    let listener = TcpListener::bind((local, port)).await?;
+     println!("{}", listener.local_addr()?);
+     loop {
+-        let (mut socket, _) = listener.accept().await?;
++        let (mut socket, addr) = listener.accept().await?;
++        if addr.ip() != local && addr.ip() != peer {
++            continue;
++        }
+         origin.stats.lock().unwrap().accepts += 1;
+         socket.set_nodelay(true)?;
+         let origin = origin.clone();

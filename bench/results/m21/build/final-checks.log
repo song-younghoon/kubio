@@ -1,0 +1,85 @@
++ cargo fmt --all -- --check
+
+real	0m0.096s
+user	0m0.079s
+sys	0m0.018s
++ for options in "" "--no-default-features"
++ cargo clippy --locked --offline --workspace --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s
+
+real	0m0.133s
+user	0m0.062s
+sys	0m0.071s
++ cargo test --offline --locked --workspace --no-run
+   Compiling kubio v0.1.0 (/home/andrew/project/kubio)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.87s
+  Executable unittests src/main.rs (/home/andrew/.codex/tmp/storage/kubio.yq5U7NCf/target/debug/deps/kubio-6cd83326fbcefd7f)
+  Executable tests/integration.rs (/home/andrew/.codex/tmp/storage/kubio.yq5U7NCf/target/debug/deps/integration-1bdaeee22901cf3b)
+
+real	0m4.890s
+user	0m15.128s
+sys	0m2.361s
++ for options in "" "--no-default-features"
++ cargo clippy --locked --offline --workspace --all-targets --no-default-features -- -D warnings
+    Checking kubio v0.1.0 (/home/andrew/project/kubio)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.85s
+
+real	0m0.886s
+user	0m1.349s
+sys	0m0.265s
++ cargo test --offline --locked --workspace --no-run --no-default-features
+   Compiling memchr v2.8.4
+   Compiling futures-util v0.3.34
+   Compiling nom v7.1.3
+   Compiling serde_json v1.0.157
+   Compiling tokio-util v0.7.20
+   Compiling rusticata-macros v4.1.0
+   Compiling asn1-rs v0.7.2
+   Compiling h2 v0.4.21
+   Compiling der-parser v10.0.0
+   Compiling oid-registry v0.8.1
+   Compiling x509-parser v0.18.1
+   Compiling rcgen v0.14.12
+   Compiling hyper v1.13.1
+   Compiling hyper-util v0.1.22
+   Compiling hyper-rustls v0.27.10
+   Compiling instant-acme v0.8.6
+   Compiling kubio v0.1.0 (/home/andrew/project/kubio)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.79s
+  Executable unittests src/main.rs (/home/andrew/.codex/tmp/storage/kubio.yq5U7NCf/target/debug/deps/kubio-ce6479cd751d9781)
+  Executable tests/integration.rs (/home/andrew/.codex/tmp/storage/kubio.yq5U7NCf/target/debug/deps/integration-5741e42bd0d78640)
+
+real	0m8.813s
+user	0m25.750s
+sys	0m3.732s
++ cargo build --release --locked
+    Finished `release` profile [optimized] target(s) in 0.06s
+
+real	0m0.076s
+user	0m0.044s
+sys	0m0.032s
++ cmp /home/andrew/.codex/tmp/storage/kubio.yq5U7NCf/kubio-B /home/andrew/.codex/tmp/storage/kubio.yq5U7NCf/target/release/kubio
++ sha256sum /home/andrew/.codex/tmp/storage/kubio.yq5U7NCf/target/release/kubio
+09b8bfaf6d94716c6f8ac64967f9b62d71c79ae8bf90abb700b34b00fa194a46  /home/andrew/.codex/tmp/storage/kubio.yq5U7NCf/target/release/kubio
++ python3 -B -m unittest discover -s bench -p 'test_*.py'
+..............................................................................................................................................................................................................................................................controls.json: wall 205s exceeds budget including interruption, historical diagnostics only
+controls.json: wall 205s exceeds budget including interruption, historical diagnostics only
+........controls.json: wall 205s exceeds budget including interruption, historical diagnostics only
+.controls.json: wall 205s exceeds budget including interruption, historical diagnostics only
+.controls.json: wall 205s exceeds budget including interruption, historical diagnostics only
+.controls.json: wall 205s exceeds budget including interruption, historical diagnostics only
+...........................
+----------------------------------------------------------------------
+Ran 292 tests in 7.091s
+
+OK
+
+real	0m7.408s
+user	0m6.970s
+sys	0m0.406s
++ python3 -B tests/m21_rehearsal_test.py /home/andrew/project/kubio/bench/results/m21/rehearsal.json
+{"rejected": ["duplicate access", "inconsistent generation", "retry or pool", "unmatched source events", "certificate switch", "ledger attempts_total", "ledger upstream_in_use", "control service impaired", "unbounded probe", "shutdown outcomes", "unexpected terminal state", "sensitive marker"], "post_reentry": {"O1": {"first_us": 91327, "streak_us": 190880, "origins": {"O1": 20}}, "O2": {"first_us": 89222, "streak_us": 188920, "origins": {"O2": 10, "O1": 10}}}}
+
+real	0m0.079s
+user	0m0.066s
+sys	0m0.012s

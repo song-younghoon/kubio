@@ -1,0 +1,44 @@
+"""Resume only the 9 unfinished jobs with the original controls runner and budget."""
+import sys, time, json, tempfile, signal, os
+from pathlib import Path
+sys.path.insert(0, str(Path('bench').resolve()))
+import m9
+from experiment import checkpoint, digest, stamp
+p = Path('bench/results/m9')
+previous = p/'controls-interrupted.json'
+old = json.loads(previous.read_text())
+plan = list(m9.jobs(False))
+n = len(old['rows'])
+assert n == 15 and [r['job'] for r in old['rows']] == plan[:n] and old['pending']['job'] == plan[n]
+remaining = int(old['cfg']['time_budget']-old['elapsed_s'])
+estimate = 2+(len(plan)-n)*7+6+m9.RESERVE
+print('resume',n, 'estimate',estimate,'s, remaining',remaining,'s',flush=True)
+assert estimate <= remaining
+if sys.argv[1:] == ['--dry-run']:
+    for task in plan[n:]: print(*task.values())
+    sys.exit(0)
+assert sys.argv[1:] == ['--resume']
+start = time.monotonic()
+with tempfile.TemporaryDirectory(dir=m9.m8.work()) as tmp:
+    root = Path(tmp)
+    meta, bins = m9.m8.preflight(old['cfg'], root)
+    for key in ('platform','cpu','affinity','scope','siblings','templates','versions','production_sha256','cgroup_limits','max_kib','fd_limit','git','rust','go','python','openssl','mem_total_kib','cpu_sets'):
+        a,b=meta[key],old['meta'][key]
+        assert (all(b[k]==v for k,v in a.items()) if isinstance(a,dict) else a==b),key
+    assert {**meta['executable'],'diag':old['meta']['executable']['diag']} == old['meta']['executable']
+    assert digest(m9.m8.work()/'diag') == old['meta']['executable']['diag']['sha256']
+    assert digest(m9.m8.work()/'diag.map') == old['meta']['sampling']['map_sha256']
+    for k,v in old['meta']['inputs'].items():
+        assert (meta['inputs'][k] if k in meta['inputs'] else digest(m9.m8.HERE/k))==v,k
+cfg = dict(old['cfg'], time_budget=int(remaining-(time.monotonic()-start)))
+out = p/'controls-tail.json'
+m9.cycle(out,cfg,plan[n:])
+tail = json.loads(out.read_text())
+assert tail['meta'] == old['meta'] and tail['complete']
+old['interrupted'] = [dict(row=old.pop('pending'),error=old.pop('error'),elapsed_s=old['elapsed_s'])]
+old['rows'].extend(tail['rows'])
+old.update(complete=True, elapsed_s=old['elapsed_s']+time.monotonic()-start, updated=stamp(),
+           resume=dict(command=sys.argv[1:], reused=n, source=digest(previous), tail=digest(out)))
+assert old['elapsed_s'] < 180
+checkpoint(p/'controls.json',old)
+print('total',old['elapsed_s'])

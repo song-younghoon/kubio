@@ -2,6 +2,45 @@
 
 Linux의 `taskset`, `ss`, OpenSSL, Python h2로 실행한다. `KUBIO`와 `CADDY`에는 release 실행 파일과 공식 Caddy 2.11.9 linux amd64 실행 파일을 지정한다. 경량 빌드도 비교하려면 `--lean <경로>`를 추가한다. 이미 존재하는 출력 파일은 덮어쓰지 않는다.
 
+## M7 동시 수용량과 일반 요청 보호
+
+[환경 준비](README.md)와 `tests/requirements.txt` 설치 후 같은 셸에서 실행한다. [측정기](capacity.py)는 각 단계에서 서버와 [Go 원점](capacity_origin.go)을 새로 띄운다. [부하 발생기](load.md)와 원점은 Go 표준 라이브러리만 사용한다. 단계별 0.5초 예열, 3초 측정, 서버당 2회가 기본이다. 이 단기 비교에서는 동시 연결과 별도 요청 처리를 함께 검증한다. `--profile extended --formal`은 단계별 15초 예열, 60초 측정, 서버별 5회 교차로 늘린다.
+
+```bash
+out=$(mktemp -d "$KUBIO_WORK/capacity.XXXXXXXX")
+python3 -B bench/test_capacity.py
+python3 -B bench/connections.py --capacity boundary --output "$out/boundary.json"
+python3 -B bench/connections.py --capacity scaled --output "$out/scaled.json"
+python3 -B bench/capacity.py "$out/boundary.json"
+python3 -B bench/capacity.py "$out/scaled.json"
+```
+
+`--probe-rate 20000`으로 일반 API 부하를 지정할 수 있다. 범위는 1~20,000건/초, 기본값은 10,000건/초다. `--modes h1_active h2_streams`처럼 대상을 선택할 수 있다. `scaled`의 기본 단계는 512, 1,024, 2,048, 4,096, 8,192, 10,000이다. `--steps 512 4096 10000`처럼 1~10,000에서 오름차순으로 최대 16단계를 지정할 수 있다. 완료한 단계는 파일을 원자적으로 교체해 저장한다. 중단 후 동일한 명령에 `--resume`을 붙이면 실행 환경, 소스·바이너리 해시, 단계와 순서를 검사하고 첫 미완료 시료부터 이어간다. 재개할 때는 첫 실행에서 만든 `$KUBIO_WORK/capacity-certs`의 ECDSA P-256 시험 인증서를 재사용하고 해시를 대조한다. 비밀키와 인증서 파일은 임시 작업 폴더에서만 쓴다.
+
+### 설정 경계 확인
+
+`boundary`는 Kubio의 `connections`와 `requests`를 기본 2,048로 둔다. 기존 연결 시험에서 사용한 `max_in_flight`는 1,024이며 제품 기본값은 128이다. 이 세 한도는 독립적으로 검사한다. 검증 중 먼저 연 소켓이 만료되지 않도록 기존 연결 시험처럼 헤더·유휴 시한은 600초로 둔다. 업스트림 추가 대기는 기본 0이다.
+
+| 조건 | 일반 요청용 32개를 남긴 단계 | 한도 도달 단계 | 한도에서 확인할 추가 요청 |
+|---|---:|---:|---|
+| HTTP/1.1 유휴, TLS 유휴 | 2,016 | 2,048 | 새 연결 종료 |
+| HTTP/1.1 활성, HTTP/2 활성 스트림 | 992 | 1,024 | 같은 원점의 API는 503, 로컬 응답은 200 |
+| HTTP/2 활성 스트림, 원점 한도만 2,080으로 조정 | 2,016 | 2,048 | 같은 원점의 API와 로컬 응답 모두 503 |
+
+한도에 닿으면 추가 API 요청 세 번의 거절을 확인하고 보류한 응답을 전부 검증한다. 이 단계의 `limit_verified`는 지정한 한도에서 거절하고 해제 후 회복했다는 뜻이다. 일반 요청을 처리한 단계로 집계하지 않는다.
+
+### 비교 부하와 중단 조건
+
+- `scaled`는 Kubio의 연결·요청·원점 한도를 각각 10,032로 설정한다. Caddy는 기본 연결 정책을 유지한다. 두 서버 모두 같은 CPU 2개와 RSS 중단 기준 1,536 MiB를 사용한다. 보유 클라이언트와 부하 발생기는 다음 CPU 3개, 원점은 나머지 CPU 1개를 사용한다. 세 프로세스의 RSS 중단 기준은 각각 1,024, 256, 768 MiB다. 이는 표본 감시 기준이다.
+- `--fd-limit`은 이 시험 프로세스와 자식에만 적용한다. Go 런타임이 소프트 한도를 다시 올리지 않도록 소프트·하드 한도를 같은 값으로 정한다. 기본값은 32,768과 상속된 하드 한도 중 작은 수다. 각 단계의 `budget`에 리스너·제어용 여유 128개와 정상 요청용 하류·상류 각각 32개를 반영한다. 예를 들어 HTTP/1.1 활성 10,000개는 서버에 FD 20,192개, 원점에 10,160개, 보유자에 10,128개, 발생기에 160개를 예상한다.
+- 시작 전에 FD, 임시 포트 범위, `somaxconn`, 시스템 및 cgroup의 가용 메모리를 확인한다. 메모리 계산에는 RSS 예산의 합, TCP 쌍당 64 KiB와 추가 512 MiB를 잡는다. 이 계산은 커널 메모리의 추정치다. 여건이 부족하면 `skipped`에 이유를 남긴다. 시료당 240초 시한이나 RSS 상한을 넘기거나 검증에 실패하면 `aborted_attempts`에 기록하고 중단한다.
+- 동시에 응답을 보류하는 원점은 128개마다 실제 도착 수를 확인한다. 대기 확인 시한은 4초, 원점 응답 보류 상한은 300초다. HTTP/2는 TLS 연결당 최대 32개 스트림이다. 10,000개를 열 때는 313개 TCP 연결을 쓰고 마지막 연결에 16개를 연다. 활성 스트림 하나는 원점의 HTTP/1.1 연결 하나를 차지한다.
+- 별도 요청은 같은 풀의 `GET /api`로 보내며 HTTP/1.1 keep-alive, 동시 최대 32, 기본 초당 10,000건, 제한 시간 3초다. 상태, Content-Type, 1 KiB 본문 해시를 검사한다. 예정 시각부터 검증 완료까지 p99가 10ms 이하이고 오류와 누락 합계가 예정량의 0.1% 이하면 `pass`다. 타임아웃은 오류에 포함된다. `slo_failed`도 결과에 보존한다.
+- `idle`은 첫 정상 API 확인 직후, `before`와 `after`는 별도 요청 시험 전후, `released`는 연결 해제 후 표본이다. 서버·원점·보유자별 RSS와 FD, 서버 양쪽의 실제 TCP 수와 `ss` 소켓 메모리 항목을 남긴다. `additional_kib_per_unit`은 `before`와 `idle`의 서버 RSS 차이를 연결 수 또는 스트림 수로 나눈 값이다. `probe`에는 일반 요청 p99, 오류·누락률, 측정 중 최고 서버 RSS와 FD가 있다. 해제 후 유휴 원점 풀이나 할당기 메모리는 남을 수 있다.
+- 유휴 소켓은 자동 재접속을 끄고 처음부터 마지막까지 같은 연결로 검증한다. 활성 요청은 원점이 응답을 풀면 모두 검증한다. 단계 간 유지 시간은 누적되지 않는다. 연결 해제 후 같은 서버에서 새 API 연결 세 개와 해당 TLS 모드의 재접속을 확인한다.
+
+## 기존 연결 시험 재현
+
 ```sh
 python3 bench/connections.py --output "$TMPDIR/connections.json"
 ```
@@ -51,4 +90,4 @@ python3 bench/connections.py --output "$TMPDIR/connections.json"
 python3 bench/connections.py --handshake-p256 --output "$TMPDIR/handshake-p256.json"
 ```
 
-정식 측정은 `--formal`로 단계별 안정화와 예열을 15초, 측정을 60초, 교차 반복을 5회로 늘린다. 정식 측정은 이번 결과에 포함하지 않았다.
+정식 측정은 `--profile extended --formal`로 단계별 안정화와 예열을 15초, 측정을 60초, 교차 반복을 5회로 늘린다. 기존 결과의 기준이다. M7 측정과 현재의 빠른 개발 절차는 [별도 기록](M7.md)에 있다.

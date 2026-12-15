@@ -142,12 +142,40 @@ impl Listeners {
         } else {
             None
         };
-        let next = Arc::new(Generation::prepare(cfg).await?);
+        let mut next = Generation::prepare(cfg).await?;
+        next.id = old.id + 1;
+        let next = Arc::new(next);
         #[cfg(feature = "http3")]
         let udp = crate::quic::prepare(&next, self.quic.as_ref())?;
-        next.start();
+        // No await, fallible preparation or second writer past this point.
+        let mut history = state.generations.lock().unwrap();
+        if state.deadline.get().is_some() {
+            return Err("draining".into());
+        }
+        history.prune();
+        if history.0.len() >= 64 {
+            return Err("too many retiring generations".into());
+        }
+        for (idx, name) in next.config.pool_names.iter().enumerate() {
+            if let Ok(prev) = old.config.pool_names.binary_search(name) {
+                next.config.pools[idx].inherit_exclusions(&old.config.pools[prev]);
+            }
+        }
+        next.start(&state.counters);
         state.live.store(next.clone());
-        old.retired.cancel();
+        state.stats.reloaded.fetch_add(1, Relaxed);
+        state.stats.last_reload.store(unix_seconds(), Relaxed);
+        old.retire();
+        history.0.push(observe::Old {
+            slots: old
+                .config
+                .pools
+                .iter()
+                .flat_map(|p| p.retired_slots())
+                .collect(),
+            token: Arc::downgrade(&old.retired),
+            pools: old.config.pools.iter().map(Arc::downgrade).collect(),
+        });
         if let Some(listener) = http {
             self.http.cancel();
             self.http = serve_tcp(listener, false, state.clone());
@@ -171,55 +199,149 @@ impl Listeners {
 impl State {
     fn report(&self, metrics: bool) -> String {
         let stats = &self.stats;
-        let g = self.live.load();
-        let mut fields = vec![
-            (
-                "runtime_tasks",
-                tokio::runtime::Handle::current()
-                    .metrics()
-                    .num_alive_tasks() as u64,
-            ),
-            (
-                "connections",
-                (self.limits.connections - self.connections.available_permits()) as u64,
-            ),
-            (
-                "active_requests",
-                (self.limits.requests - self.requests.available_permits()) as u64,
-            ),
-            ("requests_total", stats.sequence.load(Relaxed)),
-            ("bytes_total", stats.bytes.load(Relaxed)),
-            ("rejected_total", stats.rejected.load(Relaxed)),
-            ("log_dropped_total", stats.dropped.load(Relaxed)),
-            ("reload_success_total", stats.reloaded.load(Relaxed)),
-            ("reload_failure_total", stats.failed.load(Relaxed)),
-            (
-                "healthy_targets",
-                g.config.pools.iter().map(|p| p.healthy() as u64).sum(),
-            ),
-            (
-                "certificate_expires_seconds",
-                g.tls.as_ref().map_or(0, |t| t.expires()),
-            ),
-        ];
-        for (key, count) in ["aborted", "1xx", "2xx", "3xx", "4xx", "5xx"]
+        let mut history = self.generations.lock().unwrap();
+        history.prune();
+        let g = self.live.load_full();
+        let retired = history.0.len();
+        // A response can outlive its pool. Leases retain the slots independently.
+        let old_in_use = history
+            .0
             .iter()
-            .zip(&stats.status)
-        {
-            fields.push((key, count.load(Relaxed)));
-        }
+            .flat_map(|old| &old.slots)
+            .filter_map(|(slot, max)| slot.upgrade().map(|s| max - s.available_permits()))
+            .sum::<usize>();
+        let mut pools = g.config.pools.clone();
+        pools.extend(
+            history
+                .0
+                .iter()
+                .flat_map(|old| old.pools.iter().filter_map(std::sync::Weak::upgrade)),
+        );
+        let draining = self.deadline.get().is_some();
+        let reloaded = stats.reloaded.load(Relaxed);
+        let last = stats.last_reload.load(Relaxed);
+        drop(history);
+        let active = self.limits.requests - self.requests.available_permits();
+        let busy = stats.busy.load(Relaxed);
+        let connections = (self.limits.connections - self.connections.available_permits()) as u64;
         let targets: Vec<Vec<bool>> = g
             .config
             .pools
             .iter()
             .map(|pool| pool.health().collect())
             .collect();
+        let total = targets.iter().map(Vec::len).sum::<usize>();
+        let healthy = targets.iter().flatten().filter(|t| **t).count();
+        let state = if draining {
+            "draining"
+        } else if healthy == total {
+            "ready"
+        } else if healthy == 0 {
+            "unavailable"
+        } else {
+            "degraded"
+        };
+
+        let mut fields = vec![
+            ("live", 1),
+            ("ready", u64::from(!draining)),
+            ("generation", g.id),
+            ("retired_generations", retired as u64),
+            ("draining", u64::from(draining)),
+            ("drain_pending", if draining { active as u64 } else { 0 }),
+            (
+                "drain_completed_total",
+                stats.requests.completed.load(Relaxed),
+            ),
+            ("drain_forced_total", stats.requests.forced.load(Relaxed)),
+            ("retired_aborted_total", stats.expired.load(Relaxed)),
+            ("ws_timeout_total", stats.ws_timeouts.load(Relaxed)),
+            ("last_reload_seconds", last),
+            ("busy_connections", busy),
+            ("idle_connections", connections.saturating_sub(busy)),
+            ("connection_refused_total", stats.refused.load(Relaxed)),
+            ("cancelled_total", stats.cancelled.load(Relaxed)),
+            ("timeouts_total", stats.timeouts.load(Relaxed)),
+            ("body_errors_total", stats.body_errors.load(Relaxed)),
+            (
+                "upstream_in_use",
+                (old_in_use + g.config.pools.iter().map(|p| p.in_use()).sum::<usize>()) as u64,
+            ),
+            (
+                "upstream_waiting",
+                pools.iter().map(|p| p.waiting() as u64).sum(),
+            ),
+            ("pools", pools.len() as u64),
+            ("target_count", total as u64),
+            (
+                "runtime_tasks",
+                tokio::runtime::Handle::current()
+                    .metrics()
+                    .num_alive_tasks() as u64,
+            ),
+            ("connections", connections),
+            ("active_requests", active as u64),
+            ("requests_total", stats.sequence.load(Relaxed)),
+            ("bytes_total", stats.bytes.load(Relaxed)),
+            ("rejected_total", stats.rejected.load(Relaxed)),
+            ("log_dropped_total", stats.dropped.load(Relaxed)),
+            ("reload_success_total", reloaded),
+            ("reload_failure_total", stats.failed.load(Relaxed)),
+            ("healthy_targets", healthy as u64),
+            (
+                "certificate_expires_seconds",
+                g.tls.as_ref().map_or(0, |t| t.expires()),
+            ),
+        ];
+        let mut completed = 0;
+        for (key, count) in ["aborted", "1xx", "2xx", "3xx", "4xx", "5xx"]
+            .iter()
+            .zip(&stats.status)
+        {
+            let value = count.load(Relaxed);
+            fields.push((key, value));
+            completed += value;
+        }
+        fields.push(("completed_total", completed));
+        fields.extend(self.counters.fields());
+        let mut fields: Vec<_> = fields.into_iter().map(|(k, v)| (k.to_owned(), v)).collect();
+        for (name, d) in self.kinds() {
+            fields.push((format!("active_{name}"), d.active.load(Relaxed)));
+            fields.push((
+                format!("drain_{name}_completed_total"),
+                d.completed.load(Relaxed),
+            ));
+            fields.push((format!("drain_{name}_forced_total"), d.forced.load(Relaxed)));
+        }
         if metrics {
             use std::fmt::Write;
             let mut out: String = fields
                 .into_iter()
-                .map(|(k, v)| format!("kubio_{k} {v}\n"))
+                .map(|(k, v)| {
+                    let ty = if k.ends_with("_total") || k.ends_with("xx") || k == "aborted" {
+                        "counter"
+                    } else {
+                        "gauge"
+                    };
+                    format!("# TYPE kubio_{k} {ty}\nkubio_{k} {v}\n")
+                })
                 .collect();
+            let h = "kubio_request_duration_microseconds";
+            let _ = writeln!(out, "# TYPE {h} histogram");
+            let mut n = 0;
+            for (i, b) in stats.duration.iter().enumerate() {
+                let le = observe::BUCKETS
+                    .get(i)
+                    .map_or_else(|| "+Inf".into(), u64::to_string);
+                n += b.load(Relaxed);
+                let _ = writeln!(out, r#"{h}_bucket{{le="{le}"}} {n}"#);
+            }
+            let _ = writeln!(
+                out,
+                "{h}_count {n}\n{h}_sum {}",
+                stats.elapsed.load(Relaxed)
+            );
+            let _ = writeln!(out, "# TYPE kubio_target_healthy gauge");
             for (pool, health) in targets.iter().enumerate() {
                 for (target, ok) in health.iter().enumerate() {
                     let _ = writeln!(
@@ -235,29 +357,199 @@ impl State {
                 .into_iter()
                 .map(|(k, v)| (k, serde_json::json!(v)))
                 .collect();
-            map.insert("targets", serde_json::json!(targets));
+            map.insert("state".into(), serde_json::json!(state));
+            map.insert("targets".into(), serde_json::json!(targets));
             format!("{}\n", serde_json::to_string(&map).unwrap())
         }
     }
 }
 
-pub async fn run(file: PathBuf) -> Result<(), String> {
-    let cfg = config::load(&file)?;
-    let limits = cfg.limits;
-    let ctrl = Control::bind(&file).map_err(|e| format!("control socket: {e}"))?;
-    let http = prepare_tcp(cfg.http, None).await?.unwrap();
-    let https = if let Some(addr) = cfg.https {
-        prepare_tcp(addr, None).await?
-    } else {
-        None
+fn unix_seconds() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_secs()
+}
+
+impl State {
+    fn drain(&self) {
+        let _lock = self.generations.lock().unwrap();
+        if self
+            .deadline
+            .set(tokio::time::Instant::now() + Duration::from_secs(self.limits.grace_s))
+            .is_ok()
+        {
+            self.live.load().retire();
+            self.shutdown.cancel();
+            self.tasks.close();
+        }
+    }
+
+    async fn finish(&self) {
+        self.shutdown.cancelled().await;
+        let deadline = *self.deadline.get().unwrap();
+        if tokio::time::timeout_at(deadline, self.tasks.wait())
+            .await
+            .is_err()
+        {
+            self.force.cancel();
+            let _ =
+                tokio::time::timeout_at(deadline + Duration::from_millis(75), self.tasks.wait())
+                    .await;
+        }
+        let mut kinds = serde_json::Map::new();
+        for (name, d) in self.kinds() {
+            kinds.insert(
+                name.into(),
+                serde_json::json!({"completed":d.completed.load(Relaxed),
+                "forced":d.forced.load(Relaxed),"pending":d.active.load(Relaxed)}),
+            );
+        }
+        let summary = data::Log::Event(serde_json::json!({
+            "event":"shutdown","generation":self.live.load().id,
+            "forced":self.stats.requests.forced.load(Relaxed),
+            "completed":self.stats.requests.completed.load(Relaxed),
+            "pending":self.limits.requests-self.requests.available_permits(),
+            "tasks":self.tasks.len(),"streams":kinds,
+            "requests_total":self.stats.sequence.load(Relaxed),
+            "completed_total":self.stats.status.iter().map(|v|v.load(Relaxed)).sum::<u64>(),
+            "log_dropped_total":self.stats.dropped.load(Relaxed)
+        }));
+        let _ = timeout(Duration::from_millis(100), async {
+            let (tx, rx) = tokio::sync::oneshot::channel();
+            let _ = self.log.send(summary).await;
+            let _ = self.log.send(data::Log::Flush(tx)).await;
+            let _ = rx.await;
+        })
+        .await;
+    }
+}
+
+async fn read(conn: &mut UnixStream) -> Option<String> {
+    let mut cmd = String::new();
+    timeout(
+        Duration::from_secs(2),
+        BufReader::new(conn.take(32)).read_line(&mut cmd),
+    )
+    .await
+    .ok()?
+    .ok()?;
+    Some(cmd)
+}
+
+async fn manage(
+    mut conn: UnixStream,
+    listeners: Arc<tokio::sync::Mutex<Listeners>>,
+    file: Arc<PathBuf>,
+    state: Arc<State>,
+) {
+    let Some(cmd) = read(&mut conn).await else {
+        return;
     };
-    let g = Generation::prepare(cfg).await?;
+    let response = match cmd.trim() {
+        "reload" => {
+            let reload = async {
+                let mut lock = listeners.lock().await;
+                let result = tokio::select! {
+                    biased;
+                    _=state.shutdown.cancelled()=>Err("draining".to_string()),
+                    result=lock.reload(&file,&state)=>result,
+                };
+                (lock, result)
+            };
+            let (_lock, result) = tokio::select! {
+                biased;
+                _=state.shutdown.cancelled()=>(None,Err("draining".to_string())),
+                (lock,result)=reload=>(Some(lock),result),
+            };
+            let reason = match result.as_ref().err().map(String::as_str) {
+                None => "applied",
+                Some("draining") => "draining",
+                Some(e) if e.contains("bind ") => "listener",
+                Some(e) if e.contains("restart") => "restart",
+                Some(_) => "preparation",
+            };
+            if result.is_err() {
+                state.stats.failed.fetch_add(1, Relaxed);
+            }
+            state.event(serde_json::json!({"event":"reload","generation":state.live.load().id,"success":result.is_ok(),"reason":reason}));
+            match result {
+                Ok(()) => "OK\nreloaded\n".into(),
+                Err(e) => format!("{e}\n"),
+            }
+        }
+        "status" | "metrics" => format!("OK\n{}", state.report(cmd.trim() == "metrics")),
+        "stop" => {
+            state.drain();
+            "OK\ndraining\n".into()
+        }
+        _ => "invalid command\n".into(),
+    };
+    let _ = timeout(Duration::from_secs(1), conn.write_all(response.as_bytes())).await;
+}
+
+pub async fn run(file: PathBuf) -> Result<(), String> {
+    use tokio::signal::unix::{SignalKind, signal};
+    let mut term = signal(SignalKind::terminate()).map_err(|e| e.to_string())?;
+    let mut interrupt = signal(SignalKind::interrupt()).map_err(|e| e.to_string())?;
+    let ctrl = Control::bind(&file).map_err(|e| format!("control socket: {e}"))?;
+    let file = Arc::new(file);
+    let path = file.clone();
+    let prepare = async move {
+        let cfg = tokio::task::spawn_blocking(move || config::load(&path))
+            .await
+            .map_err(|_| "config reader failed")??;
+        let http = prepare_tcp(cfg.http, None).await?.unwrap();
+        let https = if let Some(addr) = cfg.https {
+            prepare_tcp(addr, None).await?
+        } else {
+            None
+        };
+        Ok::<_, String>((Generation::prepare(cfg).await?, http, https))
+    };
+    tokio::pin!(prepare);
+    let mut jobs = tokio::task::JoinSet::new();
+    let (g, http, https) = loop {
+        tokio::select! {
+            biased;
+            _=term.recv()=>return Ok(()),
+            _=interrupt.recv()=>return Ok(()),
+            prepared=&mut prepare=>break prepared?,
+            Some(_)=jobs.join_next()=>{},
+            Ok((mut conn,_))=ctrl.listener.accept(), if jobs.len()<16=>{
+                jobs.spawn(async move{
+                    let Some(cmd)=read(&mut conn).await else{return};
+                    let value=match cmd.trim(){
+                        "status"=>"OK\n{\"state\":\"starting\",\"live\":1,\"ready\":0,\"generation\":0,\"draining\":0}\n",
+                        "metrics"=>"OK\nkubio_live 1\nkubio_ready 0\nkubio_generation 0\nkubio_draining 0\n",
+                        _=>"starting\n",
+                    };
+                    let _=conn.write_all(value.as_bytes()).await;
+                });
+            }
+        }
+    };
+    let limits = g.config.limits;
     #[cfg(feature = "http3")]
     let udp = crate::quic::prepare(&g, None)?;
     let (log, mut rx) = mpsc::channel::<data::Log>(limits.log_buffer);
+    let _ = observe::EVENTS.set(log.downgrade());
+    let epoch = std::time::Instant::now();
     std::thread::spawn(move || {
         use std::io::Write;
-        while let Some(record) = rx.blocking_recv() {
+        while let Some(mut record) = rx.blocking_recv() {
+            match &mut record {
+                data::Log::Flush(_) => {
+                    if let data::Log::Flush(done) = record {
+                        let _ = done.send(());
+                    }
+                    continue;
+                }
+                data::Log::Event(value) => {
+                    value["uptime_us"] = (epoch.elapsed().as_micros() as u64).into()
+                }
+                _ => {}
+            }
             let _ = writeln!(
                 std::io::stderr(),
                 "{}",
@@ -265,70 +557,51 @@ pub async fn run(file: PathBuf) -> Result<(), String> {
             );
         }
     });
-    g.start();
+    let counters = Arc::default();
+    g.start(&counters);
     let state = Arc::new(State {
         live: ArcSwap::from_pointee(g),
         limits,
         connections: Arc::new(Semaphore::new(limits.connections)),
-        requests: Arc::new(Semaphore::new(limits.requests)),
+        requests: crate::lifetime::Slots::new(limits.requests),
         shutdown: CancellationToken::new(),
+        force: CancellationToken::new(),
         tasks: TaskTracker::new(),
+        generations: Default::default(),
+        deadline: Default::default(),
+        counters,
         stats: Metrics::default(),
         log,
     });
-    let mut listeners = Listeners {
+    let listeners = Listeners {
         http: serve_tcp(http, false, state.clone()),
         https: https.map(|l| serve_tcp(l, true, state.clone())),
         #[cfg(feature = "http3")]
         quic: None,
     };
     #[cfg(feature = "http3")]
-    crate::quic::apply(&mut listeners.quic, udp, &state);
-    use tokio::signal::unix::{SignalKind, signal};
-    let mut term = signal(SignalKind::terminate()).map_err(|e| e.to_string())?;
-    let mut interrupt = signal(SignalKind::interrupt()).map_err(|e| e.to_string())?;
+    let listeners = {
+        let mut listeners = listeners;
+        crate::quic::apply(&mut listeners.quic, udp, &state);
+        listeners
+    };
+    let listeners = Arc::new(tokio::sync::Mutex::new(listeners));
+    let end = state.finish();
+    tokio::pin!(end);
     loop {
-        let conn = tokio::select! {
-            _=term.recv()=>break,
-            _=interrupt.recv()=>break,
-            res=ctrl.listener.accept()=>res,
-        };
-        let Ok((mut conn, _)) = conn else {
-            sleep(Duration::from_millis(100)).await;
-            continue;
-        };
-        let mut cmd = String::new();
-        let Ok(Ok(_)) = timeout(
-            Duration::from_secs(2),
-            BufReader::new((&mut conn).take(32)).read_line(&mut cmd),
-        )
-        .await
-        else {
-            continue;
-        };
-        let response = match cmd.trim() {
-            "reload" => match listeners.reload(&file, &state).await {
-                Ok(()) => {
-                    state.stats.reloaded.fetch_add(1, Relaxed);
-                    "OK\nreloaded\n".into()
+        tokio::select! {
+            biased;
+            _=term.recv()=>state.drain(),
+            _=interrupt.recv()=>state.drain(),
+            _=&mut end=>break,
+            Some(_)=jobs.join_next()=>{},
+            result=ctrl.listener.accept(), if jobs.len()<16=>{
+                match result {
+                    Ok((conn,_))=>{jobs.spawn(manage(conn,listeners.clone(),file.clone(),state.clone()));}
+                    Err(_)=>sleep(Duration::from_millis(20)).await,
                 }
-                Err(e) => {
-                    state.stats.failed.fetch_add(1, Relaxed);
-                    format!("{e}\n")
-                }
-            },
-            "status" | "metrics" => format!("OK\n{}", state.report(cmd.trim() == "metrics")),
-            "stop" => "OK\ndraining\n".into(),
-            _ => "invalid command\n".into(),
-        };
-        let _ = timeout(Duration::from_secs(1), conn.write_all(response.as_bytes())).await;
-        if cmd.trim() == "stop" {
-            break;
+            }
         }
     }
-    state.live.load().retired.cancel();
-    state.shutdown.cancel();
-    state.tasks.close();
-    let _ = timeout(Duration::from_secs(limits.grace_s), state.tasks.wait()).await;
     Ok(())
 }

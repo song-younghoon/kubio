@@ -1,0 +1,495 @@
+{
+  "schema": "m22",
+  "cfg": {
+    "stage": "final",
+    "jobs": [
+      {
+        "group": "main",
+        "case": "F",
+        "arm": "B",
+        "block": 1,
+        "pos": 1,
+        "scrape": false,
+        "physical": false,
+        "ledger": true
+      },
+      {
+        "group": "main",
+        "case": "F",
+        "arm": "X",
+        "block": 1,
+        "pos": 2,
+        "scrape": false,
+        "physical": false,
+        "ledger": true
+      },
+      {
+        "group": "main",
+        "case": "F",
+        "arm": "X",
+        "block": 2,
+        "pos": 1,
+        "scrape": false,
+        "physical": false,
+        "ledger": true
+      },
+      {
+        "group": "main",
+        "case": "F",
+        "arm": "B",
+        "block": 2,
+        "pos": 2,
+        "scrape": false,
+        "physical": false,
+        "ledger": true
+      },
+      {
+        "group": "main",
+        "case": "F",
+        "arm": "X",
+        "block": 3,
+        "pos": 1,
+        "scrape": false,
+        "physical": false,
+        "ledger": true
+      },
+      {
+        "group": "main",
+        "case": "F",
+        "arm": "B",
+        "block": 3,
+        "pos": 2,
+        "scrape": false,
+        "physical": false,
+        "ledger": true
+      },
+      {
+        "group": "main",
+        "case": "F",
+        "arm": "B",
+        "block": 4,
+        "pos": 1,
+        "scrape": false,
+        "physical": false,
+        "ledger": true
+      },
+      {
+        "group": "main",
+        "case": "F",
+        "arm": "X",
+        "block": 4,
+        "pos": 2,
+        "scrape": false,
+        "physical": false,
+        "ledger": true
+      },
+      {
+        "group": "main",
+        "case": "H",
+        "arm": "B",
+        "block": 1,
+        "pos": 1,
+        "scrape": false,
+        "physical": false,
+        "ledger": false
+      },
+      {
+        "group": "main",
+        "case": "H",
+        "arm": "X",
+        "block": 1,
+        "pos": 2,
+        "scrape": false,
+        "physical": false,
+        "ledger": false
+      },
+      {
+        "group": "main",
+        "case": "H",
+        "arm": "X",
+        "block": 2,
+        "pos": 1,
+        "scrape": false,
+        "physical": false,
+        "ledger": false
+      },
+      {
+        "group": "main",
+        "case": "H",
+        "arm": "B",
+        "block": 2,
+        "pos": 2,
+        "scrape": false,
+        "physical": false,
+        "ledger": false
+      },
+      {
+        "group": "main",
+        "case": "W",
+        "arm": "B",
+        "block": 1,
+        "pos": 1,
+        "scrape": false,
+        "physical": false,
+        "ledger": false
+      },
+      {
+        "group": "main",
+        "case": "W",
+        "arm": "X",
+        "block": 1,
+        "pos": 2,
+        "scrape": false,
+        "physical": false,
+        "ledger": false
+      },
+      {
+        "group": "main",
+        "case": "W",
+        "arm": "X",
+        "block": 2,
+        "pos": 1,
+        "scrape": false,
+        "physical": false,
+        "ledger": false
+      },
+      {
+        "group": "main",
+        "case": "W",
+        "arm": "B",
+        "block": 2,
+        "pos": 2,
+        "scrape": false,
+        "physical": false,
+        "ledger": false
+      },
+      {
+        "group": "collect",
+        "case": "F",
+        "arm": "B",
+        "block": 1,
+        "pos": 1,
+        "scrape": true,
+        "physical": false,
+        "ledger": true
+      },
+      {
+        "group": "collect",
+        "case": "F",
+        "arm": "X",
+        "block": 1,
+        "pos": 2,
+        "scrape": true,
+        "physical": false,
+        "ledger": true
+      },
+      {
+        "group": "collect",
+        "case": "F",
+        "arm": "X",
+        "block": 2,
+        "pos": 1,
+        "scrape": true,
+        "physical": false,
+        "ledger": true
+      },
+      {
+        "group": "collect",
+        "case": "F",
+        "arm": "B",
+        "block": 2,
+        "pos": 2,
+        "scrape": true,
+        "physical": false,
+        "ledger": true
+      }
+    ],
+    "phase": "L2",
+    "warmup": 1,
+    "duration": 3,
+    "budget": 120,
+    "setup_cleanup_per_window_s": 0.55,
+    "prepare_s": 2,
+    "reserve_s": 5,
+    "estimate_s": 98.0,
+    "rule": "F scheduled p99 <=10 ms and (missed + errors)*1000 <= planned; X > 2B twice alerts. H,W both pairs >5% CPU or <-5% RPS or >2x p99."
+  },
+  "meta": {
+    "env": {
+      "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+      "cpu": "AMD Ryzen 5 7600 6-Core Processor",
+      "affinity": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fd_limit": [
+        4096,
+        524288
+      ],
+      "go": "go version go1.26.8 linux/amd64",
+      "rust": "rustc 1.98.0 (88d9e12ae 2026-08-18)",
+      "caddy": "v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=",
+      "python": "3.13.14",
+      "openssl": "OpenSSL 3.5.7 9 Jun 2026",
+      "git": "841a8b9c086c9241329c795686012fa309aa7eb6",
+      "dirty": true,
+      "production_dirty": true,
+      "production_sha256": "382725933731223fb5efbef17b20db63de721b7952410c1a7d49600fc0bc8301",
+      "mem_total_kib": 31422700,
+      "cgroup_limits": {
+        "cpu.max": "max 100000",
+        "memory.max": "max"
+      },
+      "executable": {
+        "A": {
+          "bytes": 12214552,
+          "sha256": "e9a7e7ff4af55c200b56e400d7a7e24df8a5b7ce4c4c3eed6505e41b6ce37677"
+        },
+        "B": {
+          "bytes": 12433816,
+          "sha256": "fa08ccdc1f3d4ac1e9269c09149b0f6bb3115c778c3fc91cde80889f3edd8453"
+        },
+        "X": {
+          "bytes": 12479664,
+          "sha256": "197975f733b1886114bf560d8e5c6a22a358ede137298a8c9016afcdb93a9790"
+        },
+        "driver": {
+          "bytes": 9038176,
+          "sha256": "cf48323947d3f39949d2e4daf7e1e408b0136702ef2b643d54b7b4b4ca93b663"
+        },
+        "rust": {
+          "bytes": 1117408,
+          "sha256": "29e3cb038b560c23b26f4616cc644472400260e9d8381a774cff2cc4bb06729a"
+        },
+        "caddy": {
+          "bytes": 50892960,
+          "sha256": "a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf"
+        }
+      },
+      "inputs": {
+        "m22_perf.py": "6fee430218f00fd81f26b3f4d2da814aba09974609743206bd406d2bee9c77aa",
+        "m22load.patch": "45a09f48a0dc2c4a4aefc861c7d4121711fd6562f10c2cc5c7b504a97c0d2936",
+        "m22load_test.go": "307b7d67fb73e3cb5828e51540e32519e862dfb1632df8d766f5aa65aae4a05d",
+        "build_m22tools.sh": "b5ce425d693197ff4b0e59889d1134839c2f96fc23043548889f0e991f37c4ef",
+        "build_m20tools.sh": "fb9d95a698c813984b768e695915d914ec3fa2efcc98629d14d449f843212656",
+        "m21_perf.py": "39bf6f6ef6f9da8038335dffc18cc49a86c90de3708ee94a84eadd2857287f37",
+        "m20_sample.py": "210b88e86432aac41647f88e8429f92db8be1e64069707b1cbfd8fa601439c34",
+        "m20.py": "c4fcd2a643876db1eaea257867de818190b354b3e24350077b3beaa0a3eb4e62",
+        "m20_counts.py": "afc51a0b6ea04f7f0319fc0f505ff3a14a115cc3e4668858ff12e44239587454",
+        "m20_audit.py": "a6a2d204a115744e39bbcffcb93b6997c730e87aaad35f55d27169b5a3bc0919",
+        "m10_resources.py": "3054448882f269fb2a8b422bd6a2f9ecf67a896c452c98fb92fb6baa26987c46",
+        "m11_cpu.py": "9d5395b181e8ef09a96ab9508158ff00f8186f5abf9cd86937b9f39cb1f3eeff",
+        "m8_server.py": "da42d686045c1dcab7cf1a3d3cbcc9d8dfd86056e1e6a33d19e09892cd92d972",
+        "m8.py": "bb0d4cb4c40275fe2b02533eb80f7ab0856ea3578840b2cc2517958b5c548e52",
+        "products.py": "63cc41a78046e2157f5a60b81f089e2f70a386b5ea4d8864468c61c5cbd6bcb9",
+        "m10.py": "53369aab0ddd26fb7171c0dac2780e4aef94223c567201c4a68c3f57d990f45d",
+        "m11.py": "79257ae3998137a3a2610f56ef4f1f476e31dfa6a0292f4d9df734020a02fa2f",
+        "m14.py": "3dc7d497b4a0cb0267b29a906e03cd229a05ff3618c6df023e1165b2bfe47df6",
+        "m17.py": "5ff6cb02f36087638ebd2bc31a0adf2351d7cc360d9aa6c21dea53dd69154cb8",
+        "experiment.py": "9f59ee84786b1a8db58d1096cd74ccec9cca63bbe87cc3f8df7e98b7534ec79e",
+        "main.go": "2d8c343527d1809efb01e7bd1c7d19fa2965ecbf8eb087966a75bfe6215094cd",
+        "main.rs": "ea193c6e9af56e665af9a4d61b7fb66ccdb0ba2835f1b2c77bc6d70606bf4dca",
+        "Cargo.toml": "877ff453c493f0ebc79cfd6859b4f05e5119b6717a6d0bba5664c7f07916145f",
+        "Cargo.lock": "f6ce04e7a35aee18c622d6123bdcafe890bb239947fad9b08e677f7fcc8ea899",
+        "m12load.patch": "2cc5c6e8d09ee33b758ed5be4a62dc44b19e76990ece05a47d9bb0f89e3c7607",
+        "m13load.patch": "225e6d1e85a209c3ac241f8227786fe36c743284be67c0d20c9cce62ba715114",
+        "m13_dist.patch": "12b8ef1e60e95be2063a22dff4a7d98501c1b8f47d3e27ef20d9ad3ed4c1fb02",
+        "m17load.patch": "09b96424146f62536f9dc41df41210780e8267b4509b3390a58afd4efa4289bc",
+        "m19load.patch": "c3e2cbd750ea8da4011f8e40bf4a8954ab28a351dfec5ed51bf6a0ed9550ec03",
+        "m20load.patch": "55cb8022e4adcd36f40b4d4f25be71a2bf4d7a1cacd20af3808b461c7a207bd1",
+        "m17origin.patch": "03063df01e3adea90a9c6c827b0139d94eb545d54cbae3290296b5dfe236be24",
+        "m19origin.patch": "411b2d04e75b820b1e5d06c56b4f23f6043a19d811ac5ac56803733e1c67b085",
+        "m20origin.patch": "22e5bd810787041ad996dd43bd96d85cd0fab70e56fa5c513af681a433fff4fc"
+      }
+    },
+    "layout": {
+      "product": [
+        0,
+        1
+      ],
+      "origin": [
+        5,
+        4
+      ],
+      "client": [
+        2,
+        3,
+        8,
+        9
+      ],
+      "allowed": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "siblings": {
+        "0": "0,6",
+        "1": "1,7",
+        "2": "2,8",
+        "3": "3,9",
+        "4": "4,10",
+        "5": "5,11",
+        "6": "0,6",
+        "7": "1,7",
+        "8": "2,8",
+        "9": "3,9",
+        "10": "4,10",
+        "11": "5,11"
+      },
+      "cores": {
+        "0": {
+          "physical_package_id": 0,
+          "core_id": 0
+        },
+        "1": {
+          "physical_package_id": 0,
+          "core_id": 1
+        },
+        "2": {
+          "physical_package_id": 0,
+          "core_id": 2
+        },
+        "3": {
+          "physical_package_id": 0,
+          "core_id": 3
+        },
+        "4": {
+          "physical_package_id": 0,
+          "core_id": 4
+        },
+        "5": {
+          "physical_package_id": 0,
+          "core_id": 5
+        },
+        "6": {
+          "physical_package_id": 0,
+          "core_id": 0
+        },
+        "7": {
+          "physical_package_id": 0,
+          "core_id": 1
+        },
+        "8": {
+          "physical_package_id": 0,
+          "core_id": 2
+        },
+        "9": {
+          "physical_package_id": 0,
+          "core_id": 3
+        },
+        "10": {
+          "physical_package_id": 0,
+          "core_id": 4
+        },
+        "11": {
+          "physical_package_id": 0,
+          "core_id": 5
+        }
+      },
+      "cgroup": {
+        "lineage": [
+          {
+            "path": "/user.slice/user-1000.slice/user@1000.service/app.slice/codex-managed-app-server.service",
+            "cpu.max": "max 100000",
+            "cpuset.cpus.effective": null
+          },
+          {
+            "path": "/user.slice/user-1000.slice/user@1000.service/app.slice",
+            "cpu.max": "max 100000",
+            "cpuset.cpus.effective": null
+          },
+          {
+            "path": "/user.slice/user-1000.slice/user@1000.service",
+            "cpu.max": "max 100000",
+            "cpuset.cpus.effective": null
+          },
+          {
+            "path": "/user.slice/user-1000.slice",
+            "cpu.max": "max 100000",
+            "cpuset.cpus.effective": null
+          },
+          {
+            "path": "/user.slice",
+            "cpu.max": "max 100000",
+            "cpuset.cpus.effective": "0-11"
+          },
+          {
+            "path": "/",
+            "cpu.max": null,
+            "cpuset.cpus.effective": "0-11"
+          }
+        ],
+        "cpuset_effective": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "quota_cpus": null
+      },
+      "tick_hz": 100,
+      "tick_fields": [
+        "user",
+        "nice",
+        "system",
+        "idle",
+        "iowait",
+        "irq",
+        "softirq",
+        "steal"
+      ],
+      "tick_scope": "/proc/stat host including other processes",
+      "role_per_cpu": null
+    },
+    "paths": {
+      "A": "/home/andrew/.codex/tmp/storage/kubio.8msF5wor/kubio-A",
+      "B": "/home/andrew/.codex/tmp/storage/kubio.8msF5wor/kubio-B",
+      "X": "/home/andrew/.codex/tmp/storage/kubio.8msF5wor/kubio-X",
+      "driver": "/home/andrew/.codex/tmp/storage/kubio.8msF5wor/m22load",
+      "rust": "/home/andrew/.codex/tmp/storage/kubio.8msF5wor/origin20-target/release/rust-origin"
+    },
+    "templates": {
+      "A": {
+        "kubio.toml": "[server]\nhttp_listen = \"127.0.0.1:$HTTP\"\nhttps_listen = \"127.0.0.1:$TLS\"\n\n[server.limits]\nconnections = 2048\nrequests = 2048\nlog_buffer = 1024\n\n[upstream.api]\ntargets = [\"http://127.0.0.1:$UP\"]\nmax_idle = 32\nmax_in_flight = 128\nmax_queue = 0\nconnect_timeout_ms = 3000\nheader_timeout_ms = 30000\nidle_timeout_ms = 30000\nretries = 0\n\n[[site]]\nhost = \"manual.test\"\ntls = { cert = \"/home/andrew/.codex/tmp/storage/kubio.8msF5wor/m8-certs/leaf.pem\", key = \"/home/andrew/.codex/tmp/storage/kubio.8msF5wor/m8-certs/leaf.key\" }\nhttp_exceptions = [\"/api\", \"/api/\", \"/api/echo\", \"/api/big\", \"/api/medium\", \"/api/users\", \"/api/small\", \"/apix\", \"/missing\", \"/healthz\"]\n\n[[site.route]]\npath_prefix = \"/api\"\nupstream = \"api\"\n"
+      },
+      "B": {
+        "kubio.toml": "[server]\nhttp_listen = \"127.0.0.1:$HTTP\"\nhttps_listen = \"127.0.0.1:$TLS\"\n\n[server.limits]\nconnections = 2048\nrequests = 2048\nlog_buffer = 1024\n\n[upstream.api]\ntargets = [\"http://127.0.0.1:$UP\"]\nmax_idle = 32\nmax_in_flight = 128\nmax_queue = 0\nconnect_timeout_ms = 3000\nheader_timeout_ms = 30000\nidle_timeout_ms = 30000\nretries = 0\n\n[[site]]\nhost = \"manual.test\"\ntls = { cert = \"/home/andrew/.codex/tmp/storage/kubio.8msF5wor/m8-certs/leaf.pem\", key = \"/home/andrew/.codex/tmp/storage/kubio.8msF5wor/m8-certs/leaf.key\" }\nhttp_exceptions = [\"/api\", \"/api/\", \"/api/echo\", \"/api/big\", \"/api/medium\", \"/api/users\", \"/api/small\", \"/apix\", \"/missing\", \"/healthz\"]\n\n[[site.route]]\npath_prefix = \"/api\"\nupstream = \"api\"\n"
+      },
+      "X": {
+        "kubio.toml": "[server]\nhttp_listen = \"127.0.0.1:$HTTP\"\nhttps_listen = \"127.0.0.1:$TLS\"\n\n[server.limits]\nconnections = 2048\nrequests = 2048\nlog_buffer = 1024\n\n[upstream.api]\ntargets = [\"http://127.0.0.1:$UP\"]\nmax_idle = 32\nmax_in_flight = 128\nmax_queue = 0\nconnect_timeout_ms = 3000\nheader_timeout_ms = 30000\nidle_timeout_ms = 30000\nretries = 0\n\n[[site]]\nhost = \"manual.test\"\ntls = { cert = \"/home/andrew/.codex/tmp/storage/kubio.8msF5wor/m8-certs/leaf.pem\", key = \"/home/andrew/.codex/tmp/storage/kubio.8msF5wor/m8-certs/leaf.key\" }\nhttp_exceptions = [\"/api\", \"/api/\", \"/api/echo\", \"/api/big\", \"/api/medium\", \"/api/users\", \"/api/small\", \"/apix\", \"/missing\", \"/healthz\"]\n\n[[site.route]]\npath_prefix = \"/api\"\nupstream = \"api\"\n"
+      }
+    },
+    "certs": {
+      "ca.pem": "c7ea1913458640bad46128e3a8947609f861d171922aca94968f27bf96f90b26",
+      "leaf.pem": "cf625a964853f8e8f65b1d80061c0e66de233f265fff93b40f18b6ed1a066915"
+    },
+    "boot": "d56bdcc3-e8c0-44ac-bffb-ae2f21a7104f"
+  }
+}

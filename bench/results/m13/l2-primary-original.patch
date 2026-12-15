@@ -1,0 +1,141 @@
+--- a/bench/m13.py
++++ b/bench/m13.py
+@@ -19,7 +19,7 @@
+ from m11 import observed
+ from m11_cpu import ticks, topology, usage
+ from m12 import snapshots
+-from m13_plan import RULES, plan, selection, follow, _values, _contrast, _json
++from m13_plan import RULES, plan, selection, follow
+ from m13_server import serving, statuses
+ import products
+ 
+@@ -191,22 +191,6 @@
+     return prior,prior['decision']['branch'] if phase=='follow' else None
+ 
+ 
+-def follow_result(rows,branch):
+-    # The original promotion rules reject failed responses. Keep that decision
+-    # and expose within-width measurements, even when overload produced 503s.
+-    result = follow(rows,branch)
+-    if branch=='distribution' and any(r['metrics']['errors'] or r['warmup']['errors'] for r in rows):
+-        require([r['job'] for r in rows]==plan('follow',branch),'partial diagnostic')
+-        comparisons = {}
+-        for case in ('closed','wide'):
+-            a1,r1,r2,a2 = [_values(r) for r in rows if r['job']['case']==case]
+-            comparisons[case] = _json(_contrast([(r1,a1),(r2,a2)]))
+-        return dict(valid=False,recommendation=None,reasons=['diagnostic_only','http_503'],
+-                    contrasts=comparisons,quality_failures=[r['job'] for r in rows
+-                    if r['metrics']['errors'] or r['warmup']['errors']])
+-    return result
+-
+-
+ def run(start,args):
+     from m13_audit import audit, audit_row, compare_meta
+     phase,out = args.phase,args.output
+@@ -219,10 +203,6 @@
+         'Check budgets, status/traffic sums, sockets, origin counts, clock, CPU scopes and merged histograms.',
+         'Score with score13, exclude diag13. Stop on invalid evidence. No reconnect, reseeding or retry.'],
+         previous=digest(args.previous) if previous else None)
+-    if branch=='distribution':
+-        request['validation'].append('m13dist both widths. Count exact HTTP 503 as failures, verify 5xx '
+-                                     'at each set and exclude failures from success latency and RPS. No promotion.')
+-        request['test'] = ['m13dist.test','-test.v']
+     require(not out.exists(),'choose unused output')
+     print(phase,branch,len(cfg['jobs']),'windows, estimate',cfg['estimate_s'],'limit',cfg['budget_s'],flush=True)
+     if args.dry_run:
+@@ -247,11 +227,6 @@
+                 data['meta'],bins = preflight(layout)
+                 if previous:
+                     compare_meta(previous,data)
+-                if branch=='distribution':
+-                    bins['driver'] = work()/'m13dist'
+-                    data['distribution'] = dict(sha256=digest(bins['driver']),
+-                        sources={s:digest(HERE/s) for s in ('build_m13dist.sh','m13_dist.patch','m13_dist_test.go')},
+-                        test=subprocess.check_output([work()/'m13dist.test','-test.v'],text=True))
+                 if phase=='smoke':
+                     from m13_lifecycle import check
+                     run_regressions(data)
+@@ -281,7 +256,7 @@
+                 data['decision'] = selection([r for r in data['rows'] if r['job']['group']=='block'])
+                 print('selected branch',data['decision']['branch'])
+             if phase=='follow':
+-                data['decision'] = follow_result([r for r in data['rows'] if r['job']['group']=='pair'],branch)
++                data['decision'] = follow([r for r in data['rows'] if r['job']['group']=='pair'],branch)
+                 print('recommendation',data['decision']['recommendation'],data['decision']['reasons'])
+             data.update(complete=True,elapsed_s=time.monotonic()-start)
+             audit(data)
+--- a/bench/m13_audit.py
++++ b/bench/m13_audit.py
+@@ -9,8 +9,8 @@
+ from m11_cpu import _expand
+ from m12_audit import resources
+ from m12_lifecycle import PREFIX, TAIL
+-from m13 import TESTS, VARIANTS, config, follow_result
+-from m13_plan import RULES, selection
++from m13 import TESTS, VARIANTS, config
++from m13_plan import RULES, follow, selection
+ from run import sha
+ 
+ 
+@@ -154,13 +154,10 @@
+                 and b['rejected_total']==a['rejected_total']==0 and b['healthy_targets']==1,
+                 'connection, rejection or request leak')
+         s_ok = b['2xx']-a['2xx']
+-        require(s_ok+b['5xx']-a['5xx']==b['requests_total']-a['requests_total'] and bool(s_ok)==bool(a['connections'])
++        require(s_ok==b['requests_total']-a['requests_total'] and bool(s_ok)==bool(a['connections'])
+                 and b['aborted']==a['aborted'],'listener accounting')
+         if j['variant']=='R2':
+             require(s_ok==sum(p['ok'] for p in m['sockets'] if p['port']==s['http']),'port routing')
+-    require(sum(s['after']['5xx']-s['before']['5xx'] for s in sets)==m['errors'] and
+-            sum(s['before']['5xx']-p['5xx'] for s,p in zip(sets,row['prewarm']))==row['warmup']['errors'],
+-            'unmatched upstream failure')
+     require(sum(s['before']['connections'] for s in sets)==m['client_connections'] and
+             sum(s['after']['2xx']-s['before']['2xx'] for s in sets)==m['ok'] and
+             sum(s['before']['2xx']-p['2xx'] for s,p in zip(sets,row['prewarm']))==row['warmup']['ok'],
+@@ -178,13 +175,8 @@
+             and all(('diag' in p)==diag for p in row['processes']),'destinations or instrumentation')
+     warm = client(w,j['case'],1,targets)
+     steady = client(m,j['case'],data['cfg']['duration'],targets)
+-    require(warm.keys()==steady.keys() and m['reused']==m['ok'],'connection discontinuity')
+-    if data['cfg']['branch']=='distribution' and j['case']=='wide':
+-        for window in (w,m):
+-            require(all(l['http_503']==l['errors'] and not l.get('timeouts',0)
+-                        for l in [window,*window['lanes'],*window['sockets']]),'unexpected diagnostic error')
+-    else:
+-        require(m['errors']==w['errors']==0,'wrong response or failure')
++    require(warm.keys()==steady.keys() and m['reused']==m['ok'] and m['errors']==w['errors']==0,
++            'wrong response, error or discontinuity')
+     require(row['slo']==(passed(m,m['planned']) if m['planned'] else None),'SLO')
+     for src,phase in [(row['warmup_origin'],w),(row['upstream'],m)]:
+         require(src['h1']==src['calls']==phase['ok'] and 0<=src['connections']<=src['calls'],'origin')
+@@ -254,15 +246,8 @@
+                 require(c['codes'][-1]>0 and not any(c['codes'][:-1]) and c['released'] and
+                         not c['gate_opened'] and str(c['occupied']) in c['error'],'partial startup')
+     else:
+-        result = (selection([r for r in rows if r['job']['group']=='block']) if phase=='primary'
+-                  else follow_result([r for r in rows if r['job']['group']=='pair'],branch))
+-        if branch=='distribution':
+-            require('PASS' in data['distribution']['test'] and len(data['distribution']['sha256'])==64
+-                    and result['recommendation'] is None and result['contrasts'].keys()=={'closed','wide'},
+-                    'diagnostic cannot qualify')
+-        else:
+-            require(result['valid'],'invalid decision')
+-        require(result==data['decision'],'mismatched decision')
++        result = selection([r for r in rows if r['job']['group']=='block']) if phase=='primary' else follow([r for r in rows if r['job']['group']=='pair'],branch)
++        require(result['valid'] and result==data['decision'],'invalid decision')
+ 
+ 
+ def compare_meta(prior,data):
+@@ -274,12 +259,6 @@
+         require(changed=={'m13.py','m13_audit.py'} and data['cfg']['phase']=='primary' and
+                 [j['variant'] for j in data['cfg']['jobs'] if j['group']=='diag']==list(VARIANTS[1:]),
+                 'missing diagnostic coverage or unrelated input change')
+-    elif data['cfg']['branch']=='distribution' and changed:
+-        # Historical primary used the strict, score-only recorder. No
+-        # executable, job, selection rule, or server config may drift.
+-        require(old['m13.py']=='fec38e2332aa384f29350afc3c49f285b834b5df77049db96dc41808fa1f4971'
+-                and old['m13_audit.py']=='f34251bba331830d51b403304598cbd36f92a1595622cb5b00521b2be6ff3027'
+-                and changed=={'m13.py','m13_audit.py'},'unexpected diagnostic change')
+     else:
+         require(not changed,'input drift')
+ 

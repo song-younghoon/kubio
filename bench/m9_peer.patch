@@ -1,0 +1,77 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -67,7 +67,11 @@
+                     println!("{} OK", file.display());
+                     Ok(())
+                 }
+-                "run" => server::run(file).await,
++                "run" => {
++                    let result = server::run(file).await;
++                    server::save_peers();
++                    result
++                }
+                 "reload" | "status" | "metrics" | "stop" => server::command(&file, command).await,
+                 _ => Err(usage.to_string()),
+             }
+--- a/src/server.rs
++++ b/src/server.rs
+@@ -186,6 +186,36 @@
+     stop
+ }
+ 
++// Diagnostic only. Assign a stable slot to each actual handling thread.
++// Register once per TLS socket. Distinct entries survive peer port reuse.
++type Counts = Arc<[std::sync::atomic::AtomicU64; 2]>;
++static PEERS: std::sync::Mutex<Vec<(SocketAddr, Counts)>> = std::sync::Mutex::new(Vec::new());
++thread_local! {
++    static HANDLER: usize = {
++        static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
++        NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
++    };
++}
++
++pub fn save_peers() {
++    let peers = PEERS.lock().unwrap();
++    let rows: Vec<_> = peers
++        .iter()
++        .enumerate()
++        .filter_map(|(id, (addr, counts))| {
++            let workers = counts
++                .each_ref()
++                .map(|n| n.load(std::sync::atomic::Ordering::Relaxed));
++            (workers != [0, 0]).then(|| {
++                serde_json::json!({
++                    "connection": id, "client_port": addr.port(), "threads": workers
++                })
++            })
++        })
++        .collect();
++    serde_json::to_writer(std::fs::File::create_new("peer.json").unwrap(), &rows).unwrap();
++}
++
+ async fn http<T: AsyncRead + AsyncWrite + Unpin + Send + 'static>(
+     io: T,
+     state: Arc<State>,
+@@ -196,10 +226,22 @@
+ ) {
+     let lim = state.limits;
+     let grace = Duration::from_secs(lim.grace_s);
++    let counts = Counts::default();
++    if h2 {
++        PEERS.lock().unwrap().push((peer, counts.clone()));
++    }
+     let service = service_fn(move |req: Request<Incoming>| {
++        let counts = counts.clone();
+         let server = state.clone();
+         let name = sni.clone();
+         async move {
++            // First poll of the stream handler. The TLS parity probe has no User-Agent.
++            if h2
++                && req.uri().path() == "/api"
++                && req.headers().contains_key(http::header::USER_AGENT)
++            {
++                HANDLER.with(|&i| counts[i].fetch_add(1, std::sync::atomic::Ordering::Relaxed));
++            }
+             let req = req.map(|b| b.map_err(|e| Box::new(e) as BoxError).boxed_unsync());
+             Ok::<_, Infallible>(server.process(req, peer, name.as_deref()).await)
+         }

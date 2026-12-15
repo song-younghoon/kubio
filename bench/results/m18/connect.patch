@@ -1,0 +1,131 @@
+diff --git A/src/proxy/transport.rs C/src/proxy/transport.rs
+index 5b3d039..591cad8 100644
+--- A/src/proxy/transport.rs
++++ C/src/proxy/transport.rs
+@@ -34,6 +34,20 @@ use tower_service::Service;
+ use super::{Config, Lease};
+ use crate::{Body, BoxError};
+ 
++// Hyper races a pooled checkout with a lazy dial. When checkout wins it
++// spawns a started dial to finish in the background. A task-local scope follows
++// the foreground future across worker changes, but is not inherited by spawn.
++tokio::task_local! {
++    static CHECKOUT: ();
++}
++
++// Give an in-flight return one scheduling turn before polling the socket.
++// Never cancel an already-started network operation or replay a request.
++async fn still_needed() -> bool {
++    tokio::task::yield_now().await;
++    CHECKOUT.try_with(|_| ()).is_ok()
++}
++
+ // Bound even speculative pool dials (including DNS and the TLS handshake).
+ #[derive(Clone)]
+ struct Connector(HttpsConnector<HttpConnector>, Duration);
+@@ -48,8 +62,18 @@ impl Service<Uri> for Connector {
+     }
+ 
+     fn call(&mut self, uri: Uri) -> Self::Future {
+-        let pending = timeout(self.1, self.0.call(uri));
+-        Box::pin(async move { pending.await? })
++        let defer = CHECKOUT.try_with(|_| ()).is_ok();
++        let pending = self.0.call(uri);
++        let bounded = timeout(self.1, async move {
++            if defer && !still_needed().await {
++                // Only the detached connector sees this result.
++                return Err(BoxError::from(std::io::Error::from(
++                    std::io::ErrorKind::Interrupted,
++                )));
++            }
++            pending.await
++        });
++        Box::pin(async move { bounded.await? })
+     }
+ }
+ 
+@@ -59,6 +83,7 @@ pub(super) struct Clients {
+     h2c: Option<Client<Connector, Upload>>,
+     websocket: Client<Connector, Upload>,
+     header_timeout: Duration,
++    pooled: bool,
+ }
+ 
+ impl Clients {
+@@ -118,6 +143,7 @@ impl Clients {
+                 .then(|| build(true, false)),
+             websocket: build(false, true),
+             header_timeout: Duration::from_millis(cfg.header_timeout_ms),
++            pooled: cfg.max_idle != 0,
+         })
+     }
+ 
+@@ -134,22 +160,26 @@ impl Clients {
+         } else {
+             &self.normal
+         };
+-        timeout(self.header_timeout, client.request(request.map(Upload)))
+-            .await
+-            .map_err(|_| 504u16)?
+-            .map_err(|error| {
+-                // Invalid uploads and downstream disconnects must not evict an origin.
+-                let mut source = error.source();
+-                while let Some(e) = source {
+-                    if e.downcast_ref::<hyper::Error>()
+-                        .is_some_and(hyper::Error::is_user)
+-                    {
+-                        return 400;
+-                    }
+-                    source = e.source();
++        let pooled_http = self.pooled && !ws && !h2c && request.uri().scheme_str() == Some("http");
++        let response = timeout(self.header_timeout, client.request(request.map(Upload)));
++        let result = if pooled_http {
++            CHECKOUT.scope((), response).await
++        } else {
++            response.await
++        };
++        result.map_err(|_| 504u16)?.map_err(|error| {
++            // Invalid uploads and downstream disconnects must not evict an origin.
++            let mut source = error.source();
++            while let Some(e) = source {
++                if e.downcast_ref::<hyper::Error>()
++                    .is_some_and(hyper::Error::is_user)
++                {
++                    return 400;
+                 }
+-                502
+-            })
++                source = e.source();
++            }
++            502
++        })
+     }
+ }
+ 
+@@ -283,3 +313,26 @@ async fn copy(
+         activity.notify_one();
+     }
+ }
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[tokio::test]
++    async fn foreground_keeps_checkout_scope_but_detached_dial_loses_it() {
++        CHECKOUT
++            .scope((), async {
++                assert!(still_needed().await);
++                let mut dial = Box::pin(still_needed());
++                std::future::poll_fn(|cx| {
++                    assert!(dial.as_mut().poll(cx).is_pending());
++                    Poll::Ready(())
++                })
++                .await;
++                assert!(!tokio::spawn(dial).await.unwrap());
++                assert!(still_needed().await);
++            })
++            .await;
++        assert!(CHECKOUT.try_with(|_| ()).is_err());
++    }
++}

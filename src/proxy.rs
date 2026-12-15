@@ -1,11 +1,14 @@
 //! Immutable upstream configuration. No network activity until start() or send().
+mod observe;
 mod transport;
+mod wire;
 
 use std::{
+    fmt::Write,
     net::SocketAddr,
     path::{Path, PathBuf},
     sync::{
-        Arc,
+        Arc, OnceLock,
         atomic::{AtomicU64, AtomicUsize, Ordering::Relaxed},
     },
     time::Duration,
@@ -18,9 +21,11 @@ use http::{
 };
 use http_body_util::{BodyExt, Empty};
 use hyper::body::Body as _;
+pub use observe::{BodyFailure, Counters, Trace};
+use observe::{Failure, Observer, Probe};
 use serde::Deserialize;
 use tokio::{
-    sync::{Notify, OwnedSemaphorePermit, Semaphore},
+    sync::{Notify, Semaphore},
     time::{Instant, sleep, timeout, timeout_at},
 };
 use tokio_util::sync::CancellationToken;
@@ -28,7 +33,7 @@ use transport::{Clients, StreamingBody};
 
 use crate::{Body, reply};
 
-#[derive(Default, Deserialize)]
+#[derive(Default, Deserialize, PartialEq)]
 #[serde(rename_all = "snake_case")]
 enum Balance {
     #[default]
@@ -36,7 +41,7 @@ enum Balance {
     LeastConn,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, PartialEq)]
 #[serde(deny_unknown_fields, default)]
 pub struct Config {
     targets: Vec<String>,
@@ -126,7 +131,7 @@ impl Config {
             .transpose()?;
         let mut targets = Vec::new();
         for (i, url) in self.targets.iter().enumerate() {
-            let target = Target::parse(url, self.max_in_flight).ok_or_else(|| {
+            let mut target = Target::parse(url, self.max_in_flight).ok_or_else(|| {
                 format!("targets[{i}]: expected HTTP(S) or h2c origin, e.g. http://127.0.0.1:9001")
             })?;
             if targets
@@ -137,6 +142,7 @@ impl Config {
                     "targets[{i}]: duplicate origin, use distinct ports or hosts"
                 ));
             }
+            target.index = i;
             targets.push(Arc::new(target));
         }
         if self.ca_file.is_some()
@@ -146,8 +152,10 @@ impl Config {
         {
             return Err("ca_file: requires an https:// target".into());
         }
-        let clients = Clients::new(&self, base)?;
+        let observer = Arc::new(OnceLock::new());
+        let clients = Clients::new(&self, base, observer.clone())?;
         Ok(Pool {
+            observer,
             clients,
             targets,
             health,
@@ -160,10 +168,17 @@ impl Config {
     }
 }
 
+// Zero is eligible. A passive-only exclusion uses a relative deadline.
+// An actively checked target stays down until a fresh probe succeeds.
+const ACTIVE_DOWN: u64 = 1 << 63;
+
 struct Target {
+    index: usize,
+    next_log: [AtomicU64; 2],
     origin: Uri,
     h2c: bool,
-    slots: Arc<Semaphore>,
+    slots: Arc<crate::lifetime::Slots>,
+    plain_host: Option<HeaderValue>,
     started: Instant,
     retry_at: AtomicU64,
 }
@@ -194,36 +209,92 @@ impl Target {
         }
         let name = host.trim_start_matches('[').trim_end_matches(']');
         rustls::pki_types::ServerName::try_from(name).ok()?;
+        // Match hyper-util's H1 Host formatting. HTTPS still chooses H1/H2 at ALPN.
+        let plain_host = if scheme == "http" && !h2c {
+            Some(match origin.port().filter(|port| port.as_u16() != 80) {
+                Some(port) => HeaderValue::try_from(format!("{host}:{port}")).ok()?,
+                None => HeaderValue::from_str(host).ok()?,
+            })
+        } else {
+            None
+        };
         Some(Self {
+            index: 0,
+            next_log: Default::default(),
             origin,
             h2c,
-            slots: Arc::new(Semaphore::new(slots)),
+            slots: crate::lifetime::Slots::new(slots),
+            plain_host,
             started: Instant::now(),
             retry_at: AtomicU64::new(0),
         })
     }
 
-    fn healthy(&self) -> bool {
-        self.retry_at.load(Relaxed) <= self.started.elapsed().as_millis() as u64
+    fn elapsed_ms(&self) -> u64 {
+        self.started.elapsed().as_millis() as u64
     }
 
-    fn failed(&self, config: &Config) {
-        // With active probes only a successful probe can reinstate this target.
-        let next = if config.health_path.is_some() {
-            u64::MAX
-        } else {
-            self.started.elapsed().as_millis() as u64 + config.fail_timeout_ms
-        };
-        self.retry_at.store(next, Relaxed);
+    fn healthy(&self, pool: &Pool) -> bool {
+        loop {
+            let stamp = self.retry_at.load(Relaxed);
+            if stamp == 0 {
+                return true;
+            }
+            if stamp >= ACTIVE_DOWN || stamp > self.elapsed_ms() {
+                return false;
+            }
+            if self
+                .retry_at
+                .compare_exchange(stamp, 0, Relaxed, Relaxed)
+                .is_ok()
+            {
+                pool.transition(self, true, "passive_expired");
+                return true;
+            }
+        }
+    }
+
+    fn failed(&self, pool: &Pool, reason: &'static str) {
+        // A passive failure during a probe supersedes its response, even
+        // when this target was already excluded at the start of the probe.
+        let previous = self
+            .retry_at
+            .fetch_update(Relaxed, Relaxed, |stamp| {
+                Some(if pool.health.is_some() {
+                    ACTIVE_DOWN | stamp.wrapping_add(1)
+                } else {
+                    stamp.max(self.elapsed_ms() + pool.config.fail_timeout_ms)
+                })
+            })
+            .unwrap();
+        if previous == 0 {
+            pool.transition(self, false, reason);
+        }
+    }
+
+    fn checked(&self, pool: &Pool, before: u64, ok: bool) {
+        let next = if ok { 0 } else { ACTIVE_DOWN };
+        if (before == 0) != ok
+            && self
+                .retry_at
+                .compare_exchange(before, next, Relaxed, Relaxed)
+                .is_ok()
+        {
+            pool.transition(self, ok, if ok { "probe_success" } else { "probe_failure" });
+        }
     }
 
     fn route(&self, req: &mut Request<Body>) {
-        if !self.h2c && self.origin.scheme_str() == Some("http") && req.headers().contains_key(TE) {
-            req.headers_mut()
-                .insert(CONNECTION, HeaderValue::from_static("TE"));
+        if let Some(host) = &self.plain_host {
+            req.headers_mut().insert(HOST, host.clone());
+            if req.headers().contains_key(TE) {
+                req.headers_mut()
+                    .insert(CONNECTION, HeaderValue::from_static("TE"));
+            }
         }
-        let mut parts = self.origin.clone().into_parts();
-        parts.path_and_query = req.uri().path_and_query().cloned();
+        let mut parts = std::mem::take(req.uri_mut()).into_parts();
+        parts.scheme = self.origin.scheme().cloned();
+        parts.authority = self.origin.authority().cloned();
         *req.uri_mut() = Uri::from_parts(parts).expect("validated origin and path");
         *req.version_mut() = if self.h2c {
             Version::HTTP_2
@@ -234,6 +305,7 @@ impl Target {
 }
 
 pub struct Pool {
+    observer: Arc<OnceLock<Observer>>,
     config: Config,
     clients: Clients,
     targets: Vec<Arc<Target>>,
@@ -252,19 +324,63 @@ impl Drop for Pool {
 
 // The slot belongs to the entire transfer, including streaming and upgrades.
 struct Lease {
-    slot: Option<OwnedSemaphorePermit>,
-    available: Arc<Notify>,
+    slot: Option<crate::lifetime::Permit>,
+    available: Option<Arc<Notify>>,
 }
 
 impl Drop for Lease {
     fn drop(&mut self) {
         drop(self.slot.take());
-        self.available.notify_one();
+        if let Some(queue) = &self.available {
+            queue.notify_one();
+        }
     }
 }
 
 impl Pool {
-    pub fn start(self: &Arc<Self>) {
+    // The caller checks named service identity before start(). Never share
+    // clients, permits, jobs or TLS state; copy only a snapshot of exclusions.
+    pub fn inherit_exclusions(&self, old: &Self) {
+        if self.observer.get().is_some()
+            || self.config != old.config
+            || self
+                .targets
+                .iter()
+                .any(|t| t.origin.scheme_str() != Some("http"))
+        {
+            return;
+        }
+        for (new, previous) in self.targets.iter().zip(&old.targets) {
+            let stamp = previous.retry_at.load(Relaxed);
+            if stamp >= ACTIVE_DOWN {
+                new.retry_at.store(ACTIVE_DOWN, Relaxed);
+            } else if let Some(left) = stamp.checked_sub(previous.elapsed_ms())
+                && left > 0
+            {
+                new.retry_at.store(new.elapsed_ms() + left, Relaxed);
+            }
+        }
+    }
+
+    pub fn start(self: &Arc<Self>, id: usize, generation: u64, counters: Arc<Counters>) {
+        if self
+            .observer
+            .set(Observer {
+                generation,
+                pool: id,
+                counters: counters.clone(),
+            })
+            .is_err()
+        {
+            return;
+        }
+        counters.health_inherited_total.fetch_add(
+            self.targets
+                .iter()
+                .filter(|t| t.retry_at.load(Relaxed) != 0)
+                .count() as u64,
+            Relaxed,
+        );
         let Some(health) = &self.health else { return };
         let interval = Duration::from_millis(self.config.health_interval_ms);
         for target in &self.targets {
@@ -272,6 +388,8 @@ impl Pool {
             let stop = self.stop.clone();
             let clients = self.clients.clone();
             let path = health.clone();
+            let owner = Arc::downgrade(self);
+            let counters = counters.clone();
             tokio::spawn(async move {
                 let probe = async {
                     loop {
@@ -279,15 +397,26 @@ impl Pool {
                         *req.uri_mut() =
                             Uri::builder().path_and_query(path.clone()).build().unwrap();
                         target.route(&mut req);
-                        let result = clients.request(req, target.h2c, false).await;
-                        let ok = result.is_ok_and(|r| r.status().is_success());
-                        target
-                            .retry_at
-                            .store(if ok { 0 } else { u64::MAX }, Relaxed);
+                        let before = target.retry_at.load(Relaxed);
+                        let guard = Probe::start(&counters);
+                        let ok = clients
+                            .request(req, target.h2c, false)
+                            .await
+                            .is_ok_and(|r| r.status().is_success());
+                        drop(guard);
+                        if !ok {
+                            counters.probe_failures_total.fetch_add(1, Relaxed);
+                        }
+                        if let Some(pool) = owner.upgrade()
+                            && !stop.is_cancelled()
+                        {
+                            target.checked(&pool, before, ok);
+                        }
                         sleep(interval).await;
                     }
                 };
                 tokio::select! {
+                    biased;
                     _ = stop.cancelled() => {},
                     _ = probe => {},
                 }
@@ -295,28 +424,79 @@ impl Pool {
         }
     }
 
+    pub fn stop(&self) {
+        self.stop.cancel();
+    }
+
+    pub fn in_use(&self) -> usize {
+        self.targets
+            .iter()
+            .map(|t| self.config.max_in_flight - t.slots.available_permits())
+            .sum()
+    }
+
+    // After a reload, a response body or upgraded tunnel can outlive both
+    // the generation and its pool. Observe remaining permits without keeping
+    // the retired pool, its idle sockets or its clients alive.
+    pub fn retired_slots(&self) -> Vec<(std::sync::Weak<crate::lifetime::Slots>, usize)> {
+        self.targets
+            .iter()
+            .map(|t| (Arc::downgrade(&t.slots), self.config.max_in_flight))
+            .collect()
+    }
+
+    pub fn waiting(&self) -> usize {
+        self.config.max_queue - self.queue.available_permits()
+    }
+
+    fn transition(&self, target: &Target, healthy: bool, reason: &'static str) {
+        if let Some(observer) = self.observer.get() {
+            observer.transition(target, healthy, reason);
+        }
+        if self.config.max_queue > 0 {
+            self.available.notify_waiters();
+        }
+    }
+
+    fn observation(&self) -> &Observer {
+        // A standalone pool may be used without starting its background tasks.
+        self.observer.get_or_init(|| Observer {
+            generation: 0,
+            pool: 0,
+            counters: Arc::default(),
+        })
+    }
+
     pub fn health(&self) -> impl Iterator<Item = bool> + '_ {
-        self.targets.iter().map(|target| target.healthy())
+        self.targets.iter().map(|target| target.healthy(self))
     }
 
     pub fn healthy(&self) -> usize {
-        self.targets.iter().filter(|t| t.healthy()).count()
+        self.targets.iter().filter(|t| t.healthy(self)).count()
     }
 
     fn select(&self) -> Option<(&Target, Lease)> {
+        let acquire = |target: &Arc<Target>| {
+            let slot = target.slots.try_acquire()?;
+            Some(Lease {
+                slot: Some(slot),
+                available: (self.config.max_queue != 0).then(|| self.available.clone()),
+            })
+        };
+        // Singleton pools have no balancing state to update. Health and
+        // the actual transfer permit still have to be checked on every try.
+        if let [target] = self.targets.as_slice() {
+            if !target.healthy(self) {
+                return None;
+            }
+            return acquire(target).map(|lease| (target.as_ref(), lease));
+        }
         let count = self.targets.len();
         let first = self.cursor.fetch_add(1, Relaxed) % count;
         let targets = self.targets[first..]
             .iter()
             .chain(&self.targets[..first])
-            .filter(|t| t.healthy());
-        let acquire = |target: &Arc<Target>| {
-            let slot = target.slots.clone().try_acquire_owned().ok()?;
-            Some(Lease {
-                slot: Some(slot),
-                available: self.available.clone(),
-            })
-        };
+            .filter(|t| t.healthy(self));
         if matches!(self.config.balance, Balance::LeastConn) {
             let best = targets
                 .clone()
@@ -330,32 +510,48 @@ impl Pool {
             .find_map(|t| acquire(t).map(|lease| (t.as_ref(), lease)))
     }
 
-    async fn acquire(&self) -> Option<(&Target, Lease)> {
+    async fn acquire(&self) -> Result<(&Target, Lease), Failure> {
         if let Some(result) = self.select() {
-            return Some(result);
+            return Ok(result);
         }
-        let _waiting = self.queue.try_acquire().ok()?;
+        if self.healthy() == 0 {
+            return Err(Failure::NoHealthy);
+        }
+        let _waiting = self.queue.try_acquire().map_err(|_| Failure::Limit)?;
+        self.observation()
+            .counters
+            .upstream_queued_total
+            .fetch_add(1, Relaxed);
         timeout(Duration::from_millis(self.config.queue_timeout_ms), async {
             loop {
                 let ready = self.available.notified();
                 tokio::pin!(ready);
                 ready.as_mut().enable();
                 if self.healthy() == 0 {
-                    return None;
+                    return Err(Failure::NoHealthy);
                 }
                 if let Some(result) = self.select() {
-                    return Some(result);
+                    return Ok(result);
                 }
                 ready.await;
             }
         })
         .await
-        .ok()
-        .flatten()
+        .unwrap_or(Err(Failure::QueueTimeout))
     }
 
-    pub async fn send(&self, req: Request<Body>, peer: SocketAddr, tls: bool) -> Response<Body> {
-        self.forward(req, peer, tls, false).await
+    pub fn all_http1(&self) -> bool {
+        self.targets.iter().all(|t| t.plain_host.is_some())
+    }
+
+    pub async fn send(
+        &self,
+        req: Request<Body>,
+        peer: SocketAddr,
+        tls: bool,
+        preserve_host: bool,
+    ) -> Response<Body> {
+        self.forward(req, peer, tls, false, preserve_host).await
     }
 
     pub fn send_auth(
@@ -364,7 +560,7 @@ impl Pool {
         peer: SocketAddr,
         tls: bool,
     ) -> impl Future<Output = Response<Body>> {
-        self.forward(req, peer, tls, true)
+        self.forward(req, peer, tls, true, false)
     }
 
     async fn forward(
@@ -373,6 +569,7 @@ impl Pool {
         peer: SocketAddr,
         tls: bool,
         auth: bool,
+        preserve_host: bool,
     ) -> Response<Body> {
         if req.method() == Method::CONNECT || !req.uri().path().starts_with('/') {
             return reply(400, "unsupported request target");
@@ -395,13 +592,17 @@ impl Pool {
         };
         req.extensions_mut().clear();
         forward_headers(&mut req, peer, tls, ws, auth);
+        if preserve_host && !req.headers().contains_key("x-forwarded-host") {
+            return reply(400, "missing authority");
+        }
 
         // Clone just the head, and only when a second empty request is possible.
         let retry = self.config.retries > 0
             && !ws
             && req.body().is_end_stream()
             && matches!(*req.method(), Method::GET | Method::HEAD | Method::OPTIONS);
-        let deadline = Instant::now() + Duration::from_millis(self.config.retry_budget_ms);
+        let deadline =
+            retry.then(|| Instant::now() + Duration::from_millis(self.config.retry_budget_ms));
         let (replay, mut request) = if retry {
             let (parts, body) = req.into_parts();
             let first = Request::from_parts(parts.clone(), body);
@@ -409,27 +610,46 @@ impl Pool {
         } else {
             (None, req)
         };
+        let observation = self.observation();
+        let counters = &observation.counters;
         for attempt in 0..=self.config.retries {
+            let mut selected = None;
             let run = async {
-                let Some((target, lease)) = self.acquire().await else {
-                    return Err(503);
-                };
+                let (target, lease) = self.acquire().await?;
                 if target.h2c && ws {
-                    return Err(400);
+                    return Err(Failure::Upload);
+                }
+                if deadline.is_some_and(|end| Instant::now() >= end) {
+                    return Err(Failure::Budget);
+                }
+                selected = Some(target);
+                Trace::update(|trace| {
+                    trace.pool = Some(observation.pool);
+                    trace.target = Some(target.index);
+                    trace.retries += usize::from(attempt > 0);
+                });
+                counters.attempts_total.fetch_add(1, Relaxed);
+                if attempt > 0 {
+                    counters.retries_total.fetch_add(1, Relaxed);
                 }
                 target.route(&mut request);
-                let result = self.clients.request(request, target.h2c, ws).await;
-                let passive_failure = match &result {
-                    Err(code) => *code >= 500,
-                    Ok(response) => response.status().is_server_error(),
-                };
-                if passive_failure {
-                    target.failed(&self.config);
+                // The URI still pins the destination and pool key. forward_headers
+                // stripped client forwarding fields and rebuilt this from validated authority.
+                if preserve_host {
+                    let host = request.headers()["x-forwarded-host"].clone();
+                    request.headers_mut().insert(HOST, host);
                 }
-                result.map(|response| (response, lease))
+                let response = self.clients.request(request, target.h2c, ws).await?;
+                if response.status().is_server_error() {
+                    target.failed(self, Failure::ServerError.record(counters));
+                }
+                Ok((response, lease))
             };
-            let result = if retry {
-                timeout_at(deadline, run).await.unwrap_or(Err(504))
+            // Never restart this clock at a retry or after queue admission.
+            let result = if let Some(deadline) = deadline {
+                timeout_at(deadline, run)
+                    .await
+                    .unwrap_or(Err(Failure::Budget))
             } else {
                 run.await
             };
@@ -441,27 +661,41 @@ impl Pool {
                         let Some((downstream, lifetime)) =
                             upgrade.filter(|_| websocket(res.headers()))
                         else {
+                            Failure::InvalidUpgrade.record(counters);
                             return reply(502, "invalid upstream upgrade");
                         };
                         let upstream = hyper::upgrade::on(&mut res);
                         transport::relay(downstream, upstream, lease, idle, lifetime);
-                        strip_hop(res.headers_mut());
+                        Fields::Response.filter(res.headers_mut());
                         set_upgrade(res.headers_mut());
                         return res.map(|_| empty());
                     }
-                    strip_hop(res.headers_mut());
-                    return res.map(|body| StreamingBody::wrap(body, lease, idle));
+                    Fields::Response.filter(res.headers_mut());
+                    return res
+                        .map(|body| StreamingBody::wrap(body, lease, idle, counters.clone()));
                 }
-                Err(code) => {
+                Err(error) => {
+                    if selected.is_none() && attempt == 0 {
+                        Trace::update(|trace| {
+                            trace.pool = Some(observation.pool);
+                            trace.target = None;
+                        });
+                    }
+                    let reason = error.record(counters);
+                    if let Some(target) = selected
+                        && error.retryable()
+                    {
+                        target.failed(self, reason);
+                    }
                     if let Some(parts) = &replay
                         && attempt < self.config.retries
-                        && matches!(code, 502 | 504)
-                        && Instant::now() < deadline
+                        && error.retryable()
+                        && deadline.is_some_and(|end| Instant::now() < end)
                     {
                         request = Request::from_parts(parts.clone(), empty());
                         continue;
                     }
-                    return reply(code, "upstream unavailable");
+                    return reply(error.status(), "upstream unavailable");
                 }
             }
         }
@@ -491,58 +725,96 @@ fn set_upgrade(headers: &mut HeaderMap) {
     headers.insert(UPGRADE, HeaderValue::from_static("websocket"));
 }
 
-fn strip_hop(headers: &mut HeaderMap) {
-    // RFC 9110 §7.6.1 requires handling every Connection field line.
-    let nominated: Vec<_> = headers
-        .get_all(CONNECTION)
-        .iter()
-        .flat_map(|v| v.as_bytes().split(|b| *b == b','))
-        .filter_map(|field| HeaderName::from_bytes(field.trim_ascii()).ok())
-        .collect();
-    for name in nominated {
-        headers.remove(name);
+#[derive(Clone, Copy)]
+enum Fields {
+    Request { auth: bool },
+    Response,
+    Trailers,
+}
+
+impl Fields {
+    fn discard(self, name: &str) -> bool {
+        if matches!(
+            name,
+            "connection"
+                | "keep-alive"
+                | "proxy-connection"
+                | "proxy-authentication-info"
+                | "proxy-authenticate"
+                | "proxy-authorization"
+                | "te"
+                | "transfer-encoding"
+                | "upgrade"
+                | "http2-settings"
+        ) {
+            return true;
+        }
+        if matches!(self, Self::Response) {
+            return false;
+        }
+        if name.starts_with("x-forwarded-") {
+            return !(matches!(self, Self::Request { auth: true })
+                && matches!(name, "x-forwarded-uri" | "x-forwarded-method"));
+        }
+        matches!(
+            name,
+            "x-real-ip" | "forwarded" | "true-client-ip" | "cf-connecting-ip"
+        ) || (matches!(self, Self::Trailers)
+            && matches!(
+                name,
+                "host" | "content-length" | "authorization" | "cookie" | "set-cookie" | "trailer"
+            ))
     }
-    for name in [
-        "connection",
-        "keep-alive",
-        "proxy-connection",
-        "proxy-authentication-info",
-        "proxy-authenticate",
-        "proxy-authorization",
-        "te",
-        "transfer-encoding",
-        "upgrade",
-        "http2-settings",
-    ] {
-        headers.remove(name);
+
+    fn filter(self, headers: &mut HeaderMap) {
+        // Classify each distinct key once. Do not mutate until every
+        // Connection field line has been examined, even if self-nominated.
+        let mut discard = Vec::new();
+        for name in headers.keys() {
+            if name == CONNECTION {
+                discard.extend(
+                    headers
+                        .get_all(CONNECTION)
+                        .iter()
+                        .flat_map(|v| v.as_bytes().split(|b| *b == b','))
+                        .filter_map(|field| HeaderName::from_bytes(field.trim_ascii()).ok()),
+                );
+            }
+            if self.discard(name.as_str()) {
+                discard.push(name.clone());
+            }
+        }
+        for name in discard {
+            headers.remove(name);
+        }
     }
 }
 
 fn forward_headers(req: &mut Request<Body>, peer: SocketAddr, tls: bool, ws: bool, auth: bool) {
+    const FORWARDED_HOST: HeaderName = HeaderName::from_static("x-forwarded-host");
+    const FORWARDED_FOR: HeaderName = HeaderName::from_static("x-forwarded-for");
+    const FORWARDED_PROTO: HeaderName = HeaderName::from_static("x-forwarded-proto");
+
+    // Move the inbound Host out before removing Connection nominations.
+    // Hyper will supply the target authority when it sends the request.
+    let field = req.headers_mut().remove(HOST);
     let host = req
         .uri()
         .authority()
         .and_then(|h| HeaderValue::from_str(h.as_str()).ok())
-        .or_else(|| req.headers().get(HOST).cloned());
+        .or(field);
     let headers = req.headers_mut();
     let trailers = has_token(headers, TE, "trailers");
-    strip_hop(headers);
-    // hyper supplies the target's authority. Never forward untrusted address hints.
-    headers.remove(HOST);
-    headers.retain(|k, _| {
-        (auth && matches!(k.as_str(), "x-forwarded-uri" | "x-forwarded-method")
-            || !k.as_str().starts_with("x-forwarded-"))
-            && !matches!(
-                k.as_str(),
-                "x-real-ip" | "forwarded" | "true-client-ip" | "cf-connecting-ip"
-            )
-    });
+    Fields::Request { auth }.filter(headers);
     if let Some(host) = host {
-        headers.insert("x-forwarded-host", host);
+        headers.insert(FORWARDED_HOST, host);
     }
-    headers.insert("x-forwarded-for", peer.ip().to_string().parse().unwrap());
+    // The request owns its IP string. Give that same storage to HeaderValue.
+    let mut ip = String::with_capacity(if peer.is_ipv4() { 15 } else { 39 });
+    write!(ip, "{}", peer.ip()).unwrap();
+    headers.insert(FORWARDED_FOR, HeaderValue::try_from(ip).unwrap());
     headers.insert(
-        "x-forwarded-proto",
+        FORWARDED_PROTO,
         HeaderValue::from_static(if tls { "https" } else { "http" }),
     );
     if ws {
@@ -555,6 +827,49 @@ fn forward_headers(req: &mut Request<Body>, peer: SocketAddr, tls: bool, ws: boo
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn cancelled_before_first_dial_releases_slot_without_connecting() {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let addr = listener.local_addr().unwrap();
+        let mut cfg = Config::single(format!("http://{addr}"));
+        cfg.max_in_flight = 1;
+        let pool = cfg.prepare(Path::new(".")).unwrap();
+        let mut request = Box::pin(pool.send(Request::new(empty()), addr, false, false));
+        std::future::poll_fn(|cx| {
+            assert!(request.as_mut().poll(cx).is_pending());
+            std::task::Poll::Ready(())
+        })
+        .await;
+        assert_eq!(pool.targets[0].slots.available_permits(), 0);
+        drop(request);
+        tokio::task::yield_now().await;
+        assert!(pool.select().is_some());
+        assert_eq!(
+            listener.accept().unwrap_err().kind(),
+            std::io::ErrorKind::WouldBlock
+        );
+    }
+
+    #[test]
+    fn host_follows_selected_target_and_transport() {
+        for (url, expected) in [
+            ("http://origin.test:80", Some("origin.test")),
+            ("http://origin.test:8080", Some("origin.test:8080")),
+            ("http://[::1]:8080/", Some("[::1]:8080")),
+            ("https://origin.test:8443", None),
+            ("h2c://origin.test:8000", None),
+        ] {
+            let mut req = Request::new(empty());
+            let target = Target::parse(url, 1).unwrap();
+            target.route(&mut req);
+            assert_eq!(
+                req.headers().get(HOST).map(|v| v.to_str().unwrap()),
+                expected
+            );
+        }
+    }
 
     #[test]
     fn only_configured_origins() {
@@ -613,6 +928,80 @@ mod tests {
         assert_eq!(headers[TE], "trailers");
     }
 
+    #[test]
+    fn filter_all_lines_with_different_scopes() {
+        for scope in [
+            Fields::Request { auth: false },
+            Fields::Request { auth: true },
+            Fields::Response,
+            Fields::Trailers,
+        ] {
+            let mut h = HeaderMap::new();
+            for key in [
+                "x-forwarded-uri",
+                "x-forwarded-method",
+                "x-forwarded-host",
+                "x-real-ip",
+                "proxy-authentication-info",
+                "keep-alive",
+                "http2-settings",
+                "cookie",
+                "authorization",
+                "x-first",
+                "x-last",
+                "x-preserve",
+            ] {
+                h.append(key, HeaderValue::from_static("one"));
+                h.append(key, HeaderValue::from_static("two"));
+            }
+            h.append(CONNECTION, HeaderValue::from_static("Connection, X-First"));
+            h.append(CONNECTION, HeaderValue::from_static("x-LAST, te"));
+            scope.filter(&mut h);
+            for key in [
+                "connection",
+                "x-first",
+                "x-last",
+                "keep-alive",
+                "proxy-authentication-info",
+                "http2-settings",
+            ] {
+                assert!(!h.contains_key(key));
+            }
+            assert_eq!(h.get_all("x-preserve").iter().count(), 2);
+            assert_eq!(
+                h.contains_key("x-real-ip"),
+                matches!(scope, Fields::Response)
+            );
+            assert_eq!(h.contains_key("cookie"), !matches!(scope, Fields::Trailers));
+            assert_eq!(
+                h.contains_key("x-forwarded-uri"),
+                matches!(scope, Fields::Response | Fields::Request { auth: true })
+            );
+        }
+    }
+
+    #[test]
+    fn address_is_per_request_and_uses_original_authority() {
+        for addr in [
+            "[2001:db8::a]:513",
+            "[::ffff:192.0.2.5]:443",
+            "192.0.2.33:8000",
+        ] {
+            let peer = addr.parse::<SocketAddr>().unwrap();
+            let mut req = Request::builder()
+                .uri("https://example.test:8443/abc?x=2")
+                .header("host", "example.test:8443")
+                .header(CONNECTION, "Host")
+                .header("x-forwarded-for", "untrusted")
+                .body(empty())
+                .unwrap();
+            forward_headers(&mut req, peer, true, false, false);
+            assert_eq!(req.headers()["x-forwarded-host"], "example.test:8443");
+            assert_eq!(req.headers()["x-forwarded-for"], peer.ip().to_string());
+            assert!(!req.headers().contains_key(HOST));
+        }
+    }
+
     #[tokio::test]
     async fn least_busy_and_queue_recovery() {
         let pool = Config {
@@ -632,9 +1021,163 @@ mod tests {
         let pending = pool.acquire();
         tokio::pin!(pending);
         assert!(futures_util::poll!(&mut pending).is_pending());
-        assert!(pool.acquire().await.is_none());
+        assert!(matches!(pool.acquire().await, Err(Failure::Limit)));
         drop(permit1);
         assert_eq!(pending.await.unwrap().0.origin, first.origin);
         drop((permit2, permit3, permit4));
+    }
+
+    #[test]
+    fn stale_probe_and_retired_pool_cannot_revive_target() {
+        let make = |url: &str| {
+            Config {
+                health_path: Some("/health".into()),
+                ..Config::single(url.into())
+            }
+            .prepare(Path::new("."))
+            .unwrap()
+        };
+        let old = make("http://a");
+        let target = &old.targets[0];
+        target.checked(&old, 0, false);
+        let before = target.retry_at.load(Relaxed);
+        target.failed(&old, "upstream_transport");
+        target.checked(&old, before, true);
+        assert_eq!(old.healthy(), 0);
+
+        let current = make("http://a");
+        current.inherit_exclusions(&old);
+        let changed = make("http://b");
+        changed.inherit_exclusions(&old);
+        assert_eq!(changed.healthy(), 1);
+        target.checked(&old, target.retry_at.load(Relaxed), true);
+        assert_eq!(old.healthy(), 1);
+        assert_eq!(current.healthy(), 0);
+        current.targets[0].checked(&current, ACTIVE_DOWN, true);
+        assert_eq!(current.healthy(), 1);
+
+        let tls = make("https://a");
+        tls.targets[0].checked(&tls, 0, false);
+        let changed = make("https://a");
+        changed.inherit_exclusions(&tls);
+        assert_eq!(changed.healthy(), 1);
+    }
+
+    #[tokio::test]
+    async fn queue_cancellation_and_shared_deadline_do_not_evict() {
+        let pool = Config {
+            max_in_flight: 1,
+            max_queue: 1,
+            retries: 2,
+            retry_budget_ms: 5,
+            queue_timeout_ms: 1000,
+            ..Config::single("http://127.0.0.1".into())
+        }
+        .prepare(Path::new("."))
+        .unwrap();
+        let (_, held) = pool.acquire().await.unwrap();
+        {
+            let pending = pool.acquire();
+            tokio::pin!(pending);
+            assert!(futures_util::poll!(&mut pending).is_pending());
+            assert_eq!((pool.waiting(), pool.in_use()), (1, 1));
+        }
+        assert_eq!(pool.waiting(), 0);
+        let peer = "127.0.0.1:1234".parse().unwrap();
+        assert_eq!(
+            pool.send(Request::new(empty()), peer, false, false)
+                .await
+                .status(),
+            504
+        );
+        let counters = &pool.observation().counters;
+        assert_eq!(counters.upstream_retry_budget_total.load(Relaxed), 1);
+        assert_eq!(counters.attempts_total.load(Relaxed), 0);
+        assert_eq!(pool.healthy(), 1);
+        drop(held);
+        assert_eq!((pool.waiting(), pool.in_use()), (0, 0));
+    }
+
+    #[tokio::test]
+    async fn retired_permits_remain_visible_after_pool_drop() {
+        let pool = Config::single("http://a".into())
+            .prepare(Path::new("."))
+            .unwrap();
+        let (_, lease) = pool.acquire().await.unwrap();
+        let old = pool.retired_slots();
+        drop(pool);
+        let (weak, capacity) = &old[0];
+        assert_eq!(*capacity - weak.upgrade().unwrap().available_permits(), 1);
+        drop(lease);
+        assert!(weak.upgrade().is_none());
+    }
+
+    #[tokio::test]
+    async fn refused_dials_only_replay_empty_safe_requests() {
+        // Reserve two local ports without listening. No process can claim
+        // either between the first dial and the retry.
+        let sockets = [(); 2].map(|_| {
+            let socket = tokio::net::TcpSocket::new_v4().unwrap();
+            socket.bind("127.0.0.1:0".parse().unwrap()).unwrap();
+            socket
+        });
+        let peer = sockets[0].local_addr().unwrap();
+        for (method, body, expected) in [
+            (Method::GET, empty(), 2),
+            (Method::GET, crate::full("payload"), 1),
+            (Method::POST, empty(), 1),
+        ] {
+            let pool = Config {
+                targets: sockets
+                    .iter()
+                    .map(|s| format!("http://{}", s.local_addr().unwrap()))
+                    .collect(),
+                retries: 1,
+                ..Config::default()
+            }
+            .prepare(Path::new("."))
+            .unwrap();
+            let req = Request::builder().method(method).body(body).unwrap();
+            let (status, trace) = crate::server::TRACE
+                .scope(Default::default(), async {
+                    let status = pool.send(req, peer, false, false).await.status();
+                    (status, crate::server::TRACE.with(std::cell::Cell::get))
+                })
+                .await;
+            assert_eq!(status, 502);
+            assert_eq!(trace.failure, Some("upstream_connect_refused"));
+            assert_eq!(trace.retries, expected - 1);
+            assert_eq!(pool.healthy(), 2 - expected);
+            assert_eq!(pool.in_use(), 0);
+            let counters = &pool.observation().counters;
+            assert_eq!(counters.attempts_total.load(Relaxed), expected as u64);
+            assert_eq!(counters.retries_total.load(Relaxed), (expected - 1) as u64);
+        }
+    }
+
+    #[tokio::test]
+    async fn unfinished_upload_is_not_an_origin_timeout() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let peer = listener.local_addr().unwrap();
+        let pool = Config {
+            header_timeout_ms: 20,
+            ..Config::single(format!("http://{peer}"))
+        }
+        .prepare(Path::new("."))
+        .unwrap();
+        let upload = http_body_util::StreamBody::new(futures_util::stream::pending::<
+            Result<hyper::body::Frame<bytes::Bytes>, crate::BoxError>,
+        >())
+        .boxed_unsync();
+        let req = Request::builder()
+            .method(Method::POST)
+            .body(upload)
+            .unwrap();
+        assert_eq!(pool.send(req, peer, false, false).await.status(), 504);
+        let c = &pool.observation().counters;
+        assert_eq!(c.upstream_upload_timeout_total.load(Relaxed), 1);
+        assert_eq!(c.upstream_header_timeout_total.load(Relaxed), 0);
+        assert_eq!(pool.healthy(), 1);
+        assert_eq!(pool.in_use(), 0);
     }
 }

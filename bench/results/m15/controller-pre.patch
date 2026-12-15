@@ -1,0 +1,23 @@
+--- a/bench/m15.py
++++ b/bench/m15.py
+@@ -28,7 +28,7 @@
+ PREV = {'profile-a':None, 'profile-b':'profile-a', 'smoke':'profile-b',
+         'primary':'smoke', 'follow':'primary'}
+ LIMIT = {'profile-a':34, 'profile-b':26, 'smoke':30, 'primary':150, 'follow':90}
+-TEST_CMDS = TESTS + [['python3','-B','tests/tls.py','--h2'],['python3','-B','tests/http3.py']]
++TEST_CMDS = TESTS + [['python3','-B','tests/tls.py','--h2']]
+ 
+ 
+ def config(phase):
+@@ -71,10 +71,8 @@
+              'm10_resources.py','m8.py','m8_server.py','m8_report.py','experiment.py','products.py',
+              'm10load/main.go','m12load.patch','m13load.patch','m13_dist.patch','build_m13dist.sh',
+              'rust-origin/Cargo.toml','rust-origin/Cargo.lock','rust-origin/src/main.rs']
+-    if phase!='profile-a':
+-        files += ['m15_report.py','m14_audit.py','m13_audit.py','m12_audit.py','m10_report.py']
+     if phase in ('smoke','primary','follow'):
+-        files += ['m15_equivalence.py','../tests/core.py',*['../'+cmd[2] for cmd in TEST_CMDS]]
++        files += ['m15_equivalence.py',*['../'+cmd[2] for cmd in TEST_CMDS]]
+     meta = environment(bins,layout['allowed'],[root/'m8-certs'/p for p in ('leaf.pem','ca.pem')])
+     meta['inputs'].update({name:digest(HERE/name) for name in files})
+     meta.update(layout=layout,perf_paranoid=Path('/proc/sys/kernel/perf_event_paranoid').read_text().strip(),

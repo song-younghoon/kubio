@@ -84,6 +84,7 @@ pub fn apply(listener: &mut Option<Listener>, pending: Pending, state: &Arc<Stat
                     else=>break
                 };
                 let Ok(permit) = state.connections.clone().try_acquire_owned() else {
+                    state.refuse();
                     incoming.refuse();
                     continue;
                 };
@@ -106,7 +107,7 @@ async fn serve(
     let lim = state.limits;
     let headers = Duration::from_secs(lim.header_timeout_s);
     let idle = Duration::from_secs(lim.body_idle_s);
-    let connection = timeout(headers, incoming).await??;
+    let connection = tokio::select! { _=stop.cancelled()=>return Ok(()), result=timeout(headers,incoming)=>result?? };
     let peer = connection.remote_address();
     let tls = connection
         .handshake_data()
@@ -117,6 +118,7 @@ async fn serve(
         .max_field_section_size(lim.header_bytes as u64)
         .build::<_, Bytes>(h3_quinn::Connection::new(connection.clone()))
         .await?;
+    let state = crate::server::Session::new(state);
     let mut draining = false;
     let deadline = tokio::time::sleep(Duration::ZERO);
     tokio::pin!(deadline);
@@ -138,7 +140,7 @@ async fn serve(
         };
         let server = state.clone();
         let name = sni.clone();
-        state.tasks.spawn(async move {
+        state.spawn_stream(async move {
             let (request, stream) = timeout(headers, resolver.resolve_request()).await??;
             let (mut tx, rx) = stream.split();
             let h = request.headers();

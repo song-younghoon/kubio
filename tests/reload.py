@@ -211,7 +211,7 @@ def verify(base, backend):
     raw = logfile.read_text()
     assert 'private-' not in raw and 'secret-value' not in raw
     rows = [json.loads(line) for line in raw.splitlines()]
-    assert any(row['request_id'] == request_id and row['status'] == 200 and row['bytes'] == 1
+    assert any(row.get('request_id') == request_id and row['status'] == 200 and row['bytes'] == 1
                and row['elapsed_us'] >= 0 for row in rows)
     print(f'M5 old response completed, long stream stopped after {elapsed:.3f}s, '
           'bind rollback, new listener, private control, log redaction OK')

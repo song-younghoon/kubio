@@ -1,0 +1,40 @@
+Kubio M21 · Linux x86_64 · 2026-12-15 KST · 단기 로컬 구성
+작업 폴더 생성과 기준 보존은 21:53경, 구현과 검산 및 문서 작업은 22:18경까지 진행했다.
+제품 A와 B는 같은 작업 경로에서 cargo build --release --locked 일반판이다.
+A fcc1181d3cf90f94ad2bfd7ff412141987573f66de7ca5d3d7273f8ed458ff6c
+B 09b8bfaf6d94716c6f8ac64967f9b62d71c79ae8bf90abb700b34b00fa194a46
+M19 기존 일반판 및 PGO와 M20 측정 원본은 그대로다. source scripts/env.sh 및 전용 CARGO_HOME 사용.
+명령은 bench/results/m21/reproduce.md, 아래 상대 경로는 bench/results/m21 기준이다.
+
+사전 확인
+  HEAD 841a8b9c086c9241329c795686012fa309aa7eb6, 시작 상태 630행, 시작 파일 해시 688개.
+  M19 bundle의 decision.json과 M20 audit/present --check 및 원본 91시료 통과.
+  A에서 core/proxy/reload 성공. 716건, 오류 0, 잘못된 세대 0. L1A.log.
+  M20 W K/P의 원점 신규·미사용 접속 합계와 시료당·성공 기준 수치를 분리 검산했다.
+
+부하 외 빌드·정적 검사
+  rustc 1.98.0, go1.26.8, Python 3.13.14, Ruff 0.17.7. AMD Ryzen 5 7600. 환경 전문 perf.plan.json.
+  build/buildA.log 일반판 A 34.410초, 측정 도구 빌드·검사 18.165초. Go fmt, test 15개, vet 통과.
+  build/origin21.log 장애 주입용 Rust 원점 fmt 0.035초, release 5.149초, Clippy 3.326초.
+  build/check.log 초기 컴파일 오류 3건을 고쳤다. Drain 이름 충돌과 JSON u128 변환이었다.
+  build/unit.log 중간 빌드에서 미사용 mut 경고를 확인하고 조건부 QUIC 초기화를 수정했다.
+  build/buildB.log 약한 슬롯 참조와 단위 검사 후 중간 일반판. 채점에는 쓰지 않았다.
+  build/build2.log H1 명시 길이 및 h2 스트림 추적을 포함한 최종 증분 빌드. 경량 5.311초, 일반 6.033초.
+  build/final-checks.log cargo fmt 0.096초, 두 기능 구성 Clippy -D warnings 0.133초와 0.886초.
+  두 구성의 test --no-run 빌드 4.890초와 8.813초. 마지막 release 빌드 0.076초, 채점 B와 cmp 일치.
+  벤치마크 Python 단위 검사 292개 7.408초 통과. 과거 205초 진단본은 검증기 테스트의 입력이다.
+  리허설 변조 12종 거절 및 재편입 첫 성공 기준 검산 0.079초 통과.
+  build/tools.log M21 신규 Python 파일 Ruff 검사와 포맷 통과. 문서 TOML 9개 및 Caddyfile 5개 검증.
+  기존 M20 18건(C408 15, I001 2, BLE001 1)은 원본 보존을 위해 수정하지 않았다.
+  기존 tests/reload.py는 이벤트 선별만 바꿨고 시작 전부터 있던 I001 1건이 그대로다. E4/E7/E9/F 통과.
+  git diff --check 및 소스 패치 역적용과 재적용 후 A.sha256과 B.sha256 대조 통과.
+
+짧은 검사 시간과 결과
+  L1 14.234초. A 10.89초, B core/docs/files 1.494초, 사전 컴파일한 두 cargo test 1.85초.
+  기본·경량 각각 단위 25개와 실제 바이너리 통합 1개 통과. L1C.log.
+  L2 장애 18.873초. mux 0.565, rehearsal 3.419, regression 12.594, edges 0.615, drain 1.466, ops 0.214.
+  regression.log의 gRPC 인증서 실패 2건은 잘못된 CA와 SAN 거부 검사다. 모든 하위 명령 종료 0.
+  L2 성능 139.57초. 30구간 122.66초와 경보 진단 4구간 16.91초. 각 창 1초 예열, 3초 측정.
+  기동·준비·정리 포함 총 172.677초. 실패로 재시작한 부하 없음. L3, L4, PGO, 외부 배포 미실행.
+  기능 통과. 12,000 RPS p99의 반복 악화와 15.008ms 시료로 운영 전환 보류. 상세는 bench/M21.md.
+  SHA256SUMS, decision.json, perf-summary.json, latency-summary.json 및 rehearsal.svg를 오프라인 검산한다.

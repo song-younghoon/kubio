@@ -1,0 +1,913 @@
+{
+  "schema": "m8",
+  "cfg": {
+    "profile": "smoke",
+    "phase": "compare",
+    "servers": [
+      "kubio",
+      "caddy",
+      "nginx",
+      "traefik"
+    ],
+    "cases": [
+      "a1"
+    ],
+    "backend": "rust",
+    "backend_cpus": [
+      2
+    ],
+    "rate": 12000,
+    "duration": 0,
+    "warmup": 0,
+    "repeat": 1,
+    "time_budget": 30
+  },
+  "meta": {
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "cpu": "AMD Ryzen 5 7600 6-Core Processor",
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "fd_limit": [
+      4096,
+      524288
+    ],
+    "go": "go version go1.26.8 linux/amd64",
+    "rust": "rustc 1.98.0 (88d9e12ae 2026-08-18)",
+    "caddy": "v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=",
+    "python": "3.13.14",
+    "openssl": "OpenSSL 3.5.7 9 Jun 2026",
+    "git": "841a8b9c086c9241329c795686012fa309aa7eb6",
+    "dirty": true,
+    "production_dirty": true,
+    "production_sha256": "7e403fa9dcb6cd4d9ab881d73c705126d5b4573f731d577b4bed502a0a962f29",
+    "mem_total_kib": 31422700,
+    "cgroup_limits": {
+      "cpu.max": "max 100000",
+      "memory.max": "max"
+    },
+    "executable": {
+      "load": {
+        "bytes": 9040512,
+        "sha256": "3e9ba6a2509311e9a93b417a3aa3770aaf19de71d8445cec8d30c58e257d626d"
+      },
+      "caddy": {
+        "bytes": 50892960,
+        "sha256": "a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf"
+      },
+      "rust": {
+        "bytes": 1098568,
+        "sha256": "930f142ef46a583eb16ae995064464305be077a64c081f3e30560be0395b754f"
+      },
+      "kubio": {
+        "bytes": 12229456,
+        "sha256": "a2921beda79e0f939d500b62791dbe277fed2b2063a78f89217292863f03f1b6"
+      },
+      "nginx": {
+        "bytes": 1791920,
+        "sha256": "c72385aa18a4d69f1bd98d3a8d1678ac5cb6f62b30620b6cc4dd367d070911f7"
+      },
+      "traefik": {
+        "bytes": 217329824,
+        "sha256": "aab2e9145e7693e6d097d2bd4ef4e3606292e7c569b2774e7a62f812ed53a5c8"
+      }
+    },
+    "inputs": {
+      "tls.py": "d4eef8b89bda38abd6adf4b395c7532b28ce25468ee53ca15d43cbf8d960baeb",
+      "ca.pem": "3977d9937913c89ce9f9c4f94ea1ac49636e2456548431b5283bcd43d8de5c92",
+      "leaf.pem": "c2c675fd9c4981c73ff2fb53a4a0ba97e32fef24719ef85b3f44fbc6ac751c91",
+      "experiment.py": "9f59ee84786b1a8db58d1096cd74ccec9cca63bbe87cc3f8df7e98b7534ec79e",
+      "load.go": "6086430ff19c27f566d1197c3c5fd3575c03a1a1929247451b82183cd7682aba",
+      "m8.py": "d8fc520b33aa0bf07f143a6e4989d46ed4ae5bbcbb58b2e1972e773512b3b1cb",
+      "m8_server.py": "da42d686045c1dcab7cf1a3d3cbcc9d8dfd86056e1e6a33d19e09892cd92d972",
+      "plan.py": "9e08516fbb384660baea678f9db8d6c9842515cf5c70cb81d6bda4af581e7f4a",
+      "products.py": "63cc41a78046e2157f5a60b81f089e2f70a386b5ea4d8864468c61c5cbd6bcb9",
+      "run.py": "1c3996c3f78049d9c5bf79dde06ac52491d10481acf26cc89ea08e95f4405fcf",
+      "Cargo.lock": "f6ce04e7a35aee18c622d6123bdcafe890bb239947fad9b08e677f7fcc8ea899",
+      "Cargo.toml": "877ff453c493f0ebc79cfd6859b4f05e5119b6717a6d0bba5664c7f07916145f",
+      "main.rs": "ea193c6e9af56e665af9a4d61b7fb66ccdb0ba2835f1b2c77bc6d70606bf4dca",
+      "scope.py": "c97a1af5276ebed750b783877e454fe8e88fafcc4d358fb53585ab4a3f1fca41"
+    },
+    "siblings": {
+      "0": "0,6",
+      "1": "1,7",
+      "2": "2,8",
+      "3": "3,9",
+      "4": "4,10",
+      "5": "5,11",
+      "6": "0,6",
+      "7": "1,7",
+      "8": "2,8",
+      "9": "3,9",
+      "10": "4,10",
+      "11": "5,11"
+    },
+    "scope": true,
+    "versions": {
+      "kubio": {
+        "version": "0.1.0",
+        "url": "local Cargo.lock",
+        "sha256": "a2921beda79e0f939d500b62791dbe277fed2b2063a78f89217292863f03f1b6",
+        "bytes": 12229456,
+        "output": "kubio 0.1.0",
+        "tls": {
+          "aws-lc-rs": "1.18.0",
+          "aws-lc-sys": "0.44.0",
+          "ring": "0.17.14",
+          "rustls": "0.23.49"
+        },
+        "build": [
+          "cargo build --release --locked",
+          "rustc 1.98.0 (88d9e12ae 2026-08-18)",
+          {
+            "strip": "symbols"
+          },
+          [
+            "http3"
+          ]
+        ]
+      },
+      "caddy": {
+        "version": "2.11.9",
+        "url": "https://github.com/caddyserver/caddy/releases/download/v2.11.9/caddy_2.11.9_linux_amd64.tar.gz",
+        "archive_sha256": "5b8cb7faf8726a2028ad96a66e54e6e81e8f361bc6175e5d22bbd997cc5177fb",
+        "sha256": "a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf",
+        "bytes": 50892960,
+        "output": "v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=",
+        "tls": "crypto/tls go1.27.3",
+        "build": [
+          "-buildmode=exe",
+          "-compiler=gc",
+          "-tags=nobadger,nomysql,nopgx",
+          "-trimpath=true",
+          "CGO_ENABLED=0",
+          "GOARCH=amd64",
+          "GOOS=linux",
+          "GOAMD64=v1",
+          "vcs=git",
+          "vcs.revision=0d98caea58f794f88e709b1bef2880996a471bca",
+          "vcs.time=2026-11-04T23:05:11Z",
+          "vcs.modified=false"
+        ]
+      },
+      "nginx": {
+        "version": "1.30.9",
+        "url": "https://nginx.org/packages/ubuntu/pool/nginx/n/nginx/nginx_1.30.9-1~resolute_amd64.deb",
+        "archive_sha256": "4eb5d9bb3393d3ba1920a79a7784b1fe716a01542701c9fdf7053924e713a04d",
+        "sha256": "c72385aa18a4d69f1bd98d3a8d1678ac5cb6f62b30620b6cc4dd367d070911f7",
+        "bytes": 1791920,
+        "output": "nginx version: nginx/1.30.9",
+        "tls": "built with OpenSSL 3.5.5 27 Jan 2026",
+        "build": [
+          "built by gcc 15.2.0 (Ubuntu 15.2.0-16ubuntu1) ",
+          "built with OpenSSL 3.5.5 27 Jan 2026",
+          "TLS SNI support enabled",
+          "configure arguments: --prefix=/etc/nginx --sbin-path=/usr/sbin/nginx --modules-path=/usr/lib/nginx/modules --conf-path=/etc/nginx/nginx.conf --error-log-path=/var/log/nginx/error.log --http-log-path=/var/log/nginx/access.log --pid-path=/run/nginx.pid --lock-path=/run/nginx.lock --http-client-body-temp-path=/var/cache/nginx/client_temp --http-proxy-temp-path=/var/cache/nginx/proxy_temp --http-fastcgi-temp-path=/var/cache/nginx/fastcgi_temp --http-uwsgi-temp-path=/var/cache/nginx/uwsgi_temp --http-scgi-temp-path=/var/cache/nginx/scgi_temp --user=nginx --group=nginx --with-compat --with-file-aio --with-threads --with-http_addition_module --with-http_auth_request_module --with-http_dav_module --with-http_flv_module --with-http_gunzip_module --with-http_gzip_static_module --with-http_mp4_module --with-http_random_index_module --with-http_realip_module --with-http_secure_link_module --with-http_slice_module --with-http_ssl_module --with-http_stub_status_module --with-http_sub_module --with-http_v2_module --with-http_v3_module --with-mail --with-mail_ssl_module --with-stream --with-stream_realip_module --with-stream_ssl_module --with-stream_ssl_preread_module --with-cc-opt='-g -O2 -Werror=implicit-function-declaration -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/home/builder/debuild/nginx-1.30.9/debian/debuild-base/nginx-1.30.9=. -flto=auto -ffat-lto-objects -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fdebug-prefix-map=/home/builder/debuild/nginx-1.30.9/debian/debuild-base/nginx-1.30.9=/usr/src/nginx-1.30.9-1~resolute -fPIC' --with-ld-opt='-Wl,-Bsymbolic-functions -Wl,--package-metadata=%7B%22type%22:%22deb%22%2C%22os%22:%22ubuntu%22%2C%22name%22:%22nginx%22%2C%22version%22:%221.30.9-1~resolute%22%2C%22architecture%22:%22amd64%22%7D -flto=auto -ffat-lto-objects -Wl,-z,relro -Wl,-z,now -Wl,--as-needed -pie'"
+        ]
+      },
+      "traefik": {
+        "version": "3.8.2",
+        "url": "https://github.com/traefik/traefik/releases/download/v3.8.2/traefik_v3.8.2_linux_amd64.tar.gz",
+        "archive_sha256": "f2e544f0d445b084085cedde63385810ad28713edecbc6f37969bceb7f407b34",
+        "sha256": "aab2e9145e7693e6d097d2bd4ef4e3606292e7c569b2774e7a62f812ed53a5c8",
+        "bytes": 217329824,
+        "output": "Version:      3.8.2\nCodename:     salers\nGo version:   go1.27.5\nBuilt:        2026-12-10T17:47:21Z\nOS/Arch:      linux/amd64",
+        "tls": "crypto/tls go1.27.5",
+        "build": [
+          "-buildmode=exe",
+          "-compiler=gc",
+          "-trimpath=true",
+          "CGO_ENABLED=0",
+          "GOARCH=amd64",
+          "GOOS=linux",
+          "GOAMD64=v1",
+          "vcs=git",
+          "vcs.revision=70218401efdb4f8fc81c9a4b8da0a436acd0ce19",
+          "vcs.time=2026-12-10T13:32:06Z",
+          "vcs.modified=false"
+        ]
+      }
+    },
+    "templates": {
+      "kubio": {
+        "kubio.toml": "[server]\nhttp_listen = \"127.0.0.1:18080\"\nhttps_listen = \"127.0.0.1:18443\"\n\n[upstream.api]\ntargets = [\"http://127.0.0.1:19999\"]\nmax_idle = 32\nconnect_timeout_ms = 3000\nheader_timeout_ms = 30000\nidle_timeout_ms = 30000\nretries = 0\n\n[[site]]\nhost = \"manual.test\"\ntls = { cert = \"$CERTS/leaf.pem\", key = \"$CERTS/leaf.key\" }\nhttp_exceptions = [\"/api\", \"/api/\", \"/api/echo\", \"/api/big\", \"/api/users\", \"/api/small\", \"/apix\", \"/missing\", \"/healthz\"]\n\n[[site.route]]\npath_prefix = \"/api\"\nupstream = \"api\"\n"
+      },
+      "caddy": {
+        "Caddyfile": "{\n    admin off\n    auto_https off\n    persist_config off\n    servers {\n        protocols h1 h2\n    }\n}\n(api) {\n    bind 127.0.0.1\n    route {\n        @api path /api /api/*\n        reverse_proxy @api 127.0.0.1:19999 {\n            header_up Host {upstream_hostport}\n            transport http {\n                versions 1.1\n                compression off\n                dial_timeout 3s\n                response_header_timeout 30s\n                keepalive 30s\n                keepalive_idle_conns_per_host 32\n            }\n        }\n        respond 404\n    }\n}\nhttp://manual.test:18080 {\n    import api\n}\nhttps://manual.test:18443 {\n    tls \"$CERTS/leaf.pem\" \"$CERTS/leaf.key\"\n    import api\n}\n"
+      },
+      "nginx": {
+        "nginx.conf": "daemon off;\nmaster_process on;\nworker_processes 2;\npid nginx.pid;\nlock_file nginx.lock;\nerror_log stderr error;\nevents { worker_connections 2048; }\nhttp {\n    access_log off;\n    gzip off;\n    client_body_temp_path body;\n    proxy_temp_path proxy;\n    fastcgi_temp_path fastcgi;\n    scgi_temp_path scgi;\n    uwsgi_temp_path uwsgi;\n    keepalive_timeout 30s;\n    keepalive_requests 1000000;\n    upstream api {\n        server 127.0.0.1:19999;\n        keepalive 16;\n        keepalive_timeout 30s;\n        keepalive_requests 1000000;\n    }\n    server {\n        listen 127.0.0.1:18080;\n        listen 127.0.0.1:18443 ssl;\n        server_name manual.test;\n        http2 on;\n        ssl_certificate \"$CERTS/leaf.pem\";\n        ssl_certificate_key \"$CERTS/leaf.key\";\n        if ($host != manual.test) { return 404; }\n        proxy_http_version 1.1;\n        proxy_set_header Host 127.0.0.1:19999;\n        proxy_set_header Connection \"\";\n        proxy_set_header X-Forwarded-For $remote_addr;\n        proxy_set_header X-Forwarded-Host $host;\n        proxy_set_header X-Forwarded-Proto $scheme;\n        proxy_next_upstream off;\n        proxy_buffering off;\n        proxy_request_buffering off;\n        proxy_connect_timeout 3s;\n        proxy_read_timeout 30s;\n        proxy_send_timeout 30s;\n        location = /api { proxy_pass http://api; }\n        location /api/ { proxy_pass http://api; }\n        location / { return 404; }\n    }\n}\n"
+      },
+      "traefik": {
+        "dynamic.toml": "[http.routers.plain]\nentryPoints = [\"web\"]\nrule = \"Host(`manual.test`) && (Path(`/api`) || PathPrefix(`/api/`))\"\nservice = \"api\"\n[http.routers.secure]\nentryPoints = [\"websecure\"]\nrule = \"Host(`manual.test`) && (Path(`/api`) || PathPrefix(`/api/`))\"\nservice = \"api\"\n[http.routers.secure.tls]\n\n[http.services.api.loadBalancer]\npassHostHeader = false\nserversTransport = \"origin\"\n[[http.services.api.loadBalancer.servers]]\nurl = \"http://127.0.0.1:19999\"\n[http.services.api.loadBalancer.responseForwarding]\nflushInterval = \"100ms\"\n\n[http.serversTransports.origin]\ndisableHTTP2 = true\nmaxIdleConnsPerHost = 32\n[http.serversTransports.origin.forwardingTimeouts]\ndialTimeout = \"3s\"\nresponseHeaderTimeout = \"30s\"\nidleConnTimeout = \"30s\"\n\n[[tls.certificates]]\ncertFile = \"$CERTS/leaf.pem\"\nkeyFile = \"$CERTS/leaf.key\"\n[tls.stores.default.defaultCertificate]\ncertFile = \"$CERTS/leaf.pem\"\nkeyFile = \"$CERTS/leaf.key\"\n",
+        "traefik.toml": "[global]\ncheckNewVersion = false\nsendAnonymousUsage = false\n[log]\nlevel = \"ERROR\"\n[entryPoints.web]\naddress = \"127.0.0.1:18080\"\n[entryPoints.websecure]\naddress = \"127.0.0.1:18443\"\n[providers.file]\nfilename = \"$PREFIX/dynamic.toml\"\nwatch = false\n"
+      }
+    },
+    "cpu_sets": {
+      "product": [
+        0,
+        1
+      ],
+      "client": [
+        2,
+        3,
+        8,
+        9
+      ],
+      "origin": [
+        5,
+        4
+      ]
+    },
+    "concurrency": 32,
+    "max_kib": {
+      "product": 262144,
+      "origin": 262144,
+      "client": 524288
+    }
+  },
+  "started_utc": "2026-12-15T01:58:06+00:00",
+  "rows": [
+    {
+      "job": {
+        "product": "direct",
+        "case": "a1",
+        "backend": "rust",
+        "backend_cpus": 2,
+        "repeat": 0,
+        "rate": 0
+      },
+      "started": "2026-12-15T01:58:06+00:00",
+      "backend_info": {
+        "cpus": [
+          4,
+          5
+        ],
+        "threads": 3,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "parity": [
+        {
+          "path": "/api",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/users?x=%2F",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/big",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1048576,
+          "sha256": "aca1cd027e979588d14b877b7b0cb8585ad9fec599eb45801992ee5382b3760f",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1048576",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo?q=%2F",
+          "method": "POST",
+          "status": 200,
+          "bytes": 20,
+          "sha256": "81613f6a1e22f3f16eee4ffdf846d62df4f3b333844c6805e30091c498b94975",
+          "mime": "text/plain; charset=utf-8",
+          "length": "20",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 200,
+          "bytes": 4106,
+          "sha256": "3f77c5dacb696c45acb661763b4dc253edd5165926e18e24f028716575f9aa67",
+          "mime": "text/plain; charset=utf-8",
+          "length": "4106",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/healthz",
+          "method": "GET",
+          "status": 200,
+          "bytes": 2,
+          "sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+          "mime": "text/plain; charset=utf-8",
+          "length": "2",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 413,
+          "bytes": 10,
+          "sha256": "ff1f0810612c5aee19f8d127171ed327c1f17bb51ff4118025e94e3226347ae3",
+          "mime": "text/plain; charset=utf-8",
+          "length": "10",
+          "encoding": null,
+          "origin_calls": 1
+        }
+      ],
+      "finished": "2026-12-15T01:58:06+00:00"
+    },
+    {
+      "job": {
+        "product": "kubio",
+        "case": "a1",
+        "backend": "rust",
+        "backend_cpus": 2,
+        "repeat": 0,
+        "rate": 0
+      },
+      "started": "2026-12-15T01:58:06+00:00",
+      "backend_info": {
+        "cpus": [
+          4,
+          5
+        ],
+        "threads": 3,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "configs": {
+        "kubio.toml": "10a3c1ad333fd4439e097cd759cc4f7a69ec66dc74249b920e7b1da5ad9a43e1"
+      },
+      "startup_ms": 10.918184067122638,
+      "product_info": {
+        "cpus": [
+          0,
+          1
+        ],
+        "threads": 5,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "parity": [
+        {
+          "path": "/api",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/users?x=%2F",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/big",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1048576,
+          "sha256": "aca1cd027e979588d14b877b7b0cb8585ad9fec599eb45801992ee5382b3760f",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1048576",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo?q=%2F",
+          "method": "POST",
+          "status": 200,
+          "bytes": 20,
+          "sha256": "81613f6a1e22f3f16eee4ffdf846d62df4f3b333844c6805e30091c498b94975",
+          "mime": "text/plain; charset=utf-8",
+          "length": "20",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 200,
+          "bytes": 4106,
+          "sha256": "3f77c5dacb696c45acb661763b4dc253edd5165926e18e24f028716575f9aa67",
+          "mime": "text/plain; charset=utf-8",
+          "length": "4106",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/apix",
+          "method": "GET",
+          "status": 404,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "mime": "text/plain; charset=utf-8",
+          "length": "0",
+          "encoding": null,
+          "origin_calls": 0
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 413,
+          "bytes": 10,
+          "sha256": "ff1f0810612c5aee19f8d127171ed327c1f17bb51ff4118025e94e3226347ae3",
+          "mime": "text/plain; charset=utf-8",
+          "length": "10",
+          "encoding": null,
+          "origin_calls": 1
+        }
+      ],
+      "tls": {
+        "http/1.1": {
+          "tls": "TLSv1.3",
+          "alpn": "http/1.1",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        },
+        "h2": {
+          "tls": "TLSv1.3",
+          "alpn": "h2",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        }
+      },
+      "finished": "2026-12-15T01:58:06+00:00"
+    },
+    {
+      "job": {
+        "product": "caddy",
+        "case": "a1",
+        "backend": "rust",
+        "backend_cpus": 2,
+        "repeat": 0,
+        "rate": 0
+      },
+      "started": "2026-12-15T01:58:06+00:00",
+      "backend_info": {
+        "cpus": [
+          4,
+          5
+        ],
+        "threads": 3,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "configs": {
+        "Caddyfile": "1e90d1aa93cba016be39f3d4ce827e87aca29d901c1be4c430a6040f9050e21a"
+      },
+      "startup_ms": 31.160808983258903,
+      "product_info": {
+        "cpus": [
+          0,
+          1
+        ],
+        "threads": 7,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "524287",
+          "524288"
+        ]
+      },
+      "parity": [
+        {
+          "path": "/api",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/users?x=%2F",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/big",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1048576,
+          "sha256": "aca1cd027e979588d14b877b7b0cb8585ad9fec599eb45801992ee5382b3760f",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1048576",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo?q=%2F",
+          "method": "POST",
+          "status": 200,
+          "bytes": 20,
+          "sha256": "81613f6a1e22f3f16eee4ffdf846d62df4f3b333844c6805e30091c498b94975",
+          "mime": "text/plain; charset=utf-8",
+          "length": "20",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 200,
+          "bytes": 4106,
+          "sha256": "3f77c5dacb696c45acb661763b4dc253edd5165926e18e24f028716575f9aa67",
+          "mime": "text/plain; charset=utf-8",
+          "length": "4106",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/apix",
+          "method": "GET",
+          "status": 404,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "mime": null,
+          "length": "0",
+          "encoding": null,
+          "origin_calls": 0
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 413,
+          "bytes": 10,
+          "sha256": "ff1f0810612c5aee19f8d127171ed327c1f17bb51ff4118025e94e3226347ae3",
+          "mime": "text/plain; charset=utf-8",
+          "length": "10",
+          "encoding": null,
+          "origin_calls": 1
+        }
+      ],
+      "tls": {
+        "http/1.1": {
+          "tls": "TLSv1.3",
+          "alpn": "http/1.1",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        },
+        "h2": {
+          "tls": "TLSv1.3",
+          "alpn": "h2",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        }
+      },
+      "finished": "2026-12-15T01:58:06+00:00"
+    },
+    {
+      "job": {
+        "product": "nginx",
+        "case": "a1",
+        "backend": "rust",
+        "backend_cpus": 2,
+        "repeat": 0,
+        "rate": 0
+      },
+      "started": "2026-12-15T01:58:06+00:00",
+      "backend_info": {
+        "cpus": [
+          4,
+          5
+        ],
+        "threads": 3,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "configs": {
+        "nginx.conf": "c18a641f63f2ca92d347997e70f375fb1cd8a65534d53444cdf87798ff325407"
+      },
+      "startup_ms": 10.880341986194253,
+      "product_info": {
+        "cpus": [
+          0,
+          1
+        ],
+        "threads": 1,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "parity": [
+        {
+          "path": "/api",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/users?x=%2F",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/big",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1048576,
+          "sha256": "aca1cd027e979588d14b877b7b0cb8585ad9fec599eb45801992ee5382b3760f",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1048576",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo?q=%2F",
+          "method": "POST",
+          "status": 200,
+          "bytes": 20,
+          "sha256": "81613f6a1e22f3f16eee4ffdf846d62df4f3b333844c6805e30091c498b94975",
+          "mime": "text/plain; charset=utf-8",
+          "length": "20",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 200,
+          "bytes": 4106,
+          "sha256": "3f77c5dacb696c45acb661763b4dc253edd5165926e18e24f028716575f9aa67",
+          "mime": "text/plain; charset=utf-8",
+          "length": "4106",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/apix",
+          "method": "GET",
+          "status": 404,
+          "bytes": 153,
+          "sha256": "b1e6a9c8f79ca2c2a47171fe23028698ab509046070dfc1e9eccf25a7d8ca741",
+          "mime": "text/html",
+          "length": "153",
+          "encoding": null,
+          "origin_calls": 0
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 413,
+          "bytes": 10,
+          "sha256": "ff1f0810612c5aee19f8d127171ed327c1f17bb51ff4118025e94e3226347ae3",
+          "mime": "text/plain; charset=utf-8",
+          "length": "10",
+          "encoding": null,
+          "origin_calls": 1
+        }
+      ],
+      "tls": {
+        "http/1.1": {
+          "tls": "TLSv1.3",
+          "alpn": "http/1.1",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        },
+        "h2": {
+          "tls": "TLSv1.3",
+          "alpn": "h2",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        }
+      },
+      "finished": "2026-12-15T01:58:06+00:00"
+    },
+    {
+      "job": {
+        "product": "traefik",
+        "case": "a1",
+        "backend": "rust",
+        "backend_cpus": 2,
+        "repeat": 0,
+        "rate": 0
+      },
+      "started": "2026-12-15T01:58:06+00:00",
+      "backend_info": {
+        "cpus": [
+          4,
+          5
+        ],
+        "threads": 3,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "configs": {
+        "dynamic.toml": "8403057557679201397b977c0d61a6dfc46a3f50ad8b43fb939cb0d4f10f224b",
+        "traefik.toml": "6821b75096d9f5af22ed7d772d5dee8007cbe42a4ce181b6ebe0051aa94f7cde"
+      },
+      "startup_ms": 52.07875289488584,
+      "product_info": {
+        "cpus": [
+          0,
+          1
+        ],
+        "threads": 7,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "524287",
+          "524288"
+        ]
+      },
+      "parity": [
+        {
+          "path": "/api",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/users?x=%2F",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/big",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1048576,
+          "sha256": "aca1cd027e979588d14b877b7b0cb8585ad9fec599eb45801992ee5382b3760f",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1048576",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo?q=%2F",
+          "method": "POST",
+          "status": 200,
+          "bytes": 20,
+          "sha256": "81613f6a1e22f3f16eee4ffdf846d62df4f3b333844c6805e30091c498b94975",
+          "mime": "text/plain; charset=utf-8",
+          "length": "20",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 200,
+          "bytes": 4106,
+          "sha256": "3f77c5dacb696c45acb661763b4dc253edd5165926e18e24f028716575f9aa67",
+          "mime": "text/plain; charset=utf-8",
+          "length": "4106",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/apix",
+          "method": "GET",
+          "status": 404,
+          "bytes": 19,
+          "sha256": "b16e15764b8bc06c5c3f9f19bc8b99fa48e7894aa5a6ccdad65da49bbf564793",
+          "mime": "text/plain; charset=utf-8",
+          "length": "19",
+          "encoding": null,
+          "origin_calls": 0
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 413,
+          "bytes": 10,
+          "sha256": "ff1f0810612c5aee19f8d127171ed327c1f17bb51ff4118025e94e3226347ae3",
+          "mime": "text/plain; charset=utf-8",
+          "length": "10",
+          "encoding": null,
+          "origin_calls": 1
+        }
+      ],
+      "tls": {
+        "http/1.1": {
+          "tls": "TLSv1.3",
+          "alpn": "http/1.1",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        },
+        "h2": {
+          "tls": "TLSv1.3",
+          "alpn": "h2",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        }
+      },
+      "finished": "2026-12-15T01:58:07+00:00"
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "--profile",
+        "smoke",
+        "--output",
+        "bench/results/m8/restored.json"
+      ],
+      "started": "2026-12-15T01:58:06+00:00",
+      "reused": 0
+    }
+  ],
+  "elapsed_s": 1.8566512039396912,
+  "updated": "2026-12-15T01:58:07+00:00",
+  "complete": true
+}

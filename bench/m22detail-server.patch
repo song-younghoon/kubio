@@ -1,0 +1,75 @@
+--- a/src/proxy.rs
++++ b/src/proxy.rs
+@@ -642,4 +642,11 @@
++                let sample = request.headers().contains_key("x-m22-sample");
++                if sample {
++                    Trace::update(|t| t.attempt = Some(std::time::Instant::now()));
++                }
+                 let response = self.clients.request(request, target.h2c, ws).await?;
++                if sample {
++                    Trace::update(|t| t.headers = Some(std::time::Instant::now()));
++                }
+                 if response.status().is_server_error() {
+                     target.failed(self, Failure::ServerError.record(counters));
+                 }
+--- a/src/proxy/observe.rs
++++ b/src/proxy/observe.rs
+@@ -11,6 +11,8 @@
+ 
+ #[derive(Clone, Copy, Default)]
+ pub struct Trace {
++    pub attempt: Option<Instant>,
++    pub headers: Option<Instant>,
+     pub pool: Option<usize>,
+     pub target: Option<usize>,
+     pub retries: usize,
+--- a/src/server/data.rs
++++ b/src/server/data.rs
+@@ -33,6 +33,7 @@
+ }
+ 
+ struct Access {
++    sample: Option<(u32, Instant)>,
+     state: Arc<Session>,
+     _permit: crate::lifetime::Permit,
+     start: Instant,
+@@ -69,6 +70,17 @@
+ 
+ impl Drop for Access {
+     fn drop(&mut self) {
++        if let Some((ticket, receipt)) = self.sample {
++            let end = receipt.elapsed().as_nanos();
++            self.state.event(serde_json::json!({
++                "event": "sample", "ticket": ticket, "id": self.id,
++                "generation":self.generation, "status":self.status, "done":self.done,
++                "pool":self.trace.pool, "target":self.trace.target, "retries": self.trace.retries,
++                "attempt_ns":self.trace.attempt.map(|t| t.duration_since(receipt).as_nanos()),
++                "headers_ns":self.trace.headers.map(|t| t.duration_since(receipt).as_nanos()),
++                "end_ns": end,
++            }));
++        }
+         let stats = &self.state.stats;
+         let draining = self.state.deadline.get().is_some();
+         let forced = !self.done && self.state.forced();
+@@ -356,6 +368,13 @@
+         peer: SocketAddr,
+         sni: Option<&str>,
+     ) -> Response<Body> {
++        let receipt = Instant::now();
++        let sample = req
++            .headers()
++            .get("x-m22-sample")
++            .and_then(|v| v.to_str().ok()?.parse::<u32>().ok())
++            .filter(|v| *v < 36_000 && v % 119 == 0)
++            .map(|id| (id, receipt));
+         let generation = self.live.load_full();
+         let Some(permit) = self
+             .deadline
+@@ -371,6 +390,7 @@
+         let limits = self.limits;
+         self.enter();
+         let mut log = Access {
++            sample,
+             state: self,
+             _permit: permit,
+             start: Instant::now(),

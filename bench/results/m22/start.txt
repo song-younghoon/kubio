@@ -1,0 +1,319 @@
+ M AGENTS.md
+ M Cargo.lock
+ M Cargo.toml
+ M README.md
+ M STATUS.md
+ M bench/README.md
+ M bench/backend.go
+ M bench/connections.md
+ M bench/connections.py
+ M bench/load.go
+ M bench/load.md
+ M bench/mixed.py
+ M bench/operations.py
+ M bench/report.py
+ M bench/run.py
+ M docs/compatibility.md
+ M docs/config.md
+ M docs/design.md
+ M docs/proxy.md
+ M docs/tls.md
+ M src/config.rs
+ M src/main.rs
+ M src/proxy.rs
+ M src/proxy/transport.rs
+ M src/quic.rs
+ M src/route.rs
+ M src/server.rs
+ M src/server/admin.rs
+ M src/server/data.rs
+ M src/tls.rs
+ M tests/reload.py
+?? .github/workflows/release-build.yml
+?? bench/M10.md
+?? bench/M11.md
+?? bench/M12.md
+?? bench/M13.md
+?? bench/M14.md
+?? bench/M15.md
+?? bench/M16.md
+?? bench/M17.md
+?? bench/M18.md
+?? bench/M19.md
+?? bench/M20.html
+?? bench/M20.md
+?? bench/M21.md
+?? bench/M7.md
+?? bench/M8.md
+?? bench/M9.md
+?? bench/STABILITY.md
+?? bench/build_m10_pool.sh
+?? bench/build_m10_workers.sh
+?? bench/build_m11.sh
+?? bench/build_m12.sh
+?? bench/build_m12load.sh
+?? bench/build_m13.sh
+?? bench/build_m13dist.sh
+?? bench/build_m13load.sh
+?? bench/build_m14.sh
+?? bench/build_m15.sh
+?? bench/build_m16.sh
+?? bench/build_m17.sh
+?? bench/build_m17tools.sh
+?? bench/build_m19tools.sh
+?? bench/build_m20tools.sh
+?? bench/build_m9_diag.sh
+?? bench/capacity.py
+?? bench/capacity_origin.go
+?? bench/experiment.py
+?? bench/load_test.go
+?? bench/m10.py
+?? bench/m10_picks.patch
+?? bench/m10_pool.patch
+?? bench/m10_report.py
+?? bench/m10_resources.py
+?? bench/m10_workers.patch
+?? bench/m10load/
+?? bench/m11.py
+?? bench/m11_affinity.py
+?? bench/m11_cpu.py
+?? bench/m11_identity.patch
+?? bench/m11_identity.rs
+?? bench/m11_plan.py
+?? bench/m11_reference.py
+?? bench/m11_report.py
+?? bench/m11_summary.py
+?? bench/m12.py
+?? bench/m12_audit.py
+?? bench/m12_diag.patch
+?? bench/m12_diag.rs
+?? bench/m12_lifecycle.py
+?? bench/m12_plan.py
+?? bench/m12_report.py
+?? bench/m12_runtime.patch
+?? bench/m12_runtime.rs
+?? bench/m12load.patch
+?? bench/m12load_test.go
+?? bench/m13.py
+?? bench/m13_audit.py
+?? bench/m13_diag.patch
+?? bench/m13_dist.patch
+?? bench/m13_dist_test.go
+?? bench/m13_lifecycle.py
+?? bench/m13_plan.py
+?? bench/m13_report.py
+?? bench/m13_runtime.patch
+?? bench/m13_server.py
+?? bench/m13load.patch
+?? bench/m13load_test.go
+?? bench/m14.py
+?? bench/m14.rs
+?? bench/m14_audit.py
+?? bench/m14_gate.py
+?? bench/m14_plan.py
+?? bench/m14_report.py
+?? bench/m14_runtime.patch
+?? bench/m14_server.py
+?? bench/m15.py
+?? bench/m15_alloc.patch
+?? bench/m15_equivalence.py
+?? bench/m15_plan.py
+?? bench/m15_probe.py
+?? bench/m15_probe.rs
+?? bench/m15_profile.py
+?? bench/m15_report.py
+?? bench/m15_samples.py
+?? bench/m16.py
+?? bench/m16_drain.py
+?? bench/m16_equivalence.py
+?? bench/m16_gate.py
+?? bench/m16_plan.py
+?? bench/m16_probe.py
+?? bench/m16_probe.rs
+?? bench/m16_report.py
+?? bench/m16_samples.py
+?? bench/m16_verify.py
+?? bench/m17.py
+?? bench/m17_drain.py
+?? bench/m17_history.py
+?? bench/m17_plan.py
+?? bench/m17_probe.py
+?? bench/m17_probe.rs
+?? bench/m17_report.py
+?? bench/m17_samples.py
+?? bench/m17_verify.py
+?? bench/m17_wire.py
+?? bench/m17load.patch
+?? bench/m17load_test.go
+?? bench/m17origin.patch
+?? bench/m18.py
+?? bench/m18_build.py
+?? bench/m18_heap.c
+?? bench/m18_heap.py
+?? bench/m18_mux.py
+?? bench/m18_plan.py
+?? bench/m18_report.py
+?? bench/m18_samples.py
+?? bench/m18_verify.py
+?? bench/m19.py
+?? bench/m19_report.py
+?? bench/m19_sample.py
+?? bench/m19_train.py
+?? bench/m19load.patch
+?? bench/m19load_test.go
+?? bench/m19origin.patch
+?? bench/m20.css
+?? bench/m20.py
+?? bench/m20_audit.py
+?? bench/m20_browser.py
+?? bench/m20_counts.py
+?? bench/m20_extended.py
+?? bench/m20_present.py
+?? bench/m20_sample.py
+?? bench/m20load.patch
+?? bench/m20load_test.go
+?? bench/m20origin.patch
+?? bench/m21_checks.py
+?? bench/m21_latency.py
+?? bench/m21_perf.py
+?? bench/m21_perf_report.py
+?? bench/m21_verify.py
+?? bench/m8.py
+?? bench/m8_alloc.c
+?? bench/m8_profile.py
+?? bench/m8_report.py
+?? bench/m8_server.py
+?? bench/m9.py
+?? bench/m9_cost.py
+?? bench/m9_h2.py
+?? bench/m9_history.py
+?? bench/m9_instrument.patch
+?? bench/m9_pairs.py
+?? bench/m9_peer.patch
+?? bench/m9_peer.py
+?? bench/plan.py
+?? bench/products.py
+?? bench/results/m10/
+?? bench/results/m11/
+?? bench/results/m12/
+?? bench/results/m13/
+?? bench/results/m14/
+?? bench/results/m15/
+?? bench/results/m16/
+?? bench/results/m17/
+?? bench/results/m18/
+?? bench/results/m19/
+?? bench/results/m20/
+?? bench/results/m21/
+?? bench/results/m7/
+?? bench/results/m8/
+?? bench/results/m9/
+?? bench/rust-origin/
+?? bench/scope.py
+?? bench/smoke.sh
+?? bench/soak.py
+?? bench/test_capacity.py
+?? bench/test_m10.py
+?? bench/test_m10.sh
+?? bench/test_m10_resources.py
+?? bench/test_m10_workers.py
+?? bench/test_m11.py
+?? bench/test_m11_affinity.py
+?? bench/test_m11_cpu.py
+?? bench/test_m11_summary.py
+?? bench/test_m12.py
+?? bench/test_m13_audit.py
+?? bench/test_m13_plan.py
+?? bench/test_m13_results.py
+?? bench/test_m14_audit.py
+?? bench/test_m14_gate.py
+?? bench/test_m14_plan.py
+?? bench/test_m14_results.py
+?? bench/test_m15_equivalence.py
+?? bench/test_m15_plan.py
+?? bench/test_m15_replay.py
+?? bench/test_m16_equivalence.py
+?? bench/test_m16_gate.py
+?? bench/test_m16_plan.py
+?? bench/test_m16_replay.py
+?? bench/test_m17_drain.py
+?? bench/test_m17_history.py
+?? bench/test_m17_plan.py
+?? bench/test_m17_replay.py
+?? bench/test_m17_wire.py
+?? bench/test_m18_mux.py
+?? bench/test_m18_plan.py
+?? bench/test_m18_replay.py
+?? bench/test_m19_report.py
+?? bench/test_m19_train.py
+?? bench/test_m20.py
+?? bench/test_m20_counts.py
+?? bench/test_m20_extended.py
+?? bench/test_m20_present.py
+?? bench/test_m21_perf.py
+?? bench/test_m8.py
+?? bench/test_m8_report.py
+?? bench/test_m9.py
+?? bench/test_m9_h2.py
+?? bench/test_m9_history.py
+?? bench/test_m9_pairs.py
+?? bench/test_release.py
+?? bench/test_report.py
+?? bench/test_results.py
+?? bench/test_soak.py
+?? bench/test_tls_bench.py
+?? bench/tls_bench.md
+?? bench/tls_bench.py
+?? bench/tls_profile.c
+?? bench/tls_profile.py
+?? bench/tls_report.py
+?? bench/verify_m19.py
+?? docs/Kubio_M11_Codex_Prompt.md
+?? docs/Kubio_M12_Codex_Prompt.md
+?? docs/Kubio_M13_Codex_Prompt.md
+?? docs/Kubio_M14_Codex_Prompt.md
+?? docs/Kubio_M15_Codex_Prompt.md
+?? docs/Kubio_M16_Codex_Prompt.md
+?? docs/Kubio_M17_Codex_Prompt.md
+?? docs/Kubio_M18_Codex_Prompt.md
+?? docs/Kubio_M19_Codex_Prompt.md
+?? docs/Kubio_M20_Codex_Prompt.md
+?? docs/Kubio_M21_Codex_Prompt.md
+?? docs/Kubio_M7_Codex_Prompt.md
+?? docs/Kubio_M8_Unified_Prompt.md
+?? docs/Kubio_M9_Codex_Prompt.md
+?? docs/deferred-validation.md
+?? docs/m20-extended.md
+?? docs/operations.md
+?? docs/release.md
+?? docs/verification/m10-linux-x86_64.txt
+?? docs/verification/m11-linux-x86_64.txt
+?? docs/verification/m12-linux-x86_64.txt
+?? docs/verification/m13-linux-x86_64.txt
+?? docs/verification/m14-linux-x86_64.txt
+?? docs/verification/m15-linux-x86_64.txt
+?? docs/verification/m16-linux-x86_64.txt
+?? docs/verification/m17-linux-x86_64.txt
+?? docs/verification/m18-linux-x86_64.txt
+?? docs/verification/m19-linux-x86_64.txt
+?? docs/verification/m20-linux-x86_64.txt
+?? docs/verification/m21-linux-x86_64.txt
+?? docs/verification/m7-linux-x86_64.txt
+?? docs/verification/m8-linux-x86_64.txt
+?? docs/verification/m9-linux-x86_64.txt
+?? examples/operations.toml
+?? scripts/package.py
+?? scripts/release.py
+?? scripts/release_build.py
+?? src/lifetime.rs
+?? src/proxy/observe.rs
+?? src/proxy/wire.rs
+?? src/server/observe.rs
+?? tests/m21_drain.py
+?? tests/m21_edges.py
+?? tests/m21_mux.py
+?? tests/m21_ops.py
+?? tests/m21_origin.patch
+?? tests/m21_rehearsal.py
+?? tests/m21_rehearsal_test.py
+?? tests/m21_timeline.py

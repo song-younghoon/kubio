@@ -1,0 +1,337 @@
+{
+  "schema": "m21-perf",
+  "cfg": {
+    "phase": "L2",
+    "primary": "472283abeecf05937910b16428f7e4b2169062ad403937d08badafb6131359d1",
+    "charged_s": 122.66,
+    "remaining_s": 27.340000000000003,
+    "budget": 24,
+    "prepare_s": 1,
+    "warmup": 1,
+    "duration": 3,
+    "setup_cleanup_per_window_s": 0.55,
+    "reserve_s": 4,
+    "estimate_s": 23.2,
+    "jobs": [
+      {
+        "group": "main",
+        "case": "F",
+        "block": 1,
+        "pos": 1,
+        "arm": "A",
+        "scrape": false
+      },
+      {
+        "group": "main",
+        "case": "F",
+        "block": 1,
+        "pos": 2,
+        "arm": "B",
+        "scrape": false
+      },
+      {
+        "group": "main",
+        "case": "F",
+        "block": 2,
+        "pos": 1,
+        "arm": "B",
+        "scrape": false
+      },
+      {
+        "group": "main",
+        "case": "F",
+        "block": 2,
+        "pos": 2,
+        "arm": "A",
+        "scrape": false
+      }
+    ],
+    "intent": "AB/BA without concurrent operator activity, identical F inputs. Never replace primary.",
+    "checks": "p99 > 2x or > 10 ms, missed + errors <= 0.1%, compare launch/service and runqueue waits."
+  },
+  "meta": {
+    "env": {
+      "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+      "cpu": "AMD Ryzen 5 7600 6-Core Processor",
+      "affinity": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fd_limit": [
+        4096,
+        524288
+      ],
+      "go": "go version go1.26.8 linux/amd64",
+      "rust": "rustc 1.98.0 (88d9e12ae 2026-08-18)",
+      "caddy": "v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=",
+      "python": "3.13.14",
+      "openssl": "OpenSSL 3.5.7 9 Jun 2026",
+      "git": "841a8b9c086c9241329c795686012fa309aa7eb6",
+      "dirty": true,
+      "production_dirty": true,
+      "production_sha256": "55f9e40a31630aea4cf633ef4b2690d684dbf46b458a314c5b49e357d6753f13",
+      "mem_total_kib": 31422700,
+      "cgroup_limits": {
+        "cpu.max": "max 100000",
+        "memory.max": "max"
+      },
+      "executable": {
+        "driver": {
+          "bytes": 9002579,
+          "sha256": "ce6f684cfb6b77d5624565087a0e1b3184e0acaac57a23801f7da67e1dbce10c"
+        },
+        "rust": {
+          "bytes": 1119776,
+          "sha256": "3373e775a84a4aa0f44fc80e0416b5b1603d40850d23709ed7128cba845c80ba"
+        },
+        "A": {
+          "bytes": 12243800,
+          "sha256": "fcc1181d3cf90f94ad2bfd7ff412141987573f66de7ca5d3d7273f8ed458ff6c"
+        },
+        "B": {
+          "bytes": 12463000,
+          "sha256": "09b8bfaf6d94716c6f8ac64967f9b62d71c79ae8bf90abb700b34b00fa194a46"
+        },
+        "caddy": {
+          "bytes": 50892960,
+          "sha256": "a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf"
+        }
+      },
+      "inputs": {
+        "m21_perf.py": "39bf6f6ef6f9da8038335dffc18cc49a86c90de3708ee94a84eadd2857287f37",
+        "m21_perf_report.py": "833b576f0f2d43969539e0bb9c57bb8778037a3bd9a93e28513432016ca85414",
+        "m20.py": "c4fcd2a643876db1eaea257867de818190b354b3e24350077b3beaa0a3eb4e62",
+        "m20_sample.py": "210b88e86432aac41647f88e8429f92db8be1e64069707b1cbfd8fa601439c34",
+        "m20_audit.py": "a6a2d204a115744e39bbcffcb93b6997c730e87aaad35f55d27169b5a3bc0919",
+        "m20_counts.py": "afc51a0b6ea04f7f0319fc0f505ff3a14a115cc3e4668858ff12e44239587454",
+        "m10_resources.py": "3054448882f269fb2a8b422bd6a2f9ecf67a896c452c98fb92fb6baa26987c46",
+        "m11_cpu.py": "9d5395b181e8ef09a96ab9508158ff00f8186f5abf9cd86937b9f39cb1f3eeff",
+        "m8_server.py": "da42d686045c1dcab7cf1a3d3cbcc9d8dfd86056e1e6a33d19e09892cd92d972",
+        "products.py": "63cc41a78046e2157f5a60b81f089e2f70a386b5ea4d8864468c61c5cbd6bcb9",
+        "m8.py": "bb0d4cb4c40275fe2b02533eb80f7ab0856ea3578840b2cc2517958b5c548e52",
+        "m10.py": "53369aab0ddd26fb7171c0dac2780e4aef94223c567201c4a68c3f57d990f45d",
+        "m11.py": "79257ae3998137a3a2610f56ef4f1f476e31dfa6a0292f4d9df734020a02fa2f",
+        "m14.py": "3dc7d497b4a0cb0267b29a906e03cd229a05ff3618c6df023e1165b2bfe47df6",
+        "m17.py": "5ff6cb02f36087638ebd2bc31a0adf2351d7cc360d9aa6c21dea53dd69154cb8",
+        "experiment.py": "9f59ee84786b1a8db58d1096cd74ccec9cca63bbe87cc3f8df7e98b7534ec79e",
+        "main.go": "2d8c343527d1809efb01e7bd1c7d19fa2965ecbf8eb087966a75bfe6215094cd",
+        "main.rs": "ea193c6e9af56e665af9a4d61b7fb66ccdb0ba2835f1b2c77bc6d70606bf4dca",
+        "Cargo.lock": "f6ce04e7a35aee18c622d6123bdcafe890bb239947fad9b08e677f7fcc8ea899",
+        "Cargo.toml": "877ff453c493f0ebc79cfd6859b4f05e5119b6717a6d0bba5664c7f07916145f",
+        "build_m20tools.sh": "fb9d95a698c813984b768e695915d914ec3fa2efcc98629d14d449f843212656",
+        "m12load.patch": "2cc5c6e8d09ee33b758ed5be4a62dc44b19e76990ece05a47d9bb0f89e3c7607",
+        "m13load.patch": "225e6d1e85a209c3ac241f8227786fe36c743284be67c0d20c9cce62ba715114",
+        "m13_dist.patch": "12b8ef1e60e95be2063a22dff4a7d98501c1b8f47d3e27ef20d9ad3ed4c1fb02",
+        "m17load.patch": "09b96424146f62536f9dc41df41210780e8267b4509b3390a58afd4efa4289bc",
+        "m19load.patch": "c3e2cbd750ea8da4011f8e40bf4a8954ab28a351dfec5ed51bf6a0ed9550ec03",
+        "m20load.patch": "55cb8022e4adcd36f40b4d4f25be71a2bf4d7a1cacd20af3808b461c7a207bd1",
+        "m17origin.patch": "03063df01e3adea90a9c6c827b0139d94eb545d54cbae3290296b5dfe236be24",
+        "m19origin.patch": "411b2d04e75b820b1e5d06c56b4f23f6043a19d811ac5ac56803733e1c67b085",
+        "m20origin.patch": "22e5bd810787041ad996dd43bd96d85cd0fab70e56fa5c513af681a433fff4fc"
+      }
+    },
+    "layout": {
+      "product": [
+        0,
+        1
+      ],
+      "origin": [
+        5,
+        4
+      ],
+      "client": [
+        2,
+        3,
+        8,
+        9
+      ],
+      "allowed": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "siblings": {
+        "0": "0,6",
+        "1": "1,7",
+        "2": "2,8",
+        "3": "3,9",
+        "4": "4,10",
+        "5": "5,11",
+        "6": "0,6",
+        "7": "1,7",
+        "8": "2,8",
+        "9": "3,9",
+        "10": "4,10",
+        "11": "5,11"
+      },
+      "cores": {
+        "0": {
+          "physical_package_id": 0,
+          "core_id": 0
+        },
+        "1": {
+          "physical_package_id": 0,
+          "core_id": 1
+        },
+        "2": {
+          "physical_package_id": 0,
+          "core_id": 2
+        },
+        "3": {
+          "physical_package_id": 0,
+          "core_id": 3
+        },
+        "4": {
+          "physical_package_id": 0,
+          "core_id": 4
+        },
+        "5": {
+          "physical_package_id": 0,
+          "core_id": 5
+        },
+        "6": {
+          "physical_package_id": 0,
+          "core_id": 0
+        },
+        "7": {
+          "physical_package_id": 0,
+          "core_id": 1
+        },
+        "8": {
+          "physical_package_id": 0,
+          "core_id": 2
+        },
+        "9": {
+          "physical_package_id": 0,
+          "core_id": 3
+        },
+        "10": {
+          "physical_package_id": 0,
+          "core_id": 4
+        },
+        "11": {
+          "physical_package_id": 0,
+          "core_id": 5
+        }
+      },
+      "cgroup": {
+        "lineage": [
+          {
+            "path": "/user.slice/user-1000.slice/user@1000.service/app.slice/codex-managed-app-server.service",
+            "cpu.max": "max 100000",
+            "cpuset.cpus.effective": null
+          },
+          {
+            "path": "/user.slice/user-1000.slice/user@1000.service/app.slice",
+            "cpu.max": "max 100000",
+            "cpuset.cpus.effective": null
+          },
+          {
+            "path": "/user.slice/user-1000.slice/user@1000.service",
+            "cpu.max": "max 100000",
+            "cpuset.cpus.effective": null
+          },
+          {
+            "path": "/user.slice/user-1000.slice",
+            "cpu.max": "max 100000",
+            "cpuset.cpus.effective": null
+          },
+          {
+            "path": "/user.slice",
+            "cpu.max": "max 100000",
+            "cpuset.cpus.effective": "0-11"
+          },
+          {
+            "path": "/",
+            "cpu.max": null,
+            "cpuset.cpus.effective": "0-11"
+          }
+        ],
+        "cpuset_effective": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "quota_cpus": null
+      },
+      "tick_hz": 100,
+      "tick_fields": [
+        "user",
+        "nice",
+        "system",
+        "idle",
+        "iowait",
+        "irq",
+        "softirq",
+        "steal"
+      ],
+      "tick_scope": "/proc/stat host including other processes",
+      "role_per_cpu": null
+    },
+    "paths": {
+      "driver": "/home/andrew/.codex/tmp/storage/kubio.yq5U7NCf/m20load",
+      "rust": "/home/andrew/.codex/tmp/storage/kubio.yq5U7NCf/origin20-target/release/rust-origin",
+      "A": "/home/andrew/.codex/tmp/storage/kubio.yq5U7NCf/kubio-A",
+      "B": "/home/andrew/.codex/tmp/storage/kubio.yq5U7NCf/kubio-B"
+    },
+    "templates": {
+      "A": {
+        "kubio.toml": "[server]\nhttp_listen = \"127.0.0.1:$HTTP\"\nhttps_listen = \"127.0.0.1:$TLS\"\n\n[server.limits]\nconnections = 2048\nrequests = 2048\nlog_buffer = 1024\n\n[upstream.api]\ntargets = [\"http://127.0.0.1:$UP\"]\nmax_idle = 32\nmax_in_flight = 128\nmax_queue = 0\nconnect_timeout_ms = 3000\nheader_timeout_ms = 30000\nidle_timeout_ms = 30000\nretries = 0\n\n[[site]]\nhost = \"manual.test\"\ntls = { cert = \"/home/andrew/.codex/tmp/storage/kubio.yq5U7NCf/m8-certs/leaf.pem\", key = \"/home/andrew/.codex/tmp/storage/kubio.yq5U7NCf/m8-certs/leaf.key\" }\nhttp_exceptions = [\"/api\", \"/api/\", \"/api/echo\", \"/api/big\", \"/api/medium\", \"/api/users\", \"/api/small\", \"/apix\", \"/missing\", \"/healthz\"]\n\n[[site.route]]\npath_prefix = \"/api\"\nupstream = \"api\"\n"
+      },
+      "B": {
+        "kubio.toml": "[server]\nhttp_listen = \"127.0.0.1:$HTTP\"\nhttps_listen = \"127.0.0.1:$TLS\"\n\n[server.limits]\nconnections = 2048\nrequests = 2048\nlog_buffer = 1024\n\n[upstream.api]\ntargets = [\"http://127.0.0.1:$UP\"]\nmax_idle = 32\nmax_in_flight = 128\nmax_queue = 0\nconnect_timeout_ms = 3000\nheader_timeout_ms = 30000\nidle_timeout_ms = 30000\nretries = 0\n\n[[site]]\nhost = \"manual.test\"\ntls = { cert = \"/home/andrew/.codex/tmp/storage/kubio.yq5U7NCf/m8-certs/leaf.pem\", key = \"/home/andrew/.codex/tmp/storage/kubio.yq5U7NCf/m8-certs/leaf.key\" }\nhttp_exceptions = [\"/api\", \"/api/\", \"/api/echo\", \"/api/big\", \"/api/medium\", \"/api/users\", \"/api/small\", \"/apix\", \"/missing\", \"/healthz\"]\n\n[[site.route]]\npath_prefix = \"/api\"\nupstream = \"api\"\n"
+      }
+    },
+    "prior": {
+      "K": {
+        "bytes": 12243800,
+        "sha256": "48027a62b0d82a27e89fb0235016715d8cc2092b36957074c236a2c059afb5b1"
+      },
+      "P": {
+        "bytes": 11743176,
+        "sha256": "73c2a8c06fe1f2751b2ce85452c328713949fe76d6fb4a8d128c357a49f6f238"
+      },
+      "rust": {
+        "bytes": 1119776,
+        "sha256": "90c31e53b380bc72886964378cc4aaa9b333f6d5a53cafcc9dbc10f4c16b140a"
+      },
+      "driver": {
+        "bytes": 9002579,
+        "sha256": "ce6f684cfb6b77d5624565087a0e1b3184e0acaac57a23801f7da67e1dbce10c"
+      }
+    },
+    "certs": {
+      "ca.pem": "e04e62091d6d3e5d8341b72d74effe1758afa899f2d33e0570430691c84f88f2",
+      "leaf.pem": "b4d5f053fe8fdf425e311c7268758e5d83ad9fdb6cbb3fbfc172f4af9a79c2a7"
+    },
+    "boot": "d56bdcc3-e8c0-44ac-bffb-ae2f21a7104f"
+  }
+}

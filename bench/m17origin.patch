@@ -1,0 +1,81 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -28,6 +28,10 @@
+ 
+ #[derive(Default)]
+ struct Stats {
++    accepts: u64,
++    controls: u64,
++    closed: u64,
++    unused: u64,
+     calls: u64,
+     connections: u64,
+     h1: u64,
+@@ -36,6 +40,7 @@
+ }
+ 
+ struct Origin {
++    medium: Bytes,
+     small: Bytes,
+     large: Bytes,
+     stats: Mutex<Stats>,
+@@ -98,7 +103,10 @@
+     {
+         let mut stats = origin.stats.lock().unwrap();
+         if parts.method == "GET" && path == "/__stats" {
++            stats.controls += 1;
+             let data = json!({
++                "accepted": stats.accepts - stats.controls,
++                "closed": stats.closed, "unused": stats.unused,
+                 "calls": stats.calls, "connections": stats.connections, "h1": stats.h1,
+                 "method": stats.method, "uri": stats.uri,
+             });
+@@ -117,6 +125,7 @@
+ 
+     text(match path.as_ref() {
+         "/healthz" => Bytes::from_static(b"ok"),
++        "/api/medium" => origin.medium.clone(),
+         "/api/big" => origin.large.clone(),
+         "/api/echo" => {
+             let Ok(data) = Limited::new(body, 4096).collect().await else {
+@@ -150,6 +159,7 @@
+     assert!(port == 0 || port >= 1024, "use an unprivileged port");
+     let small = Bytes::from("0123456789abcdef".repeat(64));
+     let origin = Arc::new(Origin {
++        medium: Bytes::from(small.repeat(64)),
+         large: Bytes::from(small.repeat(1024)),
+         small,
+         stats: Mutex::default(),
+@@ -159,6 +169,7 @@
+     println!("{}", listener.local_addr()?);
+     loop {
+         let (mut socket, _) = listener.accept().await?;
++        origin.stats.lock().unwrap().accepts += 1;
+         socket.set_nodelay(true)?;
+         let origin = origin.clone();
+         tokio::spawn(async move {
+@@ -174,8 +185,12 @@
+             writer.set_timeout(Some(Duration::from_secs(15)));
+             let io = TokioIo::new(Box::pin(join(reader, writer)));
+             let seen = AtomicBool::new(false);
++            let control = AtomicBool::new(false);
+             let service = service_fn(|req| async {
+                 next_timeout.store(READ, Relaxed);
++                if req.uri().path() == "/__stats" {
++                    control.store(true, Relaxed);
++                }
+                 let response = handle(&origin, &seen, req).await;
+                 next_timeout.store(IDLE, Relaxed);
+                 Ok::<_, Infallible>(response)
+@@ -184,6 +199,11 @@
+                 .header_read_timeout(None)
+                 .serve_connection(io, service)
+                 .await;
++            if !control.load(Relaxed) {
++                let mut stats = origin.stats.lock().unwrap();
++                stats.closed += 1;
++                stats.unused += u64::from(!seen.load(Relaxed));
++            }
+         });
+     }
+ }

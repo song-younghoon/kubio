@@ -1,0 +1,4575 @@
+{
+  "caddy_sha256": "a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf",
+  "cases": {
+    "directive.abort": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\tabort\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "abort": true,
+                                "handler": "static_response"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.acme_server": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttps://localhost:18443 {\n\tbind 127.0.0.1\n\tacme_server\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18443"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "acme_server"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "tls_connection_policies": [
+                  {}
+                ],
+                "automatic_https": {
+                  "disable": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.basic_auth": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\tbasic_auth argon2id kubio {\n\treader {env.KUBIO_DUMMY}\n\t}\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "authentication",
+                                "providers": {
+                                  "http_basic": {
+                                    "accounts": [
+                                      {
+                                        "password": "{env.KUBIO_DUMMY}",
+                                        "username": "reader"
+                                      }
+                                    ],
+                                    "hash": {
+                                      "algorithm": "argon2id"
+                                    },
+                                    "hash_cache": {},
+                                    "realm": "kubio"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.bind": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.encode": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\tencode zstd gzip\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "encodings": {
+                                  "gzip": {},
+                                  "zstd": {}
+                                },
+                                "handler": "encode",
+                                "prefer": [
+                                  "zstd",
+                                  "gzip"
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.error": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\terror \"missing\" 404\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "error": "missing",
+                                "handler": "error",
+                                "status_code": 404
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.file_server": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\tfile_server\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "file_server",
+                                "hide": [
+                                  "./-"
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.forward_auth": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\tforward_auth 127.0.0.1:19000 {\n\turi /auth\n\t}\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handle_response": [
+                                  {
+                                    "match": {
+                                      "status_code": [
+                                        2
+                                      ]
+                                    },
+                                    "routes": [
+                                      {
+                                        "handle": [
+                                          {
+                                            "handler": "vars"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ],
+                                "handler": "reverse_proxy",
+                                "headers": {
+                                  "request": {
+                                    "set": {
+                                      "X-Forwarded-Method": [
+                                        "{http.request.method}"
+                                      ],
+                                      "X-Forwarded-Uri": [
+                                        "{http.request.uri}"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "rewrite": {
+                                  "method": "GET",
+                                  "uri": "/auth"
+                                },
+                                "upstreams": [
+                                  {
+                                    "dial": "127.0.0.1:19000"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.fs": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\tfs m22\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "fs": "m22",
+                                "handler": "vars"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.handle": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\thandle /api {\n\trespond \"ok\"\n\t}\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "subroute",
+                                "routes": [
+                                  {
+                                    "handle": [
+                                      {
+                                        "body": "ok",
+                                        "handler": "static_response"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/api"
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.handle_errors": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\thandle_errors 404 {\n\trespond \"missing\" 404\n\t}\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "errors": {
+                  "routes": [
+                    {
+                      "match": [
+                        {
+                          "host": [
+                            "localhost"
+                          ]
+                        }
+                      ],
+                      "handle": [
+                        {
+                          "handler": "subroute",
+                          "routes": [
+                            {
+                              "handle": [
+                                {
+                                  "handler": "subroute",
+                                  "routes": [
+                                    {
+                                      "handle": [
+                                        {
+                                          "body": "missing",
+                                          "handler": "static_response",
+                                          "status_code": 404
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ],
+                              "match": [
+                                {
+                                  "expression": "{http.error.status_code} in [404]"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "terminal": true
+                    }
+                  ]
+                },
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.handle_path": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\thandle_path /api/* {\n\trespond \"ok\"\n\t}\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "subroute",
+                                "routes": [
+                                  {
+                                    "handle": [
+                                      {
+                                        "handler": "rewrite",
+                                        "strip_path_prefix": "/api"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "handle": [
+                                      {
+                                        "body": "ok",
+                                        "handler": "static_response"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/api/*"
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.header": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\theader X-Site ok\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "headers",
+                                "response": {
+                                  "set": {
+                                    "X-Site": [
+                                      "ok"
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.import": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\n(source) {\n\trespond \"ok\"\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\timport source\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "body": "ok",
+                                "handler": "static_response"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.intercept": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\tintercept {\n\t@missing status 404\n\treplace_status @missing 410\n\t}\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handle_response": [
+                                  {
+                                    "match": {
+                                      "status_code": [
+                                        404
+                                      ]
+                                    },
+                                    "status_code": 410
+                                  }
+                                ],
+                                "handler": "intercept"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.invoke": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\n&(source) {\n\trespond \"ok\"\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\tinvoke source\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "invoke",
+                                "name": "source"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "named_routes": {
+                  "source": {
+                    "handle": [
+                      {
+                        "body": "ok",
+                        "handler": "static_response"
+                      }
+                    ]
+                  }
+                },
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.log": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\tlog\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                },
+                "logs": {
+                  "logger_names": {
+                    "localhost": [
+                      ""
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.log_append": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\tlog_append test m22\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "log_append",
+                                "key": "test",
+                                "value": "m22"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.log_skip": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\tlog_skip /health\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "vars",
+                                "log_skip": true
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/health"
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.log_name": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\tlog_name integration\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "access_logger_names": [
+                                  "integration"
+                                ],
+                                "handler": "vars"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.log_level": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\tlog_level /health DEBUG\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "vars",
+                                "log_level": "debug"
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/health"
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.map": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\tmap {host} {value} {\n\tdefault x\n\t}\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "defaults": [
+                                  "x"
+                                ],
+                                "destinations": [
+                                  "{value}"
+                                ],
+                                "handler": "map",
+                                "source": "{http.request.host}"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.method": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\tmethod POST\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "rewrite",
+                                "method": "POST"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.metrics": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\tmetrics /metrics\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "metrics"
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/metrics"
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.php_fastcgi": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\tphp_fastcgi 127.0.0.1:19000\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "headers": {
+                                  "Location": [
+                                    "./{http.request.orig_uri.path.file_escaped}/{http.request.orig_uri.prefixed_query}"
+                                  ]
+                                },
+                                "status_code": 308
+                              }
+                            ],
+                            "match": [
+                              {
+                                "file": {
+                                  "try_files": [
+                                    "{http.request.uri.path}/index.php"
+                                  ]
+                                },
+                                "not": [
+                                  {
+                                    "path": [
+                                      "*/"
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "rewrite",
+                                "uri": "{http.matchers.file.relative}"
+                              }
+                            ],
+                            "match": [
+                              {
+                                "file": {
+                                  "split_path": [
+                                    ".php"
+                                  ],
+                                  "try_files": [
+                                    "{http.request.uri.path}",
+                                    "{http.request.uri.path}/index.php",
+                                    "index.php"
+                                  ],
+                                  "try_policy": "first_exist_fallback"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "transport": {
+                                  "protocol": "fastcgi",
+                                  "split_path": [
+                                    ".php"
+                                  ]
+                                },
+                                "upstreams": [
+                                  {
+                                    "dial": "127.0.0.1:19000"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "*.php"
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.push": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\tpush / /style.css\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "push",
+                                "resources": [
+                                  {
+                                    "target": "/style.css"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/"
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.redir": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\tredir /old /new 307\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "headers": {
+                                  "Location": [
+                                    "/new"
+                                  ]
+                                },
+                                "status_code": 307
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/old"
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.request_body": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\trequest_body {\n\tmax_size 1024\n\t}\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "request_body",
+                                "max_size": 1024
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.request_header": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\trequest_header X-Test m22\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "headers",
+                                "request": {
+                                  "set": {
+                                    "X-Test": [
+                                      "m22"
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.respond": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\trespond \"ok\"\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "body": "ok",
+                                "handler": "static_response"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.reverse_proxy": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\treverse_proxy 127.0.0.1:19000\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "127.0.0.1:19000"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.rewrite": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\trewrite /a /b?foo=bar\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "group": "group0",
+                            "handle": [
+                              {
+                                "handler": "rewrite",
+                                "uri": "/b?foo=bar"
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/a"
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.root": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\troot * ./public\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "vars",
+                                "root": "./public"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.route": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\troute {\n\trespond \"ok\"\n\tredir * /other\n\t}\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "subroute",
+                                "routes": [
+                                  {
+                                    "handle": [
+                                      {
+                                        "body": "ok",
+                                        "handler": "static_response"
+                                      },
+                                      {
+                                        "handler": "static_response",
+                                        "headers": {
+                                          "Location": [
+                                            "/other"
+                                          ]
+                                        },
+                                        "status_code": 302
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.templates": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\ttemplates\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "templates"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.timeouts": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\ttimeouts {\n\tread_timeout 10s 1024\n\t}\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "timeouts",
+                                "read_min_rate": 1024,
+                                "read_timeout": 10000000000
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.tls": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttps://localhost:18443 {\n\tbind 127.0.0.1\n\ttls internal\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18443"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "tls_connection_policies": [
+                  {}
+                ],
+                "automatic_https": {
+                  "disable": true
+                }
+              }
+            }
+          },
+          "tls": {
+            "automation": {
+              "policies": [
+                {
+                  "subjects": [
+                    "localhost"
+                  ],
+                  "issuers": [
+                    {
+                      "module": "internal"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "directive.tracing": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\ttracing\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "tracing",
+                                "span": ""
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.try_files": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\ttry_files {path} /index.html\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "rewrite",
+                                "uri": "{http.matchers.file.relative}"
+                              }
+                            ],
+                            "match": [
+                              {
+                                "file": {
+                                  "try_files": [
+                                    "{http.request.uri.path}",
+                                    "/index.html"
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.uri": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\turi strip_prefix /api\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "rewrite",
+                                "strip_path_prefix": "/api"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "directive.vars": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\tvars token x\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "vars",
+                                "token": "x"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "matcher.client_ip": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\t@m client_ip 127.0.0.1\n\trespond @m ok\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "body": "ok",
+                                "handler": "static_response"
+                              }
+                            ],
+                            "match": [
+                              {
+                                "client_ip": {
+                                  "ranges": [
+                                    "127.0.0.1"
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "matcher.expression": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\t@m expression true\n\trespond @m ok\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "body": "ok",
+                                "handler": "static_response"
+                              }
+                            ],
+                            "match": [
+                              {
+                                "expression": {
+                                  "expr": "true",
+                                  "name": "m"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "matcher.file": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\t@m file {path}\n\trespond @m ok\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "body": "ok",
+                                "handler": "static_response"
+                              }
+                            ],
+                            "match": [
+                              {
+                                "file": {
+                                  "try_files": [
+                                    "{http.request.uri.path}"
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "matcher.header": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\t@m header X-Test m22\n\trespond @m ok\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "body": "ok",
+                                "handler": "static_response"
+                              }
+                            ],
+                            "match": [
+                              {
+                                "header": {
+                                  "X-Test": [
+                                    "m22"
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "matcher.header_regexp": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\t@m header_regexp X-Test ^m22$\n\trespond @m ok\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "body": "ok",
+                                "handler": "static_response"
+                              }
+                            ],
+                            "match": [
+                              {
+                                "header_regexp": {
+                                  "X-Test": {
+                                    "name": "m",
+                                    "pattern": "^m22$"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "matcher.host": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\t@m host localhost\n\trespond @m ok\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "body": "ok",
+                                "handler": "static_response"
+                              }
+                            ],
+                            "match": [
+                              {
+                                "host": [
+                                  "localhost"
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "matcher.method": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\t@m method POST\n\trespond @m ok\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "body": "ok",
+                                "handler": "static_response"
+                              }
+                            ],
+                            "match": [
+                              {
+                                "method": [
+                                  "POST"
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "matcher.not": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\t@m not path /api\n\trespond @m ok\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "body": "ok",
+                                "handler": "static_response"
+                              }
+                            ],
+                            "match": [
+                              {
+                                "not": [
+                                  {
+                                    "path": [
+                                      "/api"
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "matcher.path": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\t@m path /api/*\n\trespond @m ok\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "body": "ok",
+                                "handler": "static_response"
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/api/*"
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "matcher.path_regexp": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\t@m path_regexp ^/api\n\trespond @m ok\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "body": "ok",
+                                "handler": "static_response"
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path_regexp": {
+                                  "name": "m",
+                                  "pattern": "^/api"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "matcher.protocol": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\t@m protocol http\n\trespond @m ok\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "body": "ok",
+                                "handler": "static_response"
+                              }
+                            ],
+                            "match": [
+                              {
+                                "protocol": "http"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "matcher.query": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\t@m query lane=fast\n\trespond @m ok\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "body": "ok",
+                                "handler": "static_response"
+                              }
+                            ],
+                            "match": [
+                              {
+                                "query": {
+                                  "lane": [
+                                    "fast"
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "matcher.remote_ip": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\t@m remote_ip 127.0.0.1\n\trespond @m ok\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "body": "ok",
+                                "handler": "static_response"
+                              }
+                            ],
+                            "match": [
+                              {
+                                "remote_ip": {
+                                  "ranges": [
+                                    "127.0.0.1"
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "matcher.tls": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttps://localhost:18443 {\n\tbind 127.0.0.1\n\t@m tls\n\trespond @m ok\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18443"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "body": "ok",
+                                "handler": "static_response"
+                              }
+                            ],
+                            "match": [
+                              {
+                                "tls": {}
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "tls_connection_policies": [
+                  {}
+                ],
+                "automatic_https": {
+                  "disable": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "matcher.url_pattern": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\t@m url_pattern /users/:id\n\trespond @m ok\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "body": "ok",
+                                "handler": "static_response"
+                              }
+                            ],
+                            "match": [
+                              {
+                                "url_pattern": {
+                                  "pattern": "/users/:id"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "matcher.vars": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\t@m vars {http.vars.token} x\n\trespond @m ok\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "body": "ok",
+                                "handler": "static_response"
+                              }
+                            ],
+                            "match": [
+                              {
+                                "vars": {
+                                  "{http.vars.token}": [
+                                    "x"
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "matcher.vars_regexp": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\t@m vars_regexp {http.vars.token} ^x$\n\trespond @m ok\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "body": "ok",
+                                "handler": "static_response"
+                              }
+                            ],
+                            "match": [
+                              {
+                                "vars_regexp": {
+                                  "{http.vars.token}": {
+                                    "name": "m",
+                                    "pattern": "^x$"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "response.status": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\tintercept {\n\t@missing status 5xx\n\treplace_status @missing 410\n\t}\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handle_response": [
+                                  {
+                                    "match": {
+                                      "status_code": [
+                                        5
+                                      ]
+                                    },
+                                    "status_code": 410
+                                  }
+                                ],
+                                "handler": "intercept"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "response.header": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\tintercept {\n\t@missing header Content-Type text/*\n\treplace_status @missing 410\n\t}\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handle_response": [
+                                  {
+                                    "match": {
+                                      "headers": {
+                                        "Content-Type": [
+                                          "text/*"
+                                        ]
+                                      }
+                                    },
+                                    "status_code": 410
+                                  }
+                                ],
+                                "handler": "intercept"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "lb_policy.random": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\treverse_proxy 127.0.0.1:19000 127.0.0.1:19001 {\n\t\tlb_policy random\n\t}\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "load_balancing": {
+                                  "selection_policy": {
+                                    "policy": "random"
+                                  }
+                                },
+                                "upstreams": [
+                                  {
+                                    "dial": "127.0.0.1:19000"
+                                  },
+                                  {
+                                    "dial": "127.0.0.1:19001"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "lb_policy.random_choose": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\treverse_proxy 127.0.0.1:19000 127.0.0.1:19001 {\n\t\tlb_policy random_choose 2\n\t}\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "load_balancing": {
+                                  "selection_policy": {
+                                    "choose": 2,
+                                    "policy": "random_choose"
+                                  }
+                                },
+                                "upstreams": [
+                                  {
+                                    "dial": "127.0.0.1:19000"
+                                  },
+                                  {
+                                    "dial": "127.0.0.1:19001"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "lb_policy.round_robin": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\treverse_proxy 127.0.0.1:19000 127.0.0.1:19001 {\n\t\tlb_policy round_robin\n\t}\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "load_balancing": {
+                                  "selection_policy": {
+                                    "policy": "round_robin"
+                                  }
+                                },
+                                "upstreams": [
+                                  {
+                                    "dial": "127.0.0.1:19000"
+                                  },
+                                  {
+                                    "dial": "127.0.0.1:19001"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "lb_policy.weighted_round_robin": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\treverse_proxy 127.0.0.1:19000 127.0.0.1:19001 {\n\t\tlb_policy weighted_round_robin 2 1\n\t}\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "load_balancing": {
+                                  "selection_policy": {
+                                    "policy": "weighted_round_robin",
+                                    "weights": [
+                                      2,
+                                      1
+                                    ]
+                                  }
+                                },
+                                "upstreams": [
+                                  {
+                                    "dial": "127.0.0.1:19000"
+                                  },
+                                  {
+                                    "dial": "127.0.0.1:19001"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "lb_policy.first": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\treverse_proxy 127.0.0.1:19000 127.0.0.1:19001 {\n\t\tlb_policy first\n\t}\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "load_balancing": {
+                                  "selection_policy": {
+                                    "policy": "first"
+                                  }
+                                },
+                                "upstreams": [
+                                  {
+                                    "dial": "127.0.0.1:19000"
+                                  },
+                                  {
+                                    "dial": "127.0.0.1:19001"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "lb_policy.least_conn": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\treverse_proxy 127.0.0.1:19000 127.0.0.1:19001 {\n\t\tlb_policy least_conn\n\t}\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "load_balancing": {
+                                  "selection_policy": {
+                                    "policy": "least_conn"
+                                  }
+                                },
+                                "upstreams": [
+                                  {
+                                    "dial": "127.0.0.1:19000"
+                                  },
+                                  {
+                                    "dial": "127.0.0.1:19001"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "lb_policy.ip_hash": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\treverse_proxy 127.0.0.1:19000 127.0.0.1:19001 {\n\t\tlb_policy ip_hash\n\t}\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "load_balancing": {
+                                  "selection_policy": {
+                                    "policy": "ip_hash"
+                                  }
+                                },
+                                "upstreams": [
+                                  {
+                                    "dial": "127.0.0.1:19000"
+                                  },
+                                  {
+                                    "dial": "127.0.0.1:19001"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "lb_policy.client_ip_hash": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\treverse_proxy 127.0.0.1:19000 127.0.0.1:19001 {\n\t\tlb_policy client_ip_hash\n\t}\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "load_balancing": {
+                                  "selection_policy": {
+                                    "policy": "client_ip_hash"
+                                  }
+                                },
+                                "upstreams": [
+                                  {
+                                    "dial": "127.0.0.1:19000"
+                                  },
+                                  {
+                                    "dial": "127.0.0.1:19001"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "lb_policy.uri_hash": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\treverse_proxy 127.0.0.1:19000 127.0.0.1:19001 {\n\t\tlb_policy uri_hash\n\t}\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "load_balancing": {
+                                  "selection_policy": {
+                                    "policy": "uri_hash"
+                                  }
+                                },
+                                "upstreams": [
+                                  {
+                                    "dial": "127.0.0.1:19000"
+                                  },
+                                  {
+                                    "dial": "127.0.0.1:19001"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "lb_policy.query": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\treverse_proxy 127.0.0.1:19000 127.0.0.1:19001 {\n\t\tlb_policy query region\n\t}\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "load_balancing": {
+                                  "selection_policy": {
+                                    "key": "region",
+                                    "policy": "query"
+                                  }
+                                },
+                                "upstreams": [
+                                  {
+                                    "dial": "127.0.0.1:19000"
+                                  },
+                                  {
+                                    "dial": "127.0.0.1:19001"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "lb_policy.header": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\treverse_proxy 127.0.0.1:19000 127.0.0.1:19001 {\n\t\tlb_policy header X-Test\n\t}\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "load_balancing": {
+                                  "selection_policy": {
+                                    "field": "X-Test",
+                                    "policy": "header"
+                                  }
+                                },
+                                "upstreams": [
+                                  {
+                                    "dial": "127.0.0.1:19000"
+                                  },
+                                  {
+                                    "dial": "127.0.0.1:19001"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "lb_policy.cookie": {
+      "source": "{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\nhttp://localhost:18080 {\n\tbind 127.0.0.1\n\treverse_proxy 127.0.0.1:19000 127.0.0.1:19001 {\n\t\tlb_policy cookie\n\t}\n}\n",
+      "adapted": {
+        "admin": {
+          "disabled": true,
+          "config": {
+            "persist": false
+          }
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "srv0": {
+                "listen": [
+                  "127.0.0.1:18080"
+                ],
+                "routes": [
+                  {
+                    "match": [
+                      {
+                        "host": [
+                          "localhost"
+                        ]
+                      }
+                    ],
+                    "handle": [
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "load_balancing": {
+                                  "selection_policy": {
+                                    "policy": "cookie"
+                                  }
+                                },
+                                "upstreams": [
+                                  {
+                                    "dial": "127.0.0.1:19000"
+                                  },
+                                  {
+                                    "dial": "127.0.0.1:19001"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ],
+                "automatic_https": {
+                  "disable": true,
+                  "skip": [
+                    "localhost"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

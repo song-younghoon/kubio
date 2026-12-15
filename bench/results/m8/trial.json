@@ -1,0 +1,3543 @@
+{
+  "schema": "m8",
+  "cfg": {
+    "profile": "quick",
+    "phase": "trial",
+    "servers": [
+      "baseline",
+      "kubio"
+    ],
+    "cases": [
+      "a1",
+      "rate",
+      "h2",
+      "big"
+    ],
+    "backend": "rust",
+    "backend_cpus": [
+      2
+    ],
+    "rate": 12000,
+    "duration": 5,
+    "warmup": 1,
+    "repeat": 2,
+    "time_budget": 180
+  },
+  "meta": {
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "cpu": "AMD Ryzen 5 7600 6-Core Processor",
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "fd_limit": [
+      4096,
+      524288
+    ],
+    "go": "go version go1.26.8 linux/amd64",
+    "rust": "rustc 1.98.0 (88d9e12ae 2026-08-18)",
+    "caddy": "v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=",
+    "python": "3.13.14",
+    "openssl": "OpenSSL 3.5.7 9 Jun 2026",
+    "git": "841a8b9c086c9241329c795686012fa309aa7eb6",
+    "dirty": true,
+    "production_dirty": true,
+    "production_sha256": "5511ae984e9a0181bdde81bf254a34703c9eabee36eaf75264330e23da417b7b",
+    "mem_total_kib": 31422700,
+    "cgroup_limits": {
+      "cpu.max": "max 100000",
+      "memory.max": "max"
+    },
+    "executable": {
+      "load": {
+        "bytes": 9040512,
+        "sha256": "3e9ba6a2509311e9a93b417a3aa3770aaf19de71d8445cec8d30c58e257d626d"
+      },
+      "caddy": {
+        "bytes": 50892960,
+        "sha256": "a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf"
+      },
+      "rust": {
+        "bytes": 1098568,
+        "sha256": "930f142ef46a583eb16ae995064464305be077a64c081f3e30560be0395b754f"
+      },
+      "baseline": {
+        "bytes": 12229456,
+        "sha256": "a2921beda79e0f939d500b62791dbe277fed2b2063a78f89217292863f03f1b6"
+      },
+      "kubio": {
+        "bytes": 12223504,
+        "sha256": "d4d60695a153fe443a745757a1cc74e59145842b6e6051c8fbe5c956b4f01f26"
+      }
+    },
+    "inputs": {
+      "tls.py": "d4eef8b89bda38abd6adf4b395c7532b28ce25468ee53ca15d43cbf8d960baeb",
+      "ca.pem": "3977d9937913c89ce9f9c4f94ea1ac49636e2456548431b5283bcd43d8de5c92",
+      "leaf.pem": "c2c675fd9c4981c73ff2fb53a4a0ba97e32fef24719ef85b3f44fbc6ac751c91",
+      "experiment.py": "9f59ee84786b1a8db58d1096cd74ccec9cca63bbe87cc3f8df7e98b7534ec79e",
+      "load.go": "6086430ff19c27f566d1197c3c5fd3575c03a1a1929247451b82183cd7682aba",
+      "m8.py": "56ddae5566d897fa1e68f92d5ad651a68a106216d5111c913794dc22e851bc4d",
+      "m8_server.py": "9c298d1ffb6fd5339aba7918ba54b34f996f78589386dd73e9c8f52690229018",
+      "plan.py": "9e08516fbb384660baea678f9db8d6c9842515cf5c70cb81d6bda4af581e7f4a",
+      "products.py": "63cc41a78046e2157f5a60b81f089e2f70a386b5ea4d8864468c61c5cbd6bcb9",
+      "run.py": "1c3996c3f78049d9c5bf79dde06ac52491d10481acf26cc89ea08e95f4405fcf",
+      "Cargo.lock": "f6ce04e7a35aee18c622d6123bdcafe890bb239947fad9b08e677f7fcc8ea899",
+      "Cargo.toml": "877ff453c493f0ebc79cfd6859b4f05e5119b6717a6d0bba5664c7f07916145f",
+      "main.rs": "ea193c6e9af56e665af9a4d61b7fb66ccdb0ba2835f1b2c77bc6d70606bf4dca",
+      "scope.py": "c97a1af5276ebed750b783877e454fe8e88fafcc4d358fb53585ab4a3f1fca41"
+    },
+    "siblings": {
+      "0": "0,6",
+      "1": "1,7",
+      "2": "2,8",
+      "3": "3,9",
+      "4": "4,10",
+      "5": "5,11",
+      "6": "0,6",
+      "7": "1,7",
+      "8": "2,8",
+      "9": "3,9",
+      "10": "4,10",
+      "11": "5,11"
+    },
+    "scope": true,
+    "versions": {
+      "baseline": {
+        "version": "0.1.0",
+        "url": "local Cargo.lock",
+        "sha256": "a2921beda79e0f939d500b62791dbe277fed2b2063a78f89217292863f03f1b6",
+        "bytes": 12229456,
+        "output": "kubio 0.1.0",
+        "tls": {
+          "aws-lc-rs": "1.18.0",
+          "aws-lc-sys": "0.44.0",
+          "ring": "0.17.14",
+          "rustls": "0.23.49"
+        },
+        "build": [
+          "cargo build --release --locked",
+          "rustc 1.98.0 (88d9e12ae 2026-08-18)",
+          {
+            "strip": "symbols"
+          },
+          [
+            "http3"
+          ]
+        ]
+      },
+      "kubio": {
+        "version": "0.1.0",
+        "url": "local Cargo.lock",
+        "sha256": "d4d60695a153fe443a745757a1cc74e59145842b6e6051c8fbe5c956b4f01f26",
+        "bytes": 12223504,
+        "output": "kubio 0.1.0",
+        "tls": {
+          "aws-lc-rs": "1.18.0",
+          "aws-lc-sys": "0.44.0",
+          "ring": "0.17.14",
+          "rustls": "0.23.49"
+        },
+        "build": [
+          "cargo build --release --locked",
+          "rustc 1.98.0 (88d9e12ae 2026-08-18)",
+          {
+            "strip": "symbols"
+          },
+          [
+            "http3"
+          ]
+        ]
+      }
+    },
+    "templates": {
+      "kubio": {
+        "kubio.toml": "[server]\nhttp_listen = \"127.0.0.1:18080\"\nhttps_listen = \"127.0.0.1:18443\"\n\n[upstream.api]\ntargets = [\"http://127.0.0.1:19999\"]\nmax_idle = 32\nconnect_timeout_ms = 3000\nheader_timeout_ms = 30000\nidle_timeout_ms = 30000\nretries = 0\n\n[[site]]\nhost = \"manual.test\"\ntls = { cert = \"$CERTS/leaf.pem\", key = \"$CERTS/leaf.key\" }\nhttp_exceptions = [\"/api\", \"/api/\", \"/api/echo\", \"/api/big\", \"/api/users\", \"/api/small\", \"/apix\", \"/missing\", \"/healthz\"]\n\n[[site.route]]\npath_prefix = \"/api\"\nupstream = \"api\"\n"
+      }
+    },
+    "cpu_sets": {
+      "product": [
+        0,
+        1
+      ],
+      "client": [
+        2,
+        3,
+        8,
+        9
+      ],
+      "origin": [
+        5,
+        4
+      ]
+    },
+    "concurrency": 32,
+    "max_kib": {
+      "product": 262144,
+      "origin": 262144,
+      "client": 524288
+    }
+  },
+  "started_utc": "2026-12-15T01:54:37+00:00",
+  "rows": [
+    {
+      "job": {
+        "product": "baseline",
+        "case": "a1",
+        "backend": "rust",
+        "backend_cpus": 2,
+        "repeat": 0,
+        "rate": 0
+      },
+      "started": "2026-12-15T01:54:37+00:00",
+      "backend_info": {
+        "cpus": [
+          4,
+          5
+        ],
+        "threads": 3,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "configs": {
+        "kubio.toml": "4a6e2e0ac43dd2d19470f386c1a3d86c47b00f01ce4bc1d8b879b188d25360b8"
+      },
+      "startup_ms": 11.74263097345829,
+      "product_info": {
+        "cpus": [
+          0,
+          1
+        ],
+        "threads": 5,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "parity": [
+        {
+          "path": "/api",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/users?x=%2F",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/big",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1048576,
+          "sha256": "aca1cd027e979588d14b877b7b0cb8585ad9fec599eb45801992ee5382b3760f",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1048576",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo?q=%2F",
+          "method": "POST",
+          "status": 200,
+          "bytes": 20,
+          "sha256": "81613f6a1e22f3f16eee4ffdf846d62df4f3b333844c6805e30091c498b94975",
+          "mime": "text/plain; charset=utf-8",
+          "length": "20",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 200,
+          "bytes": 4106,
+          "sha256": "3f77c5dacb696c45acb661763b4dc253edd5165926e18e24f028716575f9aa67",
+          "mime": "text/plain; charset=utf-8",
+          "length": "4106",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/apix",
+          "method": "GET",
+          "status": 404,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "mime": "text/plain; charset=utf-8",
+          "length": "0",
+          "encoding": null,
+          "origin_calls": 0
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 413,
+          "bytes": 10,
+          "sha256": "ff1f0810612c5aee19f8d127171ed327c1f17bb51ff4118025e94e3226347ae3",
+          "mime": "text/plain; charset=utf-8",
+          "length": "10",
+          "encoding": null,
+          "origin_calls": 1
+        }
+      ],
+      "tls": {
+        "http/1.1": {
+          "tls": "TLSv1.3",
+          "alpn": "http/1.1",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        },
+        "h2": {
+          "tls": "TLSv1.3",
+          "alpn": "h2",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        }
+      },
+      "metrics": {
+        "protocol": "HTTP/1.1",
+        "tls_version": "",
+        "alpn": "",
+        "reused": 493303,
+        "planned": 0,
+        "launch_p99_ms": 5e-05,
+        "service_p99_ms": 0.667647,
+        "peak_client_rss_kib": 28492,
+        "peak_client_fds": 39,
+        "rps": 98590.19676021156,
+        "p50_ms": 0.307199,
+        "p95_ms": 0.565247,
+        "p99_ms": 0.667647,
+        "ok": 493303,
+        "errors": 0,
+        "timeouts": 0,
+        "missed": 0,
+        "mib_s": 96.2794890236441,
+        "seconds": 5.003570499,
+        "cpu_s": 10.941657,
+        "server_cpu_s": 9.293773,
+        "rss_kib": 13828,
+        "peak_rss_kib": 13948,
+        "fds": 77,
+        "server": {
+          "cpu_s": 9.293773,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-43675f8247ef4ad7961a2eeb8f72acd6.scope",
+          "memory_current_kib": 4444,
+          "memory_peak_kib": 5496,
+          "peak_current_kib": 4664,
+          "peak_pss_kib": 11427,
+          "peak_rss_kib": 13948,
+          "peak_fds": 77,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        },
+        "client": {
+          "cpu_s": 10.941657,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-bc81af3b88e6409f9c416f1f66111bd6.scope",
+          "memory_current_kib": 22764,
+          "memory_peak_kib": 22852,
+          "peak_current_kib": 22764,
+          "peak_pss_kib": 27088,
+          "peak_rss_kib": 28492,
+          "peak_fds": 39,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        },
+        "origin": {
+          "cpu_s": 4.512502,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-2c504ab99e4d49029080d8c6dffbe88f.scope",
+          "memory_current_kib": 2704,
+          "memory_peak_kib": 3528,
+          "peak_current_kib": 2984,
+          "peak_pss_kib": 2897,
+          "peak_rss_kib": 5160,
+          "peak_fds": 39,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        }
+      },
+      "upstream": {
+        "connections": 31,
+        "calls": 591092,
+        "h1": 591092
+      },
+      "slo": null,
+      "finished": "2026-12-15T01:54:43+00:00"
+    },
+    {
+      "job": {
+        "product": "kubio",
+        "case": "a1",
+        "backend": "rust",
+        "backend_cpus": 2,
+        "repeat": 0,
+        "rate": 0
+      },
+      "started": "2026-12-15T01:54:43+00:00",
+      "backend_info": {
+        "cpus": [
+          4,
+          5
+        ],
+        "threads": 3,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "configs": {
+        "kubio.toml": "6dfa76bea7f59ce28c4d21f3d3679f84bd84ad2a3c194ee09728e91d23f857e1"
+      },
+      "startup_ms": 11.238250997848809,
+      "product_info": {
+        "cpus": [
+          0,
+          1
+        ],
+        "threads": 5,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "parity": [
+        {
+          "path": "/api",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/users?x=%2F",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/big",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1048576,
+          "sha256": "aca1cd027e979588d14b877b7b0cb8585ad9fec599eb45801992ee5382b3760f",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1048576",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo?q=%2F",
+          "method": "POST",
+          "status": 200,
+          "bytes": 20,
+          "sha256": "81613f6a1e22f3f16eee4ffdf846d62df4f3b333844c6805e30091c498b94975",
+          "mime": "text/plain; charset=utf-8",
+          "length": "20",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 200,
+          "bytes": 4106,
+          "sha256": "3f77c5dacb696c45acb661763b4dc253edd5165926e18e24f028716575f9aa67",
+          "mime": "text/plain; charset=utf-8",
+          "length": "4106",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/apix",
+          "method": "GET",
+          "status": 404,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "mime": "text/plain; charset=utf-8",
+          "length": "0",
+          "encoding": null,
+          "origin_calls": 0
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 413,
+          "bytes": 10,
+          "sha256": "ff1f0810612c5aee19f8d127171ed327c1f17bb51ff4118025e94e3226347ae3",
+          "mime": "text/plain; charset=utf-8",
+          "length": "10",
+          "encoding": null,
+          "origin_calls": 1
+        }
+      ],
+      "tls": {
+        "http/1.1": {
+          "tls": "TLSv1.3",
+          "alpn": "http/1.1",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        },
+        "h2": {
+          "tls": "TLSv1.3",
+          "alpn": "h2",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        }
+      },
+      "metrics": {
+        "protocol": "HTTP/1.1",
+        "tls_version": "",
+        "alpn": "",
+        "reused": 500319,
+        "planned": 0,
+        "launch_p99_ms": 5e-05,
+        "service_p99_ms": 0.868351,
+        "peak_client_rss_kib": 29764,
+        "peak_client_fds": 39,
+        "rps": 99942.01980934934,
+        "p50_ms": 0.294911,
+        "p95_ms": 0.540671,
+        "p99_ms": 0.868351,
+        "ok": 500319,
+        "errors": 0,
+        "timeouts": 0,
+        "missed": 0,
+        "mib_s": 97.59962872006771,
+        "seconds": 5.006092542,
+        "cpu_s": 11.081406999999999,
+        "server_cpu_s": 9.155977,
+        "rss_kib": 13848,
+        "peak_rss_kib": 13848,
+        "fds": 77,
+        "server": {
+          "cpu_s": 9.155977,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-1790c8775beb4bafbc9d199e90025e40.scope",
+          "memory_current_kib": 4796,
+          "memory_peak_kib": 5764,
+          "peak_current_kib": 4988,
+          "peak_pss_kib": 11470,
+          "peak_rss_kib": 13848,
+          "peak_fds": 77,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        },
+        "client": {
+          "cpu_s": 11.081407,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-8ba180310b4e4c01a3478047424d4218.scope",
+          "memory_current_kib": 22848,
+          "memory_peak_kib": 24540,
+          "peak_current_kib": 24172,
+          "peak_pss_kib": 28216,
+          "peak_rss_kib": 29764,
+          "peak_fds": 39,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        },
+        "origin": {
+          "cpu_s": 4.591421,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-ba4a9bdc3af7488aadf461e08b41a4e3.scope",
+          "memory_current_kib": 2760,
+          "memory_peak_kib": 2992,
+          "peak_current_kib": 2856,
+          "peak_pss_kib": 2855,
+          "peak_rss_kib": 5304,
+          "peak_fds": 39,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        }
+      },
+      "upstream": {
+        "connections": 31,
+        "calls": 604907,
+        "h1": 604907
+      },
+      "slo": null,
+      "finished": "2026-12-15T01:54:49+00:00"
+    },
+    {
+      "job": {
+        "product": "baseline",
+        "case": "rate",
+        "backend": "rust",
+        "backend_cpus": 2,
+        "repeat": 0,
+        "rate": 12000
+      },
+      "started": "2026-12-15T01:54:49+00:00",
+      "backend_info": {
+        "cpus": [
+          4,
+          5
+        ],
+        "threads": 3,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "configs": {
+        "kubio.toml": "0c5a01e83faf1caaaa05102164bb8074e325df28a6645be6863a3e50689d09df"
+      },
+      "startup_ms": 11.262475047260523,
+      "product_info": {
+        "cpus": [
+          0,
+          1
+        ],
+        "threads": 5,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "parity": [
+        {
+          "path": "/api",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/users?x=%2F",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/big",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1048576,
+          "sha256": "aca1cd027e979588d14b877b7b0cb8585ad9fec599eb45801992ee5382b3760f",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1048576",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo?q=%2F",
+          "method": "POST",
+          "status": 200,
+          "bytes": 20,
+          "sha256": "81613f6a1e22f3f16eee4ffdf846d62df4f3b333844c6805e30091c498b94975",
+          "mime": "text/plain; charset=utf-8",
+          "length": "20",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 200,
+          "bytes": 4106,
+          "sha256": "3f77c5dacb696c45acb661763b4dc253edd5165926e18e24f028716575f9aa67",
+          "mime": "text/plain; charset=utf-8",
+          "length": "4106",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/apix",
+          "method": "GET",
+          "status": 404,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "mime": "text/plain; charset=utf-8",
+          "length": "0",
+          "encoding": null,
+          "origin_calls": 0
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 413,
+          "bytes": 10,
+          "sha256": "ff1f0810612c5aee19f8d127171ed327c1f17bb51ff4118025e94e3226347ae3",
+          "mime": "text/plain; charset=utf-8",
+          "length": "10",
+          "encoding": null,
+          "origin_calls": 1
+        }
+      ],
+      "tls": {
+        "http/1.1": {
+          "tls": "TLSv1.3",
+          "alpn": "http/1.1",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        },
+        "h2": {
+          "tls": "TLSv1.3",
+          "alpn": "h2",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        }
+      },
+      "metrics": {
+        "protocol": "HTTP/1.1",
+        "tls_version": "",
+        "alpn": "",
+        "reused": 60000,
+        "planned": 60000,
+        "launch_p99_ms": 1.089535,
+        "service_p99_ms": 0.362495,
+        "peak_client_rss_kib": 27844,
+        "peak_client_fds": 39,
+        "rps": 11992.773929163483,
+        "p50_ms": 0.528383,
+        "p95_ms": 1.196031,
+        "p99_ms": 1.277951,
+        "ok": 60000,
+        "errors": 0,
+        "timeouts": 0,
+        "missed": 0,
+        "mib_s": 11.711693290198713,
+        "seconds": 5.003012677,
+        "cpu_s": 2.167128,
+        "server_cpu_s": 1.551328,
+        "rss_kib": 13332,
+        "peak_rss_kib": 13332,
+        "fds": 74,
+        "server": {
+          "cpu_s": 1.551328,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-1c6683e7eca64a70ba57b4f25b93d3c6.scope",
+          "memory_current_kib": 4968,
+          "memory_peak_kib": 5400,
+          "peak_current_kib": 5320,
+          "peak_pss_kib": 10678,
+          "peak_rss_kib": 13332,
+          "peak_fds": 74,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        },
+        "client": {
+          "cpu_s": 2.167128,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-3583f5409a6f44c6b1786c201b004b07.scope",
+          "memory_current_kib": 22392,
+          "memory_peak_kib": 22396,
+          "peak_current_kib": 22392,
+          "peak_pss_kib": 26404,
+          "peak_rss_kib": 27844,
+          "peak_fds": 39,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        },
+        "origin": {
+          "cpu_s": 0.671698,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-20cc9f1afec1468a94b1453175c0dc01.scope",
+          "memory_current_kib": 2572,
+          "memory_peak_kib": 3464,
+          "peak_current_kib": 2640,
+          "peak_pss_kib": 2830,
+          "peak_rss_kib": 5228,
+          "peak_fds": 36,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        }
+      },
+      "upstream": {
+        "connections": 28,
+        "calls": 72000,
+        "h1": 72000
+      },
+      "slo": true,
+      "finished": "2026-12-15T01:54:55+00:00"
+    },
+    {
+      "job": {
+        "product": "kubio",
+        "case": "rate",
+        "backend": "rust",
+        "backend_cpus": 2,
+        "repeat": 0,
+        "rate": 12000
+      },
+      "started": "2026-12-15T01:54:55+00:00",
+      "backend_info": {
+        "cpus": [
+          4,
+          5
+        ],
+        "threads": 3,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "configs": {
+        "kubio.toml": "46cf2080f8d494759f44f414cae71d4db12b803b236bab06395f7e079881821c"
+      },
+      "startup_ms": 11.218333966098726,
+      "product_info": {
+        "cpus": [
+          0,
+          1
+        ],
+        "threads": 5,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "parity": [
+        {
+          "path": "/api",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/users?x=%2F",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/big",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1048576,
+          "sha256": "aca1cd027e979588d14b877b7b0cb8585ad9fec599eb45801992ee5382b3760f",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1048576",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo?q=%2F",
+          "method": "POST",
+          "status": 200,
+          "bytes": 20,
+          "sha256": "81613f6a1e22f3f16eee4ffdf846d62df4f3b333844c6805e30091c498b94975",
+          "mime": "text/plain; charset=utf-8",
+          "length": "20",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 200,
+          "bytes": 4106,
+          "sha256": "3f77c5dacb696c45acb661763b4dc253edd5165926e18e24f028716575f9aa67",
+          "mime": "text/plain; charset=utf-8",
+          "length": "4106",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/apix",
+          "method": "GET",
+          "status": 404,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "mime": "text/plain; charset=utf-8",
+          "length": "0",
+          "encoding": null,
+          "origin_calls": 0
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 413,
+          "bytes": 10,
+          "sha256": "ff1f0810612c5aee19f8d127171ed327c1f17bb51ff4118025e94e3226347ae3",
+          "mime": "text/plain; charset=utf-8",
+          "length": "10",
+          "encoding": null,
+          "origin_calls": 1
+        }
+      ],
+      "tls": {
+        "http/1.1": {
+          "tls": "TLSv1.3",
+          "alpn": "http/1.1",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        },
+        "h2": {
+          "tls": "TLSv1.3",
+          "alpn": "h2",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        }
+      },
+      "metrics": {
+        "protocol": "HTTP/1.1",
+        "tls_version": "",
+        "alpn": "",
+        "reused": 59999,
+        "planned": 60000,
+        "launch_p99_ms": 1.130495,
+        "service_p99_ms": 1.925119,
+        "peak_client_rss_kib": 27776,
+        "peak_client_fds": 39,
+        "rps": 11992.758248117729,
+        "p50_ms": 0.544767,
+        "p95_ms": 1.212415,
+        "p99_ms": 2.949119,
+        "ok": 59999,
+        "errors": 0,
+        "timeouts": 0,
+        "missed": 1,
+        "mib_s": 11.71167797667747,
+        "seconds": 5.002935835,
+        "cpu_s": 2.149166,
+        "server_cpu_s": 1.48087,
+        "rss_kib": 13512,
+        "peak_rss_kib": 13512,
+        "fds": 77,
+        "server": {
+          "cpu_s": 1.48087,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-dc40fc60c80943eaa406ef8b2163469d.scope",
+          "memory_current_kib": 5216,
+          "memory_peak_kib": 5472,
+          "peak_current_kib": 5460,
+          "peak_pss_kib": 11064,
+          "peak_rss_kib": 13512,
+          "peak_fds": 77,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        },
+        "client": {
+          "cpu_s": 2.149166,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-0202cee560df4108a8fd6ad9f9c60c98.scope",
+          "memory_current_kib": 22300,
+          "memory_peak_kib": 22300,
+          "peak_current_kib": 22300,
+          "peak_pss_kib": 26240,
+          "peak_rss_kib": 27776,
+          "peak_fds": 39,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        },
+        "origin": {
+          "cpu_s": 0.66837,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-9604b427fd0f4e76bd608308561a9b51.scope",
+          "memory_current_kib": 2696,
+          "memory_peak_kib": 3428,
+          "peak_current_kib": 2936,
+          "peak_pss_kib": 2935,
+          "peak_rss_kib": 5460,
+          "peak_fds": 39,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        }
+      },
+      "upstream": {
+        "connections": 31,
+        "calls": 71999,
+        "h1": 71999
+      },
+      "slo": true,
+      "finished": "2026-12-15T01:55:01+00:00"
+    },
+    {
+      "job": {
+        "product": "baseline",
+        "case": "h2",
+        "backend": "rust",
+        "backend_cpus": 2,
+        "repeat": 0,
+        "rate": 0
+      },
+      "started": "2026-12-15T01:55:01+00:00",
+      "backend_info": {
+        "cpus": [
+          4,
+          5
+        ],
+        "threads": 3,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "configs": {
+        "kubio.toml": "f86316799e82b6b94644334a6cc4f0ef98cc6f8079f373f3a5fd16a2e974846f"
+      },
+      "startup_ms": 11.047625099308789,
+      "product_info": {
+        "cpus": [
+          0,
+          1
+        ],
+        "threads": 5,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "parity": [
+        {
+          "path": "/api",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/users?x=%2F",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/big",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1048576,
+          "sha256": "aca1cd027e979588d14b877b7b0cb8585ad9fec599eb45801992ee5382b3760f",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1048576",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo?q=%2F",
+          "method": "POST",
+          "status": 200,
+          "bytes": 20,
+          "sha256": "81613f6a1e22f3f16eee4ffdf846d62df4f3b333844c6805e30091c498b94975",
+          "mime": "text/plain; charset=utf-8",
+          "length": "20",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 200,
+          "bytes": 4106,
+          "sha256": "3f77c5dacb696c45acb661763b4dc253edd5165926e18e24f028716575f9aa67",
+          "mime": "text/plain; charset=utf-8",
+          "length": "4106",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/apix",
+          "method": "GET",
+          "status": 404,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "mime": "text/plain; charset=utf-8",
+          "length": "0",
+          "encoding": null,
+          "origin_calls": 0
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 413,
+          "bytes": 10,
+          "sha256": "ff1f0810612c5aee19f8d127171ed327c1f17bb51ff4118025e94e3226347ae3",
+          "mime": "text/plain; charset=utf-8",
+          "length": "10",
+          "encoding": null,
+          "origin_calls": 1
+        }
+      ],
+      "tls": {
+        "http/1.1": {
+          "tls": "TLSv1.3",
+          "alpn": "http/1.1",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        },
+        "h2": {
+          "tls": "TLSv1.3",
+          "alpn": "h2",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        }
+      },
+      "metrics": {
+        "protocol": "HTTP/2.0",
+        "tls_version": "TLS 1.3",
+        "alpn": "h2",
+        "reused": 342161,
+        "planned": 0,
+        "launch_p99_ms": 5e-05,
+        "service_p99_ms": 0.897023,
+        "peak_client_rss_kib": 29276,
+        "peak_client_fds": 8,
+        "rps": 68390.62784043279,
+        "p50_ms": 0.452607,
+        "p95_ms": 0.704511,
+        "p99_ms": 0.897023,
+        "ok": 342161,
+        "errors": 0,
+        "timeouts": 0,
+        "missed": 0,
+        "mib_s": 66.78772250042265,
+        "seconds": 5.003039317,
+        "cpu_s": 8.952959,
+        "server_cpu_s": 8.211225,
+        "rss_kib": 13600,
+        "peak_rss_kib": 13804,
+        "fds": 46,
+        "server": {
+          "cpu_s": 8.211225,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-63cff8a5bd8b4d49952aeba19ce422a3.scope",
+          "memory_current_kib": 4572,
+          "memory_peak_kib": 5292,
+          "peak_current_kib": 4944,
+          "peak_pss_kib": 11200,
+          "peak_rss_kib": 13804,
+          "peak_fds": 46,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        },
+        "client": {
+          "cpu_s": 8.952959,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-9d082db003ee422f9264239b9d31ecd8.scope",
+          "memory_current_kib": 23336,
+          "memory_peak_kib": 23336,
+          "peak_current_kib": 23336,
+          "peak_pss_kib": 27940,
+          "peak_rss_kib": 29276,
+          "peak_fds": 8,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        },
+        "origin": {
+          "cpu_s": 3.178502,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-49547b1099f44befa743d430cf259f75.scope",
+          "memory_current_kib": 2680,
+          "memory_peak_kib": 3716,
+          "peak_current_kib": 3184,
+          "peak_pss_kib": 2835,
+          "peak_rss_kib": 5304,
+          "peak_fds": 39,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        }
+      },
+      "upstream": {
+        "connections": 32,
+        "calls": 401830,
+        "h1": 401830
+      },
+      "slo": null,
+      "finished": "2026-12-15T01:55:08+00:00"
+    },
+    {
+      "job": {
+        "product": "kubio",
+        "case": "h2",
+        "backend": "rust",
+        "backend_cpus": 2,
+        "repeat": 0,
+        "rate": 0
+      },
+      "started": "2026-12-15T01:55:08+00:00",
+      "backend_info": {
+        "cpus": [
+          4,
+          5
+        ],
+        "threads": 3,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "configs": {
+        "kubio.toml": "db8f1935ac9fd1144cdbdb3fd7b7ac6442970ee029dc03fd7c379483a5041632"
+      },
+      "startup_ms": 10.908144991844893,
+      "product_info": {
+        "cpus": [
+          0,
+          1
+        ],
+        "threads": 5,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "parity": [
+        {
+          "path": "/api",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/users?x=%2F",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/big",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1048576,
+          "sha256": "aca1cd027e979588d14b877b7b0cb8585ad9fec599eb45801992ee5382b3760f",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1048576",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo?q=%2F",
+          "method": "POST",
+          "status": 200,
+          "bytes": 20,
+          "sha256": "81613f6a1e22f3f16eee4ffdf846d62df4f3b333844c6805e30091c498b94975",
+          "mime": "text/plain; charset=utf-8",
+          "length": "20",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 200,
+          "bytes": 4106,
+          "sha256": "3f77c5dacb696c45acb661763b4dc253edd5165926e18e24f028716575f9aa67",
+          "mime": "text/plain; charset=utf-8",
+          "length": "4106",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/apix",
+          "method": "GET",
+          "status": 404,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "mime": "text/plain; charset=utf-8",
+          "length": "0",
+          "encoding": null,
+          "origin_calls": 0
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 413,
+          "bytes": 10,
+          "sha256": "ff1f0810612c5aee19f8d127171ed327c1f17bb51ff4118025e94e3226347ae3",
+          "mime": "text/plain; charset=utf-8",
+          "length": "10",
+          "encoding": null,
+          "origin_calls": 1
+        }
+      ],
+      "tls": {
+        "http/1.1": {
+          "tls": "TLSv1.3",
+          "alpn": "http/1.1",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        },
+        "h2": {
+          "tls": "TLSv1.3",
+          "alpn": "h2",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        }
+      },
+      "metrics": {
+        "protocol": "HTTP/2.0",
+        "tls_version": "TLS 1.3",
+        "alpn": "h2",
+        "reused": 329393,
+        "planned": 0,
+        "launch_p99_ms": 5e-05,
+        "service_p99_ms": 1.130495,
+        "peak_client_rss_kib": 28880,
+        "peak_client_fds": 8,
+        "rps": 65838.07114997682,
+        "p50_ms": 0.454655,
+        "p95_ms": 0.757759,
+        "p99_ms": 1.130495,
+        "ok": 329393,
+        "errors": 0,
+        "timeouts": 0,
+        "missed": 0,
+        "mib_s": 64.29499135739924,
+        "seconds": 5.003077919,
+        "cpu_s": 8.68713,
+        "server_cpu_s": 7.62262,
+        "rss_kib": 13300,
+        "peak_rss_kib": 13304,
+        "fds": 46,
+        "server": {
+          "cpu_s": 7.62262,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-7f109dc946354abd812e083078509378.scope",
+          "memory_current_kib": 4392,
+          "memory_peak_kib": 5344,
+          "peak_current_kib": 5040,
+          "peak_pss_kib": 10945,
+          "peak_rss_kib": 13304,
+          "peak_fds": 46,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        },
+        "client": {
+          "cpu_s": 8.68713,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-53573ec59aed478a8059d164465c6b1e.scope",
+          "memory_current_kib": 22620,
+          "memory_peak_kib": 23064,
+          "peak_current_kib": 22620,
+          "peak_pss_kib": 27464,
+          "peak_rss_kib": 28880,
+          "peak_fds": 8,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        },
+        "origin": {
+          "cpu_s": 3.05343,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-94399f83716c478497ce267f8243dbab.scope",
+          "memory_current_kib": 2388,
+          "memory_peak_kib": 3464,
+          "peak_current_kib": 2992,
+          "peak_pss_kib": 2899,
+          "peak_rss_kib": 5104,
+          "peak_fds": 39,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        }
+      },
+      "upstream": {
+        "connections": 32,
+        "calls": 379498,
+        "h1": 379498
+      },
+      "slo": null,
+      "finished": "2026-12-15T01:55:14+00:00"
+    },
+    {
+      "job": {
+        "product": "baseline",
+        "case": "big",
+        "backend": "rust",
+        "backend_cpus": 2,
+        "repeat": 0,
+        "rate": 0
+      },
+      "started": "2026-12-15T01:55:14+00:00",
+      "backend_info": {
+        "cpus": [
+          4,
+          5
+        ],
+        "threads": 3,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "configs": {
+        "kubio.toml": "7d315aef8f433ab1dfb7d45fa5944a34c67eff5c3e914ee1fc18c5c723e25bf4"
+      },
+      "startup_ms": 10.843354044482112,
+      "product_info": {
+        "cpus": [
+          0,
+          1
+        ],
+        "threads": 5,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "parity": [
+        {
+          "path": "/api",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/users?x=%2F",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/big",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1048576,
+          "sha256": "aca1cd027e979588d14b877b7b0cb8585ad9fec599eb45801992ee5382b3760f",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1048576",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo?q=%2F",
+          "method": "POST",
+          "status": 200,
+          "bytes": 20,
+          "sha256": "81613f6a1e22f3f16eee4ffdf846d62df4f3b333844c6805e30091c498b94975",
+          "mime": "text/plain; charset=utf-8",
+          "length": "20",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 200,
+          "bytes": 4106,
+          "sha256": "3f77c5dacb696c45acb661763b4dc253edd5165926e18e24f028716575f9aa67",
+          "mime": "text/plain; charset=utf-8",
+          "length": "4106",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/apix",
+          "method": "GET",
+          "status": 404,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "mime": "text/plain; charset=utf-8",
+          "length": "0",
+          "encoding": null,
+          "origin_calls": 0
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 413,
+          "bytes": 10,
+          "sha256": "ff1f0810612c5aee19f8d127171ed327c1f17bb51ff4118025e94e3226347ae3",
+          "mime": "text/plain; charset=utf-8",
+          "length": "10",
+          "encoding": null,
+          "origin_calls": 1
+        }
+      ],
+      "tls": {
+        "http/1.1": {
+          "tls": "TLSv1.3",
+          "alpn": "http/1.1",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        },
+        "h2": {
+          "tls": "TLSv1.3",
+          "alpn": "h2",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        }
+      },
+      "metrics": {
+        "protocol": "HTTP/1.1",
+        "tls_version": "",
+        "alpn": "",
+        "reused": 27844,
+        "planned": 0,
+        "launch_p99_ms": 6e-05,
+        "service_p99_ms": 16.449535,
+        "peak_client_rss_kib": 27680,
+        "peak_client_fds": 39,
+        "rps": 5561.087314656693,
+        "p50_ms": 5.111807,
+        "p95_ms": 12.910591,
+        "p99_ms": 16.449535,
+        "ok": 27844,
+        "errors": 0,
+        "timeouts": 0,
+        "missed": 0,
+        "mib_s": 5561.087314656693,
+        "seconds": 5.006934512,
+        "cpu_s": 17.786389999999997,
+        "server_cpu_s": 8.621642,
+        "rss_kib": 16224,
+        "peak_rss_kib": 16988,
+        "fds": 77,
+        "server": {
+          "cpu_s": 8.621642,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-49a76b6d14074337b53132aa31a394a8.scope",
+          "memory_current_kib": 7020,
+          "memory_peak_kib": 38272,
+          "peak_current_kib": 35616,
+          "peak_pss_kib": 14451,
+          "peak_rss_kib": 16988,
+          "peak_fds": 77,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        },
+        "client": {
+          "cpu_s": 17.78639,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-c0a5ec1ab00e42e0a2044e34dd9c46d1.scope",
+          "memory_current_kib": 22596,
+          "memory_peak_kib": 53308,
+          "peak_current_kib": 51948,
+          "peak_pss_kib": 26385,
+          "peak_rss_kib": 27680,
+          "peak_fds": 39,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        },
+        "origin": {
+          "cpu_s": 3.964112,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-049421fc8c064e5cb07f5b4d1dbad14d.scope",
+          "memory_current_kib": 2404,
+          "memory_peak_kib": 29300,
+          "peak_current_kib": 19192,
+          "peak_pss_kib": 2805,
+          "peak_rss_kib": 5128,
+          "peak_fds": 39,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        }
+      },
+      "upstream": {
+        "connections": 31,
+        "calls": 33157,
+        "h1": 33157
+      },
+      "slo": null,
+      "finished": "2026-12-15T01:55:20+00:00"
+    },
+    {
+      "job": {
+        "product": "kubio",
+        "case": "big",
+        "backend": "rust",
+        "backend_cpus": 2,
+        "repeat": 0,
+        "rate": 0
+      },
+      "started": "2026-12-15T01:55:20+00:00",
+      "backend_info": {
+        "cpus": [
+          4,
+          5
+        ],
+        "threads": 3,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "configs": {
+        "kubio.toml": "d4e81cbeec8c5f6af521cdbd7df181751e78272b0db1c865bc5f524d2cac23b3"
+      },
+      "startup_ms": 10.971943964250386,
+      "product_info": {
+        "cpus": [
+          0,
+          1
+        ],
+        "threads": 5,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "parity": [
+        {
+          "path": "/api",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/users?x=%2F",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/big",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1048576,
+          "sha256": "aca1cd027e979588d14b877b7b0cb8585ad9fec599eb45801992ee5382b3760f",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1048576",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo?q=%2F",
+          "method": "POST",
+          "status": 200,
+          "bytes": 20,
+          "sha256": "81613f6a1e22f3f16eee4ffdf846d62df4f3b333844c6805e30091c498b94975",
+          "mime": "text/plain; charset=utf-8",
+          "length": "20",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 200,
+          "bytes": 4106,
+          "sha256": "3f77c5dacb696c45acb661763b4dc253edd5165926e18e24f028716575f9aa67",
+          "mime": "text/plain; charset=utf-8",
+          "length": "4106",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/apix",
+          "method": "GET",
+          "status": 404,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "mime": "text/plain; charset=utf-8",
+          "length": "0",
+          "encoding": null,
+          "origin_calls": 0
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 413,
+          "bytes": 10,
+          "sha256": "ff1f0810612c5aee19f8d127171ed327c1f17bb51ff4118025e94e3226347ae3",
+          "mime": "text/plain; charset=utf-8",
+          "length": "10",
+          "encoding": null,
+          "origin_calls": 1
+        }
+      ],
+      "tls": {
+        "http/1.1": {
+          "tls": "TLSv1.3",
+          "alpn": "http/1.1",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        },
+        "h2": {
+          "tls": "TLSv1.3",
+          "alpn": "h2",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        }
+      },
+      "metrics": {
+        "protocol": "HTTP/1.1",
+        "tls_version": "",
+        "alpn": "",
+        "reused": 27928,
+        "planned": 0,
+        "launch_p99_ms": 7e-05,
+        "service_p99_ms": 16.252927,
+        "peak_client_rss_kib": 28272,
+        "peak_client_fds": 39,
+        "rps": 5578.148646562657,
+        "p50_ms": 5.046271,
+        "p95_ms": 12.582911,
+        "p99_ms": 16.252927,
+        "ok": 27928,
+        "errors": 0,
+        "timeouts": 0,
+        "missed": 0,
+        "mib_s": 5578.148646562657,
+        "seconds": 5.006679056,
+        "cpu_s": 17.88971,
+        "server_cpu_s": 8.635034,
+        "rss_kib": 16352,
+        "peak_rss_kib": 17144,
+        "fds": 78,
+        "server": {
+          "cpu_s": 8.635034,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-70674f7735904906b4429375ee6b7f9e.scope",
+          "memory_current_kib": 8092,
+          "memory_peak_kib": 38384,
+          "peak_current_kib": 37900,
+          "peak_pss_kib": 14607,
+          "peak_rss_kib": 17144,
+          "peak_fds": 78,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        },
+        "client": {
+          "cpu_s": 17.88971,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-50cb86527aac4a2190a299d0cbf2c85a.scope",
+          "memory_current_kib": 22724,
+          "memory_peak_kib": 54556,
+          "peak_current_kib": 53880,
+          "peak_pss_kib": 26764,
+          "peak_rss_kib": 28272,
+          "peak_fds": 39,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        },
+        "origin": {
+          "cpu_s": 4.006336,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-6c1ddd61f8204279a1ded4b54c67c3b0.scope",
+          "memory_current_kib": 2564,
+          "memory_peak_kib": 27596,
+          "peak_current_kib": 19220,
+          "peak_pss_kib": 2919,
+          "peak_rss_kib": 5476,
+          "peak_fds": 40,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        }
+      },
+      "upstream": {
+        "connections": 32,
+        "calls": 31683,
+        "h1": 31683
+      },
+      "slo": null,
+      "finished": "2026-12-15T01:55:26+00:00"
+    },
+    {
+      "job": {
+        "product": "kubio",
+        "case": "a1",
+        "backend": "rust",
+        "backend_cpus": 2,
+        "repeat": 1,
+        "rate": 0
+      },
+      "started": "2026-12-15T01:55:26+00:00",
+      "backend_info": {
+        "cpus": [
+          4,
+          5
+        ],
+        "threads": 3,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "configs": {
+        "kubio.toml": "40ecd796b4e8c78b0f2a6fe2649bba35faee19c615a9c4448d5cf4515a81555e"
+      },
+      "startup_ms": 10.896182036958635,
+      "product_info": {
+        "cpus": [
+          0,
+          1
+        ],
+        "threads": 5,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "parity": [
+        {
+          "path": "/api",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/users?x=%2F",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/big",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1048576,
+          "sha256": "aca1cd027e979588d14b877b7b0cb8585ad9fec599eb45801992ee5382b3760f",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1048576",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo?q=%2F",
+          "method": "POST",
+          "status": 200,
+          "bytes": 20,
+          "sha256": "81613f6a1e22f3f16eee4ffdf846d62df4f3b333844c6805e30091c498b94975",
+          "mime": "text/plain; charset=utf-8",
+          "length": "20",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 200,
+          "bytes": 4106,
+          "sha256": "3f77c5dacb696c45acb661763b4dc253edd5165926e18e24f028716575f9aa67",
+          "mime": "text/plain; charset=utf-8",
+          "length": "4106",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/apix",
+          "method": "GET",
+          "status": 404,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "mime": "text/plain; charset=utf-8",
+          "length": "0",
+          "encoding": null,
+          "origin_calls": 0
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 413,
+          "bytes": 10,
+          "sha256": "ff1f0810612c5aee19f8d127171ed327c1f17bb51ff4118025e94e3226347ae3",
+          "mime": "text/plain; charset=utf-8",
+          "length": "10",
+          "encoding": null,
+          "origin_calls": 1
+        }
+      ],
+      "tls": {
+        "http/1.1": {
+          "tls": "TLSv1.3",
+          "alpn": "http/1.1",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        },
+        "h2": {
+          "tls": "TLSv1.3",
+          "alpn": "h2",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        }
+      },
+      "metrics": {
+        "protocol": "HTTP/1.1",
+        "tls_version": "",
+        "alpn": "",
+        "reused": 507715,
+        "planned": 0,
+        "launch_p99_ms": 5e-05,
+        "service_p99_ms": 0.675839,
+        "peak_client_rss_kib": 28416,
+        "peak_client_fds": 39,
+        "rps": 101469.1063409365,
+        "p50_ms": 0.296959,
+        "p95_ms": 0.544767,
+        "p99_ms": 0.675839,
+        "ok": 507715,
+        "errors": 0,
+        "timeouts": 0,
+        "missed": 0,
+        "mib_s": 99.0909241610708,
+        "seconds": 5.00364119,
+        "cpu_s": 11.200877,
+        "server_cpu_s": 9.221242,
+        "rss_kib": 13760,
+        "peak_rss_kib": 13760,
+        "fds": 77,
+        "server": {
+          "cpu_s": 9.221242,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-bc8801c7447c4aba93aa62ac17f5e94a.scope",
+          "memory_current_kib": 4900,
+          "memory_peak_kib": 4944,
+          "peak_current_kib": 4900,
+          "peak_pss_kib": 11303,
+          "peak_rss_kib": 13760,
+          "peak_fds": 77,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        },
+        "client": {
+          "cpu_s": 11.200877,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-bbd1f5ec294b4a9390f40871dc3d5283.scope",
+          "memory_current_kib": 22844,
+          "memory_peak_kib": 23368,
+          "peak_current_kib": 22844,
+          "peak_pss_kib": 27116,
+          "peak_rss_kib": 28416,
+          "peak_fds": 39,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        },
+        "origin": {
+          "cpu_s": 4.653634,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-faff6b6471df40a5a40326b74511650a.scope",
+          "memory_current_kib": 2620,
+          "memory_peak_kib": 3780,
+          "peak_current_kib": 3068,
+          "peak_pss_kib": 2863,
+          "peak_rss_kib": 5240,
+          "peak_fds": 39,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        }
+      },
+      "upstream": {
+        "connections": 36,
+        "calls": 613215,
+        "h1": 613215
+      },
+      "slo": null,
+      "finished": "2026-12-15T01:55:32+00:00"
+    },
+    {
+      "job": {
+        "product": "baseline",
+        "case": "a1",
+        "backend": "rust",
+        "backend_cpus": 2,
+        "repeat": 1,
+        "rate": 0
+      },
+      "started": "2026-12-15T01:55:32+00:00",
+      "backend_info": {
+        "cpus": [
+          4,
+          5
+        ],
+        "threads": 3,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "configs": {
+        "kubio.toml": "0d1ccb4742161a45af5acf1c6ab277717a92081fb254b9716a1affef44e02e1d"
+      },
+      "startup_ms": 20.822735968977213,
+      "product_info": {
+        "cpus": [
+          0,
+          1
+        ],
+        "threads": 5,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "parity": [
+        {
+          "path": "/api",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/users?x=%2F",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/big",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1048576,
+          "sha256": "aca1cd027e979588d14b877b7b0cb8585ad9fec599eb45801992ee5382b3760f",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1048576",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo?q=%2F",
+          "method": "POST",
+          "status": 200,
+          "bytes": 20,
+          "sha256": "81613f6a1e22f3f16eee4ffdf846d62df4f3b333844c6805e30091c498b94975",
+          "mime": "text/plain; charset=utf-8",
+          "length": "20",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 200,
+          "bytes": 4106,
+          "sha256": "3f77c5dacb696c45acb661763b4dc253edd5165926e18e24f028716575f9aa67",
+          "mime": "text/plain; charset=utf-8",
+          "length": "4106",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/apix",
+          "method": "GET",
+          "status": 404,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "mime": "text/plain; charset=utf-8",
+          "length": "0",
+          "encoding": null,
+          "origin_calls": 0
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 413,
+          "bytes": 10,
+          "sha256": "ff1f0810612c5aee19f8d127171ed327c1f17bb51ff4118025e94e3226347ae3",
+          "mime": "text/plain; charset=utf-8",
+          "length": "10",
+          "encoding": null,
+          "origin_calls": 1
+        }
+      ],
+      "tls": {
+        "http/1.1": {
+          "tls": "TLSv1.3",
+          "alpn": "http/1.1",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        },
+        "h2": {
+          "tls": "TLSv1.3",
+          "alpn": "h2",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        }
+      },
+      "metrics": {
+        "protocol": "HTTP/1.1",
+        "tls_version": "",
+        "alpn": "",
+        "reused": 500075,
+        "planned": 0,
+        "launch_p99_ms": 5e-05,
+        "service_p99_ms": 0.638975,
+        "peak_client_rss_kib": 28564,
+        "peak_client_fds": 39,
+        "rps": 99942.87907967849,
+        "p50_ms": 0.303103,
+        "p95_ms": 0.557055,
+        "p99_ms": 0.638975,
+        "ok": 500075,
+        "errors": 0,
+        "timeouts": 0,
+        "missed": 0,
+        "mib_s": 97.60046785124852,
+        "seconds": 5.003608107,
+        "cpu_s": 11.03341,
+        "server_cpu_s": 9.278609,
+        "rss_kib": 14032,
+        "peak_rss_kib": 14032,
+        "fds": 77,
+        "server": {
+          "cpu_s": 9.278609,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-07e83f1ff040420fa74d69acbd72b4ea.scope",
+          "memory_current_kib": 4860,
+          "memory_peak_kib": 5512,
+          "peak_current_kib": 5028,
+          "peak_pss_kib": 11507,
+          "peak_rss_kib": 14032,
+          "peak_fds": 77,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        },
+        "client": {
+          "cpu_s": 11.03341,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-ecf87097b3144b1d940263d3c64351c4.scope",
+          "memory_current_kib": 22816,
+          "memory_peak_kib": 23304,
+          "peak_current_kib": 22816,
+          "peak_pss_kib": 27020,
+          "peak_rss_kib": 28564,
+          "peak_fds": 39,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        },
+        "origin": {
+          "cpu_s": 4.624601,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-63333aa740eb484dab68d06ac64bfa8b.scope",
+          "memory_current_kib": 3016,
+          "memory_peak_kib": 3472,
+          "peak_current_kib": 3020,
+          "peak_pss_kib": 2845,
+          "peak_rss_kib": 5256,
+          "peak_fds": 39,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        }
+      },
+      "upstream": {
+        "connections": 37,
+        "calls": 582307,
+        "h1": 582307
+      },
+      "slo": null,
+      "finished": "2026-12-15T01:55:38+00:00"
+    },
+    {
+      "job": {
+        "product": "kubio",
+        "case": "rate",
+        "backend": "rust",
+        "backend_cpus": 2,
+        "repeat": 1,
+        "rate": 12000
+      },
+      "started": "2026-12-15T01:55:38+00:00",
+      "backend_info": {
+        "cpus": [
+          4,
+          5
+        ],
+        "threads": 3,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "configs": {
+        "kubio.toml": "c70311123f6ceb730f74368a36cdeaaa8a71b18ad6bb799103689b2dd73b1e61"
+      },
+      "startup_ms": 10.857520974241197,
+      "product_info": {
+        "cpus": [
+          0,
+          1
+        ],
+        "threads": 5,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "parity": [
+        {
+          "path": "/api",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/users?x=%2F",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/big",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1048576,
+          "sha256": "aca1cd027e979588d14b877b7b0cb8585ad9fec599eb45801992ee5382b3760f",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1048576",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo?q=%2F",
+          "method": "POST",
+          "status": 200,
+          "bytes": 20,
+          "sha256": "81613f6a1e22f3f16eee4ffdf846d62df4f3b333844c6805e30091c498b94975",
+          "mime": "text/plain; charset=utf-8",
+          "length": "20",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 200,
+          "bytes": 4106,
+          "sha256": "3f77c5dacb696c45acb661763b4dc253edd5165926e18e24f028716575f9aa67",
+          "mime": "text/plain; charset=utf-8",
+          "length": "4106",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/apix",
+          "method": "GET",
+          "status": 404,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "mime": "text/plain; charset=utf-8",
+          "length": "0",
+          "encoding": null,
+          "origin_calls": 0
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 413,
+          "bytes": 10,
+          "sha256": "ff1f0810612c5aee19f8d127171ed327c1f17bb51ff4118025e94e3226347ae3",
+          "mime": "text/plain; charset=utf-8",
+          "length": "10",
+          "encoding": null,
+          "origin_calls": 1
+        }
+      ],
+      "tls": {
+        "http/1.1": {
+          "tls": "TLSv1.3",
+          "alpn": "http/1.1",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        },
+        "h2": {
+          "tls": "TLSv1.3",
+          "alpn": "h2",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        }
+      },
+      "metrics": {
+        "protocol": "HTTP/1.1",
+        "tls_version": "",
+        "alpn": "",
+        "reused": 60000,
+        "planned": 60000,
+        "launch_p99_ms": 1.236991,
+        "service_p99_ms": 2.244607,
+        "peak_client_rss_kib": 27928,
+        "peak_client_fds": 39,
+        "rps": 11993.787508320347,
+        "p50_ms": 0.544767,
+        "p95_ms": 1.245183,
+        "p99_ms": 3.473407,
+        "ok": 60000,
+        "errors": 0,
+        "timeouts": 0,
+        "missed": 0,
+        "mib_s": 11.712683113594089,
+        "seconds": 5.002589879,
+        "cpu_s": 2.1959429999999998,
+        "server_cpu_s": 1.491695,
+        "rss_kib": 13660,
+        "peak_rss_kib": 13660,
+        "fds": 77,
+        "server": {
+          "cpu_s": 1.491695,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-495b9ae4470544abb68234668342750b.scope",
+          "memory_current_kib": 5016,
+          "memory_peak_kib": 5476,
+          "peak_current_kib": 5476,
+          "peak_pss_kib": 11330,
+          "peak_rss_kib": 13660,
+          "peak_fds": 77,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        },
+        "client": {
+          "cpu_s": 2.195943,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-83d5bffd893d4f4098ba01dd28a36500.scope",
+          "memory_current_kib": 22576,
+          "memory_peak_kib": 22576,
+          "peak_current_kib": 22576,
+          "peak_pss_kib": 26513,
+          "peak_rss_kib": 27928,
+          "peak_fds": 39,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        },
+        "origin": {
+          "cpu_s": 0.659534,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-7fa8d7b69e9341738099c5d12d939a75.scope",
+          "memory_current_kib": 2628,
+          "memory_peak_kib": 3204,
+          "peak_current_kib": 2992,
+          "peak_pss_kib": 2850,
+          "peak_rss_kib": 5252,
+          "peak_fds": 39,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        }
+      },
+      "upstream": {
+        "connections": 32,
+        "calls": 71999,
+        "h1": 71999
+      },
+      "slo": true,
+      "finished": "2026-12-15T01:55:44+00:00"
+    },
+    {
+      "job": {
+        "product": "baseline",
+        "case": "rate",
+        "backend": "rust",
+        "backend_cpus": 2,
+        "repeat": 1,
+        "rate": 12000
+      },
+      "started": "2026-12-15T01:55:44+00:00",
+      "backend_info": {
+        "cpus": [
+          4,
+          5
+        ],
+        "threads": 3,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "configs": {
+        "kubio.toml": "353f9cfb59edae715d5b859d21d0996d42dc8cf0510785f2ffd48085265eaade"
+      },
+      "startup_ms": 11.053546098992229,
+      "product_info": {
+        "cpus": [
+          0,
+          1
+        ],
+        "threads": 5,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "parity": [
+        {
+          "path": "/api",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/users?x=%2F",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/big",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1048576,
+          "sha256": "aca1cd027e979588d14b877b7b0cb8585ad9fec599eb45801992ee5382b3760f",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1048576",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo?q=%2F",
+          "method": "POST",
+          "status": 200,
+          "bytes": 20,
+          "sha256": "81613f6a1e22f3f16eee4ffdf846d62df4f3b333844c6805e30091c498b94975",
+          "mime": "text/plain; charset=utf-8",
+          "length": "20",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 200,
+          "bytes": 4106,
+          "sha256": "3f77c5dacb696c45acb661763b4dc253edd5165926e18e24f028716575f9aa67",
+          "mime": "text/plain; charset=utf-8",
+          "length": "4106",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/apix",
+          "method": "GET",
+          "status": 404,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "mime": "text/plain; charset=utf-8",
+          "length": "0",
+          "encoding": null,
+          "origin_calls": 0
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 413,
+          "bytes": 10,
+          "sha256": "ff1f0810612c5aee19f8d127171ed327c1f17bb51ff4118025e94e3226347ae3",
+          "mime": "text/plain; charset=utf-8",
+          "length": "10",
+          "encoding": null,
+          "origin_calls": 1
+        }
+      ],
+      "tls": {
+        "http/1.1": {
+          "tls": "TLSv1.3",
+          "alpn": "http/1.1",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        },
+        "h2": {
+          "tls": "TLSv1.3",
+          "alpn": "h2",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        }
+      },
+      "metrics": {
+        "protocol": "HTTP/1.1",
+        "tls_version": "",
+        "alpn": "",
+        "reused": 59995,
+        "planned": 60000,
+        "launch_p99_ms": 1.089535,
+        "service_p99_ms": 0.319487,
+        "peak_client_rss_kib": 27736,
+        "peak_client_fds": 39,
+        "rps": 11990.34191079611,
+        "p50_ms": 0.505855,
+        "p95_ms": 1.196031,
+        "p99_ms": 1.277951,
+        "ok": 59995,
+        "errors": 0,
+        "timeouts": 0,
+        "missed": 5,
+        "mib_s": 11.709318272261827,
+        "seconds": 5.003610443,
+        "cpu_s": 2.229911,
+        "server_cpu_s": 1.606897,
+        "rss_kib": 13228,
+        "peak_rss_kib": 13228,
+        "fds": 67,
+        "server": {
+          "cpu_s": 1.606897,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-d1e073fbd1204cfab039953b362b7d8d.scope",
+          "memory_current_kib": 4228,
+          "memory_peak_kib": 5116,
+          "peak_current_kib": 4992,
+          "peak_pss_kib": 10877,
+          "peak_rss_kib": 13228,
+          "peak_fds": 67,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        },
+        "client": {
+          "cpu_s": 2.229911,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-47b9607a337b4182ae76151ec4739bb6.scope",
+          "memory_current_kib": 22196,
+          "memory_peak_kib": 22400,
+          "peak_current_kib": 22196,
+          "peak_pss_kib": 26508,
+          "peak_rss_kib": 27736,
+          "peak_fds": 39,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        },
+        "origin": {
+          "cpu_s": 0.686729,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-0c6a5740a1384924b14a767c77c72801.scope",
+          "memory_current_kib": 2424,
+          "memory_peak_kib": 3720,
+          "peak_current_kib": 2856,
+          "peak_pss_kib": 2671,
+          "peak_rss_kib": 5100,
+          "peak_fds": 29,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        }
+      },
+      "upstream": {
+        "connections": 22,
+        "calls": 71995,
+        "h1": 71995
+      },
+      "slo": true,
+      "finished": "2026-12-15T01:55:50+00:00"
+    },
+    {
+      "job": {
+        "product": "kubio",
+        "case": "h2",
+        "backend": "rust",
+        "backend_cpus": 2,
+        "repeat": 1,
+        "rate": 0
+      },
+      "started": "2026-12-15T01:55:50+00:00",
+      "backend_info": {
+        "cpus": [
+          4,
+          5
+        ],
+        "threads": 3,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "configs": {
+        "kubio.toml": "6fc7ea6e2d5ba467b078ce3b0a4d6984168e5663fbb3a46e50869979bd478bfd"
+      },
+      "startup_ms": 11.102647986263037,
+      "product_info": {
+        "cpus": [
+          0,
+          1
+        ],
+        "threads": 5,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "parity": [
+        {
+          "path": "/api",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/users?x=%2F",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/big",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1048576,
+          "sha256": "aca1cd027e979588d14b877b7b0cb8585ad9fec599eb45801992ee5382b3760f",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1048576",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo?q=%2F",
+          "method": "POST",
+          "status": 200,
+          "bytes": 20,
+          "sha256": "81613f6a1e22f3f16eee4ffdf846d62df4f3b333844c6805e30091c498b94975",
+          "mime": "text/plain; charset=utf-8",
+          "length": "20",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 200,
+          "bytes": 4106,
+          "sha256": "3f77c5dacb696c45acb661763b4dc253edd5165926e18e24f028716575f9aa67",
+          "mime": "text/plain; charset=utf-8",
+          "length": "4106",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/apix",
+          "method": "GET",
+          "status": 404,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "mime": "text/plain; charset=utf-8",
+          "length": "0",
+          "encoding": null,
+          "origin_calls": 0
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 413,
+          "bytes": 10,
+          "sha256": "ff1f0810612c5aee19f8d127171ed327c1f17bb51ff4118025e94e3226347ae3",
+          "mime": "text/plain; charset=utf-8",
+          "length": "10",
+          "encoding": null,
+          "origin_calls": 1
+        }
+      ],
+      "tls": {
+        "http/1.1": {
+          "tls": "TLSv1.3",
+          "alpn": "http/1.1",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        },
+        "h2": {
+          "tls": "TLSv1.3",
+          "alpn": "h2",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        }
+      },
+      "metrics": {
+        "protocol": "HTTP/2.0",
+        "tls_version": "TLS 1.3",
+        "alpn": "h2",
+        "reused": 310512,
+        "planned": 0,
+        "launch_p99_ms": 5e-05,
+        "service_p99_ms": 1.269759,
+        "peak_client_rss_kib": 29288,
+        "peak_client_fds": 8,
+        "rps": 62048.452506584836,
+        "p50_ms": 0.477183,
+        "p95_ms": 0.811007,
+        "p99_ms": 1.269759,
+        "ok": 310512,
+        "errors": 0,
+        "timeouts": 0,
+        "missed": 0,
+        "mib_s": 60.594191900961754,
+        "seconds": 5.004347207,
+        "cpu_s": 8.349262000000001,
+        "server_cpu_s": 7.481955,
+        "rss_kib": 13164,
+        "peak_rss_kib": 13404,
+        "fds": 46,
+        "server": {
+          "cpu_s": 7.481955,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-54068a7679b643c0a7fb6b87cf3266bf.scope",
+          "memory_current_kib": 4508,
+          "memory_peak_kib": 5204,
+          "peak_current_kib": 5040,
+          "peak_pss_kib": 10774,
+          "peak_rss_kib": 13404,
+          "peak_fds": 46,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        },
+        "client": {
+          "cpu_s": 8.349262,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-d0c6c785f02e48ad8c021e3c275fc8d7.scope",
+          "memory_current_kib": 23268,
+          "memory_peak_kib": 23952,
+          "peak_current_kib": 23752,
+          "peak_pss_kib": 27960,
+          "peak_rss_kib": 29288,
+          "peak_fds": 8,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        },
+        "origin": {
+          "cpu_s": 2.930948,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-f5dd2bb0850b429994d1e4b216a6fe0b.scope",
+          "memory_current_kib": 2732,
+          "memory_peak_kib": 3256,
+          "peak_current_kib": 3228,
+          "peak_pss_kib": 2926,
+          "peak_rss_kib": 5524,
+          "peak_fds": 39,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        }
+      },
+      "upstream": {
+        "connections": 32,
+        "calls": 374659,
+        "h1": 374659
+      },
+      "slo": null,
+      "finished": "2026-12-15T01:55:56+00:00"
+    },
+    {
+      "job": {
+        "product": "baseline",
+        "case": "h2",
+        "backend": "rust",
+        "backend_cpus": 2,
+        "repeat": 1,
+        "rate": 0
+      },
+      "started": "2026-12-15T01:55:56+00:00",
+      "backend_info": {
+        "cpus": [
+          4,
+          5
+        ],
+        "threads": 3,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "configs": {
+        "kubio.toml": "e2bb938d88e2262dbf57804f5eae765b393b499b3804c4b2f393b5da13265586"
+      },
+      "startup_ms": 21.337185986340046,
+      "product_info": {
+        "cpus": [
+          0,
+          1
+        ],
+        "threads": 5,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "parity": [
+        {
+          "path": "/api",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/users?x=%2F",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/big",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1048576,
+          "sha256": "aca1cd027e979588d14b877b7b0cb8585ad9fec599eb45801992ee5382b3760f",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1048576",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo?q=%2F",
+          "method": "POST",
+          "status": 200,
+          "bytes": 20,
+          "sha256": "81613f6a1e22f3f16eee4ffdf846d62df4f3b333844c6805e30091c498b94975",
+          "mime": "text/plain; charset=utf-8",
+          "length": "20",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 200,
+          "bytes": 4106,
+          "sha256": "3f77c5dacb696c45acb661763b4dc253edd5165926e18e24f028716575f9aa67",
+          "mime": "text/plain; charset=utf-8",
+          "length": "4106",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/apix",
+          "method": "GET",
+          "status": 404,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "mime": "text/plain; charset=utf-8",
+          "length": "0",
+          "encoding": null,
+          "origin_calls": 0
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 413,
+          "bytes": 10,
+          "sha256": "ff1f0810612c5aee19f8d127171ed327c1f17bb51ff4118025e94e3226347ae3",
+          "mime": "text/plain; charset=utf-8",
+          "length": "10",
+          "encoding": null,
+          "origin_calls": 1
+        }
+      ],
+      "tls": {
+        "http/1.1": {
+          "tls": "TLSv1.3",
+          "alpn": "http/1.1",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        },
+        "h2": {
+          "tls": "TLSv1.3",
+          "alpn": "h2",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        }
+      },
+      "metrics": {
+        "protocol": "HTTP/2.0",
+        "tls_version": "TLS 1.3",
+        "alpn": "h2",
+        "reused": 329929,
+        "planned": 0,
+        "launch_p99_ms": 5e-05,
+        "service_p99_ms": 0.978943,
+        "peak_client_rss_kib": 29872,
+        "peak_client_fds": 8,
+        "rps": 65945.0130489962,
+        "p50_ms": 0.462847,
+        "p95_ms": 0.753663,
+        "p99_ms": 0.978943,
+        "ok": 329929,
+        "errors": 0,
+        "timeouts": 0,
+        "missed": 0,
+        "mib_s": 64.39942680566035,
+        "seconds": 5.003092497,
+        "cpu_s": 8.697652999999999,
+        "server_cpu_s": 7.936772,
+        "rss_kib": 13764,
+        "peak_rss_kib": 13764,
+        "fds": 46,
+        "server": {
+          "cpu_s": 7.936772,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-ab9c329b069446759bee6376eab5f6cc.scope",
+          "memory_current_kib": 4776,
+          "memory_peak_kib": 5592,
+          "peak_current_kib": 5020,
+          "peak_pss_kib": 11257,
+          "peak_rss_kib": 13764,
+          "peak_fds": 46,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        },
+        "client": {
+          "cpu_s": 8.697653,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-625e37dbadc741158b30151238993ac3.scope",
+          "memory_current_kib": 23432,
+          "memory_peak_kib": 24188,
+          "peak_current_kib": 23624,
+          "peak_pss_kib": 28188,
+          "peak_rss_kib": 29872,
+          "peak_fds": 8,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        },
+        "origin": {
+          "cpu_s": 3.085941,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-68a98fc169ef4b5d837c5d6d9acd683e.scope",
+          "memory_current_kib": 2476,
+          "memory_peak_kib": 3452,
+          "peak_current_kib": 2948,
+          "peak_pss_kib": 2838,
+          "peak_rss_kib": 5236,
+          "peak_fds": 39,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        }
+      },
+      "upstream": {
+        "connections": 33,
+        "calls": 395148,
+        "h1": 395148
+      },
+      "slo": null,
+      "finished": "2026-12-15T01:56:03+00:00"
+    },
+    {
+      "job": {
+        "product": "kubio",
+        "case": "big",
+        "backend": "rust",
+        "backend_cpus": 2,
+        "repeat": 1,
+        "rate": 0
+      },
+      "started": "2026-12-15T01:56:03+00:00",
+      "backend_info": {
+        "cpus": [
+          4,
+          5
+        ],
+        "threads": 3,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "configs": {
+        "kubio.toml": "f12a88d756fdd99ff3434c9cad8d10a8328b8a044305a28cf1cf7eef1f1fcbb4"
+      },
+      "startup_ms": 11.083933059126139,
+      "product_info": {
+        "cpus": [
+          0,
+          1
+        ],
+        "threads": 5,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "parity": [
+        {
+          "path": "/api",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/users?x=%2F",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/big",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1048576,
+          "sha256": "aca1cd027e979588d14b877b7b0cb8585ad9fec599eb45801992ee5382b3760f",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1048576",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo?q=%2F",
+          "method": "POST",
+          "status": 200,
+          "bytes": 20,
+          "sha256": "81613f6a1e22f3f16eee4ffdf846d62df4f3b333844c6805e30091c498b94975",
+          "mime": "text/plain; charset=utf-8",
+          "length": "20",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 200,
+          "bytes": 4106,
+          "sha256": "3f77c5dacb696c45acb661763b4dc253edd5165926e18e24f028716575f9aa67",
+          "mime": "text/plain; charset=utf-8",
+          "length": "4106",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/apix",
+          "method": "GET",
+          "status": 404,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "mime": "text/plain; charset=utf-8",
+          "length": "0",
+          "encoding": null,
+          "origin_calls": 0
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 413,
+          "bytes": 10,
+          "sha256": "ff1f0810612c5aee19f8d127171ed327c1f17bb51ff4118025e94e3226347ae3",
+          "mime": "text/plain; charset=utf-8",
+          "length": "10",
+          "encoding": null,
+          "origin_calls": 1
+        }
+      ],
+      "tls": {
+        "http/1.1": {
+          "tls": "TLSv1.3",
+          "alpn": "http/1.1",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        },
+        "h2": {
+          "tls": "TLSv1.3",
+          "alpn": "h2",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        }
+      },
+      "metrics": {
+        "protocol": "HTTP/1.1",
+        "tls_version": "",
+        "alpn": "",
+        "reused": 27285,
+        "planned": 0,
+        "launch_p99_ms": 7e-05,
+        "service_p99_ms": 15.990783,
+        "peak_client_rss_kib": 27244,
+        "peak_client_fds": 39,
+        "rps": 5446.58863341028,
+        "p50_ms": 5.439487,
+        "p95_ms": 12.386303,
+        "p99_ms": 15.990783,
+        "ok": 27285,
+        "errors": 0,
+        "timeouts": 0,
+        "missed": 0,
+        "mib_s": 5446.58863341028,
+        "seconds": 5.009557695,
+        "cpu_s": 17.403779,
+        "server_cpu_s": 9.015232,
+        "rss_kib": 16060,
+        "peak_rss_kib": 16468,
+        "fds": 77,
+        "server": {
+          "cpu_s": 9.015232,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-a61fbd87b86c4055b2ee3b70d66ad088.scope",
+          "memory_current_kib": 7540,
+          "memory_peak_kib": 38188,
+          "peak_current_kib": 37280,
+          "peak_pss_kib": 14023,
+          "peak_rss_kib": 16468,
+          "peak_fds": 77,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        },
+        "client": {
+          "cpu_s": 17.403779,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-35e3b5c0ccaf4941b0a8c51713262b90.scope",
+          "memory_current_kib": 22272,
+          "memory_peak_kib": 51456,
+          "peak_current_kib": 50296,
+          "peak_pss_kib": 26060,
+          "peak_rss_kib": 27244,
+          "peak_fds": 39,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        },
+        "origin": {
+          "cpu_s": 3.986243,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-89de85b75fc546eba65b78da4b3cb457.scope",
+          "memory_current_kib": 2360,
+          "memory_peak_kib": 30292,
+          "peak_current_kib": 15632,
+          "peak_pss_kib": 2816,
+          "peak_rss_kib": 5208,
+          "peak_fds": 39,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        }
+      },
+      "upstream": {
+        "connections": 31,
+        "calls": 32909,
+        "h1": 32909
+      },
+      "slo": null,
+      "finished": "2026-12-15T01:56:09+00:00"
+    },
+    {
+      "job": {
+        "product": "baseline",
+        "case": "big",
+        "backend": "rust",
+        "backend_cpus": 2,
+        "repeat": 1,
+        "rate": 0
+      },
+      "started": "2026-12-15T01:56:09+00:00",
+      "backend_info": {
+        "cpus": [
+          4,
+          5
+        ],
+        "threads": 3,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "configs": {
+        "kubio.toml": "3035e9787f14d3773e0d7b19b042340d3c190f9a3622e63096894e8356ead4fe"
+      },
+      "startup_ms": 11.198416003026068,
+      "product_info": {
+        "cpus": [
+          0,
+          1
+        ],
+        "threads": 5,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "parity": [
+        {
+          "path": "/api",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/users?x=%2F",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/big",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1048576,
+          "sha256": "aca1cd027e979588d14b877b7b0cb8585ad9fec599eb45801992ee5382b3760f",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1048576",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo?q=%2F",
+          "method": "POST",
+          "status": 200,
+          "bytes": 20,
+          "sha256": "81613f6a1e22f3f16eee4ffdf846d62df4f3b333844c6805e30091c498b94975",
+          "mime": "text/plain; charset=utf-8",
+          "length": "20",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 200,
+          "bytes": 4106,
+          "sha256": "3f77c5dacb696c45acb661763b4dc253edd5165926e18e24f028716575f9aa67",
+          "mime": "text/plain; charset=utf-8",
+          "length": "4106",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/apix",
+          "method": "GET",
+          "status": 404,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "mime": "text/plain; charset=utf-8",
+          "length": "0",
+          "encoding": null,
+          "origin_calls": 0
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 413,
+          "bytes": 10,
+          "sha256": "ff1f0810612c5aee19f8d127171ed327c1f17bb51ff4118025e94e3226347ae3",
+          "mime": "text/plain; charset=utf-8",
+          "length": "10",
+          "encoding": null,
+          "origin_calls": 1
+        }
+      ],
+      "tls": {
+        "http/1.1": {
+          "tls": "TLSv1.3",
+          "alpn": "http/1.1",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        },
+        "h2": {
+          "tls": "TLSv1.3",
+          "alpn": "h2",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        }
+      },
+      "metrics": {
+        "protocol": "HTTP/1.1",
+        "tls_version": "",
+        "alpn": "",
+        "reused": 21676,
+        "planned": 0,
+        "launch_p99_ms": 6.1e-05,
+        "service_p99_ms": 16.646143,
+        "peak_client_rss_kib": 28020,
+        "peak_client_fds": 39,
+        "rps": 4328.612724946679,
+        "p50_ms": 6.914047,
+        "p95_ms": 13.828095,
+        "p99_ms": 16.646143,
+        "ok": 21676,
+        "errors": 0,
+        "timeouts": 0,
+        "missed": 0,
+        "mib_s": 4328.612724946679,
+        "seconds": 5.007608991,
+        "cpu_s": 14.539805,
+        "server_cpu_s": 7.055355,
+        "rss_kib": 16656,
+        "peak_rss_kib": 17608,
+        "fds": 78,
+        "server": {
+          "cpu_s": 7.055355,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-7f4a5ec190e34a74b65ce4de6bc84fd7.scope",
+          "memory_current_kib": 8012,
+          "memory_peak_kib": 38256,
+          "peak_current_kib": 36032,
+          "peak_pss_kib": 15054,
+          "peak_rss_kib": 17608,
+          "peak_fds": 78,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        },
+        "client": {
+          "cpu_s": 14.539805,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-03127f8d8fac4c5fa66f79a0a7d49ff9.scope",
+          "memory_current_kib": 21900,
+          "memory_peak_kib": 51864,
+          "peak_current_kib": 50832,
+          "peak_pss_kib": 26400,
+          "peak_rss_kib": 28020,
+          "peak_fds": 39,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        },
+        "origin": {
+          "cpu_s": 3.178883,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-00c1ff06f1c04ff49ff4ddd274d26daa.scope",
+          "memory_current_kib": 2476,
+          "memory_peak_kib": 27524,
+          "peak_current_kib": 18176,
+          "peak_pss_kib": 2875,
+          "peak_rss_kib": 5356,
+          "peak_fds": 40,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        }
+      },
+      "upstream": {
+        "connections": 32,
+        "calls": 24878,
+        "h1": 24878
+      },
+      "slo": null,
+      "finished": "2026-12-15T01:56:15+00:00"
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "--phase",
+        "trial",
+        "--cases",
+        "a1",
+        "rate",
+        "h2",
+        "big",
+        "--rate",
+        "12000",
+        "--output",
+        "bench/results/m8/trial.json"
+      ],
+      "started": "2026-12-15T01:54:37+00:00",
+      "reused": 0
+    }
+  ],
+  "elapsed_s": 97.97267241205554,
+  "updated": "2026-12-15T01:56:15+00:00",
+  "complete": true
+}

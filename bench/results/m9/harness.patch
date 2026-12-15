@@ -1,0 +1,60 @@
+--- a/bench/m8.py
++++ b/bench/m8.py
+@@ -81,12 +81,12 @@
+     path, data = ('/api/big', DATA*1024) if case == 'big' else ('/api', DATA)
+     cmd = [binaries['load'], '-tree','-pid',str(pid),'-max-rss-kib','262144','-host',HOST,
+            '-url',f"http{'s' if tls else ''}://{IP}:{port}{path}",'-type',TYPE,'-sha256',sha(data),
+-           '-warmup',f"{cfg['warmup']}s",'-duration',f"{cfg['duration']}s",'-rate',str(rate),'-concurrency','32']
++           '-warmup',f"{cfg['warmup']}s",'-duration',f"{cfg['duration']}s",'-rate',str(rate),'-concurrency',str(row['job'].get('concurrency',32))]
+     if tls:
+         cmd.extend(['-ca',work()/'m8-certs/ca.pem','-proto','h2' if case=='h2' else 'h1'])
+     if pid != backend:
+         cmd.extend(['-origin-pid',str(backend)])
+-    before = stats(origin)
++    before = stats(origin) if origin is not None else None
+     with process(cmd,folder,CLIENT,scoped) as client:
+         try:
+             # Check the actual load process, after systemd-run and taskset exec.
+@@ -104,23 +104,26 @@
+             if 'client_info' not in row:
+                 raise RuntimeError('could not verify client affinity')
+         finally:
+-            after = stats(origin)
+-            row['upstream'] = {k:after[k]-before[k] for k in ('connections','calls','h1')}
++            if before is not None:
++                after = stats(origin)
++                row['upstream'] = {k:after[k]-before[k] for k in ('connections','calls','h1')}
++                if row['job'].get('kind') == 'profile':
++                    row['origin_lifetime'] = after
+     total = m['ok']+m['errors']+m['missed']
+     row['slo'] = passed(m,total) if rate else None
+     if not m['ok'] or m['errors'] > total*.05 or (rate and total != rate*cfg['duration']):
+         raise ValueError('unsafe or incomplete load')
+-    if not 0 < m['reused'] <= m['ok'] or row['upstream']['calls'] != row['upstream']['h1']:
++    if not 0 < m['reused'] <= m['ok'] or (before is not None and row['upstream']['calls'] != row['upstream']['h1']):
+         raise ValueError('connection reuse or upstream protocol')
+     for role in ('server','client','origin'):
+         if role in m and (m[role]['churn'] or bool(m[role]['cgroup']) != scoped):
+             raise ValueError('worker replacement or incorrect scope')
+ 
+ 
+-def execute(folder, cfg, row, binaries, scoped, sampler):
++def execute(folder, cfg, row, binaries, scoped, sampler, *, origin_set=ORIGIN):
+     job = row['job']
+     name, lang = job['product'], job['backend']
+-    cpus = ORIGIN[:job['backend_cpus']]
++    cpus = origin_set[:job['backend_cpus']]
+     with ExitStack() as stack:
+         backend = stack.enter_context(process([binaries[lang]],folder,cpus,scoped))
+         if not select.select([backend.stdout],[],[],3)[0]:
+--- a/bench/smoke.sh
++++ b/bench/smoke.sh
+@@ -3,7 +3,7 @@
+ set -eu
+ case "${1:-}" in
+     harness) checks=('"$KUBIO_WORK/load.test" -test.v' "python3 -B -m unittest discover -s bench -p 'test_*.py'") ;;
+-    proxy) checks=('"$KUBIO_WORK/unit.test" proxy::' 'python3 -B tests/proxy.py' 'python3 -B tests/proxy_grpc.py' 'python3 -B tests/reload.py') ;;
++    proxy) checks=('"$KUBIO_WORK/unit.test"' 'python3 -B tests/proxy.py' 'python3 -B tests/proxy_grpc.py' 'python3 -B tests/reload.py') ;;
+     *) echo "usage: $0 harness|proxy [--dry-run]" >&2; exit 2 ;;
+ esac
+ printf 'L1 smoke, %d suites, estimated %ss with cleanup, hard limit 30s\n' "${#checks[@]}" "$((5 * ${#checks[@]} + 4))"

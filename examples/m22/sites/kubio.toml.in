@@ -1,0 +1,101 @@
+[server]
+http_listen = "127.0.0.1:@PORT@"
+
+[upstream.api]
+targets = ["http://127.0.0.1:@A@"]
+
+[upstream.balanced]
+targets = ["http://127.0.0.1:@A@", "http://127.0.0.1:@B@"]
+balance = "round_robin"
+health_path = "/health"
+health_interval_ms = 50
+
+[[site]]
+host = "spa.test"
+tls = "off"
+compress = true
+
+[[site.route]]
+path_prefix = "/api"
+descendants_only = true
+path_ascii_case_insensitive = true
+strip_prefix = true
+upstream = "api"
+
+[[site.route]]
+path = "/api"
+path_ascii_case_insensitive = true
+upstream = "api"
+
+[[site.route]]
+path_prefix = "/keep"
+descendants_only = true
+path_ascii_case_insensitive = true
+upstream = "api"
+
+[[site.route]]
+path_prefix = "/assets"
+descendants_only = true
+path_ascii_case_insensitive = true
+files = { root = "./public", canonical_uris = true }
+errors = { 404 = "missing asset" }
+
+[[site.route]]
+files = { root = "./public", try_files = ["/index.html"] }
+
+[[site]]
+host = "rules.test"
+tls = "off"
+
+[[site.route]]
+path = "/priority"
+redirect = "/sorted"
+
+[[site.route]]
+path = "/explicit"
+respond = { status = 200, body = "explicit" }
+
+[[site.route]]
+path = "/old"
+redirect = "/new"
+redirect_status = 307
+preserve_query = true
+
+[[site.route]]
+path = "/submit"
+method = "POST"
+headers = { X-Mode = "blue" }
+query = { lane = "fast" }
+request_headers = { X-Route = "primary" }
+remove_request_headers = ["X-Discard"]
+response_headers = { X-Site = "public" }
+remove_response_headers = ["X-Internal"]
+preserve_host = true
+proxy = "http://127.0.0.1:@B@"
+
+[[site.route]]
+path = "/rewrite"
+rewrite = "/target"
+rewrite_query = "foo=bar"
+upstream = "api"
+
+[[site.route]]
+path = "/cookies"
+append_response_headers = { Set-Cookie = ["a=one; Path=/", "b=two; Path=/"] }
+respond = { status = 200, body = "cookies" }
+
+[[site.route]]
+path = "/pool"
+upstream = "balanced"
+
+[[site.route]]
+path = "/forward"
+upstream = "api"
+
+[[site.route]]
+respond = { status = 404, body = "unmatched" }
+
+[[site]]
+host = "other.test"
+tls = "off"
+proxy = "http://127.0.0.1:@A@"

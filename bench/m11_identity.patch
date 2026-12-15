@@ -1,0 +1,46 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -40,6 +40,7 @@
+ quinn = { version = "0.11", default-features = false, features = ["runtime-tokio","rustls-ring"], optional = true }
+ 
+ [features]
++m11-track = []
+ default = ["http3"]
+ http3 = ["dep:h3","dep:h3-quinn","dep:quinn"]
+ 
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -1,12 +1,15 @@
+ #![forbid(unsafe_code)]
+ mod config;
+ mod files;
++mod m11_identity;
+ mod proxy;
+ #[cfg(feature = "http3")]
+ mod quic;
+ mod route;
+ mod server;
+ mod tls;
++#[cfg(feature = "m11-track")]
++mod workers;
+ 
+ use bytes::Bytes;
+ use http::Response;
+@@ -54,7 +57,7 @@
+         let file = std::path::absolute(file).map_err(|e| e.to_string())?;
+         let mut builder = if command == "run" {
+             let mut rt = tokio::runtime::Builder::new_multi_thread();
+-            rt.worker_threads(std::thread::available_parallelism().map_or(2, |n| n.get().min(8)));
++            m11_identity::configure(&mut rt)?;
+             rt
+         } else {
+             tokio::runtime::Builder::new_current_thread()
+@@ -67,7 +70,7 @@
+                     println!("{} OK", file.display());
+                     Ok(())
+                 }
+-                "run" => server::run(file).await,
++                "run" => m11_identity::run(file, rt.metrics()).await,
+                 "reload" | "status" | "metrics" | "stop" => server::command(&file, command).await,
+                 _ => Err(usage.to_string()),
+             }

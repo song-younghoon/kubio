@@ -1,0 +1,144 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -36,6 +36,8 @@
+ }
+ 
+ struct Origin {
++    name: String,
++    clock: Instant,
+     small: Bytes,
+     large: Bytes,
+     stats: Mutex<Stats>,
+@@ -82,18 +84,103 @@
+     }
+ }
+ 
+-type Reply = Response<Full<Bytes>>;
++type Reply = Response<http_body_util::combinators::UnsyncBoxBody<Bytes, Infallible>>;
++
++// Only the loopback rehearsal uses this fixture. Never export incoming
++// headers or query strings, even when checking the redaction path.
++struct EventFeed {
++    seq: u64,
++    tag: String,
++    clock: Instant,
++    next: Pin<Box<Sleep>>,
++    done: bool,
++}
++
++fn mark(clock: Instant, seq: u64, action: &str) {
++    println!(
++        "{}",
++        json!({"id":seq,"at_us":clock.elapsed().as_micros(),"event":action})
++    );
++}
++
++impl hyper::body::Body for EventFeed {
++    type Data = Bytes;
++    type Error = Infallible;
++
++    fn poll_frame(
++        self: Pin<&mut Self>,
++        cx: &mut Context<'_>,
++    ) -> Poll<Option<Result<hyper::body::Frame<Bytes>, Infallible>>> {
++        let this = self.get_mut();
++        if this.done {
++            return Poll::Ready(None);
++        }
++        if this.next.as_mut().poll(cx).is_pending() {
++            return Poll::Pending;
++        }
++        this.next
++            .as_mut()
++            .reset(Instant::now() + Duration::from_millis(15));
++        this.done = std::path::Path::new(&format!("release-{}", this.seq)).exists();
++        if this.done {
++            mark(this.clock, this.seq, "complete");
++        }
++        let end = if this.done { "end" } else { "tick" };
++        let bytes = Bytes::from(format!("data: {} {end}\n\n", this.tag));
++        Poll::Ready(Some(Ok(hyper::body::Frame::data(bytes))))
++    }
++}
++
++fn rehearse(origin: &Origin, id: u64, rev: &str, stream: bool) -> Reply {
++    mark(origin.clock, id, "receive");
++    let tag = format!("{}:{rev}:{id}", origin.name);
++    if !stream {
++        let response = text(Bytes::from(tag));
++        mark(origin.clock, id, "complete");
++        return response;
++    }
++    let body = EventFeed {
++        seq: id,
++        tag,
++        clock: origin.clock,
++        next: Box::pin(sleep(Duration::ZERO)),
++        done: false,
++    };
++    Response::builder()
++        .header(header::CONTENT_TYPE, "text/event-stream")
++        .body(body.boxed_unsync())
++        .unwrap()
++}
+ 
+ fn text(body: Bytes) -> Reply {
+     Response::builder()
+         .header(header::CONTENT_TYPE, "text/plain; charset=utf-8")
+-        .body(Full::new(body))
++        .body(Full::new(body).boxed_unsync())
+         .unwrap()
+ }
+ 
+ async fn handle(origin: &Origin, seen: &AtomicBool, req: Request<Incoming>) -> Reply {
+     let (parts, body) = req.into_parts();
+     let path = percent_decode_str(parts.uri.path()).decode_utf8_lossy();
++    if path == "/healthz" {
++        mark(origin.clock, 0, "probe");
++    }
++    if matches!(path.as_ref(), "/s" | "/t" | "/events")
++        && let Some(id) = parts
++            .headers
++            .get("x-test-seq")
++            .and_then(|v| v.to_str().ok())
++            .and_then(|v| v.parse::<u64>().ok())
++    {
++        let rev = if parts.headers.get("x-probe-rev").is_some_and(|v| v == "A") {
++            "A"
++        } else if parts.headers.get("x-probe-rev").is_some_and(|v| v == "B") {
++            "B"
++        } else {
++            "?"
++        };
++        return rehearse(origin, id, rev, path == "/events");
++    }
+     let uri = parts.uri.path_and_query().map_or("", |p| p.as_str());
+     {
+         let mut stats = origin.stats.lock().unwrap();
+@@ -104,7 +191,7 @@
+             });
+             return Response::builder()
+                 .header(header::CONTENT_TYPE, "application/json")
+-                .body(Full::new(Bytes::from(format!("{data}\n"))))
++                .body(Full::new(Bytes::from(format!("{data}\n"))).boxed_unsync())
+                 .unwrap();
+         }
+         stats.calls += 1;
+@@ -125,7 +212,7 @@
+                     .header(header::CONTENT_TYPE, "text/plain; charset=utf-8")
+                     .header(header::X_CONTENT_TYPE_OPTIONS, "nosniff")
+                     .header(header::CONNECTION, "close")
+-                    .body(Full::new(Bytes::from_static(b"too large\n")))
++                    .body(Full::new(Bytes::from_static(b"too large\n")).boxed_unsync())
+                     .unwrap();
+             };
+             let data = data.to_bytes();
+@@ -150,6 +237,8 @@
+     assert!(port == 0 || port >= 1024, "use an unprivileged port");
+     let small = Bytes::from("0123456789abcdef".repeat(64));
+     let origin = Arc::new(Origin {
++        name: env::var("M21_NAME").unwrap(),
++        clock: Instant::now(),
+         large: Bytes::from(small.repeat(1024)),
+         small,
+         stats: Mutex::default(),

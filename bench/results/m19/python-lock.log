@@ -1,0 +1,32 @@
+.................................................................................................................................................................................................................E...controls.json: wall 205s exceeds budget including interruption, historical diagnostics only
+controls.json: wall 205s exceeds budget including interruption, historical diagnostics only
+........controls.json: wall 205s exceeds budget including interruption, historical diagnostics only
+.controls.json: wall 205s exceeds budget including interruption, historical diagnostics only
+.controls.json: wall 205s exceeds budget including interruption, historical diagnostics only
+.controls.json: wall 205s exceeds budget including interruption, historical diagnostics only
+.........................
+======================================================================
+ERROR: test_resume_only_completed_prefix_and_preserve_interrupted_job (test_m8_report.Audit.test_resume_only_completed_prefix_and_preserve_interrupted_job)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/andrew/project/kubio/bench/test_m8_report.py", line 74, in test_resume_only_completed_prefix_and_preserve_interrupted_job
+    m8.cycle(cfg,file,True)
+    ~~~~~~~~^^^^^^^^^^^^^^^
+  File "/home/andrew/project/kubio/bench/m8.py", line 181, in cycle
+    with exclusive(), tempfile.TemporaryDirectory(dir=work(),prefix='m') as tmp:
+         ~~~~~~~~~^^
+  File "/home/andrew/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/lib/python3.13/contextlib.py", line 141, in __enter__
+    return next(self.gen)
+  File "/home/andrew/project/kubio/bench/experiment.py", line 56, in exclusive
+    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+BlockingIOError: [Errno 11] Resource temporarily unavailable
+
+----------------------------------------------------------------------
+Ran 249 tests in 7.005s
+
+FAILED (errors=1)
+
+real	0m7.291s
+user	0m6.859s
+sys	0m0.417s

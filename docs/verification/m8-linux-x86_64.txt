@@ -1,0 +1,60 @@
+Kubio M8 · Linux x86_64 · 2026-12-15 KST
+HEAD 841a8b9c086c9241329c795686012fa309aa7eb6 + M7 working tree
+bench/results/m8/start.json contains the initial status and file digests.
+Use bench/README.md for setup and bench/M8.md for the complete invocation sequence.
+Recorded times are wall seconds. Build and analysis are separate from live loads.
+
+Build or static analysis                                             seconds
+cargo build --release --locked (baseline)                             33.306
+cargo rustc --release --locked -- -C link-arg=-Wl,-Map,...             5.465
+cargo test --locked --no-run                                         18.449
+rust-origin release --locked (cached dependencies)                     0.552
+rust-origin clippy -D warnings / fmt --check                       0.140/0.032
+go build / go vet (origin, warm)                                   0.246/0.065
+go build / go test -c / go vet (generator, warm)             0.324/0.369/0.115
+python3 bench/products.py (fresh NGINX + Traefik download)              4.672
+cargo build --release --locked (candidate)                             5.413
+cargo test --locked --bin kubio --no-run (candidate)                   1.740
+cargo rustc with lld map (candidate)                                   5.446
+cargo fmt --all -- --check (candidate)                                 0.069
+cargo clippy --locked --workspace --all-targets -- -D warnings        11.187
+cargo build --release --locked (restored)                              5.511
+cargo fmt --all -- --check (restored)                                  0.070
+cargo clippy --locked --workspace --all-targets -- -D warnings         0.401
+
+SHA-256, same build path throughout each product comparison
+a2921beda79e0f939d500b62791dbe277fed2b2063a78f89217292863f03f1b6  baseline, mapped baseline, restored
+d4d60695a153fe443a745757a1cc74e59145842b6e6051c8fbe5c956b4f01f26  candidate, mapped candidate
+ce21bef0b44f546cc857a9bbbeb4471966cb93397a2fc455e89dd172bb2ebde9  go-origin
+930f142ef46a583eb16ae995064464305be077a64c081f3e30560be0395b754f  rust-origin
+3e9ba6a2509311e9a93b417a3aa3770aaf19de71d8445cec8d30c58e257d626d  load
+
+L1 after dry-run, budget 30s per functional cycle
+bench/smoke.sh harness 7.843s. The worker cleanup test used os.pidfd_open,
+unavailable in the selected Python build. Changed the test to check /proc state
+and to bind the released port. Rerun 7.906s, Go checks and 31 Python tests passed.
+bench/smoke.sh proxy on candidate 11.473s
+test proxy::tests::strips_repeated_hop_fields_without_losing_end_to_end_values ... ok
+test proxy::tests::ignores_untrusted_forwarding_and_all_hop_header_lines ... ok
+test proxy::tests::only_configured_origins ... ok
+test proxy::tests::least_busy_and_queue_recovery ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+M3 exact B: rotation, failure, active recovery and all-down [502, 502, 503, 503]
+M3 32 MiB upload + slow download: sampled RSS 9756 → 10204 KiB
+M3 headers, pooling, retry guard (POST count 1), timeouts, SSE 0.58 ms, saturation recovery, cancellation and WebSocket OK
+M4 gRPC streams, initial metadata and trailers, h2c + verified h2 upstream, unknown CA and mismatched SAN rejected
+M5 load successes=715 failures=0 poison=0 samples=[{'rss_kib': 9896, 'fds': 16, 'threads': 11, 'tasks': 7}, {'rss_kib': 9956, 'fds': 16, 'threads': 11, 'tasks': 8}, {'rss_kib': 10052, 'fds': 16, 'threads': 11, 'tasks': 7}, {'rss_kib': 10188, 'fds': 16, 'threads': 11, 'tasks': 7}]
+M5 old response completed, long stream stopped after 1.003s, bind rollback, new listener, private control, log redaction OK
+Removed only the isolated candidate patch after observing regressions.
+cmp matched src/proxy.rs and both release binaries against the M8 starting copies.
+No L4, production services, public CA orders, remote CI or OS trust changes.
+
+Final verification after the single L3 cycle
+python3 -B bench/report.py bench/results/m8/standard.json
+51/51 samples, 517.666s, 4 products, 12/12 scheduled SLO passes.
+Verified all remaining M8 runs individually and bench/results/formal.json.
+go test -race -c -o "$KUBIO_WORK/load.test" bench/load.go bench/load_test.go  8.109s
+bench/smoke.sh harness --dry-run && bench/smoke.sh harness  10.021s
+Go race-enabled tests PASS, 33 Python tests OK. Includes the M7 integrity suite,
+M8 worker/port cleanup, ordered samples, scope, build and template checks,
+resumed interrupted checkpoint and verified ALPN and role CPU accounting.

@@ -189,7 +189,7 @@ impl Plan {
             }
         }
         let resolver = Arc::new(Resolver(names));
-        let mut config = ServerConfig::builder_with_provider(Arc::new(provider()))
+        let mut config = ServerConfig::builder_with_provider(Arc::new(server_provider()))
             .with_safe_default_protocol_versions()?
             .with_no_client_auth()
             .with_cert_resolver(resolver.clone());
@@ -202,7 +202,24 @@ impl Plan {
     }
 }
 
-// Keep the same provider as hyper-rustls, instant-acme and QUIC.
+// With two rustls providers enabled, implicit selection in instant-acme is
+// ambiguous. Keep the existing client policy for its HTTPS connections.
+pub fn install_client_provider() -> Result<(), String> {
+    provider()
+        .install_default()
+        .map_err(|_| "rustls provider already installed".into())
+}
+
+fn server_provider() -> rustls::crypto::CryptoProvider {
+    // Add the hybrid group for inbound TLS and QUIC. Keep all existing
+    // classical groups and let rustls select the strongest mutual group.
+    let mut server = provider();
+    server
+        .kx_groups
+        .insert(0, rustls::crypto::aws_lc_rs::kx_group::X25519MLKEM768);
+    server
+}
+
 #[allow(
     deprecated,
     reason = "rustls 0.23.49 flags ring for lack of post-quantum support"
@@ -423,6 +440,15 @@ impl Service {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn inbound_kx_preserves_classical_fallbacks() {
+        use rustls::NamedGroup;
+        let server = super::server_provider();
+        let mut groups = server.kx_groups.iter().map(|group| group.name());
+        assert_eq!(groups.next(), Some(NamedGroup::X25519MLKEM768));
+        assert!(groups.eq(super::provider().kx_groups.iter().map(|g| g.name())));
+    }
+
     #[test]
     fn reserved_names() {
         for name in [

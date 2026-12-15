@@ -1,0 +1,55 @@
+Kubio M20 · 2026-12-15 KST · Linux x86_64 · 단기 관측
+HEAD 841a8b9c086c9241329c795686012fa309aa7eb6 및 기존 미커밋·미추적 작업
+bench/results/m20/manifest.json 에 단계, 플랫폼, 실행 경로와 입력 SHA-256 보존
+bench/results/m20/reproduce.md 에 환경, 신규 측정, 중단 처리와 검산 명령 보존
+
+제품 및 이전 근거
+  python3 -B bench/m16_report.py bench/results/m16/follow.json  통과, 검토 대상 true, 0.28초
+  python3 -B bench/m17_report.py bench/results/m17/follow.json  통과, 검토 대상 false, 0.36초
+  python3 -B bench/m18_verify.py  applied.json 일치, 2.70초
+  python3 -B bench/verify_m19.py --bundle dist/m19  decision.json 일치, 0.40초
+  dist/m19/SHA256SUMS 전부 일치. 제품 소스, Cargo.lock, 기존 결과, 병합 프로파일, 배포판 변경 없음.
+  K 48027a62b0d82a27e89fb0235016715d8cc2092b36957074c236a2c059afb5b1
+  P 73c2a8c06fe1f2751b2ce85452c328713949fe76d6fb4a8d128c357a49f6f238
+  C 2.11.9 / N 1.30.9 / T 3.8.2는 products.py 핀과 동일. 별도 재학습 없음.
+
+측정 전 준비 및 정적 검사 · 단계 예산과 분리
+  uv venv / pip 설치 0.043 / 1.748초
+  cargo fmt --all -- --check 0.075초
+  cargo clippy --workspace --all-targets --locked -- -D warnings 14.568초
+  cargo test --workspace --offline --locked --no-run 17.123초
+  cargo build --release --offline --locked 32.569초 · 회귀 검사 준비 전용, 채점에 사용하지 않음
+  bash bench/build_m20tools.sh 18.135초 · Go 빌드·테스트 바이너리·vet, Rust 원점 fmt·release·clippy
+  m20load.test 15개 통과. 8초 창, 도착률, 헤더·본문, 재연결, 실패 종류와 마감 처리 포함.
+  벤치마크 세 단계와 빌드·다른 부하 중첩 없음. 시스템 전체 설정 변경 없음.
+
+루프백 실행 · 각 단계 동일 옵션으로 dry-run 선행, 신규 출력, 외부 GNU time 경과
+  L1 smoke     6개  계획  22.20초  실측  10.99 /  30초
+  L2 quick    46개  계획 176.20초  실측 144.42 / 180초
+  L3 standard 45개  계획 487.50초  실측 455.90 / 600초
+  합계 611.31 / 810초. 중단·재개·감축·누락 시료·교체 0. PID 회수 확인.
+  L1 전 제품 HTTP 및 HTTPS h1/h2, TLS 1.3, 경로·본문·전달 헤더 검사 통과.
+  L2+L3 프록시 85개, 직결 6개. 성공 22,633,353 + 2,055,064건. 전송 오류·상태 오류·잘못된 응답·시간 초과 0.
+  F 예약 1,440,000, 시작과 성공 1,439,942, 미시작 58. 15/15회 품질 통과.
+  역할별 CPU throttled_usec 증가 0. 1 KiB 직결/프록시 2배 목표는 두 동시성 모두 미달.
+  모든 계측 조건에서 최고 지속 용량 판정 유보. L4 실행·예약, 원격 CI, 커밋·푸시·배포 없음.
+
+회귀·오프라인 검사 · 부하 단계를 마친 뒤 별도 수행
+  cargo test --workspace --offline --locked 19 단위 + 1 통합 통과, 0.91초
+  KUBIO=dist/m19/general/kubio 절대 경로로 python3 -B tests/docs.py 통과, TOML 9, Caddyfile 5, 0.15초
+  python3 -B -m unittest discover -s bench -p 'test_*.py'
+  첫 검사 7.28초에 M20 중단 모의 메타데이터의 absent 필드 누락 1건. 테스트 입력 보완 뒤 285개 전부 통과.
+  보완 검사 7.18초, 최종 7.28초. M20만 별도 실행한 34개도 통과.
+  과거 controls.json 205초 경고는 기존 중단 사례를 검증한 출력이며 신규 부하가 아님.
+  Ruff 0.17.7 --select E4,E7,E9,F 검사 통과. 추가 규칙에는 측정 당시 고정한 m20.py, m20_sample.py의
+  dict() 표기 C408 15건, import 순서 I001 2건, 시료 예외를 실패 행으로 보존하는 BLE001 1건이 남음.
+  나머지 M20 Python 파일은 추가 규칙도 통과. git diff --check 통과.
+
+보고서 재생성과 대조
+  python3 -B bench/m20_audit.py  0.53초. 저장한 91개 시료 재계산, notes 원본 해시·CSV·JSON --check 통과.
+  python3 -B bench/m20_present.py bench/results/m20/summary.json --output bench  0.04초. 두 파일 --check 통과.
+  python3 -B bench/m20_browser.py "$KUBIO_WORK"  1.14초. Chrome 157.0.8103.38 오프라인 검사.
+  1440×960, 390×844에서 표 782행의 모든 셀이 Markdown과 동일. 그래프 21개, 시료 점 255개, 추가 요청 0건.
+  화면 상단의 표와 제약 문구 및 그래프 확인. 첫 표의 모바일 가로 스크롤 해소 후 재검증.
+  초기 파일 643개 중 진행·재개 문서 4개 갱신. 나머지 639개 해시 일치. 변경 문서 차이는 handbook.patch 보존.
+  실행기·원점 소스 등 측정 입력 26개 일치. 새 결과물에는 개인키, 원본 실행 파일, 빌드 캐시를 포함하지 않음.

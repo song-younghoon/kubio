@@ -1,0 +1,249 @@
+{
+  "cfg": {
+    "phase": "cause",
+    "jobs": [
+      {
+        "variant": "A",
+        "case": "wide",
+        "block": 1,
+        "group": "cause",
+        "reverse": false
+      },
+      {
+        "variant": "L",
+        "case": "wide",
+        "block": 1,
+        "group": "cause",
+        "reverse": false
+      },
+      {
+        "variant": "G",
+        "case": "wide",
+        "block": 1,
+        "group": "cause",
+        "reverse": false
+      },
+      {
+        "variant": "L",
+        "case": "wide",
+        "block": 2,
+        "group": "cause",
+        "reverse": false
+      },
+      {
+        "variant": "G",
+        "case": "wide",
+        "block": 2,
+        "group": "cause",
+        "reverse": false
+      },
+      {
+        "variant": "A",
+        "case": "wide",
+        "block": 2,
+        "group": "cause",
+        "reverse": false
+      },
+      {
+        "variant": "G",
+        "case": "wide",
+        "block": 3,
+        "group": "cause",
+        "reverse": false
+      },
+      {
+        "variant": "A",
+        "case": "wide",
+        "block": 3,
+        "group": "cause",
+        "reverse": false
+      },
+      {
+        "variant": "L",
+        "case": "wide",
+        "block": 3,
+        "group": "cause",
+        "reverse": false
+      }
+    ],
+    "warmup": 1,
+    "duration": 4,
+    "setup_cleanup_s": 9,
+    "reserve_s": 20,
+    "budget_s": 120,
+    "estimate_s": 74
+  },
+  "layout": {
+    "product": [
+      0,
+      1
+    ],
+    "origin": [
+      5,
+      4
+    ],
+    "client": [
+      2,
+      3,
+      8,
+      9
+    ],
+    "allowed": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "siblings": {
+      "0": "0,6",
+      "1": "1,7",
+      "2": "2,8",
+      "3": "3,9",
+      "4": "4,10",
+      "5": "5,11",
+      "6": "0,6",
+      "7": "1,7",
+      "8": "2,8",
+      "9": "3,9",
+      "10": "4,10",
+      "11": "5,11"
+    },
+    "cores": {
+      "0": {
+        "physical_package_id": 0,
+        "core_id": 0
+      },
+      "1": {
+        "physical_package_id": 0,
+        "core_id": 1
+      },
+      "2": {
+        "physical_package_id": 0,
+        "core_id": 2
+      },
+      "3": {
+        "physical_package_id": 0,
+        "core_id": 3
+      },
+      "4": {
+        "physical_package_id": 0,
+        "core_id": 4
+      },
+      "5": {
+        "physical_package_id": 0,
+        "core_id": 5
+      },
+      "6": {
+        "physical_package_id": 0,
+        "core_id": 0
+      },
+      "7": {
+        "physical_package_id": 0,
+        "core_id": 1
+      },
+      "8": {
+        "physical_package_id": 0,
+        "core_id": 2
+      },
+      "9": {
+        "physical_package_id": 0,
+        "core_id": 3
+      },
+      "10": {
+        "physical_package_id": 0,
+        "core_id": 4
+      },
+      "11": {
+        "physical_package_id": 0,
+        "core_id": 5
+      }
+    },
+    "cgroup": {
+      "lineage": [
+        {
+          "path": "/user.slice/user-1000.slice/user@1000.service/app.slice/codex-managed-app-server.service",
+          "cpu.max": "max 100000",
+          "cpuset.cpus.effective": null
+        },
+        {
+          "path": "/user.slice/user-1000.slice/user@1000.service/app.slice",
+          "cpu.max": "max 100000",
+          "cpuset.cpus.effective": null
+        },
+        {
+          "path": "/user.slice/user-1000.slice/user@1000.service",
+          "cpu.max": "max 100000",
+          "cpuset.cpus.effective": null
+        },
+        {
+          "path": "/user.slice/user-1000.slice",
+          "cpu.max": "max 100000",
+          "cpuset.cpus.effective": null
+        },
+        {
+          "path": "/user.slice",
+          "cpu.max": "max 100000",
+          "cpuset.cpus.effective": "0-11"
+        },
+        {
+          "path": "/",
+          "cpu.max": null,
+          "cpuset.cpus.effective": "0-11"
+        }
+      ],
+      "cpuset_effective": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "quota_cpus": null
+    },
+    "tick_hz": 100,
+    "tick_fields": [
+      "user",
+      "nice",
+      "system",
+      "idle",
+      "iowait",
+      "irq",
+      "softirq",
+      "steal"
+    ],
+    "tick_scope": "/proc/stat host including other processes",
+    "role_per_cpu": null
+  },
+  "previous": "f52a75f91bd1e01eda41c9e644009f385a40efc00a4d56a3638efe3394ea022b",
+  "rules": {
+    "cause": "Only run scores after the controlled sharing check and clean A/G single-port trials with the 128 limit and all permits returned. No L failures leaves natural reproduction unconfirmed.",
+    "valid": "Require all 24 ordered score windows including warmups, zero errors, timeouts, 503s and misses. Never score instrumented or overload trials.",
+    "reference": "Per block, concurrency and metric, A = (A1 + A2) / 2. AA = 100 * abs(A2 - A1) / A. Change = 100 * (G / A - 1).",
+    "closed": "At 32 require median RPS change > max(5, median AA RPS), median CPU saving > max(3, median AA CPU), both improved in >=3 blocks and no median RPS or CPU direction reversal under A1 or A2.",
+    "wide": "At 128 hold if median RPS loss or CPU increase exceeds max(5, the respective 128 AA median).",
+    "latency": "Hold if G p99 exceeds twice the block A p99 in >=2 blocks at the same concurrency."
+  },
+  "validation": [
+    "Same release binaries and resource budgets, A 128, L 64+64, G one shared 128. Queue and retry zero.",
+    "Single port in both L2s. Fresh server, origin and sockets. No reroll. No skip or resume.",
+    "Reconcile clients, status, body, histograms, per-owner permits, origin and CPU windows.",
+    "At 128 diagnose only with diag14. Partition warmup before steady-state. Never score those rows.",
+    "In score calibrate each width directly once, outside comparisons. Hold on insufficient headroom.",
+    "Stop on incomplete evidence, permit leak, or failed A/G response. No additional phases."
+  ]
+}

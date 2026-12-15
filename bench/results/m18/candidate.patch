@@ -1,0 +1,771 @@
+diff --git X/src/lifetime.rs X/src/lifetime.rs
+new file mode 100644
+index 0000000..2e48ed9
+--- /dev/null
++++ X/src/lifetime.rs
+@@ -0,0 +1,126 @@
++//! Nonblocking admission and one-way retirement shared by all HTTP versions.
++use std::sync::{
++    Arc,
++    atomic::{
++        AtomicBool, AtomicUsize,
++        Ordering::{Acquire, Release},
++    },
++};
++use tokio::sync::Notify;
++
++// There is no wait list here. A pool's bounded queue owns its own Notify.
++// Only a successful decrement can create a permit; it cannot be cloned.
++pub(crate) struct Slots(AtomicUsize);
++pub(crate) struct Permit {
++    slots: Arc<Slots>,
++}
++
++impl Slots {
++    pub(crate) fn new(limit: usize) -> Arc<Self> {
++        Arc::new(Self(AtomicUsize::new(limit)))
++    }
++
++    pub(crate) fn available_permits(&self) -> usize {
++        self.0.load(Acquire)
++    }
++
++    pub(crate) fn try_acquire(self: &Arc<Self>) -> Option<Permit> {
++        self.0
++            .fetch_update(Acquire, Acquire, |left| left.checked_sub(1))
++            .ok()?;
++        Some(Permit {
++            slots: self.clone(),
++        })
++    }
++}
++
++impl Drop for Permit {
++    fn drop(&mut self) {
++        self.slots.0.fetch_add(1, Release);
++    }
++}
++
++// A single configuration generation has no children and never becomes live again.
++#[derive(Default)]
++pub(crate) struct Retirement {
++    retired: AtomicBool,
++    waiters: Notify,
++}
++
++impl Retirement {
++    pub(crate) fn cancel(&self) {
++        self.retired.store(true, Release);
++        self.waiters.notify_waiters();
++    }
++
++    pub(crate) async fn cancelled(&self) {
++        // notified() observes notify_waiters() since creation, even before
++        // its first poll. A cancellation before creation is in the flag.
++        let event = self.waiters.notified();
++        if !self.retired.load(Acquire) {
++            event.await;
++        }
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use std::{sync::Barrier, time::Duration};
++
++    #[test]
++    fn exact_cap_with_simultaneous_acquisition_and_reuse() {
++        let slots = Slots::new(4);
++        let barrier = Barrier::new(12);
++        std::thread::scope(|s| {
++            let tasks: Vec<_> = (0..12)
++                .map(|_| {
++                    s.spawn(|| {
++                        barrier.wait();
++                        let permit = slots.try_acquire();
++                        barrier.wait();
++                        let admitted = permit.is_some();
++                        drop(permit);
++                        usize::from(admitted)
++                    })
++                })
++                .collect();
++            assert_eq!(
++                tasks.into_iter().map(|t| t.join().unwrap()).sum::<usize>(),
++                4
++            );
++        });
++        assert_eq!(slots.available_permits(), 4);
++        assert!(Slots::new(0).try_acquire().is_none());
++    }
++
++    #[tokio::test]
++    async fn termination_reaches_pending_and_late_streams() {
++        let old = Arc::new(Retirement::default());
++        let new = Retirement::default();
++        let slots = Slots::new(2);
++        let mut streams = vec![];
++        for _ in 0..2 {
++            let old = old.clone();
++            let permit = slots.try_acquire().unwrap();
++            streams.push(tokio::spawn(async move {
++                old.cancelled().await;
++                drop(permit);
++            }));
++        }
++        tokio::task::yield_now().await;
++        assert!(slots.try_acquire().is_none());
++        streams[0].abort();
++        assert!(streams.remove(0).await.unwrap_err().is_cancelled());
++        assert_eq!(slots.available_permits(), 1);
++        old.cancel();
++        tokio::time::timeout(Duration::from_secs(1), async {
++            streams.remove(0).await.unwrap();
++            old.cancelled().await;
++        })
++        .await
++        .unwrap();
++        assert_eq!(slots.available_permits(), 2);
++        assert!(!new.retired.load(Acquire));
++    }
++}
+diff --git A/src/main.rs X/src/main.rs
+index 24a77ef..a16527b 100644
+--- A/src/main.rs
++++ X/src/main.rs
+@@ -1,6 +1,7 @@
+ #![forbid(unsafe_code)]
+ mod config;
+ mod files;
++mod lifetime;
+ mod proxy;
+ #[cfg(feature = "http3")]
+ mod quic;
+@@ -85,6 +86,6 @@ fn main() -> ExitCode {
+ #[derive(Clone)]
+ pub(crate) struct TunnelLifetime {
+     pub tasks: tokio_util::task::TaskTracker,
+-    pub retire: tokio_util::sync::CancellationToken,
++    pub retire: std::sync::Arc<lifetime::Retirement>,
+     pub grace: std::time::Duration,
+ }
+diff --git A/src/proxy/transport.rs X/src/proxy/transport.rs
+index 5b3d039..ad648b4 100644
+--- A/src/proxy/transport.rs
++++ X/src/proxy/transport.rs
+@@ -34,12 +34,26 @@ use tower_service::Service;
+ use super::{Config, Lease};
+ use crate::{Body, BoxError};
+ 
++// Hyper races a pooled checkout with a lazy dial. When checkout wins it
++// spawns a started dial to finish in the background. A task-local scope follows
++// the foreground future across worker changes, but is not inherited by spawn.
++tokio::task_local! {
++    static CHECKOUT: ();
++}
++
++// Give an in-flight return one scheduling turn before polling the socket.
++// Never cancel an already-started network operation or replay a request.
++async fn still_needed() -> bool {
++    tokio::task::yield_now().await;
++    CHECKOUT.try_with(|_| ()).is_ok()
++}
++
+ // Bound even speculative pool dials (including DNS and the TLS handshake).
+ #[derive(Clone)]
+ struct Connector(HttpsConnector<HttpConnector>, Duration);
+ 
+ impl Service<Uri> for Connector {
+-    type Response = <HttpsConnector<HttpConnector> as Service<Uri>>::Response;
++    type Response = super::wire::Wire;
+     type Error = BoxError;
+     type Future = Pin<Box<dyn Future<Output = Result<Self::Response, BoxError>> + Send>>;
+ 
+@@ -48,8 +62,18 @@ impl Service<Uri> for Connector {
+     }
+ 
+     fn call(&mut self, uri: Uri) -> Self::Future {
+-        let pending = timeout(self.1, self.0.call(uri));
+-        Box::pin(async move { pending.await? })
++        let defer = CHECKOUT.try_with(|_| ()).is_ok();
++        let pending = self.0.call(uri);
++        let bounded = timeout(self.1, async move {
++            if defer && !still_needed().await {
++                // Only the detached connector sees this result.
++                return Err(BoxError::from(std::io::Error::from(
++                    std::io::ErrorKind::Interrupted,
++                )));
++            }
++            pending.await.map(Into::into)
++        });
++        Box::pin(async move { bounded.await? })
+     }
+ }
+ 
+@@ -59,6 +83,7 @@ pub(super) struct Clients {
+     h2c: Option<Client<Connector, Upload>>,
+     websocket: Client<Connector, Upload>,
+     header_timeout: Duration,
++    pooled: bool,
+ }
+ 
+ impl Clients {
+@@ -98,6 +123,9 @@ impl Clients {
+             };
+             Client::builder(TokioExecutor::new())
+                 .pool_timer(TokioTimer::new())
++                // Target::route supplies Host for every plaintext H1 exchange,
++                // including health checks and upgrades. Mixed pools retain ALPN handling.
++                .set_host(!cfg.targets.iter().all(|t| t.starts_with("http://")))
+                 .pool_idle_timeout(Duration::from_millis(cfg.idle_timeout_ms))
+                 .pool_max_idle_per_host(cfg.max_idle)
+                 .http1_max_buf_size(65_536)
+@@ -118,6 +146,7 @@ impl Clients {
+                 .then(|| build(true, false)),
+             websocket: build(false, true),
+             header_timeout: Duration::from_millis(cfg.header_timeout_ms),
++            pooled: cfg.max_idle != 0,
+         })
+     }
+ 
+@@ -134,22 +163,26 @@ impl Clients {
+         } else {
+             &self.normal
+         };
+-        timeout(self.header_timeout, client.request(request.map(Upload)))
+-            .await
+-            .map_err(|_| 504u16)?
+-            .map_err(|error| {
+-                // Invalid uploads and downstream disconnects must not evict an origin.
+-                let mut source = error.source();
+-                while let Some(e) = source {
+-                    if e.downcast_ref::<hyper::Error>()
+-                        .is_some_and(hyper::Error::is_user)
+-                    {
+-                        return 400;
+-                    }
+-                    source = e.source();
++        let pooled_http = self.pooled && !ws && !h2c && request.uri().scheme_str() == Some("http");
++        let response = timeout(self.header_timeout, client.request(request.map(Upload)));
++        let result = if pooled_http {
++            CHECKOUT.scope((), response).await
++        } else {
++            response.await
++        };
++        result.map_err(|_| 504u16)?.map_err(|error| {
++            // Invalid uploads and downstream disconnects must not evict an origin.
++            let mut source = error.source();
++            while let Some(e) = source {
++                if e.downcast_ref::<hyper::Error>()
++                    .is_some_and(hyper::Error::is_user)
++                {
++                    return 400;
+                 }
+-                502
+-            })
++                source = e.source();
++            }
++            502
++        })
+     }
+ }
+ 
+@@ -182,11 +215,14 @@ impl HttpBody for Upload {
+     }
+ }
+ 
++pin_project_lite::pin_project! {
+ pub(super) struct StreamingBody {
+     body: Incoming,
+     _lease: Lease,
+     idle: Duration,
+-    timer: Option<Pin<Box<Sleep>>>,
++    #[pin]
++    timer: Option<Sleep>,
++}
+ }
+ 
+ impl StreamingBody {
+@@ -209,15 +245,22 @@ impl HttpBody for StreamingBody {
+         mut self: Pin<&mut Self>,
+         cx: &mut Context<'_>,
+     ) -> Poll<Option<Result<Frame<Bytes>, BoxError>>> {
+-        match Pin::new(&mut self.body).poll_frame(cx) {
++        let mut this = self.as_mut().project();
++        match Pin::new(this.body).poll_frame(cx) {
+             Poll::Ready(frame) => {
+-                self.timer = None;
++                this.timer.set(None);
+                 Poll::Ready(frame.map(|result| result.map(filter_trailers).map_err(Into::into)))
+             }
+             Poll::Pending => {
+-                let idle = self.idle;
+-                let timer = self.timer.get_or_insert_with(|| Box::pin(sleep(idle)));
+-                if timer.as_mut().poll(cx).is_ready() {
++                // Start on the first pending read, never while the downstream is idle.
++                if this.timer.is_none() {
++                    this.timer.set(Some(sleep(*this.idle)));
++                }
++                if this
++                    .timer
++                    .as_pin_mut()
++                    .is_some_and(|t| t.poll(cx).is_ready())
++                {
+                     Poll::Ready(Some(Err("upstream response idle timeout".into())))
+                 } else {
+                     Poll::Pending
+@@ -283,3 +326,26 @@ async fn copy(
+         activity.notify_one();
+     }
+ }
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[tokio::test]
++    async fn foreground_keeps_checkout_scope_but_detached_dial_loses_it() {
++        CHECKOUT
++            .scope((), async {
++                assert!(still_needed().await);
++                let mut dial = Box::pin(still_needed());
++                std::future::poll_fn(|cx| {
++                    assert!(dial.as_mut().poll(cx).is_pending());
++                    Poll::Ready(())
++                })
++                .await;
++                assert!(!tokio::spawn(dial).await.unwrap());
++                assert!(still_needed().await);
++            })
++            .await;
++        assert!(CHECKOUT.try_with(|_| ()).is_err());
++    }
++}
+diff --git X/src/proxy/wire.rs X/src/proxy/wire.rs
+new file mode 100644
+index 0000000..6924560
+--- /dev/null
++++ X/src/proxy/wire.rs
+@@ -0,0 +1,112 @@
++// Keep the plaintext HTTP connection state independent of the TLS session size.
++// All TLS I/O and connection metadata (notably negotiated ALPN) stay with rustls.
++use std::{
++    io::{self, IoSlice},
++    pin::Pin,
++    task::{Context, Poll},
++};
++
++use hyper::rt::{Read, ReadBufCursor, Write};
++use hyper_rustls::MaybeHttpsStream;
++use hyper_util::{
++    client::legacy::connect::{Connected, Connection},
++    rt::TokioIo,
++};
++use tokio::net::TcpStream;
++
++type Tcp = TokioIo<TcpStream>;
++
++pub(super) enum Wire {
++    Plain(Tcp),
++    Tls(Box<MaybeHttpsStream<Tcp>>),
++}
++
++impl From<MaybeHttpsStream<Tcp>> for Wire {
++    fn from(stream: MaybeHttpsStream<Tcp>) -> Self {
++        match stream {
++            MaybeHttpsStream::Http(socket) => Self::Plain(socket),
++            tls => Self::Tls(Box::new(tls)),
++        }
++    }
++}
++
++impl Connection for Wire {
++    fn connected(&self) -> Connected {
++        match self {
++            Self::Plain(s) => s.connected(),
++            Self::Tls(s) => s.connected(),
++        }
++    }
++}
++
++impl Read for Wire {
++    fn poll_read(
++        self: Pin<&mut Self>,
++        cx: &mut Context<'_>,
++        buf: ReadBufCursor<'_>,
++    ) -> Poll<io::Result<()>> {
++        match self.get_mut() {
++            Self::Plain(s) => Pin::new(s).poll_read(cx, buf),
++            Self::Tls(s) => Pin::new(s.as_mut()).poll_read(cx, buf),
++        }
++    }
++}
++
++impl Write for Wire {
++    fn poll_write(
++        self: Pin<&mut Self>,
++        cx: &mut Context<'_>,
++        buf: &[u8],
++    ) -> Poll<io::Result<usize>> {
++        match self.get_mut() {
++            Self::Plain(s) => Pin::new(s).poll_write(cx, buf),
++            Self::Tls(s) => Pin::new(s.as_mut()).poll_write(cx, buf),
++        }
++    }
++
++    fn poll_write_vectored(
++        self: Pin<&mut Self>,
++        cx: &mut Context<'_>,
++        bufs: &[IoSlice<'_>],
++    ) -> Poll<io::Result<usize>> {
++        match self.get_mut() {
++            Self::Plain(s) => match bufs {
++                [one] => Pin::new(s).poll_write(cx, one),
++                _ => Pin::new(s).poll_write_vectored(cx, bufs),
++            },
++            Self::Tls(s) => Pin::new(s.as_mut()).poll_write_vectored(cx, bufs),
++        }
++    }
++
++    fn is_write_vectored(&self) -> bool {
++        match self {
++            Self::Plain(s) => s.is_write_vectored(),
++            Self::Tls(s) => s.is_write_vectored(),
++        }
++    }
++
++    fn poll_flush(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<io::Result<()>> {
++        match self.get_mut() {
++            Self::Plain(s) => Pin::new(s).poll_flush(cx),
++            Self::Tls(s) => Pin::new(s.as_mut()).poll_flush(cx),
++        }
++    }
++
++    fn poll_shutdown(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<io::Result<()>> {
++        match self.get_mut() {
++            Self::Plain(s) => Pin::new(s).poll_shutdown(cx),
++            Self::Tls(s) => Pin::new(s.as_mut()).poll_shutdown(cx),
++        }
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn plaintext_does_not_reserve_a_tls_session() {
++        assert!(size_of::<Wire>() < size_of::<MaybeHttpsStream<Tcp>>());
++        assert!(size_of::<Wire>() <= size_of::<Tcp>() + size_of::<usize>());
++    }
++}
+diff --git A/src/proxy.rs X/src/proxy.rs
+index 57bbdc2..74600b1 100644
+--- A/src/proxy.rs
++++ X/src/proxy.rs
+@@ -1,5 +1,6 @@
+ //! Immutable upstream configuration. No network activity until start() or send().
+ mod transport;
++mod wire;
+ 
+ use std::{
+     fmt::Write,
+@@ -21,7 +22,7 @@ use http_body_util::{BodyExt, Empty};
+ use hyper::body::Body as _;
+ use serde::Deserialize;
+ use tokio::{
+-    sync::{Notify, OwnedSemaphorePermit, Semaphore},
++    sync::{Notify, Semaphore},
+     time::{Instant, sleep, timeout, timeout_at},
+ };
+ use tokio_util::sync::CancellationToken;
+@@ -164,7 +165,8 @@ impl Config {
+ struct Target {
+     origin: Uri,
+     h2c: bool,
+-    slots: Arc<Semaphore>,
++    slots: Arc<crate::lifetime::Slots>,
++    plain_host: Option<HeaderValue>,
+     started: Instant,
+     retry_at: AtomicU64,
+ }
+@@ -195,17 +197,28 @@ impl Target {
+         }
+         let name = host.trim_start_matches('[').trim_end_matches(']');
+         rustls::pki_types::ServerName::try_from(name).ok()?;
++        // Match hyper-util's H1 Host formatting. HTTPS still chooses H1/H2 at ALPN.
++        let plain_host = if scheme == "http" && !h2c {
++            Some(match origin.port().filter(|port| port.as_u16() != 80) {
++                Some(port) => HeaderValue::try_from(format!("{host}:{port}")).ok()?,
++                None => HeaderValue::from_str(host).ok()?,
++            })
++        } else {
++            None
++        };
+         Some(Self {
+             origin,
+             h2c,
+-            slots: Arc::new(Semaphore::new(slots)),
++            slots: crate::lifetime::Slots::new(slots),
++            plain_host,
+             started: Instant::now(),
+             retry_at: AtomicU64::new(0),
+         })
+     }
+ 
+     fn healthy(&self) -> bool {
+-        self.retry_at.load(Relaxed) <= self.started.elapsed().as_millis() as u64
++        let deadline = self.retry_at.load(Relaxed);
++        deadline == 0 || deadline <= self.started.elapsed().as_millis() as u64
+     }
+ 
+     fn failed(&self, config: &Config) {
+@@ -219,9 +232,12 @@ impl Target {
+     }
+ 
+     fn route(&self, req: &mut Request<Body>) {
+-        if !self.h2c && self.origin.scheme_str() == Some("http") && req.headers().contains_key(TE) {
+-            req.headers_mut()
+-                .insert(CONNECTION, HeaderValue::from_static("TE"));
++        if let Some(host) = &self.plain_host {
++            req.headers_mut().insert(HOST, host.clone());
++            if req.headers().contains_key(TE) {
++                req.headers_mut()
++                    .insert(CONNECTION, HeaderValue::from_static("TE"));
++            }
+         }
+         let mut parts = std::mem::take(req.uri_mut()).into_parts();
+         parts.scheme = self.origin.scheme().cloned();
+@@ -254,14 +270,16 @@ impl Drop for Pool {
+ 
+ // The slot belongs to the entire transfer, including streaming and upgrades.
+ struct Lease {
+-    slot: Option<OwnedSemaphorePermit>,
+-    available: Arc<Notify>,
++    slot: Option<crate::lifetime::Permit>,
++    available: Option<Arc<Notify>>,
+ }
+ 
+ impl Drop for Lease {
+     fn drop(&mut self) {
+         drop(self.slot.take());
+-        self.available.notify_one();
++        if let Some(queue) = &self.available {
++            queue.notify_one();
++        }
+     }
+ }
+ 
+@@ -307,10 +325,10 @@ impl Pool {
+ 
+     fn select(&self) -> Option<(&Target, Lease)> {
+         let acquire = |target: &Arc<Target>| {
+-            let slot = target.slots.clone().try_acquire_owned().ok()?;
++            let slot = target.slots.try_acquire()?;
+             Some(Lease {
+                 slot: Some(slot),
+-                available: self.available.clone(),
++                available: (self.config.max_queue != 0).then(|| self.available.clone()),
+             })
+         };
+         // Singleton pools have no balancing state to update. Health and
+@@ -605,6 +623,49 @@ fn forward_headers(req: &mut Request<Body>, peer: SocketAddr, tls: bool, ws: boo
+ mod tests {
+     use super::*;
+ 
++    #[tokio::test]
++    async fn cancelled_before_first_dial_releases_slot_without_connecting() {
++        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
++        listener.set_nonblocking(true).unwrap();
++        let addr = listener.local_addr().unwrap();
++        let mut cfg = Config::single(format!("http://{addr}"));
++        cfg.max_in_flight = 1;
++        let pool = cfg.prepare(Path::new(".")).unwrap();
++        let mut request = Box::pin(pool.send(Request::new(empty()), addr, false));
++        std::future::poll_fn(|cx| {
++            assert!(request.as_mut().poll(cx).is_pending());
++            std::task::Poll::Ready(())
++        })
++        .await;
++        assert_eq!(pool.targets[0].slots.available_permits(), 0);
++        drop(request);
++        tokio::task::yield_now().await;
++        assert!(pool.select().is_some());
++        assert_eq!(
++            listener.accept().unwrap_err().kind(),
++            std::io::ErrorKind::WouldBlock
++        );
++    }
++
++    #[test]
++    fn host_follows_selected_target_and_transport() {
++        for (url, expected) in [
++            ("http://origin.test:80", Some("origin.test")),
++            ("http://origin.test:8080", Some("origin.test:8080")),
++            ("http://[::1]:8080/", Some("[::1]:8080")),
++            ("https://origin.test:8443", None),
++            ("h2c://origin.test:8000", None),
++        ] {
++            let mut req = Request::new(empty());
++            let target = Target::parse(url, 1).unwrap();
++            target.route(&mut req);
++            assert_eq!(
++                req.headers().get(HOST).map(|v| v.to_str().unwrap()),
++                expected
++            );
++        }
++    }
++
+     #[test]
+     fn only_configured_origins() {
+         for url in [
+diff --git A/src/server/admin.rs X/src/server/admin.rs
+index af86a62..c767561 100644
+--- A/src/server/admin.rs
++++ X/src/server/admin.rs
+@@ -270,7 +270,7 @@ pub async fn run(file: PathBuf) -> Result<(), String> {
+         live: ArcSwap::from_pointee(g),
+         limits,
+         connections: Arc::new(Semaphore::new(limits.connections)),
+-        requests: Arc::new(Semaphore::new(limits.requests)),
++        requests: crate::lifetime::Slots::new(limits.requests),
+         shutdown: CancellationToken::new(),
+         tasks: TaskTracker::new(),
+         stats: Metrics::default(),
+diff --git A/src/server/data.rs X/src/server/data.rs
+index d67df6b..222d7a8 100644
+--- A/src/server/data.rs
++++ X/src/server/data.rs
+@@ -9,7 +9,7 @@ use std::{
+     task::{Context, Poll},
+     time::Instant,
+ };
+-use tokio::{sync::OwnedSemaphorePermit, time::Sleep};
++use tokio::time::Sleep;
+ 
+ #[derive(serde::Serialize)]
+ pub(super) struct Log {
+@@ -21,7 +21,7 @@ pub(super) struct Log {
+ 
+ struct Access {
+     state: Arc<State>,
+-    _permit: OwnedSemaphorePermit,
++    _permit: crate::lifetime::Permit,
+     start: Option<Instant>,
+     id: u64,
+     bytes: u64,
+@@ -173,6 +173,14 @@ impl Generation {
+                     return Ok((name.into(), site));
+                 }
+             }
++        } else if matches!(req.version(), http::Version::HTTP_2 | http::Version::HTTP_3)
++            && !req.headers().contains_key(HOST)
++            && let Some(authority) = req.uri().authority()
++            && let Some((name, site)) = self.config.canonical_site(authority.as_str())
++        {
++            // Only an exact configured authority is canonical. Conflicts, ports,
++            // userinfo, case folding and wildcard matching stay on the validator.
++            return Ok((name.into(), site));
+         }
+         let name = host(req).ok_or(400u16)?;
+         let site = self.config.site(&name).ok_or(404u16)?;
+@@ -233,7 +241,7 @@ impl State {
+         sni: Option<&str>,
+     ) -> Response<Body> {
+         let generation = self.live.load_full();
+-        let Ok(permit) = self.requests.clone().try_acquire_owned() else {
++        let Some(permit) = self.requests.try_acquire() else {
+             self.stats.rejected.fetch_add(1, Relaxed);
+             return reply(503, "");
+         };
+@@ -350,6 +358,25 @@ mod tests {
+         std::fs::remove_file(file).unwrap();
+         std::fs::remove_dir(path).unwrap();
+         let generation = Generation::prepare(config.unwrap()).await.unwrap();
++        for version in [http::Version::HTTP_2, http::Version::HTTP_3] {
++            let mut req = Request::builder()
++                .uri("https://example.test/")
++                .version(version)
++                .body(full(""))
++                .unwrap();
++            assert!(matches!(
++                generation.resolve(&req).unwrap().0,
++                std::borrow::Cow::Borrowed("example.test")
++            ));
++            req.headers_mut()
++                .insert(HOST, "other.test".parse().unwrap());
++            assert_eq!(generation.resolve(&req).err(), Some(400));
++            req.headers_mut().clear();
++            *req.uri_mut() = "https://USER@example.test/".parse().unwrap();
++            assert_eq!(generation.resolve(&req).err(), Some(400));
++            *req.uri_mut() = "https://EXAMPLE.TEST.:443/".parse().unwrap();
++            assert_eq!(generation.resolve(&req).unwrap().0, "example.test");
++        }
+         for (uri, fields, expected) in [
+             ("/", vec!["example.test"], 200),
+             ("/", vec!["EXAMPLE.TEST.:80"], 200),
+@@ -359,6 +386,7 @@ mod tests {
+             ("/", vec!["user@example.test"], 400),
+             ("/", vec!["example.test:bad"], 400),
+             ("/", vec![], 400),
++            ("http://example.test/", vec![], 400),
+             ("http://other.test/", vec!["example.test"], 400),
+             ("/", vec!["unknown.test"], 404),
+         ] {
+diff --git A/src/server.rs X/src/server.rs
+index ccdde55..ba6c628 100644
+--- A/src/server.rs
++++ X/src/server.rs
+@@ -33,7 +33,7 @@ use tokio_util::{sync::CancellationToken, task::TaskTracker};
+ pub(crate) struct Generation {
+     pub config: Config,
+     pub tls: Option<Arc<tls::Service>>,
+-    retired: CancellationToken,
++    retired: Arc<crate::lifetime::Retirement>,
+     alt_svc: Option<http::HeaderValue>,
+ }
+ 
+@@ -51,7 +51,7 @@ impl Generation {
+             config,
+             tls,
+             alt_svc,
+-            retired: CancellationToken::new(),
++            retired: Arc::default(),
+         })
+     }
+ 
+@@ -80,7 +80,7 @@ pub(crate) struct State {
+     live: ArcSwap<Generation>,
+     pub limits: Limits,
+     pub connections: Arc<Semaphore>,
+-    requests: Arc<Semaphore>,
++    requests: Arc<crate::lifetime::Slots>,
+     pub shutdown: CancellationToken,
+     pub tasks: TaskTracker,
+     stats: Metrics,
+@@ -202,11 +202,23 @@ async fn http<T: AsyncRead + AsyncWrite + Unpin + Send + 'static>(
+ ) {
+     let lim = state.limits;
+     let grace = Duration::from_secs(lim.grace_s);
++    // The negotiated name belongs to the connection, including concurrent streams.
++    let sni = sni.map(Arc::<str>::from);
+     let service = service_fn(move |req: Request<Incoming>| {
+         let server = state.clone();
+         let name = sni.clone();
+         async move {
+-            let req = req.map(|b| b.map_err(|e| Box::new(e) as BoxError).boxed_unsync());
++            let req = req.map(|b| {
++                // Hyper guarantees that an ended incoming stream has no further
++                // data or trailers. Upgrade handles live in request extensions.
++                if hyper::body::Body::is_end_stream(&b) {
++                    http_body_util::Empty::<bytes::Bytes>::new()
++                        .map_err(|never| match never {})
++                        .boxed_unsync()
++                } else {
++                    b.map_err(|e| Box::new(e) as BoxError).boxed_unsync()
++                }
++            });
+             Ok::<_, Infallible>(server.process(req, peer, name.as_deref()).await)
+         }
+     });

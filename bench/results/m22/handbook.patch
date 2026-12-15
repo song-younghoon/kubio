@@ -1,0 +1,231 @@
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -7,6 +7,8 @@
+ 
+ ## 성능 검증과 재개
+ 
++- [M22 제품 X와 지연](bench/M22.md) · [호환성 원장](docs/m22-matrix.json) · [복원과 검산](bench/results/m22/reproduce.md). `python3 -B bench/m22_verify.py | cmp - bench/results/m22/decision.json`으로 먼저 확인한다. M21 검증기는 임시 복사본에만 M22 제품 패치를 역적용해 B를 복원한 뒤 사용한다. M22 일반판과 진단의 Cargo 출력은 분리한다. 세 서비스 46개 계약을 통과했으나 독립 호스트에서 지연을 검증할 때까지 운영 전환은 보류한다. 이전 측정·원격 검증·L4를 자동 실행하지 않는다. 다음 개발 후보는 M23 설정 이식 도구다. 아래는 당시 재개 기록이다.
++
+ - [M21 제품과 회귀 판정](bench/M21.md) · [운영 절차](docs/operations.md) · [복원과 검산](bench/results/m21/reproduce.md). 현재 작업 트리는 M21 B다. 테스트 의존성이 있는 환경에서 `python3 -B bench/m21_verify.py | cmp - bench/results/m21/decision.json`으로 검산한다. M19 검증기는 제품 A를 복원한 임시 복사본에서만 사용한다. 12,000 RPS p99 경보가 미해결이라 운영 전환은 보류한다. 분리 호스트에서 발생기 출발 지연과 제품 지연을 구분하는 것이 우선이다. 기존 부하, PGO 학습이나 L4를 자동 실행하지 않는다. 아래는 이전 기록이다.
+ 
+ - [M20 첫 성능 결산](bench/M20.md) · [오프라인 HTML](bench/M20.html) · [측정 원본과 재현](bench/results/m20/reproduce.md). M19 일반판 K와 선택형 P, Caddy·NGINX OSS·Traefik Proxy의 새 L1~L3를 완료했다. `python3 -B bench/m20_audit.py --check` 후 `python3 -B bench/m20_present.py bench/results/m20/summary.json --output bench --check`로 검산한다. 제품은 M18 X와 M19 배포 방식으로 유지한다. 다음 과제는 운영 안정성·복구·관측성이다. [L4](docs/m20-extended.md)는 별도 요청 전까지 실행하거나 예약하지 않는다. 아래는 이전 단계의 재개 기록이다.
+--- a/README.md
++++ b/README.md
+@@ -1,8 +1,10 @@
+ # Kubio
+ 
++[M22 결과](bench/M22.md) · [지연 산점도](bench/results/m22/latency.svg) · [Caddy 이식 판단표](docs/m22-matrix.md) · [설정 쌍](examples/m22/sites/) · [인증 스트리밍](examples/m22/streams/). 현재 일반판 X는 세 서비스 계약 46건을 통과했다. 단일 호스트 결과라 운영 전환은 보류한다. [검산 환경](bench/results/m22/reproduce.md)에서 `python3 -B bench/m22_verify.py | cmp - bench/results/m22/decision.json`을 실행하면 서버를 시작하지 않고 결과를 확인할 수 있다.
++
+ Linux x86_64에서 동작하는 Rust 웹 서버와 리버스 프록시다. 기본 배포 단위는 `kubio` 실행 파일 하나다. TOML로 사이트를 구성하고 HTTP/1.1, HTTPS, HTTP/2, 선택적 HTTP/3으로 같은 경로 규칙을 사용한다. Caddy, NGINX OSS, Traefik Proxy는 비교할 때만 필요하다.
+ 
+-[M21 로컬 복구 리허설](bench/M21.md) · [운영자 절차와 지표](docs/operations.md) · [예제](examples/operations.toml) · [장애 타임라인](bench/results/m21/rehearsal.svg). 복구와 재로드를 현재 일반판에 반영했다. 고정 부하 지연을 조사할 때까지 운영 전환은 보류한다.
++[M21 로컬 복구 리허설](bench/M21.md) · [운영자 절차와 지표](docs/operations.md) · [예제](examples/operations.toml) · [장애 타임라인](bench/results/m21/rehearsal.svg). 복구와 재로드를 현재 일반판에 반영했다. 고정 부하 지연의 후속 대조는 M22에 기록했다.
+ 
+ ## 첫 실행
+ 
+--- a/STATUS.md
++++ b/STATUS.md
+@@ -1,5 +1,14 @@
+ # 진행 상황 · 2026-12-15
+ 
++## M22 지연 분리와 Caddy 서비스 계약 · 기능 반영, 운영 전환 보류
++
++[지시](docs/Kubio_M22_Codex_Prompt.md) · [분석](bench/M22.md) · [판정](bench/results/m22/decision.json) · [산점도](bench/results/m22/latency.svg) · [재현](bench/results/m22/reproduce.md) · [검증 기록](docs/verification/m22-linux-x86_64.txt)
++
++- 현재 작업 트리는 M21 B에 경로·쿼리, HTTP 원점 Host, 반복 헤더, 정적 파일 URI와 오류 처리 옵션을 추가한 X다. 일반 release SHA-256은 `197975f733b1886114bf560d8e5c6a22a358ede137298a8c9016afcdb93a9790`이다. 채점 파일과 깨끗한 빌드가 일치한다. 배포, Git 커밋·푸시, PGO 재학습은 하지 않았다.
++- 로컬 Caddy와 X는 46개 계약을 모두 통과했고 B는 38개를 통과했다. [기능표](docs/m22-matrix.md) 169개 중 45개가 시험 범위에서 일치한다. [JSON](docs/m22-matrix.json)은 후속 이식의 입력이다. 원점 격리·복구, 제어면 충돌, 비멱등 요청, 취소·허가 반환과 정상 종료 회귀도 통과했다.
++- M21의 B/A p99 두 배 초과 3/4쌍은 새 비교에서 0/4다. 동일 B의 p99도 한 쌍에서 3.06배로 뛰었다. 최종 12,000 RPS 주 비교 B와 X 모두 4/4 통과, X/B 두 배 초과 0/4다. 지표 수집 X 한 번은 5.80ms, 동시성 128 한 쌍은 처리량 −11.97%였다. 원인 확정과 지속 용량 판정은 유보한다. 단기 부하 비용은 보수적으로 209.27/330초다.
++- `python3 -B bench/m22_verify.py | cmp - bench/results/m22/decision.json`으로 먼저 검산한다. 독립 호스트 지연 검증은 [별도 절차](docs/m22-hosts.md)로 남긴다. 전환 전 조건을 유지하면서 다음 개발은 M23의 검증 가능한 설정 이식 도구로 이어간다. [장기 시험](docs/deferred-validation.md)은 실행·예약하지 않았다. 아래는 이전 단계의 기록이다.
++
+ ## M21 장애 복구·세대 교체 · 기능 반영, 운영 전환 보류
+ 
+ [지시](docs/Kubio_M21_Codex_Prompt.md) · [결과](bench/M21.md) · [타임라인](bench/results/m21/rehearsal.svg) · [절차와 지표](docs/operations.md) · [재현 명령](bench/results/m21/reproduce.md) · [검사](docs/verification/m21-linux-x86_64.txt)
+--- a/bench/README.md
++++ b/bench/README.md
+@@ -1,5 +1,9 @@
+ # 벤치마크 실행과 해석
+ 
++## M22 단기 지연 대조와 Caddy 호환성
++
++[결과](M22.md) · [원본 및 재현](results/m22/reproduce.md) · [요청별 분해](results/m22/latency.svg) · [서비스 이식](../docs/migration.md). `python3 -B bench/m22_verify.py | cmp - bench/results/m22/decision.json`으로 새 부하 없이 확인한다. 아래 M21 검증은 B를 복원한 별도 복사본에서 진행한다.
++
+ ## M21 로컬 장애와 회귀
+ 
+ [판정](M21.md) · [원본과 재현](results/m21/reproduce.md) · [오프라인 타임라인](results/m21/rehearsal.svg). M20과 같은 일반 설정으로 변경 전후를 비교했다. 고정 부하 지연 경보가 남아 있다. 새 부하 없이 저장소 루트에서 `python3 -B bench/m21_verify.py`로 검산한다. 테스트용 Python 의존성이 필요하다.
+--- a/docs/compatibility.md
++++ b/docs/compatibility.md
+@@ -1,8 +1,12 @@
+ # 호환 범위
+ 
++## M22 지원 범위
++
++[기능별 판단표](m22-matrix.md) · [기계 판독 원장](m22-matrix.json) · [실제 구성과 차등 검증](migration.md) · [측정과 한계](../bench/M22.md). M22 X는 아래 개괄표에 더해 매칭과 재작성, 공개 Host, 반복 헤더, 파일 URI 정리와 경로별 오류 응답을 선택할 수 있다. Caddy 2.11.9와의 로컬 계약 46건 통과는 특정 입력과 세 사이트 유형에 한정된다. 자동 변환 시에는 미지원·미검증 및 정책 차이가 있는 행을 별도로 검토한다.
++
+ 비교판은 [Caddy 2.11.9 공식 linux amd64](https://github.com/caddyserver/caddy/releases/tag/v2.11.9)다. 목표는 운영 동작을 옮기는 것이다. Caddyfile이나 관리 API를 입력 형식으로 받지 않는다. Caddy 동작은 공식 [기능 목록](https://caddyserver.com/features), [지시어](https://caddyserver.com/docs/caddyfile/directives), [전역 옵션](https://caddyserver.com/docs/caddyfile/options)을 기준으로 하며 비교 실험이 있는 행은 별도로 표시했다.
+ 
+-[M21 리허설](../bench/M21.md)에서 세대 교체와 복구, 실제 쓰기의 재시도 금지와 HTTP/2·3 다중 스트림 취소를 확인했다. 기본 설정 키는 같다. 고정 도착률의 지연 회귀 조사 전까지 운영 전환은 보류한다.
++[M21 리허설](../bench/M21.md)에서 세대 교체와 복구, 실제 쓰기의 재시도 금지와 HTTP/2·3 다중 스트림 취소를 확인했다. 기본 설정 키는 같다. 독립 호스트의 지연 검증 전까지 운영 전환은 보류한다.
+ 
+ [M18 통합 검사](../bench/M18.md)는 원점 선택, 헤더·본문·트레일러, 128/129 요청 경계와 취소 후 재획득을 검증했다. h2·h3는 같은 연결의 한 스트림을 취소해도 다른 응답을 유지하며 새 요청을 완료했다. h3의 장기 성능과 원점이 완전히 정지한 경우의 취소 지연은 별도 검증 대상이다.
+ 
+@@ -19,7 +23,7 @@
+ | M1 설정 검사와 실행 | adapt, validate, run | TOML check와 run. check 중 바인딩·발급·관리 디렉터리 생성 없음 | `./scripts/smoke.sh` | 검증 완료 |
+ | M1 정적·고정·프록시 | respond, file_server, reverse_proxy | HTTP/1.1 keep-alive, GET·HEAD·쿼리·POST. 성공 응답 핵심 헤더와 본문, 404 상태·본문을 두 서버에서 대조 | `python3 bench/run.py --output "$KUBIO_WORK/parity.json"` | 검증 완료 |
+ | M2 사이트와 순서 | 호스트·경로 매처와 지시어별 순서 | 정확한 호스트 우선, 한 레이블 와일드카드, 경로 선언 순서 고정. 미등록 호스트 404 | `tests/core.py` | 검증 완료 |
+-| M2 요청·응답 변환 | redir, rewrite, uri, header, handle_errors | 메서드·헤더·쿼리 AND, 고정 308, 접두사 제거, 고정 재작성, 헤더 교체·제거와 상태별 오류 본문. 플레이스홀더 없음 | `tests/core.py` | 검증 완료 |
++| M2 요청·응답 변환 | redir, rewrite, uri, header, handle_errors | 메서드·헤더·쿼리 AND, 기본 308, 접두사 제거, 고정 재작성, 헤더 교체·제거와 상태별 오류 본문. 플레이스홀더 없음 | `tests/core.py` | 검증 완료 |
+ | M2 인증 | basic_auth, forward_auth | Argon2id 한 계정 또는 GET 위임. 거절 시 서비스 백엔드 호출 0건. 인증 서버 응답 헤더 복사 설정 없음 | `tests/core.py` | 검증 완료 |
+ | M2 [정적 서비스](https://caddyserver.com/docs/caddyfile/directives/file_server) | 인덱스, 조건부 요청, 범위, try_files | 단일 범위, 인덱스와 SPA 대체 경로 지원. 디렉터리 목록 없음. 내부 심볼릭 링크도 거절 | `tests/files.py` | 검증 완료 |
+ | M2 [압축](https://caddyserver.com/docs/caddyfile/directives/encode) | zstd·gzip과 사전 압축 | 인코딩별 검증자, Vary, 단일 범위와 중복 압축 방지. 코덱 프로그램 옵션은 없음 | `tests/files.py`, `bench/operations.py --check` | 검증 완료 |
+--- a/docs/config.md
++++ b/docs/config.md
+@@ -54,11 +54,20 @@
+ | 키 | 생략 시 동작 | 의미 |
+ |---|---|---|
+ | `path`, `path_prefix` | 경로 제한 없음 | 둘 중 하나. 디코딩된 정확한 경로 또는 세그먼트 경계 접두사. `/api`는 `/apix`에 불일치 |
++| `descendants_only` | false | `path_prefix`가 루트 이외의 경로일 때만 true 허용. `/api/`와 `/api/v1`을 포함하고 `/api`는 제외 |
++| `path_ascii_case_insensitive` | false | `path` 또는 `path_prefix`의 ASCII 대소문자 구분만 해제. 디코딩 후 판단하고 접미사의 원래 바이트와 파일명은 유지 |
+ | `method` | 모든 메서드 | HTTP 메서드 토큰 하나, 대소문자 구별. CONNECT 미지원 |
+ | `headers`, `query` | 제한 없음 | 문자열 표. 각 키에 대해 값 하나 이상이 정확히 일치. 쿼리는 form URL 방식으로 디코딩 |
+ | `basic_auth` | 인증 없음 | `{ user = "...", hash = "..." }`. Argon2id PHC 문자열만 허용. 메모리 8192~65536 KiB, 반복 1~10, 병렬도 1~8, 동시 검증 2건. 자격 증명은 업스트림으로 전달하지 않음 |
+ | `forward_auth` | 인증 없음 | 고정 HTTP(S) URL로 GET. Authorization, Cookie, 원래 경로·메서드·호스트 전달. 2xx에서만 진행. 거절 시 인증 서버 응답 전달. Basic과 함께 사용 금지 |
+ | `rewrite` | 원래 경로 | 고정 절대 경로로 교체하고 원래 쿼리 유지 |
++| `rewrite_query` | 기존 쿼리 유지 | `rewrite`와 `proxy` 또는 `upstream`이 필요. `"v=2&k=%2B"`로 전체 교체, `""`로 삭제. 앞의 물음표, 공백, 제어문자, 역슬래시, #, 잘못된 % 인코딩, 비ASCII 원문 불가 |
++| `redirect_status` | 308 | `redirect`가 있을 때 301·302·303·307·308 중 하나 |
++| `preserve_query` | false | 기존 쿼리를 `redirect` 위치 뒤에 그대로 붙임. 쿼리·프래그먼트가 이미 있는 목적지는 거절. 민감한 쿼리를 다른 호스트로 전달하지 않도록 주의 |
++| `preserve_host` | false | 평문 HTTP/1.1 원점만 있는 프록시에서 검증한 수신 Host와 포트를 전달. TLS·h2c·혼합 풀에서는 거절. 연결 주소와 신뢰 정책은 그대로 |
++| `append_response_headers` | 빈 표 | `{ Set-Cookie = ["a=1", "b=2"] }`처럼 기존 값 뒤에 독립 필드로 추가. Set-Cookie와 Link 각각 단일행 문자열 1~32개, 이름 중복·교체·삭제 충돌 거절 |
++| `errors` | 빈 표 | `files` 처리에서 발생한 오류의 본문만 교체. 사이트와 같은 400~599 키. 사이트 오류 페이지보다 우선하며 프록시 404와 파일 처리 전 인증 거절에는 적용하지 않음 |
++| `files.canonical_uris` | false | 직접 찾은 파일·디렉터리 인덱스의 끝 슬래시를 308로 정리. `strip_prefix` 또는 `rewrite`와 함께 켤 수 없음 |
+ | `strip_prefix` | false | true면 매칭한 접두사 제거. path_prefix 필수. rewrite와 함께 사용 금지 |
+ | `request_headers`, `response_headers` | 변경 없음 | 헤더 이름과 새 문자열 값의 표 |
+ | `remove_request_headers`, `remove_response_headers` | 제거 없음 | 제거할 헤더 이름 배열. 같은 이름의 교체·제거 동시 지정 금지 |
+@@ -68,11 +77,13 @@
+ | 최종 동작 | 값 |
+ |---|---|
+ | `respond` | `{ status = 200, body = "ok" }`. status는 200~599, body 기본값은 빈 문자열. 204·205·304는 본문 금지 |
+-| `redirect` | 308로 이동할 절대 경로나 HTTP(S) URL |
++| `redirect` | 기본 308로 이동할 절대 경로나 HTTP(S) URL |
+ | `proxy` | 원점 한 개. 대상 경로는 rewrite로 변경 |
+ | `upstream` | [이름 있는 풀](proxy.md)의 이름 |
+ | `files` | [정적 루트·인덱스·대체 경로](files.md) |
+ 
++M22에서 추가한 선택지는 모두 재로드 가능하다. 유효한 이전 TOML의 우선순위와 기본값은 같다. 새 키를 읽을 수 없는 구버전으로 복원할 때는 설정 파일도 함께 되돌린다. [파일과 API](../examples/m22/sites/kubio.toml.in)와 [인증 스트리밍](../examples/m22/streams/kubio.toml.in) 예제의 자리표시는 시험기가 실제 포트로 교체한다.
++
+ ## 운영과 관측
+ 
+ `run`, `reload`, `status`, `metrics`, `stop`에는 같은 `-c <파일>`을 지정한다. 관리 프로토콜은 `.kubio/<파일명>.sock`에서 한 줄 요청으로만 제공한다. 소유자 전용 디렉터리 0700과 소켓 0600을 사용한다. 같은 계정의 프로세스는 관리 권한을 가지므로 서비스별 전용 계정을 권장한다. 공개 HTTP 포트에 관리 경로는 없다.
+--- a/docs/deferred-validation.md
++++ b/docs/deferred-validation.md
+@@ -12,6 +12,14 @@
+ - **공통 환경**은 Linux x86_64, 물리 6코어 이상, [M8 준비 절차](../bench/README.md)의 CPU 배치, 제품용 2 CPU, 원점과 발생기 각각 별도 CPU다. 제품·원점 각각 256 MiB, 발생기 512 MiB를 중단 기준으로 둔다. 필요 자원에 별도 표시가 없으면 이 조건을 쓴다. [연결 환경](../bench/connections.md)은 FD 32,768과 서버 RSS 1,536 MiB, 원점·발생기·연결 보유자 및 커널 소켓 예산이 추가로 필요하다.
+ - 시간은 시료 수와 기본 측정 창으로 계산한 **계획용 추정치**다. 준비, 직결 대조, 예열, 중단과 정리도 실제 경과 시간에 반영한다. 시료 수로 정확히 산출할 수 없는 항목은 필요한 관찰 창이나 구현 후의 예상 규모를 썼다. 동일 장비에서 빌드나 부하를 겹치지 않는다.
+ 
++## M22 이후 · 별도 승인 전까지 실행과 예약 없음
++
++[결과](../bench/M22.md) · [분리 호스트 매니페스트](../bench/results/m22/hosts.example.json) · [수동 절차](m22-hosts.md)
++
++- 독립 시험 호스트가 제공되지 않았다. 별도 단기 검증에서는 먼저 발생기를 분리하고 가능하면 원점도 별도 장비로 옮긴다. 동일 빌드, 풀, 12,000 RPS와 D·R 원장을 유지하며 직결, B/B, A/B, B/X를 대조한다. 고정 부하 p99와 누락, 계측 유무, 실제 RTT와 시계 불확실성을 검증한다. 주 비교와 수집 구간을 합치지 않는다.
++- 동시성 128의 처리량·신규 원점 접속·CPU 및 SMT 경합과 지표 수집 X의 지연 꼬리를 재검증한다. 정식 용량과 누수 판정은 L4에서 장시간 반복, 재로드·장애 주입, 느린 소비자, SSE·WebSocket·gRPC 유예 경계와 클라이언트 재연결을 포함한다.
++- 다중 사이트의 실제 트래픽 이식, 공인 CA·DNS·외부 연동, PGO 재학습과 4종 재측정은 미실행이다. 이식 전 [기능 원장](m22-matrix.md)의 부분 지원과 미검증 항목을 사이트별로 검토한다. 이번에 L3·L4는 실행하거나 예약하지 않았다.
++
+ ## M21 이후 · 운영 전환 보류, 장기 실행과 예약 없음
+ 
+ 근거는 [M21](../bench/M21.md)과 [판정 원본](../bench/results/m21/decision.json)이다. 작업 트리는 M21 B이며 M19 배포 파일과 M20 기록은 당시 기준으로 둔다.
+--- a/docs/design.md
++++ b/docs/design.md
+@@ -70,3 +70,11 @@
+ 2. 재로드에서는 공유 클라이언트의 재사용을 포기해 신뢰 루트, 대상, 서비스와 리스너의 경계를 유지한다. 이전 점검 루프를 취소하고 자체 상태만 수정할 수 있게 한다. 같은 명시 평문 풀의 제외만 인계한다. 구세대가 사라져도 응답과 터널이 슬롯을 잡을 수 있어 슬롯의 약한 참조와 용량을 보관한다. 메트릭 때문에 구세대 클라이언트를 살려두지 않는다.
+ 3. 요청 허가를 가진 Access의 해제가 종결 지점이다. 마지막 프레임, HTTP/1 길이 소진, 트레일러, 오류, 조기 해제를 식별한다. 헤더가 전송된 뒤에도 종결 결과가 달라질 수 있다. 전달한 바이트와 시간 분포는 원자 계수기로 갱신한다. 태스크 범위의 실패 정보는 특정 워커에 의존하지 않는다. 별도의 프로세스 공통 원점 계수에서 시도와 실제 수립된 전송, 첫 헤더와 후속 헤더를 구분한다.
+ 4. HTTP/2 실행기가 시작한 스트림까지 작업 추적기에 등록한다. HTTP/3 스트림도 같은 강제 정리 토큰을 쓴다. WebSocket은 101 이후 자체 가드가 터널과 연결 사용량을 책임진다. 유예 시작점은 세대 은퇴 또는 프로세스 종료 시점이다. 프레임이 늦게 폴링돼도 유예 시작을 다시 잡지 않는다.
++
++## M22 · 기존 선언 순서와 원점 경계 유지
++
++- Caddy의 기본 정렬과 route 안의 순서를 설정 작성 시 확정한다. 런타임은 하나의 경로만 선택한다. 디코딩된 세그먼트를 매칭하고 원래 URI에서 해당 개수의 세그먼트를 제거한다. ASCII 비교는 화이트리스트에 명시한 경로에만 켠다. 인증은 재작성 전이다.
++- 새 선택지는 Rust 설정 타입에서 검증한다. 상수 쿼리와 헤더 값은 설정 세대가 준비될 때 변환하고, 원본 경로와 쿼리를 보존하는 경로는 기존 코드를 사용한다. 반복 헤더는 순서 있는 값으로 각각 append한다. 인증 거절과 파일 오류를 구별하기 위해 실제로 본문을 바꾼 파일 오류에만 응답 확장을 단다.
++- 평문 HTTP/1.1에서 원점 선택과 연결 키는 항상 설정에 고정한다. 원래 호스트 보존 시에는 검증한 수신 authority에서 다시 만든 값을 매 시도마다 Host로 지정한다. 외부 전달 헤더를 신뢰하지 않고 TLS 검증, 인증 보조 요청, 재시도 허용 조건을 유지한다.
++- 끝 슬래시 판정은 기존 루트 FD 아래에서 실제로 연 파일의 메타데이터를 이용한다. 직접 일치와 대체 경로를 구별해 대체 파일 이름이 외부 URL에 노출되지 않도록 한다. 새 전역 락이나 별도 실행기를 도입하지 않았다.
++- [요청별 계측](../bench/M22.md)은 별도 도구와 임시 소스에서만 수행했다. 같은 실행 파일의 변동과 출발 전후의 지연이 함께 관측돼 제품 계수기와 발생기 예약 정책을 유지했다.
+--- a/docs/files.md
++++ b/docs/files.md
+@@ -1,5 +1,11 @@
+ # 정적 파일과 압축
+ 
++## 선택적 경로 정리
++
++`files.canonical_uris = true`이면 파일 디스크립터로 직접 확인한 디렉터리 인덱스에는 끝 슬래시를 붙이고 일반 파일에는 불필요한 슬래시를 뺀다. 원래 이스케이프와 쿼리를 유지한 상대 Location과 빈 본문으로 308을 보낸다. 인덱스가 없으면 디렉터리 목록은 계속 숨긴다. 대체 파일에 도달한 경우 공개 URL을 바꾸지 않는다. 경로 재작성이나 접두사 제거와 결합하지 않는다. 기본 false에서는 기존 동작을 유지한다.
++
++`[[site.route]]`의 `errors = { 404 = "missing asset" }`은 파일 처리의 404에만 적용된다. 리소스 경로에는 `try_files`를 두지 않고 SPA 경로를 마지막에 둔다. [계약 예제](../examples/m22/sites/)를 참조한다.
++
+ 아래 사이트는 설정 파일 옆에 `public/index.html`이 있을 때 동작한다. 첫 경로에 일치하면 정적 파일 처리를 건너뛴다.
+ 
+ ```toml
+@@ -30,7 +36,7 @@
+ 
+ ## 파일 선택과 격리
+ 
+-- GET과 HEAD만 지원한다. 그 외 메서드는 405, 읽기 권한 거부는 403, 경로 부재는 404다. 디렉터리 목록과 끝 슬래시 자동 리다이렉트는 제공하지 않는다. 확장자로 MIME을 결정하며 알 수 없는 형식은 `application/octet-stream`으로 보낸다.
++- GET과 HEAD만 지원한다. 그 외 메서드는 405, 읽기 권한 거부는 403, 경로 부재는 404다. 디렉터리 목록은 제공하지 않으며 끝 슬래시 정리는 기본적으로 꺼져 있다. 확장자로 MIME을 결정하며 알 수 없는 형식은 `application/octet-stream`으로 보낸다.
+ - 설정 경로를 준비할 때 운영자가 지정한 루트의 실제 디렉터리를 열어 둔다. Linux에서는 이 디렉터리의 파일 디스크립터를 기준으로 `openat2`의 `RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS`를 사용한다. Linux 5.6 이상에서 해당 시스템 호출을 허용해야 한다. 루트 안의 심볼릭 링크는 대상이 내부 파일이어도 거절한다. 디렉터리 인덱스와 사전 압축 파일에도 같은 정책을 적용한다.
+ - UTF-8로 디코딩할 수 없는 URL, 점 경로, 역슬래시, 제어 문자, 중복 슬래시, 인코딩한 슬래시, `.kubio` 경로 요소는 허용하지 않는다. 문서 루트 안에는 공개할 파일만 두어야 한다. 하드 링크와 하위 마운트, `.env` 같은 다른 숨김 파일도 읽기 권한이 있으면 노출될 수 있다.
+ - SPA 대체 경로는 같은 파일 처리기 안에서 선택한다. 보호한 파일을 공개 라우트의 대체 경로나 인덱스로 지정하지 않는다. 필요하면 보호 대상에 별도 문서 루트를 사용한다.
+--- a/docs/migration.md
++++ b/docs/migration.md
+@@ -1,5 +1,19 @@
+ # Caddy 2에서 단계적으로 옮기기
+ 
++## 검증한 세 서비스 조합
++
++[기능 ID와 차이](m22-matrix.md) · [JSON](m22-matrix.json) · [검산과 재현](../bench/results/m22/reproduce.md). 아래 설정은 운영 데이터를 쓰지 않는 합성 사이트다. 포트 자리표시자와 인증 시험값을 그대로 운영에 쓰지 않는다.
++
++| 서비스 | 실제 설정 쌍 | 이식 전 확인 |
++|---|---|---|
++| SPA와 API | [Caddy](../examples/m22/sites/Caddyfile.in) · [TOML](../examples/m22/sites/kubio.toml.in) | `spa.test`에서 `/api/*`는 descendants_only와 strip_prefix로 접두어를 제거한다. `/api`는 별도 정확 매칭으로 유지한다. `/apix`만 SPA로 가는지, 원점 404와 누락 자원 404가 서로 다른지 확인한다. |
++| 다중 호스트 | 같은 파일의 `rules.test`와 `other.test` | Caddy가 정렬한 `/priority`와 route가 명시한 `/explicit`을 최종 실행 순서로 각각 옮긴다. `/submit`의 POST와 헤더·쿼리, Host 포트, 본문, 두 쿠키를 원점과 응답에서 대조한다. |
++| 인증과 스트리밍 | [Caddy](../examples/m22/streams/Caddyfile.in) · [TOML](../examples/m22/streams/kubio.toml.in) | 인증을 모든 선택 경로에 적용하고 원점으로 자격 증명이 넘어가지 않게 한다. 401, 기존 SSE·터널·gRPC 유지, 취소 후 반납, 새 설정 요청과 롤백을 시험한다. |
++
++[Caddy 기본 순서](https://caddyserver.com/docs/caddyfile/directives), [매처](https://caddyserver.com/docs/caddyfile/matchers), [handle_path](https://caddyserver.com/docs/caddyfile/directives/handle_path)의 실제 변환 결과를 먼저 확인한다. Kubio는 선언 순서대로 처음 일치한 하나를 실행한다. API와 인증이 필요한 경로에서 대소문자 처리도 일관되게 지정한다. 일반 문자열 패턴이나 정규식, 조건식의 의미를 보장할 수 없다면 변환을 중단한다. [프록시](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy)로 보내는 Host와 원점 접속 주소를 분리해 검토한다. 백엔드가 공개 Host로 테넌트를 고른다면 평문 HTTP 풀에서만 `preserve_host`를 선택한다. [일반 구성 패턴](https://caddyserver.com/docs/caddyfile/patterns)을 그대로 옮길 수 있다고 가정하지 않는다.
++
++아래 단순 예제는 기능별 출발점이다. 실제 이식 판정은 위 계약별 설정과 원장을 기준으로 한다.
++
+ 각 절에서 Caddyfile과 같은 용도의 Kubio 설정을 차례로 제시한다. 첫 네 사례에서는 개발용 HTTP 주소만 열며, 실제 실행 시에는 한 서버씩 선택한다. 각 서버는 설정 파일이 있는 디렉터리에서 시작한다고 가정한다. Kubio의 상대 경로 기준은 항상 설정 파일이다. 모든 TOML 예제는 `tests/docs.py`에서 `kubio check`로 확인한다. Caddy가 있으면 Caddyfile도 `caddy adapt`로 검사한다.
+ 
+ | 구성 | Caddy 2 | Kubio |
+--- a/docs/operations.md
++++ b/docs/operations.md
+@@ -1,5 +1,14 @@
+ # Kubio 장애 대응과 설정 복구
+ 
++## M22 전환 전 점검
++
++[일반판과 채점 해시](../bench/results/m22/decision.json) 및 [이식 판단표](m22-matrix.md)를 확인한다. 세 서비스의 계약은 로컬에서 통과했다. 현재 운영 전환은 보류한다.
++
++1. `check` 후 API 접두어, 대소문자, 누락 리소스, 인증 거절, 원점 수신 횟수와 Host 포트, Set-Cookie 개수를 확인한다. 알려진 정상 설정과 실행 파일을 한 쌍으로 유지한다.
++2. 설정 교체 시 기존 스트림의 끝과 새 요청의 세대를 구분한다. 세대·종결·허가를 아래 지표로 대조한다. 구버전으로 돌아가면 M22 전용 키가 없는 TOML을 사용한다.
++3. 지연 경보는 예정부터 본문 확인까지의 p99와 예약 누락을 함께 본다. 10ms를 넘긴 요청에 대해 같은 표본에서 D와 R을 확인한다. 서버의 요청 시간 히스토그램에는 예약 지연이 없다. OS 실행 대기 합계를 개별 요청 시간으로 쓰지 않는다. 수집 간격, 발생기와 원점 CPU, SMT 형제 활동을 함께 남긴다.
++4. [분리 호스트 절차](m22-hosts.md)로 독립 검증하기 전에는 한 장비의 단기 결과만으로 운영 전환을 승인하지 않는다. [연기 목록](deferred-validation.md)을 참조한다.
++
+ [로컬 2원점 S와 대조 서비스 T](../examples/operations.toml) · [장애 리허설](../bench/M21.md) · [실행과 검산](../bench/results/m21/reproduce.md) · [원점 정책](proxy.md) · [설정](config.md)
+ 
+ ## 안전한 변경 순서
+--- a/docs/proxy.md
++++ b/docs/proxy.md
+@@ -27,7 +27,7 @@
+ - 연결·통신 오류, 응답 헤더 시한 초과 및 5xx 응답이 오면 대상을 제외한다. 능동 점검을 켜면 성공한 점검만 복귀시킨다. 대상을 처음 사용할 때는 점검 결과를 기다리지 않는다. 모든 대상이 비정상이거나 대기 한도를 넘으면 503, 연결 실패는 502, 헤더 시한 초과는 504다. 전송 도중에는 상태 코드를 바꾸지 않고 스트림을 종료한다.
+ - 본문이 처음부터 끝난 GET, HEAD, OPTIONS만 재시도한다. 첫 응답 전의 통신 오류 또는 헤더 시한 초과에만 적용한다. 업스트림이 보낸 5xx 응답, POST, 업그레이드는 재시도하지 않는다. [hyper-util의 자동 재전송](https://docs.rs/hyper-util/0.1.22/hyper_util/client/legacy/struct.Builder.html#method.retry_canceled_requests)도 껐다.
+ - HTTP는 HTTP/1.1, `h2c://`는 사전 협의한 평문 HTTP/2, HTTPS는 ALPN을 사용한다. TLS는 대상 호스트 이름과 인증서 체인을 검증한다. 수신부와 같은 rustls ring 공급자를 사용하며 양자 내성 키 교환은 제공하지 않는다. 단방향 평문 대체 연결은 시도하지 않는다.
+-- `Host` 또는 `:authority`는 업스트림 주소다. 원래 호스트는 `X-Forwarded-Host`로 전달한다. 외부의 `Forwarded`, `X-Forwarded-*`, `X-Real-IP`, `True-Client-IP`, `CF-Connecting-IP`는 제거한다. `X-Forwarded-For`와 `X-Forwarded-Proto`는 실제 연결로부터 만든다. 신뢰할 전단 프록시 범위 설정은 지원하지 않는다.
++- 기본 `Host` 또는 `:authority`는 업스트림 주소다. `[[site.route]]`에서 `preserve_host=true`를 선택하면 평문 HTTP/1.1 풀에서만 검증된 수신 authority를 Host로 사용한다. 실제 접속 주소와 풀 키는 구성한 대상에 고정하며 인증 보조 요청과 상태 점검에는 이 옵션을 적용하지 않는다. 원래 호스트는 `X-Forwarded-Host`로 전달한다. 외부의 `Forwarded`, `X-Forwarded-*`, `X-Real-IP`, `True-Client-IP`, `CF-Connecting-IP`는 제거한다. `X-Forwarded-For`와 `X-Forwarded-Proto`는 실제 연결로부터 만든다. 신뢰할 전단 프록시 범위 설정은 지원하지 않는다.
+ - [RFC 9110의 연결 전용 헤더 규칙](https://www.rfc-editor.org/rfc/rfc9110.html#section-7.6.1)에 따라 양방향으로 `Connection`에 나열된 필드를 제거한다. WebSocket은 HTTP/1.1 업그레이드만 지원한다. HTTP/1.1 트레일러는 선언된 필드와 수신자의 `TE: trailers`에 의존한다. gRPC는 양쪽에서 HTTP/2를 사용한다.
+ - 풀 폐기 시 능동 점검은 취소한다. 재로드 또는 정상 종료를 시작하면 기존 WebSocket은 `server.limits.grace_s` 동안 계속 통신할 수 있다. 유예 시간이 끝나면 소켓을 닫으므로 클라이언트의 재연결 처리가 필요하다. 유휴 시간 제한은 유예 기간에도 적용한다.
+ 
+--- a/docs/release.md
++++ b/docs/release.md
+@@ -1,6 +1,6 @@
+ # Kubio 릴리스 빌드
+ 
+-**M21 이후** 기존 dist/m19의 일반판과 선택형 PGO는 M18 소스의 역사적 배포본이다. 최신 작업 트리의 일반판은 [M21 결과](../bench/M21.md)에서 확인한다. 고정 부하 지연이 미해결이라 운영 승격을 보류한다. M19 프로파일과 배포 파일을 재사용하거나 덮어쓰지 않는다. 새 PGO 학습과 비교는 [연기 목록](deferred-validation.md)에 있다.
++**M21 이후** 기존 dist/m19의 일반판과 선택형 PGO는 M18 소스의 역사적 배포본이다. 최신 작업 트리는 [M22 X](../bench/M22.md)다. 제품 재빌드와 진단에는 서로 다른 `CARGO_TARGET_DIR`을 사용한다. 소스 복사본 사이에 출력을 공유한 뒤에는 깨끗한 빌드와 배포 파일 해시를 대조한다. 고정 부하 지연이 미해결이라 운영 승격을 보류한다. M19 프로파일과 배포 파일을 재사용하거나 덮어쓰지 않는다. 새 PGO 학습과 비교는 [연기 목록](deferred-validation.md)에 있다.
+ 
+ 일반 배포본은 M18과 같은 `cargo build --release --locked`로 만든다. 프로파일이 필요 없다. M19에서 채택한 선택형 PGO는 Linux x86_64 GNU 전용 명시적 경로다. 두 경로 모두 기본 기능과 HTTP/3를 켠다. [M19 측정 및 한계](../bench/M19.md)와 [수동 CI](../.github/workflows/release-build.yml)를 함께 확인한다.
+ 

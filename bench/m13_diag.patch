@@ -1,0 +1,147 @@
+--- a/src/server.rs
++++ b/src/server.rs
+@@ -71,6 +71,7 @@
+ }
+ 
+ pub(crate) struct State {
++    pub(crate) index: usize,
+     live: ArcSwap<Generation>,
+     pub limits: Limits,
+     pub connections: Arc<Semaphore>,
+@@ -130,7 +131,7 @@
+ }
+ 
+ fn serve_tcp(listener: TcpListener, secure: bool, state: Arc<State>) -> CancellationToken {
+-    let owner = crate::m12_diag::Listener::new(listener.local_addr().unwrap().port(), &state);
++    let owner = crate::m12_diag::Listener::new(&listener, &state);
+     let stop = state.shutdown.child_token();
+     let cancel = stop.clone();
+     state.tasks.clone().spawn(async move {
+--- a/src/server/admin.rs
++++ b/src/server/admin.rs
+@@ -266,6 +266,7 @@
+         }
+     });
+     let state = Arc::new(State {
++        index: gate.index,
+         live: ArcSwap::from_pointee(g),
+         limits,
+         connections: Arc::new(Semaphore::new(limits.connections)),
+--- a/src/m12_runtime.rs
++++ b/src/m12_runtime.rs
+@@ -107,6 +107,7 @@
+ }
+ 
+ pub struct Gate {
++    pub index: usize,
+     reuseport: bool,
+     prepared: oneshot::Sender<Prepared>,
+     start: CancellationToken,
+@@ -184,6 +185,7 @@
+         let (prepared, rx) = oneshot::channel();
+         receivers.push(rx);
+         let gate = Gate {
++            index,
+             reuseport: matches!(mode, "R1" | "C1"),
+             prepared,
+             start: start.clone(),
+--- a/src/m12_diag.rs
++++ b/src/m12_diag.rs
+@@ -1,10 +1,11 @@
+-// Temporary M12 instrumented build only. No ownership decisions depend on
++// Temporary M13 instrumented build only. No ownership decisions depend on
+ // worker indices. All IDs (including Tokio runtime IDs) are scoped to a PID.
+ use hyper_util::client::legacy::connect::HttpInfo;
+ use serde_json::{Value, json};
+ use std::{
+     collections::BTreeMap,
+     fs,
++    os::fd::AsRawFd,
+     sync::{
+         Arc, Mutex, OnceLock, Weak,
+         atomic::{AtomicU64, Ordering::Relaxed},
+@@ -90,6 +91,8 @@
+ 
+ #[derive(Clone, Copy)]
+ pub struct Listener {
++    index: usize,
++    fd: i32,
+     port: u16,
+     state: usize,
+     runtime: Id,
+@@ -97,7 +100,8 @@
+ }
+ 
+ impl Listener {
+-    pub fn new(port: u16, state: &Arc<crate::server::State>) -> Self {
++    pub fn new(listener: &tokio::net::TcpListener, state: &Arc<crate::server::State>) -> Self {
++        let index = state.index;
+         let mut states = STATES.lock().unwrap();
+         let key = Arc::downgrade(state);
+         let state = states
+@@ -109,7 +113,9 @@
+             });
+         let handle = Handle::current();
+         Self {
+-            port,
++            index,
++            fd: listener.as_raw_fd(),
++            port: listener.local_addr().unwrap().port(),
+             state: state + 1,
+             runtime: handle.id(),
+             workers: handle.metrics().num_workers(),
+@@ -122,6 +128,8 @@
+             client_port,
+             tls,
+             h2,
++            active: AtomicU64::new(0),
++            peak: AtomicU64::new(0),
+             pool: OnceLock::new(),
+             pool_mismatch: AtomicU64::new(0),
+             cross_runtime: AtomicU64::new(0),
+@@ -153,6 +161,8 @@
+     client_port: u16,
+     tls: bool,
+     h2: bool,
++    active: AtomicU64,
++    peak: AtomicU64,
+     pool: OnceLock<usize>,
+     pool_mismatch: AtomicU64,
+     cross_runtime: AtomicU64,
+@@ -163,6 +173,17 @@
+     transitions: [[AtomicU64; 2]; 2],
+ }
+ 
++// Count server handler overlap (through response creation) per HTTP/TLS
++// socket. Drop also runs on cancellation. This is not the number of h2
++// streams whose response bodies are still being written.
++struct Active<'a>(&'a AtomicU64);
++
++impl Drop for Active<'_> {
++    fn drop(&mut self) {
++        self.0.fetch_sub(1, Relaxed);
++    }
++}
++
+ impl Socket {
+     fn check_runtime(&self) {
+         if self.listener.runtime != Handle::current().id() {
+@@ -176,6 +197,9 @@
+             return process.await;
+         }
+         self.check_runtime();
++        let active = self.active.fetch_add(1, Relaxed) + 1;
++        let _guard = Active(&self.active);
++        self.peak.fetch_max(active, Relaxed);
+         let from = WORKER.with(|&i| i);
+         self.entered[from].fetch_add(1, Relaxed);
+         let response = CURRENT.scope(self.clone(), process).await;
+@@ -194,6 +218,8 @@
+             .collect();
+         json!({
+             "connection": id, "client_port": self.client_port,
++            "index": self.listener.index, "listener_fd": self.listener.fd,
++            "peak": self.peak.load(Relaxed), "active": self.active.load(Relaxed),
+             "listener": self.listener.port, "state": self.listener.state,
+             "runtime": self.listener.runtime.to_string(), "pool": self.pool.get().copied().unwrap_or(0),
+             "tls": self.tls, "h2": self.h2, "probes": self.probes.load(Relaxed),

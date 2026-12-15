@@ -1,0 +1,185 @@
+--- a/main.go
++++ b/main.go
+@@ -1,4 +1,4 @@
+-// M12 loopback load. Every lane uses the same monotonic clock and launch gate.
++// M13 loopback load. Every lane uses the same monotonic clock and launch gate.
+ // Write "go" on stdin after ready, sample resources at done, then write "stop"
+ // after reading result. Connections remain open across the two load windows.
+ package main
+@@ -93,7 +93,7 @@
+ 	}
+ 	return object{
+ 		"ok": s.ok, "errors": s.failed, "missed": missed, "timeouts": s.timeouts,
+-		"reused": s.reused, "planned": planned, "seconds": elapsed.Seconds(),
++		"started": s.ok + s.failed, "reused": s.reused, "planned": planned, "seconds": elapsed.Seconds(),
+ 		"rps": float64(s.ok) / elapsed.Seconds(), "histogram": h,
+ 		"p50_ms": s.total.percentile(50, s.ok), "p95_ms": s.total.percentile(95, s.ok),
+ 		"p99_ms": s.total.percentile(99, s.ok), "launch_p99_ms": s.launch.percentile(99, s.ok),
+@@ -102,18 +102,23 @@
+ }
+ 
+ type config struct {
+-	ports []int
+-	rate  int64
+-	alpn  string
+-	tls   *tls.Config
++	concurrency int
++	ports       []int
++	rate        int64
++	alpn        string
++	tls         *tls.Config
+ }
+ 
+-func configure(ports, ca string, h2 int, rate int64, warm, duration time.Duration) (config, error) {
++func configure(ports, ca string, h2, concurrency int, rate int64, warm, duration time.Duration) (config, error) {
+ 	var c config
+ 	if warm <= 0 || warm > 2*time.Second || duration <= 0 || duration > 5*time.Second ||
+ 		(rate != 0 && rate != 12000) || (rate > 0 && (duration.Nanoseconds()*rate%2e9 != 0 || warm.Nanoseconds()*rate%2e9 != 0)) {
+ 		return c, errors.New("require warmup <= 2s, duration <= 5s and rate 0 or 12000 with whole tickets per lane")
+ 	}
++	if concurrency != 32 && !(concurrency == 128 && h2 == 0 && ca == "" && rate == 0) {
++		return c, errors.New("require concurrency 32, or 128 for plaintext HTTP/1.1 closed loop")
++	}
++	c.concurrency = concurrency
+ 	c.rate = rate
+ 	for _, p := range strings.Split(ports, ",") {
+ 		n, err := strconv.Atoi(p)
+@@ -130,12 +135,16 @@
+ 		return c, nil
+ 	case h2 == 0:
+ 		c.alpn = "http/1.1"
+-	case h2 == 4 && ca != "" && rate == 0:
++	case (h2 == 1 || h2 == 4) && ca != "" && rate == 0 && c.ports[0] == c.ports[1]:
+ 		c.alpn = "h2"
+-		// One connection per lane, alternating between the two endpoints.
+-		c.ports = append(c.ports, c.ports...)
++		// The count is global. One independent Transport owns each TLS connection.
++		port := c.ports[0]
++		c.ports = make([]int, h2)
++		for i := range c.ports {
++			c.ports[i] = port
++		}
+ 	default:
+-		return c, errors.New("h2 requires -h2-conns 4, -ca and -rate 0")
++		return c, errors.New("h2 requires identical endpoints, -h2-conns 1 or 4, -ca and -rate 0")
+ 	}
+ 	f, err := os.Open(ca)
+ 	if err != nil {
+@@ -152,7 +161,7 @@
+ }
+ 
+ // One HTTP/1.1 transport per worker. For h2 each lane owns one TLS
+-// transport shared by its 8 workers. Refuse silent replacement.
++// transport shared by its 8 or 32 workers. Refuse silent replacement.
+ type socket struct {
+ 	lane, port, concurrency int
+ 	client                  *http.Client
+@@ -350,7 +359,7 @@
+ 			counts.merge(&g.workers[k])
+ 		}
+ 		lanes[s.lane].merge(&counts)
+-		peers = append(peers, object{"lane": s.lane, "port": s.port, "client_port": s.local.Load(), "ok": counts.ok,
++		peers = append(peers, object{"lane": s.lane, "port": s.port, "client_port": s.local.Load(), "dials": s.dials.Load(), "ok": counts.ok,
+ 			"errors": counts.failed, "reused": counts.reused, "peak": g.peak.Load(), "concurrency": s.concurrency})
+ 	}
+ 	for i := range lanes {
+@@ -380,7 +389,7 @@
+ 
+ func (c config) sockets() []*socket {
+ 	var sockets []*socket
+-	concurrency := 32 / len(c.ports)
++	concurrency := c.concurrency / len(c.ports)
+ 	width := 1
+ 	if c.alpn == "h2" {
+ 		width = concurrency
+@@ -405,7 +414,8 @@
+ 
+ func run() error {
+ 	ports := flag.String("ports", "", "loopback ports, comma separated")
+-	h2 := flag.Int("h2-conns", 0, "0 for HTTP/1.1, 4 for HTTP/2")
++	h2 := flag.Int("h2-conns", 0, "0 for HTTP/1.1, 1 or 4 total TLS connections for HTTP/2")
++	concurrency := flag.Int("concurrency", 32, "total concurrency, 32 or 128")
+ 	ca := flag.String("ca", "", "local CA to enable verified TLS")
+ 	rate := flag.Int64("rate", 0, "0 closed loop, 12000 scheduled per second")
+ 	warm := flag.Duration("warmup", time.Second, "warmup per sample")
+@@ -414,7 +424,7 @@
+ 	if flag.NArg() != 0 {
+ 		return errors.New("unexpected arguments")
+ 	}
+-	c, err := configure(*ports, *ca, *h2, *rate, *warm, *duration)
++	c, err := configure(*ports, *ca, *h2, *concurrency, *rate, *warm, *duration)
+ 	if err != nil {
+ 		return err
+ 	}
+--- a/main_test.go
++++ b/main_test.go
+@@ -13,28 +13,28 @@
+ 
+ func TestPortAndLoadLimits(t *testing.T) {
+ 	for _, ports := range []string{"8080,8080", "8080,8081"} {
+-		c, e := configure(ports, "", 0, 12000, time.Second, 5*time.Second)
++		c, e := configure(ports, "", 0, 32, 12000, time.Second, 5*time.Second)
+ 		if e != nil || len(c.ports) != 2 {
+ 			t.Fatal(c, e)
+ 		}
+ 	}
+ 	for _, ports := range []string{"127.0.0.1:8080,8081", "8080,65536", "1,2", "8080", "", "8080,8080,8081"} {
+-		if _, e := configure(ports, "", 0, 0, time.Second, time.Second); e == nil {
++		if _, e := configure(ports, "", 0, 32, 0, time.Second, time.Second); e == nil {
+ 			t.Fatal(ports)
+ 		}
+ 	}
+ 	for _, rate := range []int64{0, 12000} {
+-		if _, e := configure("8080,8081", "", 0, rate, time.Second, 6*time.Second); e == nil {
++		if _, e := configure("8080,8081", "", 0, 32, rate, time.Second, 6*time.Second); e == nil {
+ 			t.Error("long measurement accepted")
+ 		}
+ 	}
+-	if _, e := configure("8080,8081", "", 0, 6000, time.Second, time.Second); e == nil {
++	if _, e := configure("8080,8081", "", 0, 32, 6000, time.Second, time.Second); e == nil {
+ 		t.Error("wrong total rate accepted")
+ 	}
+-	if _, e := configure("8080", "", 1, 0, time.Second, time.Second); e == nil {
++	if _, e := configure("8080", "", 1, 32, 0, time.Second, time.Second); e == nil {
+ 		t.Error("missing CA")
+ 	}
+-	if _, e := configure("8080", "bogus", 2, 0, time.Second, time.Second); e == nil {
++	if _, e := configure("8080", "bogus", 2, 32, 0, time.Second, time.Second); e == nil {
+ 		t.Error("invalid h2 layout")
+ 	}
+ }
+@@ -81,7 +81,7 @@
+ 	sockets := []*socket{{lane: 0, port: 8000}, {lane: 1, port: 8001}}
+ 	v := p.report(c, sockets, 2*time.Second, "result")
+ 	// A p99 = 10 ms, B p99 = 2 ms. 15 slow responses / 2,000 are below 1%.
+-	if v["ok"] != int64(2000) || v["missed"] != int64(9) || v["errors"] != int64(1) || v["timeouts"] != int64(1) || v["rps"] != 1000.0 {
++	if v["started"] != int64(2001) || v["ok"] != int64(2000) || v["missed"] != int64(9) || v["errors"] != int64(1) || v["timeouts"] != int64(1) || v["rps"] != 1000.0 {
+ 		t.Fatal(v)
+ 	}
+ 	if p := v["p99_ms"].(float64); p < 2 || p > 2.016 {
+--- a/m12load_test.go
++++ b/m12load_test.go
+@@ -47,9 +47,9 @@
+ 		{"8080,8080", ca, "http/1.1", "HTTP/1.1", "TLS 1.3", 0, 16, 1, []int{8080, 8080}},
+ 		{"8081,8080", ca, "http/1.1", "HTTP/1.1", "TLS 1.3", 0, 16, 1, []int{8081, 8080}},
+ 		{"8080,8080", ca, "h2", "HTTP/2.0", "TLS 1.3", 4, 1, 8, []int{8080, 8080, 8080, 8080}},
+-		{"8081,8080", ca, "h2", "HTTP/2.0", "TLS 1.3", 4, 1, 8, []int{8081, 8080, 8081, 8080}},
++		{"8080,8080", ca, "h2", "HTTP/2.0", "TLS 1.3", 1, 1, 32, []int{8080}},
+ 	} {
+-		c, err := configure(tc.endpoints, tc.ca, tc.h2, 0, time.Second, 5*time.Second)
++		c, err := configure(tc.endpoints, tc.ca, tc.h2, 32, 0, time.Second, 5*time.Second)
+ 		if err != nil || !slices.Equal(c.ports, tc.ports) || c.alpn != tc.alpn || (c.tls == nil) != (tc.ca == "") {
+ 			t.Fatalf("case %+v returned %+v, %v", tc, c, err)
+ 		}
+@@ -89,9 +89,9 @@
+ 		h2        int
+ 		rate      int64
+ 	}{
+-		{"8080", ca, 4, 0}, {"8080,8081", ca, 1, 0}, {"8080,8081", ca, 4, 12000}, {"8080,8081", "", 4, 0},
++		{"8080,8081", ca, 4, 0}, {"8080", ca, 4, 0}, {"8080,8081", ca, 1, 0}, {"8080,8081", ca, 4, 12000}, {"8080,8081", "", 4, 0},
+ 	} {
+-		if _, err := configure(tc.ports, tc.ca, tc.h2, tc.rate, time.Second, time.Second); err == nil {
++		if _, err := configure(tc.ports, tc.ca, tc.h2, 32, tc.rate, time.Second, time.Second); err == nil {
+ 			t.Fatal("invalid H2 configuration accepted", tc)
+ 		}
+ 	}

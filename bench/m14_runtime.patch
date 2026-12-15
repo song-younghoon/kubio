@@ -1,0 +1,215 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -4,6 +4,7 @@
+ #[cfg(feature = "m12-track")]
+ mod m12_diag;
+ mod m12_runtime;
++mod m14;
+ mod proxy;
+ #[cfg(feature = "http3")]
+ mod quic;
+@@ -36,10 +37,9 @@
+ 
+ fn main() -> ExitCode {
+     let args: Vec<_> = env::args().skip(1).collect();
+-    let usage =
+-        "kubio {A|R2|R1|C1} config [config] or {check|reload|status|metrics|stop} -c config";
++    let usage = "kubio {A|L|G} config [config] or {check|reload|status|metrics|stop} -c config";
+     let (command, file) = match args.as_slice() {
+-        [mode, paths @ ..] if matches!(mode.as_str(), "A" | "R2" | "R1" | "C1") => {
++        [mode, paths @ ..] if matches!(mode.as_str(), "A" | "L" | "G") => {
+             return exit(m12_runtime::launch(mode, paths));
+         }
+         [version] if version == "--version" => {
+--- a/src/config.rs
++++ b/src/config.rs
+@@ -212,16 +212,24 @@
+             "server.http3 requires the http3 build feature, set http3 = false",
+         ));
+     }
++    if raw.site.len() != 1
++        || raw.site[0].get_ref().host != "manual.test"
++        || raw.upstream.len() != 1
++        || !raw.upstream.contains_key("api")
++    {
++        return Err("expected one diagnostic site and named upstream".into());
++    }
+     let mut named = HashMap::new();
+     let mut pools = Vec::new();
+     for (name, up) in raw.upstream {
+         let pos = up.span().start;
+-        let pool = up.into_inner().prepare(base).map_err(|e| {
++        let mut pool = up.into_inner().prepare(base).map_err(|e| {
+             err(
+                 pos,
+                 &format!("upstream: {e} (e.g. targets = [\"http://127.0.0.1:9001\"])"),
+             )
+         })?;
++        pool.bind_admission()?;
+         let pool = Arc::new(pool);
+         pools.push(pool.clone());
+         named.insert(name, pool);
+--- a/src/proxy.rs
++++ b/src/proxy.rs
+@@ -252,18 +252,38 @@
+ 
+ // The slot belongs to the entire transfer, including streaming and upgrades.
+ struct Lease {
++    #[cfg(feature = "m12-track")]
++    owner: usize,
+     slot: Option<OwnedSemaphorePermit>,
+     available: Arc<Notify>,
+ }
+ 
+ impl Drop for Lease {
+     fn drop(&mut self) {
++        #[cfg(feature = "m12-track")]
++        crate::m14::trace::release(self.owner, self.slot.take().unwrap());
++        #[cfg(not(feature = "m12-track"))]
+         drop(self.slot.take());
+         self.available.notify_one();
+     }
+ }
+ 
+ impl Pool {
++    pub fn bind_admission(&mut self) -> Result<(), String> {
++        if self.targets.len() != 1
++            || self.config.max_queue != 0
++            || self.config.retries != 0
++            || self.health.is_some()
++            || !matches!(self.config.balance, Balance::RoundRobin)
++        {
++            return Err("requires single target, no queue, retry or probes".into());
++        }
++        let target = Arc::get_mut(&mut self.targets[0]).ok_or("already shared target")?;
++        if target.h2c {
++            return Err("requires HTTP/1.1 origin".into());
++        }
++        crate::m14::register(target.origin.to_string(), &mut target.slots)
++    }
+     pub fn start(self: &Arc<Self>) {
+         let Some(health) = &self.health else { return };
+         let interval = Duration::from_millis(self.config.health_interval_ms);
+@@ -309,10 +329,22 @@
+         let targets = self.targets[first..]
+             .iter()
+             .chain(&self.targets[..first])
+-            .filter(|t| t.healthy());
++            .filter(|t| {
++                let healthy = t.healthy();
++                #[cfg(feature = "m12-track")]
++                if !healthy {
++                    crate::m14::trace::fail("no_healthy");
++                }
++                healthy
++            });
+         let acquire = |target: &Arc<Target>| {
++            #[cfg(feature = "m12-track")]
++            let slot = crate::m14::trace::acquire(&target.slots)?;
++            #[cfg(not(feature = "m12-track"))]
+             let slot = target.slots.clone().try_acquire_owned().ok()?;
+             Some(Lease {
++                #[cfg(feature = "m12-track")]
++                owner: crate::m14::owner(),
+                 slot: Some(slot),
+                 available: self.available.clone(),
+             })
+@@ -411,7 +443,11 @@
+         };
+         for attempt in 0..=self.config.retries {
+             let run = async {
++                #[cfg(feature = "m12-track")]
++                crate::m14::trace::attempt();
+                 let Some((target, lease)) = self.acquire().await else {
++                    #[cfg(feature = "m12-track")]
++                    crate::m14::trace::mapped();
+                     return Err(503);
+                 };
+                 if target.h2c && ws {
+@@ -419,6 +455,13 @@
+                 }
+                 target.route(&mut request);
+                 let result = self.clients.request(request, target.h2c, ws).await;
++                #[cfg(feature = "m12-track")]
++                match &result {
++                    Ok(res) => crate::m14::trace::response(res.status().as_u16()),
++                    Err(502) => crate::m14::trace::fail("transport_502"),
++                    Err(504) => crate::m14::trace::fail("header_timeout"),
++                    Err(_) => crate::m14::trace::fail("other"),
++                }
+                 let passive_failure = match &result {
+                     Err(code) => *code >= 500,
+                     Ok(response) => response.status().is_server_error(),
+--- a/src/m12_runtime.rs
++++ b/src/m12_runtime.rs
+@@ -91,7 +91,7 @@
+ fn publish(name: &str, mode: &str, sets: &[Value], runtimes: &[Value]) -> std::io::Result<()> {
+     let data = json!({
+         "pid": std::process::id(), "euid": rustix::process::geteuid().as_raw(),
+-        "mode": mode, "sets": sets, "runtimes": runtimes,
++        "mode": mode, "sets": sets, "runtimes": runtimes, "admission":crate::m14::binding(),
+     });
+     let tmp = "identity.tmp";
+     serde_json::to_writer(fs::File::create_new(tmp)?, &data)?;
+@@ -259,6 +259,12 @@
+         }
+         #[cfg(feature = "m12-track")]
+         crate::m12_diag::save();
++        #[cfg(feature = "m12-track")]
++        serde_json::to_writer(
++            fs::File::create_new("slots.json").map_err(|e| e.to_string())?,
++            &crate::m14::trace::snapshot(false),
++        )
++        .map_err(|e| e.to_string())?;
+     }
+     Ok(())
+ }
+@@ -266,9 +272,8 @@
+ pub fn launch(mode: &str, paths: &[String]) -> Result<(), String> {
+     let (count, workers) = match (mode, paths.len()) {
+         ("A", 1) => (1, 2),
+-        ("R1" | "R2", 2) => (2, 1),
+-        ("C1", 1) => (1, 1),
+-        _ => return Err("expected A/C1 with one config or R1/R2 with two".into()),
++        ("L" | "G", 2) => (2, 1),
++        _ => return Err("expected A with one config or L/G with two".into()),
+     };
+     if std::path::Path::new("start").exists() {
+         return Err("stale controller gate".to_owned());
+@@ -284,5 +289,10 @@
+         .collect::<Result<Vec<_>, _>>()?;
+     // Only the main thread drives the process supervisor. Every server,
+     // including A and C, runs in a task spawned on the selected runtime.
+-    runtimes[0].block_on(supervise(mode, files, &runtimes))
++    crate::m14::install(mode, &runtimes);
++    runtimes[0].block_on(supervise(
++        if mode == "A" { "A" } else { "R1" },
++        files,
++        &runtimes,
++    ))
+ }
+--- a/src/server/admin.rs
++++ b/src/server/admin.rs
+@@ -306,6 +306,11 @@
+             continue;
+         };
+         let response = match cmd.trim() {
++            #[cfg(feature = "m12-track")]
++            "slots" | "reset-slots" => format!(
++                "OK\n{}",
++                crate::m14::trace::snapshot(cmd.trim() == "reset-slots")
++            ),
+             "reload" => match listeners.reload(&file, &state).await {
+                 Ok(()) => {
+                     state.stats.reloaded.fetch_add(1, Relaxed);
+--- a/src/server/data.rs
++++ b/src/server/data.rs
+@@ -208,6 +208,8 @@
+     ) -> Response<Body> {
+         let generation = self.live.load_full();
+         let Ok(permit) = self.requests.clone().try_acquire_owned() else {
++            #[cfg(feature = "m12-track")]
++            crate::m14::trace::fail("inbound");
+             self.stats.rejected.fetch_add(1, Relaxed);
+             return reply(503, "");
+         };

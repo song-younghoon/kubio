@@ -1,0 +1,127 @@
+--- a/bench/m17.py
++++ b/bench/m17.py
+@@ -20,11 +20,7 @@
+ from m13 import throttling
+ from m13_server import statuses
+ from m14 import origin_for
+-from m15 import sources
+-from m13_server import configure
+-import m15_profile
+-from contextlib import contextmanager
+-from types import SimpleNamespace
++from m15 import server, sources
+ import m16
+ import m17_drain
+ import m17_wire
+@@ -168,50 +164,6 @@
+     row['slo'] = passed(m,rate*cfg['duration']) if rate else None
+ 
+ 
+-@contextmanager
+-def server(folder,row,bins,layout,origin,endpoints):
+-    j = row['job']
+-    arm,mode = j['variant'],j['group']
+-    key = row['binary'] = arm+'clock' if mode=='clock' else arm
+-    sets = row['instances'] = configure(folder,'A',endpoints,origin)
+-    path = Path(sets[0]['path'])
+-    if j['case']=='closed' and j['group']!='follow':
+-        # The new D resource is an exact exception like /api, only in this test fixture.
+-        f = path/'kubio.toml'
+-        text = f.read_text().replace('"/api/big",','"/api/big", "/api/medium",')
+-        require('"/api/medium"' in text,'missing D endpoint')
+-        f.write_text(text)
+-        sets[0].update(config=text,sha256=digest(f))
+-    control = path/'.kubio/kubio.toml.sock'
+-    prefix = ['prlimit','--nofile=4096:4096','--']
+-    if mode in ('alloc','pc'):
+-        prefix += ['env','LD_PRELOAD='+str(bins[mode])]
+-    cmd = [*prefix,bins[key],'run','-c',path/'kubio.toml']
+-    cpus = layout['product']
+-    with process(cmd,folder,cpus,True) as proc:
+-        deadline = time.monotonic()+1.5
+-        while not control.is_socket():
+-            if proc.poll() is not None or time.monotonic()>deadline:
+-                raise RuntimeError((folder/'server.log').read_text()[-500:])
+-            time.sleep(.002)
+-        base = Path('/proc')/str(proc.pid)
+-        require((base/'exe').resolve()==bins[key],'wrong product binary')
+-        rec = dict(pid=proc.pid, info=observed(proc.pid,cpus),
+-                   command=list(map(str,cmd)),sha256=digest(base/'exe'),
+-                   preload=[x.decode() for x in (base/'environ').read_bytes().split(b'\0')
+-                            if x.startswith(b'LD_PRELOAD=')])
+-        row['processes'] = [rec]
+-        row['initial'] = statuses(sets)
+-        port = sets[0]['tls' if j['case'].startswith('h2') else 'http']
+-        row['targets'] = [port,port]
+-        row['prewarm'] = statuses(sets)
+-        yield [SimpleNamespace(proc=proc)]
+-    rec.update(exit_code=proc.returncode,control_removed=not control.exists())
+-    require(proc.returncode==0 and rec['control_removed'],'product shutdown')
+-    if mode in ('pc','alloc','clock'):
+-        row['profile'] = m15_profile.read(folder,mode)
+-
+-
+ def sample(folder,row,cfg,bins,layout,endpoints):
+     with origin_for(folder,row,bins,layout) as (backend,origin):
+         if row['job']['variant']=='direct':
+@@ -248,24 +200,12 @@
+     require(out.name==phase+'.json' and not out.exists(),'use fresh output')
+     previous,case = links(out,phase)
+     cfg,layout = config(phase,case),topology()
+-    incomplete = out.with_name('diag-a-interrupted.json')
+-    recovering = phase=='diag-a' and incomplete.exists()
+-    if recovering:
+-        old = json.loads(incomplete.read_text())
+-        require(not old['complete'] and old['pending']['job']==cfg['jobs'][1]
+-                and [r['job'] for r in old['rows']]==cfg['jobs'][:1]
+-                and old['drain_s']<4 and old['elapsed_s']<7, 'unexpected recovery input')
+-        previous[incomplete.name] = digest(incomplete)
+-        cfg.update(estimate_s=19,budget_s=23,prior_charged_s=7,remaining_windows=3,checks_s=0,setup_cleanup_s=3)
+     meta,bins = inputs(phase,layout)
+-    if recovering:
+-        for k in ('executable','sources','layout'):
+-            require(old['meta'][k]==meta[k],'recovery changed '+k)
+     record = out.with_name(phase+'-plan.json')
+     dry = dict(cfg=cfg,layout=layout,previous=previous,rules=RULES,executables=meta['executable'],
+                inputs=meta['inputs'],sources=meta['sources'],headroom='direct > proxy peak, no throttling, '
+                'proxy samples origin <95% x 2 and generator <95% x 4 logical CPUs')
+-    if phase.startswith('diag') and not recovering:
++    if phase.startswith('diag'):
+         arm = phase[-1].upper()
+         dry['drain'] = m17_drain.plan(bins[arm],bins[arm])
+         dry['drain'].update(binaries={arm:digest(bins[arm])},total_s=5,rounds_s=2,cleanup_s=1,warmup_s=.5,waits_s=.5)
+@@ -283,14 +223,12 @@
+         checkpoint(out,data)
+ 
+     with exclusive():
+-        prior_alarm = signal.signal(signal.SIGALRM,expire)
++        old = signal.signal(signal.SIGALRM,expire)
+         signal.setitimer(signal.ITIMER_REAL,max(.01,cfg['budget_s']-2.5-(time.monotonic()-start)))
+         try:
+             with tempfile.TemporaryDirectory(dir=work(),prefix='m') as tmp:
+                 root = Path(tmp)
+-                if recovering:
+-                    data.update({k:old[k] for k in ['drain','drain_s','rows']})
+-                elif phase.startswith('diag'):
++                if phase.startswith('diag'):
+                     data['drain'] = {}
+                     begin = time.monotonic()
+                     asyncio.run(asyncio.wait_for(m17_drain.trial(root/'drain',bins[arm],ports(1)[0],data['drain']),4))
+@@ -306,7 +244,7 @@
+                     else:
+                         m16.paired(root,data,bins,target,save)
+                 endpoints = ports(2)
+-                for i,j in enumerate(cfg['jobs'][len(data['rows']):],len(data['rows'])+1):
++                for i,j in enumerate(cfg['jobs'],1):
+                     row = data['pending'] = dict(job=j,started=stamp())
+                     save()
+                     with tempfile.TemporaryDirectory(dir=root,prefix='r') as trial:
+@@ -322,7 +260,7 @@
+             raise
+         finally:
+             signal.setitimer(signal.ITIMER_REAL,0)
+-            signal.signal(signal.SIGALRM,prior_alarm)
++            signal.signal(signal.SIGALRM,old)
+             save()
+             print('elapsed',round(data['elapsed_s'],3),flush=True)
+ 

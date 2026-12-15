@@ -1,0 +1,9 @@
+M1 OK: check, run, keep-alive, GET/HEAD, POST, query, 404, invalid configurations, SIGTERM
+M2 OK: matching, host isolation, redirect, transformations, auth gates, custom errors
+Limits and control OK: deep path, metrics, body limit, failed reload, stop
+reloaded
+M3 exact B: rotation, failure, active recovery and all-down [502, 502, 503, 503]
+M3 32 MiB upload + slow download: sampled RSS 9716 → 10288 KiB
+M3 headers, pooling, retry guard (POST count 1), timeouts, SSE 0.59 ms, saturation recovery, cancellation and WebSocket OK
+M5 load successes=716 failures=0 poison=0 samples=[{'rss_kib': 9816, 'fds': 16, 'threads': 11, 'tasks': 7}, {'rss_kib': 9896, 'fds': 16, 'threads': 11, 'tasks': 7}, {'rss_kib': 10036, 'fds': 16, 'threads': 11, 'tasks': 8}, {'rss_kib': 10184, 'fds': 16, 'threads': 11, 'tasks': 7}]
+M5 old response completed, long stream stopped after 1.002s, bind rollback, new listener, private control, log redaction OK

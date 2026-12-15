@@ -1,0 +1,77 @@
+Kubio M9 단기 검증 · 2026-12-15 KST · Preliminary
+기준 841a8b9c086c9241329c795686012fa309aa7eb6 + M7 및 M8 작업 트리
+시작 상태 bench/results/m9/start.json
+실험 조건과 재현 명령 bench/M9.md
+결과 루트 bench/results/m9/
+
+환경
+Linux 7.0.0-44-generic x86_64, glibc 2.43
+AMD Ryzen 5 7600, CPU 0·1 제품 / 5·4 원점 / 2·3·8·9 발생기
+rustc 1.98.0 stable, Cargo.lock, 기본 http3 포함 release
+Go 1.26.8, Python 3.13.14, OpenSSL 3.5.7
+전용 cgroup v2, 루프백 서버와 로컬 CA, 커널 계측 정책 변경 없음
+
+빌드·정적 검사 (초, L1~L3와 분리)
+준비 venv 0.051, Python 의존성 0.408, 비교 제품 준비 7.698
+기준 cargo build --release --locked 44.065, lld 링크 맵 7.985, cmp 일치
+Rust 원점 release 7.249, Go load 4.187, Go 테스트 빌드 1.175
+기준 cargo test --locked --no-run 21.858
+격리 계측용 tokio_unstable 사전 빌드 44.391, 패치 적용 release와 맵 11.170
+헤더 후보 fmt 0.080, release 5.477, 맵 5.412, 단위 테스트 빌드 1.665, Clippy 11.358
+타이머 후보 fmt 0.081, release 5.646, 맵 5.372, 단위 테스트 빌드 2.421, Clippy 0.454
+두 후보 모두 release와 맵 생성 실행 파일 cmp 일치
+헤더 테스트의 줄바꿈을 rustfmt로 수정한 뒤 두 후보 모두 cargo fmt --all -- --check 통과
+Clippy 명령은 cargo clippy --locked --workspace --all-targets -- -D warnings
+h2 소켓 진단용 임시 복사본 release 5.723
+동일 Cargo target을 쓰자 다음 제품 빌드(0.076초)에서 소켓 계측 바이너리가 남아 cmp가 실패했다.
+이 상태로 성능을 채점하지 않았다. 임시 target에서만 cargo clean --release --package kubio 0.042
+기준 재빌드 5.473, fmt 0.070, Clippy 0.467, 단위 테스트 재빌드 2.283
+복원본은 최초 바이너리와 바이트가 같다. 재현 절차는 별도 target으로 분리했다.
+
+SHA-256
+기준 소스 및 복원 소스 7e403fa9dcb6cd4d9ab881d73c705126d5b4573f731d577b4bed502a0a962f29
+기준 및 복원 실행 파일 5a2bf2df6c5f7e08974f80ce7da7daeebd96f628bc1233af3bb8b2440b52ac99
+헤더 후보 89a629d1e701d091083ede5cd75a044cb3598d550aa63da252ec9a6d973eff41
+타이머 후보 7602c2cc32fb9dd6d7431966b092b23b033db6be4f7ec2aff821d005c35a6c5a
+Tokio 계측 c10c37312ad1b260778bf28ae3f9dc4feb26a04f602ee5391b6fd846a288cd86
+h2 소켓 계측 6989243eacaf84c049e288571e96ed5c3eeb2dd7f44cb06ddaedc47bea569ce3
+Rust 원점 3436b15417a71f0a77159904456632adc952ab531ad551f3094bf0229d1e5162
+Go 발생기 3e9ba6a2509311e9a93b417a3aa3770aaf19de71d8445cec8d30c58e257d626d
+
+L1 실서버 및 단위 검사
+bench/m9.py --smoke 3개 6.936초
+bench/smoke.sh proxy 사전 예상 24초, 상한 30초
+헤더 11.541초, proxy:: 4개 통과, 이 중 고정·동적·중복 제거와 유사 이름 보존 신규
+타이머 11.515초, 전체 단위 13개 통과, 이 중 크기·취소·대기·재설정 신규 4개
+복원 11.413초, 전체 단위 9개 통과
+각 빌드의 tests/proxy.py, tests/proxy_grpc.py, tests/reload.py 통과
+회전·장애 격리 및 복귀, 포화·취소, 타임아웃, 헤더, 재시도, 32 MiB 업로드와 느린 다운로드
+SSE, WebSocket, gRPC 메타데이터·트레일러, h2c, 인증된 h2, 미신뢰 CA 및 SAN 불일치 거부
+재로드 중 성공 요청 746 / 729 / 706건, 오류·잘못된 응답 각 0건, 바인드 실패 롤백
+bench/smoke.sh harness 사전 예상 14초, 8.134초에 Go 상위 테스트 9개와 Python 46개 통과
+마감 후 재개·집계 대조를 추가한 harness 검사 8.159초, Go 9개 및 Python 47개 통과
+연속 대조군 재검증과 두 후보 대조를 포함한 최종 검사 8.210초, Go 9개 및 Python 48개 통과
+
+L2 실험
+controls.json의 24개 완료 행만 사용했다. 첫 실행 98.280초 후 계수 등치 검사에서 중단됐고
+동일 입력으로 남은 작업 9개만 실행해 사전 점검을 포함한 누적 153.974초에 마쳤다.
+controls-interrupted.json과 controls-tail.json의 입력 및 완료 행을 최종 파일과 대조했다.
+중단 중 약 51초를 포함한 벽시계 기준 205초는 180초 상한 초과다. 가설 선정 과정으로만 보존했다.
+마감 L3 이후 controls-clean.json을 중단 없이 147.100초에 완료했고 24개 전체를 별도 검증했다.
+시도·연결 성공·첫 요청을 받은 소켓을 구분하도록 사후 검사를 수정했다.
+헤더 trial.json 122.304초, 타이머 timer-trial.json 122.314초, 각 20개 시료
+profile-a.json 8.964초, profile-b.json 8.883초, profile-timer.json 8.866초
+nginx-h2.json 4개 25.132초, kubio-h2.json 2개 12.440초
+두 후보 패치에 단위 테스트를 포함했고 후보를 각각 역적용한 뒤 변경 전 파일과 cmp 일치
+
+L3 마감
+standard.json 4종 3회, 직결 3개 및 제품 48개
+사전 예상 567초, 실행기 누적 518.534초, 최초 기동부터 중단 시간 포함 약 547초
+첫 실행에서 완료한 15개와 standard-interrupted.json 대조, 다음 36개만 --resume으로 실행
+NGINX HTTPS h1 중단 행은 별도 기록했다. 점수에는 완료된 51개만 포함했다.
+HTTP/1.1 동시 32의 중앙값은 Kubio / Caddy / NGINX OSS / Traefik Proxy 순서로 97,939 / 34,327 / 139,503 / 43,974 RPS다. 고정률 12,000건/초는 12/12회 통과했다. 직결 / 최고 프록시는 1.414배로 목표 2배 미만이다. 모든 결과는 잠정치다.
+
+실행하지 않은 항목
+L4, 장시간 부하, 4종 전체 정식 비교, 추가 물리 장비에서의 검증, 과거 미완료 실험 재개
+HTTP/3 및 ACME 전용 실서버 재검증, 별도 기능 조합 전체 검사와 원격 CI
+외부 CA 주문, 운영 트래픽이나 신뢰 저장소 변경 없음

@@ -1,0 +1,94 @@
+Kubio M14 단기 검증 · 2026-12-15 KST · Preliminary
+정확성 통과, 성능 기준 미달. 현행 유지·구조 실험 종료
+HEAD 841a8b9c086c9241329c795686012fa309aa7eb6 + 기존 로컬 M7~M13
+첨부 원문 docs/Kubio_M14_Codex_Prompt.md와 cmp 일치
+시작 시 git status --porcelain --untracked-files=all 261개와 314개 파일 SHA-256은 bench/results/m14/start.json에 기록
+설계·계산·재현 명령 bench/M14.md, 미실행 목록 docs/deferred-validation.md
+bench/results/m14/에 사전 계획, 측정 원본, 오프라인 요약, M10 대조와 SHA256SUMS 보관
+
+환경
+Ubuntu 26.04.1 LTS, Linux 7.0.0-44-generic x86_64, glibc 2.43, AMD Ryzen 5 7600
+rustc 1.98.0 stable, Cargo.lock, Tokio 1.54.2, Go 1.26.8, Python 3.13.14, OpenSSL 3.5.7
+CPU 0~11, SMT 0/6 1/7 2/8 3/9 4/10 5/11
+프록시 0·1, Rust 원점 5·4, Go 발생기 2·3·8·9. cgroup v2 사용자 scope와 taskset, CPU quota 제한 없음
+실행 워커 2개, 워커별 CPU 고정 없음. 서버 FD 4096, 메모리 중단선 서버·원점·발생기 각 256·256·512 MiB
+L1 제어용 원점과 클라이언트는 같은 asyncio 루프. 성능 채점에서 제외
+직접 기동한 루프백 서버와 로컬 시험 인증서만 사용. 운영·시스템 전역 설정 변경 없음
+
+빌드·정적 분석과 일반 단위 검사 경과 초
+uv venv 0.047, Python 의존성 0.438, 기본 비교 제품과 로컬 인증서 준비 5.833
+기존 Go load 4.103, load.test 1.118, m10load 0.229, m10load.test 0.248
+기본 cargo build --release --locked 35.151, rust-origin release 5.145
+시작 시 저장소 target/release/kubio 부재. 비어 있던 M10 기본 빌드 경로에 직접 생성한 링크를 빌드 후 제거
+기본 Kubio 해시와 크기가 M13 원본과 일치
+cargo fmt --all -- --check 0.070, cargo clippy --locked --workspace --all-targets -- -D warnings 12.487
+cargo test --locked --bin kubio --no-run 19.798, Rust 단위 검사 9개 0.003 통과
+M13 분포 발생기 build_m13dist.sh 14.677, build 10.456, test -c 2.659, vet 1.507
+gofmt -l 출력 없음. m13dist.test 10개 0.018 통과. 실행 파일은 M13 L2-2와 동일
+실험 복사본에만 tokio_unstable, 전용 Cargo target. release 의존성 준비 37.574
+초기 임시 복사본에 m12_diag 모듈이 빠져 fmt 중단, Clippy 6.719에서 복합 타입 경고 확인
+누락 모듈 복사와 타입 별칭 도입 후 진단 Clippy 0.943 통과. 최종 빌드는 새 임시 복사본 사용
+bench/build_m14.sh 13.690. score14 fmt / Clippy / build 0.085 / 0.863 / 5.724
+diag14 fmt / Clippy / build 0.074 / 0.892 / 6.009, 모든 경고 오류 처리. bash -n 통과
+score14 src/server.rs, src/proxy/transport.rs는 제품과 cmp 일치. 진단 전용 Mutex는 score14에서 컴파일 제외
+부하 전 Python M12~14 단위 검사 50개 통과 0.965, 실제 M13 follow.json 8구간에서 기존 1,077건 검산
+
+단계별 동일 인자로 --dry-run을 먼저 저장. 시작·중단·정리 포함. 다른 부하나 빌드와 겹치지 않음
+L1 smoke 29초 예상 / 30초 상한, 제어기 14.718초 / 외부 14.818초
+경계 및 수명주기 검사 2.389초. 129건 직결 준비, A 1방향과 L·G 양방향, 취소 10건과 장애 주입, 정상 종료 통과
+제어 검사 A 137, L 274, G 274건 허가 후 모두 반납. 최대 128. 잔여 0. 직접 원점 진입 총 814건
+세 구성 프록시 응답 및 TLS 1.3, HTTPS h1, ALPN h2 통과
+기본 tests/proxy.py 7.878초, tests/proxy_grpc.py 1.221초, tests/reload.py 2.409초 통과
+L2-1 cause 74초 예상 / 120초 상한, 제어기 66.404초 / 외부 68.054초
+동시성 128, ALG LGA GAL. 3,292,036건 중 성공 3,291,851건. L 503 185건 전부 local_full, 반대편 여유 1~48
+예열 503 42건 별도. A와 G 오류 0. 상세 이벤트 유실, 타임아웃, 누락, 재연결 및 재시도 0
+L2-2 score 150초 예상 / 180초 상한, 제어기 114.606초 / 외부 114.814초
+직결 보정 2개, 채점 24개. 성공 6,982,582건. 예열 및 채점 오류·누락 0
+외부 경과 합계 197.686초 / 330초. 중단·재개와 추가 시험 없음
+판정 미달 사유 closed_rps, closed_joint, wide_cpu. 직결 대비 점검과 SMT 교란은 상세 보고서 참조
+M10 standard 51개 시료 검증. 기본 4종 제품, 원점, 기존 발생기, 도구·장비, 설정 템플릿 동등
+과거 CA 및 leaf 공개 인증서와 새 시험 인증서만 다름. 과거 수치만 인용
+새 고정 12k와 h2 성능, G의 운영 재로드·gRPC, 새 L3와 L4, 전체 통합 테스트 행렬은 실행하지 않음
+
+마감
+보고서 저장본 검산 블록 6.337초. M8~14 매니페스트 검증 및 M14 요약 3개 재계산 cmp 일치
+최종 Python 단위 검사 56개 통과 3.123초. 실제 시료의 허가 오기·반대편 점유·누락·소유권·분기와 회귀 판정 검사 포함
+기존 상태 261개 보존. M7~13 결과 29 + 12 + 29 + 13 + 8 + 9 + 15 = 115개 모두 경로 및 SHA-256 일치
+기존 314개 파일 중 갱신 문서는 AGENTS.md, README.md, STATUS.md, bench/README.md, docs/deferred-validation.md
+제품 src, Cargo.toml, Cargo.lock 및 이전 진단 도구와 결과는 변경 없음. 커밋·푸시 없음
+
+실행 파일과 제품 SHA-256
+7e403fa9dcb6cd4d9ab881d73c705126d5b4573f731d577b4bed502a0a962f29  production
+3e9ba6a2509311e9a93b417a3aa3770aaf19de71d8445cec8d30c58e257d626d  load
+a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf  caddy
+d6532af712eafff71781b5e2777a550efbd2fefd3e10ed9b1b679387e139ee10  rust
+a34e05c2f5e2565abfc1b35489130dbc911b25d2da54a276d9fb62afc8f005a6  kubio
+c72385aa18a4d69f1bd98d3a8d1678ac5cb6f62b30620b6cc4dd367d070911f7  nginx
+aab2e9145e7693e6d097d2bd4ef4e3606292e7c569b2774e7a62f812ed53a5c8  traefik
+753e190f3ed750ecb220470417da22b94401a1a1dddcc63684923a1211e52a1a  m13dist
+cbf76dded9aa346eda24921e859fa0ce8cc89f1cdf1bd7277f82c53b2ada4ae2  score14
+47349b0d20996021f6ef30caa509d8ccc2255854d7f509282ec7c9ddb2d2f0e1  diag14
+d3d59e298b67ace24236c12f09e90cc8e92fa5480813e42e52442f278663512b  m13dist.test
+935af63af403c97a9322b1c3642119f157c488a42b73081d6cb9416fff851e2a  unit.test
+
+M14 최종 파일 SHA-256
+6b9fb084c222a2723b8d2fa175b3a04adab621945249d9939d7d04ee0fde4333  docs/Kubio_M14_Codex_Prompt.md
+e1af2f67ecf1c25df683decd6d1a73801f5a0cfb87a600ee68b00bb320c22982  bench/M14.md
+832cc474bbd52d9816e7d3ad1aa8116fa5b51c5feb44342cf405ec5df05f2185  bench/build_m14.sh
+3dc7d497b4a0cb0267b29a906e03cd229a05ff3618c6df023e1165b2bfe47df6  bench/m14.py
+b5d64a6ba05c235a32b8d368b055b4da6ae7e9a0bd611efee551b02d918a59a9  bench/m14.rs
+bad78ed7b4d927f0b09b53ff2ac3f62e6eb84959da9b74ef4947209ac1fdbaee  bench/m14_audit.py
+6732db244eddf816546fe98f6330fec9d8b08c3c536ea56c46879621841b42ea  bench/m14_gate.py
+816baba3474c1b025711c3010bd01e4b663de25078956fa7201b20c561898a16  bench/m14_plan.py
+fdc904d3dac338dc1417915e56e3594ba06eb91bb0b52ede1d31313b170e4a62  bench/m14_report.py
+72e47692dfd7305a4651e6828cafc5840e7fb963c4fcb1466df01fa5e25d69f3  bench/m14_runtime.patch
+e140e680c54c905c7353a94908b64bf5d9a23d783369a59034b63e86eb1bf13d  bench/m14_server.py
+4dbf75ff69fba107b2514406cf88c94b35c846a7604f7ec0e0be0e8effc04818  bench/test_m14_audit.py
+8536ab0c6e9ec0923d9f0f0f9ab0db999636da30b2ed0f072516b991442d476a  bench/test_m14_gate.py
+ec4aadf2e28dc7fb8f4c530a7ac0b8abf6aff3d182a465bf3373c216c1e390a0  bench/test_m14_plan.py
+e39fa6b062c3b4b32a73d0d272aecaf45cb2bd0aeaed03ea7b5aad5c65aa44a3  bench/test_m14_results.py
+064c8afa05c00f851fc05c13ce9fc8085429d735e8c61c0dfb45f514de60845b  bench/results/m14/SHA256SUMS
+
+정리 확인
+기록된 측정 서버·발생기·원점 PID 종료, 사용자 시험 scope와 임시 소켓 잔류 없음
+직접 만든 임시 링크·진단 빌드·작업 폴더·일회용 시험 키 제거 완료

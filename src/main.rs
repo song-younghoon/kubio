@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 mod config;
 mod files;
+mod lifetime;
 mod proxy;
 #[cfg(feature = "http3")]
 mod quic;
@@ -50,6 +51,7 @@ fn main() -> ExitCode {
         }
     };
     let result = (|| {
+        tls::install_client_provider()?;
         let file = std::path::absolute(file).map_err(|e| e.to_string())?;
         let mut builder = if command == "run" {
             let mut rt = tokio::runtime::Builder::new_multi_thread();
@@ -59,7 +61,7 @@ fn main() -> ExitCode {
             tokio::runtime::Builder::new_current_thread()
         };
         let rt = builder.enable_all().build().map_err(|e| e.to_string())?;
-        rt.block_on(async {
+        let result = rt.block_on(async {
             match command {
                 "check" => {
                     config::load(&file)?;
@@ -70,7 +72,10 @@ fn main() -> ExitCode {
                 "reload" | "status" | "metrics" | "stop" => server::command(&file, command).await,
                 _ => Err(usage.to_string()),
             }
-        })
+        });
+        // A blocked config read must not hold process shutdown hostage.
+        rt.shutdown_timeout(std::time::Duration::from_millis(100));
+        result
     })();
     match result {
         Ok(()) => ExitCode::SUCCESS,
@@ -83,7 +88,8 @@ fn main() -> ExitCode {
 
 #[derive(Clone)]
 pub(crate) struct TunnelLifetime {
+    pub tracker: server::TunnelTracker,
     pub tasks: tokio_util::task::TaskTracker,
-    pub retire: tokio_util::sync::CancellationToken,
+    pub retire: std::sync::Arc<lifetime::Retirement>,
     pub grace: std::time::Duration,
 }

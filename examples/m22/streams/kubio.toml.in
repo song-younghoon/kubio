@@ -1,0 +1,22 @@
+[server]
+http_listen = "127.0.0.1:@HTTP@"
+https_listen = "127.0.0.1:@TLS@"
+access_log = true
+
+[server.limits]
+grace_s = 4
+
+[[site]]
+host = "manual.test"
+tls = { cert = "leaf.pem", key = "leaf.key" }
+
+[[site.route]]
+path = "/kubio.Local/Echo"
+basic_auth = { user = "reader", hash = "$argon2id$v=19$m=8192,t=1,p=1$qh0fHutAe6mtUr5nx5SnMA$wsNFTopXrjVdKNvEaSxYjGbKA/gz5VrXWU6muUPQ+Jc" }
+request_headers = { X-Generation = "@VERSION@" }
+proxy = "h2c://127.0.0.1:@RPC@"
+
+[[site.route]]
+basic_auth = { user = "reader", hash = "$argon2id$v=19$m=8192,t=1,p=1$qh0fHutAe6mtUr5nx5SnMA$wsNFTopXrjVdKNvEaSxYjGbKA/gz5VrXWU6muUPQ+Jc" }
+request_headers = { X-Generation = "@VERSION@" }
+proxy = "http://127.0.0.1:@WEB@"

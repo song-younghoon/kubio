@@ -1,0 +1,418 @@
+{
+  "cfg": {
+    "phase": "smoke",
+    "branch": null,
+    "windows": 4,
+    "warmup": 1,
+    "duration": 1,
+    "overhead_s": 4,
+    "reserve_s": 15,
+    "estimate_s": 27,
+    "budget_s": 30
+  },
+  "elapsed_s": 9.020453664008528,
+  "windows": [
+    {
+      "variant": "A",
+      "case": "closed",
+      "group": "diag",
+      "block": 1,
+      "reverse": false,
+      "rps": 98541.05845376044,
+      "cpu": 19.283625701328084,
+      "p99": 0.667647,
+      "cores": 1.9002288874350082,
+      "errors": 0,
+      "missed": 0,
+      "slo": null,
+      "ok": 98563,
+      "launch": 5e-05,
+      "service": 0.667647,
+      "client": 2.180163556061953,
+      "origin": 0.9105702487861244,
+      "memory_kib": 4740,
+      "rss_kib": 14556,
+      "pss_kib": 11958,
+      "fds": 77,
+      "new": 0,
+      "reuse": 100.0,
+      "live_before": [
+        32
+      ],
+      "live_after": [
+        32
+      ],
+      "traffic": [
+        98563
+      ],
+      "share_pct": [
+        100.0
+      ],
+      "lanes": [
+        49254,
+        49309
+      ],
+      "workers": [
+        {
+          "pid": 1900360,
+          "runtime": "1",
+          "tid": 1900361,
+          "cores": 0.9478122163406607,
+          "wait_s": 0.039462576,
+          "migrations": 9,
+          "voluntary": 1414,
+          "involuntary": 23
+        },
+        {
+          "pid": 1900360,
+          "runtime": "1",
+          "tid": 1900362,
+          "cores": 0.9524162071976405,
+          "wait_s": 0.033341937,
+          "migrations": 3,
+          "voluntary": 1543,
+          "involuntary": 19
+        }
+      ],
+      "diag": [
+        {
+          "pid": 1900360,
+          "pool": 1,
+          "runtime": "1",
+          "state": 1,
+          "listener": 47323,
+          "observed_upstreams": 33,
+          "dialed": 34,
+          "sockets": 32,
+          "requests": 188419,
+          "mismatches": 90470,
+          "mismatch_pct": 48.015327541277685
+        }
+      ],
+      "worker_us_per_set_ok": null,
+      "alloc_per_diag_request": null,
+      "launch_by_lane": [
+        5e-05,
+        5e-05
+      ],
+      "excess_us": 74.519,
+      "cpu_envelope_us": 264.393
+    },
+    {
+      "variant": "S",
+      "case": "tls",
+      "group": "diag",
+      "block": 1,
+      "reverse": false,
+      "rps": 87541.7445911365,
+      "cpu": 20.968171124460383,
+      "p99": 0.888831,
+      "cores": 1.8355902811207543,
+      "errors": 0,
+      "missed": 0,
+      "slo": null,
+      "ok": 87562,
+      "launch": 5e-05,
+      "service": 0.888831,
+      "client": 2.150935316586448,
+      "origin": 0.8181636932846478,
+      "memory_kib": 5600,
+      "rss_kib": 15228,
+      "pss_kib": 12593,
+      "fds": 81,
+      "new": 0,
+      "reuse": 100.0,
+      "live_before": [
+        32
+      ],
+      "live_after": [
+        32
+      ],
+      "traffic": [
+        43826,
+        43736
+      ],
+      "share_pct": [
+        50.051392156414884,
+        49.948607843585116
+      ],
+      "lanes": [
+        43826,
+        43736
+      ],
+      "workers": [
+        {
+          "pid": 1900622,
+          "runtime": "1",
+          "tid": 1900623,
+          "cores": 0.9128830871113042,
+          "wait_s": 0.063797572,
+          "migrations": 8,
+          "voluntary": 1493,
+          "involuntary": 40
+        },
+        {
+          "pid": 1900622,
+          "runtime": "1",
+          "tid": 1900624,
+          "cores": 0.9227074259557824,
+          "wait_s": 0.053739745,
+          "migrations": 8,
+          "voluntary": 1500,
+          "involuntary": 43
+        }
+      ],
+      "diag": [
+        {
+          "pid": 1900622,
+          "pool": 1,
+          "runtime": "1",
+          "state": 1,
+          "listener": 59699,
+          "observed_upstreams": 21,
+          "dialed": 22,
+          "sockets": 16,
+          "requests": 81929,
+          "mismatches": 37875,
+          "mismatch_pct": 46.22905198403496
+        },
+        {
+          "pid": 1900622,
+          "pool": 2,
+          "runtime": "1",
+          "state": 2,
+          "listener": 34905,
+          "observed_upstreams": 16,
+          "dialed": 17,
+          "sockets": 16,
+          "requests": 81782,
+          "mismatches": 37928,
+          "mismatch_pct": 46.37695336382089
+        }
+      ],
+      "worker_us_per_set_ok": null,
+      "alloc_per_diag_request": null,
+      "launch_by_lane": [
+        5e-05,
+        5e-05
+      ],
+      "excess_us": 66.104,
+      "cpu_envelope_us": 253.393
+    },
+    {
+      "variant": "R",
+      "case": "h2",
+      "group": "diag",
+      "block": 1,
+      "reverse": false,
+      "rps": 80228.42050895492,
+      "cpu": 23.420282630909952,
+      "p99": 0.901119,
+      "cores": 1.8789722833512166,
+      "errors": 0,
+      "missed": 0,
+      "slo": null,
+      "ok": 80246,
+      "launch": 5e-05,
+      "service": 0.901119,
+      "client": 2.0449799080924986,
+      "origin": 0.7288582940283291,
+      "memory_kib": 4884,
+      "rss_kib": 13908,
+      "pss_kib": 11306,
+      "fds": 57,
+      "new": 0,
+      "reuse": 100.0,
+      "live_before": [
+        32
+      ],
+      "live_after": [
+        32
+      ],
+      "traffic": [
+        39595,
+        40651
+      ],
+      "share_pct": [
+        49.342023278418864,
+        50.657976721581136
+      ],
+      "lanes": [
+        19765,
+        20337,
+        19830,
+        20314
+      ],
+      "workers": [
+        {
+          "pid": 1901053,
+          "runtime": "1",
+          "tid": 1901054,
+          "cores": 0.9301619407758611,
+          "wait_s": 0.066303327,
+          "migrations": 2,
+          "voluntary": 55,
+          "involuntary": 27
+        },
+        {
+          "pid": 1901053,
+          "runtime": "2",
+          "tid": 1901055,
+          "cores": 0.9488099466621073,
+          "wait_s": 0.047303349,
+          "migrations": 2,
+          "voluntary": 68,
+          "involuntary": 18
+        }
+      ],
+      "diag": [
+        {
+          "pid": 1901053,
+          "pool": 2,
+          "runtime": "1",
+          "state": 2,
+          "listener": 59699,
+          "observed_upstreams": 17,
+          "dialed": 18,
+          "sockets": 2,
+          "requests": 80799,
+          "mismatches": 0,
+          "mismatch_pct": 0.0
+        },
+        {
+          "pid": 1901053,
+          "pool": 1,
+          "runtime": "2",
+          "state": 1,
+          "listener": 34905,
+          "observed_upstreams": 16,
+          "dialed": 17,
+          "sockets": 2,
+          "requests": 80876,
+          "mismatches": 0,
+          "mismatch_pct": 0.0
+        }
+      ],
+      "worker_us_per_set_ok": [
+        23.49705154691249,
+        23.34549821652604
+      ],
+      "alloc_per_diag_request": null,
+      "launch_by_lane": [
+        5e-05,
+        5e-05,
+        5e-05,
+        5e-05
+      ],
+      "excess_us": 80.239,
+      "cpu_envelope_us": 297.165
+    },
+    {
+      "variant": "C",
+      "case": "rate",
+      "group": "diag",
+      "block": 1,
+      "reverse": false,
+      "rps": 11987.392009176712,
+      "cpu": 24.133855642607102,
+      "p99": 1.236991,
+      "cores": 0.28930198828081266,
+      "errors": 0,
+      "missed": 2,
+      "slo": true,
+      "ok": 11998,
+      "launch": 1.081343,
+      "service": 0.329727,
+      "client": 0.3806791260017065,
+      "origin": 0.12513326594410135,
+      "memory_kib": 5812,
+      "rss_kib": 25268,
+      "pss_kib": 12181,
+      "fds": 87,
+      "new": 0,
+      "reuse": 100.0,
+      "live_before": [
+        16,
+        13
+      ],
+      "live_after": [
+        16,
+        13
+      ],
+      "traffic": [
+        5999,
+        5999
+      ],
+      "share_pct": [
+        50.0,
+        50.0
+      ],
+      "lanes": [
+        5999,
+        5999
+      ],
+      "workers": [
+        {
+          "pid": 1901341,
+          "runtime": "1",
+          "tid": 1901342,
+          "cores": 0.14273676609631517,
+          "wait_s": 0.006490578,
+          "migrations": 38,
+          "voluntary": 2409,
+          "involuntary": 18
+        },
+        {
+          "pid": 1901345,
+          "runtime": "1",
+          "tid": 1901346,
+          "cores": 0.1465640132543149,
+          "wait_s": 0.003687182,
+          "migrations": 51,
+          "voluntary": 2387,
+          "involuntary": 27
+        }
+      ],
+      "diag": [
+        {
+          "pid": 1901341,
+          "pool": 1,
+          "runtime": "1",
+          "state": 1,
+          "listener": 47323,
+          "observed_upstreams": 16,
+          "dialed": 17,
+          "sockets": 16,
+          "requests": 11996,
+          "mismatches": 0,
+          "mismatch_pct": 0.0
+        },
+        {
+          "pid": 1901345,
+          "pool": 1,
+          "runtime": "1",
+          "state": 1,
+          "listener": 51001,
+          "observed_upstreams": 13,
+          "dialed": 14,
+          "sockets": 16,
+          "requests": 11996,
+          "mismatches": 0,
+          "mismatch_pct": 0.0
+        }
+      ],
+      "worker_us_per_set_ok": [
+        23.814482080346725,
+        24.453027504584096
+      ],
+      "alloc_per_diag_request": null,
+      "launch_by_lane": [
+        1.081343,
+        1.089535
+      ],
+      "excess_us": 66.213,
+      "cpu_envelope_us": 298.527
+    }
+  ],
+  "distribution": {}
+}

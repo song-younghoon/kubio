@@ -1,0 +1,384 @@
+{
+  "cfg": {
+    "phase": "smoke",
+    "budget_s": 30,
+    "jobs": [],
+    "estimate_s": 29,
+    "equivalence_s": 3,
+    "gate_s": 3,
+    "protocols_s": 2,
+    "tests": [
+      [
+        "python3",
+        "-B",
+        "tests/proxy.py"
+      ],
+      [
+        "python3",
+        "-B",
+        "tests/proxy_grpc.py"
+      ],
+      [
+        "python3",
+        "-B",
+        "tests/reload.py"
+      ],
+      [
+        "python3",
+        "-B",
+        "tests/tls.py",
+        "--h2"
+      ],
+      [
+        "python3",
+        "-B",
+        "tests/http3.py"
+      ],
+      [
+        "python3",
+        "-B",
+        "tests/core.py"
+      ]
+    ],
+    "regression_s": 17,
+    "cleanup_s": 4
+  },
+  "layout": {
+    "product": [
+      0,
+      1
+    ],
+    "origin": [
+      5,
+      4
+    ],
+    "client": [
+      2,
+      3,
+      8,
+      9
+    ],
+    "allowed": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "siblings": {
+      "0": "0,6",
+      "1": "1,7",
+      "2": "2,8",
+      "3": "3,9",
+      "4": "4,10",
+      "5": "5,11",
+      "6": "0,6",
+      "7": "1,7",
+      "8": "2,8",
+      "9": "3,9",
+      "10": "4,10",
+      "11": "5,11"
+    },
+    "cores": {
+      "0": {
+        "physical_package_id": 0,
+        "core_id": 0
+      },
+      "1": {
+        "physical_package_id": 0,
+        "core_id": 1
+      },
+      "2": {
+        "physical_package_id": 0,
+        "core_id": 2
+      },
+      "3": {
+        "physical_package_id": 0,
+        "core_id": 3
+      },
+      "4": {
+        "physical_package_id": 0,
+        "core_id": 4
+      },
+      "5": {
+        "physical_package_id": 0,
+        "core_id": 5
+      },
+      "6": {
+        "physical_package_id": 0,
+        "core_id": 0
+      },
+      "7": {
+        "physical_package_id": 0,
+        "core_id": 1
+      },
+      "8": {
+        "physical_package_id": 0,
+        "core_id": 2
+      },
+      "9": {
+        "physical_package_id": 0,
+        "core_id": 3
+      },
+      "10": {
+        "physical_package_id": 0,
+        "core_id": 4
+      },
+      "11": {
+        "physical_package_id": 0,
+        "core_id": 5
+      }
+    },
+    "cgroup": {
+      "lineage": [
+        {
+          "path": "/user.slice/user-1000.slice/user@1000.service/app.slice/codex-managed-app-server.service",
+          "cpu.max": "max 100000",
+          "cpuset.cpus.effective": null
+        },
+        {
+          "path": "/user.slice/user-1000.slice/user@1000.service/app.slice",
+          "cpu.max": "max 100000",
+          "cpuset.cpus.effective": null
+        },
+        {
+          "path": "/user.slice/user-1000.slice/user@1000.service",
+          "cpu.max": "max 100000",
+          "cpuset.cpus.effective": null
+        },
+        {
+          "path": "/user.slice/user-1000.slice",
+          "cpu.max": "max 100000",
+          "cpuset.cpus.effective": null
+        },
+        {
+          "path": "/user.slice",
+          "cpu.max": "max 100000",
+          "cpuset.cpus.effective": "0-11"
+        },
+        {
+          "path": "/",
+          "cpu.max": null,
+          "cpuset.cpus.effective": "0-11"
+        }
+      ],
+      "cpuset_effective": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "quota_cpus": null
+    },
+    "tick_hz": 100,
+    "tick_fields": [
+      "user",
+      "nice",
+      "system",
+      "idle",
+      "iowait",
+      "irq",
+      "softirq",
+      "steal"
+    ],
+    "tick_scope": "/proc/stat host including other processes",
+    "role_per_cpu": null
+  },
+  "previous": {
+    "profile-b.json": "74c60ffeeea802f5db649794c546e1096428f735642b5716a1dd11906047279b",
+    "design.json": "95c1ddb22ba6320e4bf15f3ca39312ae007a8dfa3ccb68ccb827b71ff2dd5bcd",
+    "candidate.patch": "86b0931b04b95e852173215edd89c5e9abea6618e9c7ff85205178ae6bd5474c"
+  },
+  "rules": {
+    "valid": "Require all fresh ordered windows, including balanced warmup counts. Reject incomplete, overlapping or inconsistent observations. Require zero errors, timeouts, 503s and misses in the primary.",
+    "reference": "Per primary block and metric A = (A1+A2)/2, AA = 100*abs(A2-A1)/A, delta = 100*(B/A-1).",
+    "guard": "At each width hold for median RPS loss or CPU increase > max(3, respective AA median), or p99 > 2*A in >=2 blocks. Hold also for any four CPU increases at 128.",
+    "quality": "At 12000/s require p99 <= 10 ms from scheduled arrival and 1000*(errors+missed) <= 36000 per measured sample. Hold for A quality failure, reject B quality failure or new errors.",
+    "follow": "Per layout hold for both AB and BA showing CPU increase >5% or both showing p99 > 2*A. Also hold each h2 layout for both RPS losses >5%. Never pool across layouts.",
+    "minimum": "At 32 either CPU saving or RPS gain must exceed max(5%, its median AA), improve in at least 3 of 4 blocks and have favorable median changes against A1 and A2 separately. Apply both width guards independently.",
+    "challenge": "At 32 target median CPU saving >=10% AND median RPS gain >=10%. Report separately from the minimum and regression gates.",
+    "resources": "Flag increases in peak PSS or FDs in at least two blocks per condition. Review raw peaks, connections and shutdown before adoption.",
+    "isolation": "Only on valid performance failure. Prioritize widths failing a guard. Then take the highest adverse median CPU or RPS change divided by its own guard, or the second largest p99 increase divided by 100%. Clamp improvements to zero, break ties at 32. ABC/CBA twice. C is the reduced candidate. Diagnostic only, no adoption."
+  },
+  "executables": {
+    "rust": {
+      "bytes": 1098568,
+      "sha256": "ee090c71d2cdf1dc0a24f04f16b249c3f176f6f1f327c178ea965be7b6f46719"
+    },
+    "driver": {
+      "bytes": 9002049,
+      "sha256": "753e190f3ed750ecb220470417da22b94401a1a1dddcc63684923a1211e52a1a"
+    },
+    "caddy": {
+      "bytes": 50892960,
+      "sha256": "a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf"
+    },
+    "alloc": {
+      "bytes": 16344,
+      "sha256": "ed8f7a955512c8a9ec143628e6e2fe5f182b773565d8c9fea13d1cc817df2c97"
+    },
+    "A": {
+      "bytes": 12229456,
+      "sha256": "c8394ce23752d76ef622b995bece4b18bc799e0d5b64bed2ac90b02bb7bdcfcb"
+    },
+    "Aclock": {
+      "bytes": 12247080,
+      "sha256": "9d752f8f9999d61c0861ddb70eb772c82c1bc435a232ed958e28e04e789a1f8a"
+    },
+    "B": {
+      "bytes": 12230224,
+      "sha256": "93635c10e5637c0f6f6bc4ef9c9c374ed18ed5c2ce7431fc80443ea99d4dba54"
+    },
+    "Bclock": {
+      "bytes": 12240264,
+      "sha256": "2b77974e6ec91c955aef781a60406a2fa4d0f2be05d601a22c1c6f3f135c47dc"
+    }
+  },
+  "inputs": {
+    "leaf.pem": "04c81f1dafdc7be4a8fb35816b77312fb8198ea1b2eb01dec5976f27cf539ae8",
+    "ca.pem": "f1a8c0dd33225d0d44613e657ae3bdd09d6410816be68a5afdaf8e1b0e877e37",
+    "m16.py": "a31bd6bba867c37f598124624dde5a252a58266c6fd8ed6b9ef4623fa6cd03c3",
+    "m16_plan.py": "582c84ad417ed9c4029c58830ac3941931cf07a525bd94fd7d3d2e227c26807a",
+    "m16_probe.rs": "0c23219a3be6f0280306b5e733ff7689c9caa1f08a0199bdadbcfd770afffbfc",
+    "m16_probe.py": "286937f92ace25ebe247f12f9d19f68e31956cf6aeba52b8f725bd30e5c9430e",
+    "build_m16.sh": "95d86b3f9dd5377d4e93a5247fe78aeb303c9aa77dca0ed94c8f73400a52243a",
+    "m15.py": "a20d6dd8500fcc4acff33e433cd1cdafdee3ae4a3d327b76ef6c346c658a860b",
+    "m15_plan.py": "8c7396a9e480678866765c6efba9c5a0b654b94a984fcdc955bd40073d3d382a",
+    "m15_profile.py": "33be9de7632477b9a7552aebf0fe75a04ca25fa48ff3f849449bde8daaa4c6e3",
+    "m15_report.py": "3e41805001ea119fc5627afec37f79a02e17ad3c507df879584efab26881f9fc",
+    "m8_alloc.c": "bb8d5d3cec16ebb9b47f6a88b7298fc8b8394d353ce4a6a4a3e525f63f8fc08b",
+    "m15_alloc.patch": "6fa414b7a7214aeb8d57a7267228cc1550aa5cf27138dd5a3b2be9fb6fffc506",
+    "m14.py": "3dc7d497b4a0cb0267b29a906e03cd229a05ff3618c6df023e1165b2bfe47df6",
+    "m14_audit.py": "bad78ed7b4d927f0b09b53ff2ac3f62e6eb84959da9b74ef4947209ac1fdbaee",
+    "m13.py": "e7e5a7c0da52235bc8c40b8b957bf2a8d6c01b9d0efb87cc7487fa30df17b252",
+    "m13_server.py": "5b6bc6b4723022d5996719fee5e0d710a27e3e1b7ea9bb1577b907347e95deb0",
+    "m13_audit.py": "d1bf1d57db52a9851fe3950a76a8768e53f7bdda6dee94b1a2088f276b0917b8",
+    "m12.py": "a6ff93b09134eb4f088216c63a6c340d577694dbb885c098ec1cc35e7cd4d978",
+    "m12_audit.py": "08286724566db071043f8b52fffe6db91c42d2aee980cb041b525916824af847",
+    "m11.py": "79257ae3998137a3a2610f56ef4f1f476e31dfa6a0292f4d9df734020a02fa2f",
+    "m11_cpu.py": "9d5395b181e8ef09a96ab9508158ff00f8186f5abf9cd86937b9f39cb1f3eeff",
+    "m10.py": "53369aab0ddd26fb7171c0dac2780e4aef94223c567201c4a68c3f57d990f45d",
+    "m10_resources.py": "3054448882f269fb2a8b422bd6a2f9ecf67a896c452c98fb92fb6baa26987c46",
+    "m10_report.py": "e3ba9bb51a6cb35a3c8159211384a1e4a849262ead680b64a0aef5359c8a03e9",
+    "m9.py": "f25fdaf624c314ad6a7199fe5f27fa12710368c092f2c1cf94a129fdf744a721",
+    "m8.py": "bb0d4cb4c40275fe2b02533eb80f7ab0856ea3578840b2cc2517958b5c548e52",
+    "m8_server.py": "da42d686045c1dcab7cf1a3d3cbcc9d8dfd86056e1e6a33d19e09892cd92d972",
+    "m8_report.py": "b20f169a105022a93f341c5f54b3ad7d04c68ce3d17df887029ae31747a6ddce",
+    "experiment.py": "9f59ee84786b1a8db58d1096cd74ccec9cca63bbe87cc3f8df7e98b7534ec79e",
+    "products.py": "63cc41a78046e2157f5a60b81f089e2f70a386b5ea4d8864468c61c5cbd6bcb9",
+    "run.py": "1c3996c3f78049d9c5bf79dde06ac52491d10481acf26cc89ea08e95f4405fcf",
+    "m10load/main.go": "2d8c343527d1809efb01e7bd1c7d19fa2965ecbf8eb087966a75bfe6215094cd",
+    "m12load.patch": "2cc5c6e8d09ee33b758ed5be4a62dc44b19e76990ece05a47d9bb0f89e3c7607",
+    "m13load.patch": "225e6d1e85a209c3ac241f8227786fe36c743284be67c0d20c9cce62ba715114",
+    "m13_dist.patch": "12b8ef1e60e95be2063a22dff4a7d98501c1b8f47d3e27ef20d9ad3ed4c1fb02",
+    "build_m13dist.sh": "8a87e012e58ac3d5b196d77c0500445a071940a7314deefaf304ab77afab086a",
+    "rust-origin/Cargo.toml": "877ff453c493f0ebc79cfd6859b4f05e5119b6717a6d0bba5664c7f07916145f",
+    "rust-origin/Cargo.lock": "f6ce04e7a35aee18c622d6123bdcafe890bb239947fad9b08e677f7fcc8ea899",
+    "rust-origin/src/main.rs": "ea193c6e9af56e665af9a4d61b7fb66ccdb0ba2835f1b2c77bc6d70606bf4dca",
+    "m16_report.py": "6a82c2f371bde805375b05258cb643047b2fa86eb326a1e9fc51d3a53812c48f",
+    "m16_equivalence.py": "499a125aa776591f97707df07d1431425eb5581a555a9eed4e148d48b241441e",
+    "m15_equivalence.py": "d3a0a2dd0aff88494d3e20930ab9afb1f31d5c0a054964db926e34009a934537",
+    "m16_gate.py": "ae2b8dc62a6f4dde80d650f48fbf2d04b6b024f90faacad374e78eec63af196e",
+    "m14_gate.py": "6732db244eddf816546fe98f6330fec9d8b08c3c536ea56c46879621841b42ea",
+    "m12_lifecycle.py": "abdd488c44a985ab71f7d82f2333a36eac21ca65b593127d4bb03cd117ad5dd2",
+    "../tests/proxy.py": "5fa9c779bdae6c899b15cf58cf20e110e2bd119a8a12cffa791feec9032cabfa",
+    "../tests/proxy_grpc.py": "9dd4c3212098f376f12944f53c57a5e78223a1908d676fd02ea29579d4fabe29",
+    "../tests/reload.py": "346f6c61c4b7e24baa2cb6e01534e0734b04c4a6f8d9c8a0c61df960ddec0338",
+    "../tests/tls.py": "d4eef8b89bda38abd6adf4b395c7532b28ce25468ee53ca15d43cbf8d960baeb",
+    "../tests/http3.py": "1e5ef172a6467b407463147d5586a14e76fd755c1a576ebf2536a701b76580d0",
+    "../tests/core.py": "46b7e4e6e9cc225d542f24246f0266d7ea7dc22ea920a5a0abbf451f05c582e4",
+    "hyper16/src/proto/h1/io.rs": "42d1ee4d0485a4003c65743471206b8de3e5a6ec4d3830075d902165f84f40e5",
+    "hyper16/src/m16.rs": "0c23219a3be6f0280306b5e733ff7689c9caa1f08a0199bdadbcfd770afffbfc",
+    "hyper16/src/lib.rs": "78d4bfa7958e15f49f3372ba1186dba0906fed3184183729fc0f27e4c37a0ee5"
+  },
+  "sources": {
+    "A": {
+      "Cargo.toml": "8d0e5a35986075f3598382b75ee288cfe8bf43f32e7dac407ef03b0a98fb5d50",
+      "Cargo.lock": "8340a59f9127deb34ef72d3fbd3c96ee70819cbf9483352321c7f09ba5f8822c",
+      "src/config.rs": "c6122259d7b4dcddfcaa88e7dca0940c5d97414045399fb0086df259a11c5b69",
+      "src/files/encode.rs": "b97148d84e3adbe572f63ef201b94f80edd3b944f28e610d91925f1a72a552e3",
+      "src/files.rs": "0d1c789189ce3e22971a995e56a73ca447817da9d8742f86a46a47d64e9075ff",
+      "src/main.rs": "c2bb2bf55e69277e40be8f6b457470e93cda390bb4f226d6acc8c739bf948c51",
+      "src/proxy/transport.rs": "707c5c721d960e8090feb9840185b1255bab3cd98bed0b64d326e4e18a738722",
+      "src/proxy.rs": "9167a91617cc2c4e8cb2f955d22d45181e3d52fae88841af29ff5ac2ee8b0fdc",
+      "src/quic.rs": "2307a5b50a55974162220544dab89aa79f42efaff583b8913208f3b401a2a2a6",
+      "src/route.rs": "56c7bfe3930c8552841ed1efbc1ba50377bc6aa15832088fa5b0803452585ba8",
+      "src/server/admin.rs": "9304e040ce4801a2a3539c5cb6d2a3a7ecea1feb1ae1f18b876d7f2b61e8c485",
+      "src/server/data.rs": "883b69b0c934cb2dfb5f89d1d8c71d7cfb61d45dc7e46096918e5bddfad6f81c",
+      "src/server.rs": "8fabeb3e492516f82352778cbb3fa232e735d06cc7b74bee61edb41696d6dada",
+      "src/tls/acme.rs": "2223cb5dfafe3e90b9a1cfa019a35311834f75da19bd72b7c7152d181e3fb2a5",
+      "src/tls/storage.rs": "43ddd6f8349fc62794934b7854ddeff307d3a9f882a1274347ea2a8bbb66abb6",
+      "src/tls.rs": "e41e85b3d245decaa70e4b4b6b8e76cb31eed11c210dd3d24dd30b91b7bd7a28"
+    },
+    "probeA": {
+      "Cargo.toml": "2f75599289993c1a26bac479f9ee26663e89fb6d065040006620e7ad40c85b01",
+      "Cargo.lock": "3739939fdf8964f4a6247a16afd3e70f04a557a3c66178620895508aa64bba12",
+      "src/config.rs": "c6122259d7b4dcddfcaa88e7dca0940c5d97414045399fb0086df259a11c5b69",
+      "src/files/encode.rs": "b97148d84e3adbe572f63ef201b94f80edd3b944f28e610d91925f1a72a552e3",
+      "src/files.rs": "0d1c789189ce3e22971a995e56a73ca447817da9d8742f86a46a47d64e9075ff",
+      "src/main.rs": "c2bb2bf55e69277e40be8f6b457470e93cda390bb4f226d6acc8c739bf948c51",
+      "src/proxy/transport.rs": "707c5c721d960e8090feb9840185b1255bab3cd98bed0b64d326e4e18a738722",
+      "src/proxy.rs": "cda490207b4cfcaded90c2ac7fc2f6be7192a3f335b1cd5085c8ff65233c2c11",
+      "src/quic.rs": "2307a5b50a55974162220544dab89aa79f42efaff583b8913208f3b401a2a2a6",
+      "src/route.rs": "2838fe5578614790df5e2a05f0c1ccd77dab293e1053dd8c3fb6694267feb000",
+      "src/server/admin.rs": "9304e040ce4801a2a3539c5cb6d2a3a7ecea1feb1ae1f18b876d7f2b61e8c485",
+      "src/server/data.rs": "1f5344a38b6b7578cb936a69a879ccde39e9a7117c220df486490c4ec6c20790",
+      "src/server.rs": "8fabeb3e492516f82352778cbb3fa232e735d06cc7b74bee61edb41696d6dada",
+      "src/tls/acme.rs": "2223cb5dfafe3e90b9a1cfa019a35311834f75da19bd72b7c7152d181e3fb2a5",
+      "src/tls/storage.rs": "43ddd6f8349fc62794934b7854ddeff307d3a9f882a1274347ea2a8bbb66abb6",
+      "src/tls.rs": "e41e85b3d245decaa70e4b4b6b8e76cb31eed11c210dd3d24dd30b91b7bd7a28"
+    },
+    "B": {
+      "Cargo.toml": "5f4c9f6310d51836cf57b4f585a7996a650d243ae3e33e6e9c1037e5f2226148",
+      "Cargo.lock": "1ffa583cbd05eac2806d48f0a03f777080f81a9e03c4a6df52149256d75d24e1",
+      "src/config.rs": "bcd3e00d49fd63d23c892122d333ea89e1690ce04138a8eabeb925abdc5ea21a",
+      "src/files/encode.rs": "b97148d84e3adbe572f63ef201b94f80edd3b944f28e610d91925f1a72a552e3",
+      "src/files.rs": "0d1c789189ce3e22971a995e56a73ca447817da9d8742f86a46a47d64e9075ff",
+      "src/main.rs": "c2bb2bf55e69277e40be8f6b457470e93cda390bb4f226d6acc8c739bf948c51",
+      "src/proxy/transport.rs": "ad1e9b7a45492576f969d038302198107ef056c836edfd7f285fab2aa7573b64",
+      "src/proxy.rs": "26484a95affc8fa0325d5a1aa5a083120e2904aacb7eadae2be8a4a1888abbdb",
+      "src/quic.rs": "2307a5b50a55974162220544dab89aa79f42efaff583b8913208f3b401a2a2a6",
+      "src/route.rs": "c7ad3eebbc69ddc08adaf6933f3f43a52afff9252387af76b25d83d5b103ae63",
+      "src/server/admin.rs": "9304e040ce4801a2a3539c5cb6d2a3a7ecea1feb1ae1f18b876d7f2b61e8c485",
+      "src/server/data.rs": "d6926a0fd049e3a5a1a9238752fc323bc9708e0b5c884f467673f6c59f90505d",
+      "src/server.rs": "e5ef6a5b3a0a1eb2dff96b390436c21064bd3e1d4da77bb45f8883343b7c2b5c",
+      "src/tls/acme.rs": "2223cb5dfafe3e90b9a1cfa019a35311834f75da19bd72b7c7152d181e3fb2a5",
+      "src/tls/storage.rs": "43ddd6f8349fc62794934b7854ddeff307d3a9f882a1274347ea2a8bbb66abb6",
+      "src/tls.rs": "e41e85b3d245decaa70e4b4b6b8e76cb31eed11c210dd3d24dd30b91b7bd7a28"
+    },
+    "probeB": {
+      "Cargo.toml": "23a8d1f6c0320034c74f23409f7fb530e374b028d84040863aed17e8225d24b2",
+      "Cargo.lock": "dab9d3149630cb857eb4990668e8397189cf17a0d4b574e472cdd10460d775b9",
+      "src/config.rs": "bcd3e00d49fd63d23c892122d333ea89e1690ce04138a8eabeb925abdc5ea21a",
+      "src/files/encode.rs": "b97148d84e3adbe572f63ef201b94f80edd3b944f28e610d91925f1a72a552e3",
+      "src/files.rs": "0d1c789189ce3e22971a995e56a73ca447817da9d8742f86a46a47d64e9075ff",
+      "src/main.rs": "c2bb2bf55e69277e40be8f6b457470e93cda390bb4f226d6acc8c739bf948c51",
+      "src/proxy/transport.rs": "ad1e9b7a45492576f969d038302198107ef056c836edfd7f285fab2aa7573b64",
+      "src/proxy.rs": "39b3d12eb3b4b81da991621f8b9a9bc00b7f3e6139899250fd085bd5d43a9142",
+      "src/quic.rs": "2307a5b50a55974162220544dab89aa79f42efaff583b8913208f3b401a2a2a6",
+      "src/route.rs": "3c0631e78471cdf4eba29a6a883fab90166c279a1bfd6ff52e2e0d1317552986",
+      "src/server/admin.rs": "9304e040ce4801a2a3539c5cb6d2a3a7ecea1feb1ae1f18b876d7f2b61e8c485",
+      "src/server/data.rs": "9d83f2444e264714b6a0404e429266a3e015abce520375697596781d80e7cd2a",
+      "src/server.rs": "e5ef6a5b3a0a1eb2dff96b390436c21064bd3e1d4da77bb45f8883343b7c2b5c",
+      "src/tls/acme.rs": "2223cb5dfafe3e90b9a1cfa019a35311834f75da19bd72b7c7152d181e3fb2a5",
+      "src/tls/storage.rs": "43ddd6f8349fc62794934b7854ddeff307d3a9f882a1274347ea2a8bbb66abb6",
+      "src/tls.rs": "e41e85b3d245decaa70e4b4b6b8e76cb31eed11c210dd3d24dd30b91b7bd7a28"
+    }
+  },
+  "headroom": "direct > peak proxy at each width, no CPU throttling, origin <95% of two CPUs and driver <95% of four logical CPUs"
+}

@@ -1,6 +1,16 @@
 # 호환 범위
 
+## M22 지원 범위
+
+[기능별 판단표](m22-matrix.md) · [기계 판독 원장](m22-matrix.json) · [실제 구성과 차등 검증](migration.md) · [측정과 한계](../bench/M22.md). M22 X는 아래 개괄표에 더해 매칭과 재작성, 공개 Host, 반복 헤더, 파일 URI 정리와 경로별 오류 응답을 선택할 수 있다. Caddy 2.11.9와의 로컬 계약 46건 통과는 특정 입력과 세 사이트 유형에 한정된다. 자동 변환 시에는 미지원·미검증 및 정책 차이가 있는 행을 별도로 검토한다.
+
 비교판은 [Caddy 2.11.9 공식 linux amd64](https://github.com/caddyserver/caddy/releases/tag/v2.11.9)다. 목표는 운영 동작을 옮기는 것이다. Caddyfile이나 관리 API를 입력 형식으로 받지 않는다. Caddy 동작은 공식 [기능 목록](https://caddyserver.com/features), [지시어](https://caddyserver.com/docs/caddyfile/directives), [전역 옵션](https://caddyserver.com/docs/caddyfile/options)을 기준으로 하며 비교 실험이 있는 행은 별도로 표시했다.
+
+[M21 리허설](../bench/M21.md)에서 세대 교체와 복구, 실제 쓰기의 재시도 금지와 HTTP/2·3 다중 스트림 취소를 확인했다. 기본 설정 키는 같다. 독립 호스트의 지연 검증 전까지 운영 전환은 보류한다.
+
+[M18 통합 검사](../bench/M18.md)는 원점 선택, 헤더·본문·트레일러, 128/129 요청 경계와 취소 후 재획득을 검증했다. h2·h3는 같은 연결의 한 스트림을 취소해도 다른 응답을 유지하며 새 요청을 완료했다. h3의 장기 성능과 원점이 완전히 정지한 경우의 취소 지연은 별도 검증 대상이다.
+
+[M16 동등성 검사](../bench/M16.md#동등성-장애와-반환-검사)는 같은 연결에서 호스트·라우트와 인증 결과를 바꿔 원점 요청과 클라이언트 응답을 대조했다. 설정 키, 재시도·전달 헤더 정책과 지원 프로토콜 범위는 유지한다.
 
 **검증 완료**는 해당 행의 Kubio 동작을 지정한 범위에서 재현했다는 의미다. 다른 Caddy 모듈이나 모든 입력의 동등성을 보장하지 않는다. **구현 후 미검증**은 구현했지만 대상 환경에서 확인하지 못한 기능, **미구현**은 해당 동작이 없는 경우, **범위 외**는 의도적으로 제공하지 않는 인터페이스다.
 
@@ -8,10 +18,12 @@
 
 | 단계·기능 | Caddy 2 | Kubio 동작과 차이 | 검증 | 상태 |
 |---|---|---|---|---|
+| M21 원점과 격리 | 능동·수동 점검, 재시도 | 이름 있는 풀과 대상별 허가, 업로드 실패 분리, 점검에 따른 재편입 | tests/m21_rehearsal.py, tests/m21_edges.py | 검증 완료 |
+| M21 제어와 관측 | 설정 교체와 지표 | 로컬 Unix 소켓, 재검증 롤백, 종결 기준 상태군과 유예 종료. 원격 관리 API 미제공 | tests/m21_ops.py, tests/m21_drain.py, tests/m21_mux.py | 검증 완료 |
 | M1 설정 검사와 실행 | adapt, validate, run | TOML check와 run. check 중 바인딩·발급·관리 디렉터리 생성 없음 | `./scripts/smoke.sh` | 검증 완료 |
 | M1 정적·고정·프록시 | respond, file_server, reverse_proxy | HTTP/1.1 keep-alive, GET·HEAD·쿼리·POST. 성공 응답 핵심 헤더와 본문, 404 상태·본문을 두 서버에서 대조 | `python3 bench/run.py --output "$KUBIO_WORK/parity.json"` | 검증 완료 |
 | M2 사이트와 순서 | 호스트·경로 매처와 지시어별 순서 | 정확한 호스트 우선, 한 레이블 와일드카드, 경로 선언 순서 고정. 미등록 호스트 404 | `tests/core.py` | 검증 완료 |
-| M2 요청·응답 변환 | redir, rewrite, uri, header, handle_errors | 메서드·헤더·쿼리 AND, 고정 308, 접두사 제거, 고정 재작성, 헤더 교체·제거와 상태별 오류 본문. 플레이스홀더 없음 | `tests/core.py` | 검증 완료 |
+| M2 요청·응답 변환 | redir, rewrite, uri, header, handle_errors | 메서드·헤더·쿼리 AND, 기본 308, 접두사 제거, 고정 재작성, 헤더 교체·제거와 상태별 오류 본문. 플레이스홀더 없음 | `tests/core.py` | 검증 완료 |
 | M2 인증 | basic_auth, forward_auth | Argon2id 한 계정 또는 GET 위임. 거절 시 서비스 백엔드 호출 0건. 인증 서버 응답 헤더 복사 설정 없음 | `tests/core.py` | 검증 완료 |
 | M2 [정적 서비스](https://caddyserver.com/docs/caddyfile/directives/file_server) | 인덱스, 조건부 요청, 범위, try_files | 단일 범위, 인덱스와 SPA 대체 경로 지원. 디렉터리 목록 없음. 내부 심볼릭 링크도 거절 | `tests/files.py` | 검증 완료 |
 | M2 [압축](https://caddyserver.com/docs/caddyfile/directives/encode) | zstd·gzip과 사전 압축 | 인코딩별 검증자, Vary, 단일 범위와 중복 압축 방지. 코덱 프로그램 옵션은 없음 | `tests/files.py`, `bench/operations.py --check` | 검증 완료 |
@@ -25,6 +37,7 @@
 | M5 관측 | 로그와 Prometheus | 선택적 JSON 로그, 로컬 CLI의 JSON과 Prometheus 텍스트. 별도 수집기 필요 | `tests/reload.py`, `tests/core.py` | 검증 완료 |
 | M6 QUIC | HTTP/3와 Alt-Svc | 기본 빌드에서 명시적으로 활성화. 바인딩 실패 시 재로드 거절. UDP 미사용 시 H2와 H1 유지 | `KUBIO_LEAN="$KUBIO_WORK/kubio-lean" python3 tests/http3.py` | 검증 완료 |
 | M6 이전 예제 | Caddyfile | 다섯 구성의 양쪽 파서 검사. 실제 트래픽 전환은 별도 | `tests/docs.py` | 검증 완료 |
+| M7 수신 TLS 1.3 | 같은 OpenSSL 클라이언트로 X25519MLKEM768 협상 | 기존 클래식 그룹 유지, 수신 TLS·QUIC 설정에 하이브리드 그룹 추가. HTTP/1.1에서 실제 그룹과 재개 여부 관측 | [TLS 계측](../bench/tls_bench.md), `tests/tls.py --h2 --pebble`, `tests/http3.py` | 검증 완료 |
 | 추가 기능 | PHP-FPM, 모듈 기반 DNS-01, 클러스터 저장소, 동적 업스트림, 신뢰 프록시, 세부 관리 API | 미지원 키는 시작 전에 거절 | 설정 참조 확인 | 미구현 |
 | 문법·확장 | Caddyfile, 관리 JSON, 서드파티 모듈 | TOML 하나만 지원. 스크립트·WASM·플러그인 실행 없음 | 설계 결정 참조 | 범위 외 |
 

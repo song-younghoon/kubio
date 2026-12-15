@@ -1,0 +1,25 @@
+--- a/bench/m16_probe.py
++++ b/bench/m16_probe.py
+@@ -61,19 +61,9 @@
+     mark('server/data','host_parse','h.to_str().ok()?.parse::<Authority>().ok()')
+     mark('route','route_parts','req.into_parts()')
+     mark('proxy','forward','forward_headers(&mut req, peer, tls, ws, auth)')
+-    if arm=='B':
+-        # Count actual removals in the shared request/response/trailer filter.
+-        # Prove the old expressions have disappeared before recording zeros.
+-        mark('proxy','fixed_hop_removals','headers.remove(name)')
+-        for file,old in [('proxy','req.uri().path_and_query().cloned()'),
+-                         ('server/data','std::mem::replace(res.body_mut(), full(""))'),
+-                         ('server/data','Box::pin(sleep(idle))'),
+-                         ('server/data','state: self.clone()')]:
+-            if old in (src/(file+'.rs')).read_text():
+-                raise ValueError(old)
+-    else:
+-        edit(src/'proxy.rs','"http2-settings",\n    ] {\n        headers.remove(name);',
+-             '"http2-settings",\n    ] {\n        hyper::m16::hit(12,1);\n        headers.remove(name);')
++    edit(src/'proxy.rs','"http2-settings",\n    ] {\n        headers.remove(name);',
++         '"http2-settings",\n    ] {\n        hyper::m16::hit(12,1);\n        headers.remove(name);')
++    if arm=='A':
+         mark('proxy','path_clone','req.uri().path_and_query().cloned()')
+         mark('server/data','response_placeholder','std::mem::replace(res.body_mut(), full(""))')
+         mark('server/data','boxed_server_timer','Box::pin(sleep(idle))')

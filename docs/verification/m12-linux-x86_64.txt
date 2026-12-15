@@ -1,0 +1,78 @@
+Kubio M12 단기 검증 · 2026-12-15 KST · Preliminary
+HEAD 841a8b9c086c9241329c795686012fa309aa7eb6 + 기존 로컬 M7~M11
+입력 상태, 미추적 파일과 SHA-256 252개는 bench/results/m12/start.json에 기록
+판정과 재현 절차 bench/M12.md
+지시문 docs/Kubio_M12_Codex_Prompt.md
+측정 원본, 구간별 검산 수치, 이전 실행 연결과 해시 bench/results/m12/
+
+환경
+Ubuntu 26.04.1 LTS, Linux 7.0.0-44-generic x86_64 glibc 2.43, AMD Ryzen 5 7600
+rustc 1.98.0 stable, Cargo.lock, Tokio 1.54.2, 기본 http3 포함 release
+Go 1.26.8, Python 3.13.14, OpenSSL 3.5.7
+허용 CPU 0~11, 물리 6코어, 서버 0·1, 원점 5·4, 발생기 2·3·8·9
+cgroup v2 전용 사용자 scope와 taskset, CPU quota 제한 없음, 워커별 고정 없음
+서버 합산 FD 한도 4096, 서버·원점·발생기 메모리 중단선 256·256·512 MiB
+루프백, 일회용 시험 CA. 운영 트래픽, 전역 정책과 신뢰 저장소 변경 없음
+
+빌드·정적 분석 경과 초 (부하와 분리)
+uv venv 0.049, Python 의존성 0.409, 기본 비교 제품 준비 6.375
+Go load 4.374, load.test 1.130, m10load 0.251, m10load.test 0.251
+기본 cargo build --release --locked 45.250, rust-origin release 6.893
+M10과 빌드 경로를 맞추기 위해 비어 있던 경로에 직접 만든 임시 링크를 사용 후 제거
+cargo fmt --all -- --check 0.071, cargo clippy --locked --workspace --all-targets -- -D warnings 16.101
+cargo test --locked --bin kubio --no-run 16.619
+격리된 Rust 임시 복사본·별도 target에만 --cfg tokio_unstable 지정
+의존성 준비 빌드 47.001, score12 5.639, diag12 5.950
+격리 fmt score/diag 0.084 / 0.073, clippy --release --locked --offline -D warnings 6.709 / 0.818
+score12의 src/server.rs와 src/proxy/transport.rs는 기본 제품과 cmp 일치
+diag12에만 M12 요청별 계측 적용. 두 빌드는 CLI와 초기화·종료 코드를 공유
+Go 실험 도구 첫 빌드·정적 분석 6.164, TLS 설정 소켓별 복제 후 최종 캐시 빌드 0.263,
+test -c 0.293, vet 0.068. 고정 부하·TLS·h2 분배 등 Go 테스트 7개 0.013
+계측용 glibc 카운터 cc -shared -O2 -fPIC -Wall -Werror 0.036
+
+부하 사이클은 사전에 같은 옵션의 dry-run을 확인했다. 동시 빌드·다른 부하·재시작 없음
+M8~11 SHA256SUMS, M10 primary/pool/h2, M11 primary/structure 요약 재계산 일치
+M11 Python 17개 통과
+L1 기본 proxy 24초 예상 / 11.441초 실제. Rust 단위 9개, 프록시, gRPC, 재설정 통과
+L1 test_m10.sh 16초 예상 / 8.739초 실제. 두 기존 Go 도구와 Python 78개 통과
+L1 smoke 27초 예상 / 9.020초 (외부 9.122초), 4구간과 기동 실패·취소·종료 검사 통과
+L2 primary 176초 예상 / 134.446초 (외부 134.627초)
+직결 2, 대조 4, 채점 16, 계측 4. 채점 성공 6,387,850, 오류·누락 0
+L2 follow 160초 예상 / 123.966초 (외부 124.121초)
+C 분기만 실행. R/C 채점 16, 계측 4. 동시 32 성공 4,199,899, 오류·누락 0
+12k 채점 성공 479,977, 오류 0, 누락 23, 품질 기준 8/8 통과
+L1 최종 harness 14초 예상 / 9.212초 실제. Go load 및 M12 전용 12개 포함 Python 90개 통과
+M10 L3 51개 시료 검산, reference.json 변경점은 ca.pem과 leaf.pem만 해당. L3 재실행 없음
+L4 미실행. 후보 제품 적용 없음
+
+SHA-256
+7e403fa9dcb6cd4d9ab881d73c705126d5b4573f731d577b4bed502a0a962f29  product sources
+3e9ba6a2509311e9a93b417a3aa3770aaf19de71d8445cec8d30c58e257d626d  load
+a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf  caddy
+d6532af712eafff71781b5e2777a550efbd2fefd3e10ed9b1b679387e139ee10  rust
+a34e05c2f5e2565abfc1b35489130dbc911b25d2da54a276d9fb62afc8f005a6  kubio
+c72385aa18a4d69f1bd98d3a8d1678ac5cb6f62b30620b6cc4dd367d070911f7  nginx
+aab2e9145e7693e6d097d2bd4ef4e3606292e7c569b2774e7a62f812ed53a5c8  traefik
+6c849ecd5d925d90cd40fdb2bd8921ab16ac9b91b759f9f22bfcfb417ca03445  driver
+be276be9f3fd3b0bba82be2114f745c19631ea80c37c86bf4d48152190b54054  score12
+758584737747f63d583d94726cf1a705fe9fbd073f499ac3e5c0998425a53115  diag12
+9045bc7f329ea864ce9780556bd77ad47817e63b03310067e07aabcd543ccdb1  alloc
+89ff9c05666d0e47e1d06f1e16e31d571586996958034a978eed5c4809152e01  docs/Kubio_M12_Codex_Prompt.md
+8c11683c0fa611d3e1128f2c62832699de0448dc325f14e4ca2e1852f326cdad  bench/M12.md
+fe81774a5cd2eef4628eba5a4bf1f324ee037226e08706f7d1fe9eda1dffa02e  bench/build_m12.sh
+8886d531817c213e1450e4b2f1191f93dcc7868802df52a3f44029e776e4cd0a  bench/build_m12load.sh
+a6ff93b09134eb4f088216c63a6c340d577694dbb885c098ec1cc35e7cd4d978  bench/m12.py
+08286724566db071043f8b52fffe6db91c42d2aee980cb041b525916824af847  bench/m12_audit.py
+356278b82560c40ad7b2a9a2580a86a24152e9acce3de65799b10d3aa710e5b8  bench/m12_diag.patch
+29f21b3f430ccf08d46f35f3a56181ab26f33c65b77a278b2bf7e1aa9a374e4c  bench/m12_diag.rs
+abdd488c44a985ab71f7d82f2333a36eac21ca65b593127d4bb03cd117ad5dd2  bench/m12_lifecycle.py
+546d8baa010a6a72c27cb20bc5e4b53ed59cc723bcd695998c9724ea905584c9  bench/m12_plan.py
+fdf556d5a4eca0906bd7b4c8d32bcca9a0d3794fa7a1b1f875dd85442a02e32f  bench/m12_report.py
+a2a631a7e5a30e8aa08e38e43a6ab27a57b4e5c4ed0cca77655990cb0aa50097  bench/m12_runtime.patch
+0bdaa7891935589a94c622bc298a57b86e684ed4f9eef3d7421926d2007c5456  bench/m12_runtime.rs
+2cc5c6e8d09ee33b758ed5be4a62dc44b19e76990ece05a47d9bb0f89e3c7607  bench/m12load.patch
+89c86b7dafd7641c88f1b7a612464e6a75323338fa89092f422002c2f4cdabd1  bench/m12load_test.go
+fab42bbc95961380afc0e99b97f4508955ba51eac5b4c08340e574da7bc936b1  bench/test_m12.py
+e3ba9bb51a6cb35a3c8159211384a1e4a849262ead680b64a0aef5359c8a03e9  bench/m10_report.py
+0ba4021d7541edc5acbb2bff1db56c9312df5150b5f22de68c4069e0b8443447  bench/m11_reference.py
+15487a188e721874f632970da685383293a69eead9337f30b34130e05fa16761  bench/results/m12/SHA256SUMS

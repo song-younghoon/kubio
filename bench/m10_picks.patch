@@ -1,0 +1,29 @@
+--- a/src/proxy/transport.rs
++++ b/src/proxy/transport.rs
+@@ -167,6 +167,7 @@
+                 };
+             }
+             let lane = LANE.with(|&i| i);
++            crate::workers::PICKS[lane].fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+             &self.normal[lane]
+         };
+         timeout(self.header_timeout, client.request(request.map(Upload)))
+--- a/src/workers.rs
++++ b/src/workers.rs
+@@ -75,6 +75,8 @@
+     }
+ }
+ 
++pub static PICKS: [AtomicU64; 2] = [const { AtomicU64::new(0) }; 2];
++
+ pub fn save(metrics: RuntimeMetrics) {
+     let n = metrics.num_workers();
+     let mut entered = vec![0_u64; n];
+@@ -122,6 +124,7 @@
+         .collect();
+     let out = json!({
+         "num_workers": n,
++        "pool_picks": PICKS.each_ref().map(|v| v.load(Relaxed)),
+         "num_blocking_threads": metrics.num_blocking_threads(),
+         "num_idle_blocking_threads": metrics.num_idle_blocking_threads(),
+         "workers": workers, "sockets": sockets, "transitions": transitions,

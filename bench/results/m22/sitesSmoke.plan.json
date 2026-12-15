@@ -1,0 +1,626 @@
+{
+  "arms": "CB",
+  "sha256": {
+    "B": "fa08ccdc1f3d4ac1e9269c09149b0f6bb3115c778c3fc91cde80889f3edd8453",
+    "C": "a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf"
+  },
+  "policy": {
+    "Date, Last-Modified": "Runtime timestamps. Check actual conditional GET.",
+    "ETag": "Opaque per provider. Use exact tag from that provider for validation.",
+    "Server, Via, X-Request-Id": "Server identity and dynamic correlation fields.",
+    "Content-Encoding": "Compare negotiated encoding and Vary, decode before hashing.",
+    "Content-Length, Transfer-Encoding": "Representation framing differs. Check bytes and HEAD length.",
+    "Location": "Compare literal URI without following it. No port normalization.",
+    "308 canonical GET body": "Check Caddy's Go-generated HTML link and Kubio's empty body separately.",
+    "Origin Host": "Explicit upstream authority or public request authority, including port.",
+    "Pool order": "Allowed set and counts, no comparison of selection order."
+  },
+  "cases": [
+    "spa.root",
+    "spa.deep",
+    "spa.apix",
+    "spa.api",
+    "spa.slash",
+    "spa.strip",
+    "spa.case",
+    "spa.api404",
+    "spa.keep",
+    "spa.asset404",
+    "spa.get",
+    "spa.head",
+    "spa.range",
+    "spa.etag",
+    "spa.modified",
+    "spa.dir",
+    "spa.file",
+    "spa.index",
+    "spa.gzip",
+    "spa.zstd",
+    "rules.host",
+    "rules.match",
+    "rules.method",
+    "rules.header",
+    "rules.query",
+    "rules.redirect",
+    "rules.rewrite",
+    "rules.cookies",
+    "rules.forward",
+    "rules.sort",
+    "rules.route",
+    "pool.healthy",
+    "pool.exclude",
+    "pool.recover"
+  ],
+  "cap_s": 6,
+  "estimate_s": {
+    "startup_checks": 1,
+    "warmup": 0,
+    "interaction": 2,
+    "cleanup": 1
+  },
+  "expected": {
+    "spa.root": {
+      "request": {
+        "method": "GET",
+        "target": "/",
+        "body": "",
+        "headers": {
+          "Host": "spa.test",
+          "Accept-Encoding": "identity"
+        }
+      },
+      "body": "<!doctype html><title>App</title>\n",
+      "status": 200,
+      "count": 1
+    },
+    "spa.deep": {
+      "request": {
+        "method": "GET",
+        "target": "/user/42?page=home",
+        "body": "",
+        "headers": {
+          "Host": "spa.test",
+          "Accept-Encoding": "identity"
+        }
+      },
+      "body": "<!doctype html><title>App</title>\n",
+      "status": 200,
+      "count": 1
+    },
+    "spa.apix": {
+      "request": {
+        "method": "GET",
+        "target": "/apix",
+        "body": "",
+        "headers": {
+          "Host": "spa.test",
+          "Accept-Encoding": "identity"
+        }
+      },
+      "body": "<!doctype html><title>App</title>\n",
+      "status": 200,
+      "count": 1
+    },
+    "spa.api": {
+      "request": {
+        "method": "GET",
+        "target": "/api",
+        "body": "",
+        "headers": {
+          "Host": "spa.test",
+          "Accept-Encoding": "identity"
+        }
+      },
+      "body": "from origin",
+      "status": 200,
+      "count": 1,
+      "origins": [
+        "A"
+      ]
+    },
+    "spa.slash": {
+      "request": {
+        "method": "GET",
+        "target": "/api/",
+        "body": "",
+        "headers": {
+          "Host": "spa.test",
+          "Accept-Encoding": "identity"
+        }
+      },
+      "body": "from origin",
+      "status": 200,
+      "count": 1,
+      "origins": [
+        "A"
+      ],
+      "upstream": "/"
+    },
+    "spa.strip": {
+      "request": {
+        "method": "GET",
+        "target": "/api/v1?name=a%20b&v=1&v=2",
+        "body": "",
+        "headers": {
+          "Host": "spa.test",
+          "Accept-Encoding": "identity"
+        }
+      },
+      "body": "from origin",
+      "status": 200,
+      "count": 1,
+      "origins": [
+        "A"
+      ],
+      "upstream": "/v1?name=a%20b&v=1&v=2"
+    },
+    "spa.case": {
+      "request": {
+        "method": "GET",
+        "target": "/API/V1",
+        "body": "",
+        "headers": {
+          "Host": "spa.test",
+          "Accept-Encoding": "identity"
+        }
+      },
+      "body": "from origin",
+      "status": 200,
+      "count": 1,
+      "origins": [
+        "A"
+      ],
+      "upstream": "/V1"
+    },
+    "spa.api404": {
+      "request": {
+        "method": "GET",
+        "target": "/api/missing",
+        "body": "",
+        "headers": {
+          "Host": "spa.test",
+          "Accept-Encoding": "identity"
+        }
+      },
+      "body": "api missing",
+      "status": 404,
+      "count": 1,
+      "origins": [
+        "A"
+      ],
+      "upstream": "/missing"
+    },
+    "spa.keep": {
+      "request": {
+        "method": "GET",
+        "target": "/keep/v1?k=9",
+        "body": "",
+        "headers": {
+          "Host": "spa.test",
+          "Accept-Encoding": "identity"
+        }
+      },
+      "body": "from origin",
+      "status": 200,
+      "count": 1,
+      "origins": [
+        "A"
+      ]
+    },
+    "spa.asset404": {
+      "request": {
+        "method": "GET",
+        "target": "/assets/missing.js",
+        "body": "",
+        "headers": {
+          "Host": "spa.test",
+          "Accept-Encoding": "identity"
+        }
+      },
+      "body": "missing asset",
+      "status": 404,
+      "count": 1
+    },
+    "spa.get": {
+      "request": {
+        "method": "GET",
+        "target": "/assets/main.txt",
+        "body": "",
+        "headers": {
+          "Host": "spa.test",
+          "Accept-Encoding": "identity"
+        }
+      },
+      "body": "local static line 00 checks gzip and zstd.\nlocal static line 01 checks gzip and zstd.\nlocal static line 02 checks gzip and zstd.\nlocal static line 03 checks gzip and zstd.\nlocal static line 04 checks gzip and zstd.\nlocal static line 05 checks gzip and zstd.\nlocal static line 06 checks gzip and zstd.\nlocal static line 07 checks gzip and zstd.\nlocal static line 08 checks gzip and zstd.\nlocal static line 09 checks gzip and zstd.\nlocal static line 10 checks gzip and zstd.\nlocal static line 11 checks gzip and zstd.\nlocal static line 12 checks gzip and zstd.\nlocal static line 13 checks gzip and zstd.\nlocal static line 14 checks gzip and zstd.\nlocal static line 15 checks gzip and zstd.\nlocal static line 16 checks gzip and zstd.\nlocal static line 17 checks gzip and zstd.\nlocal static line 18 checks gzip and zstd.\nlocal static line 19 checks gzip and zstd.\nlocal static line 20 checks gzip and zstd.\nlocal static line 21 checks gzip and zstd.\nlocal static line 22 checks gzip and zstd.\nlocal static line 23 checks gzip and zstd.\nlocal static line 24 checks gzip and zstd.\nlocal static line 25 checks gzip and zstd.\nlocal static line 26 checks gzip and zstd.\nlocal static line 27 checks gzip and zstd.\nlocal static line 28 checks gzip and zstd.\nlocal static line 29 checks gzip and zstd.\nlocal static line 30 checks gzip and zstd.\nlocal static line 31 checks gzip and zstd.\n",
+      "status": 200,
+      "count": 1,
+      "length": 1376,
+      "vary": true
+    },
+    "spa.head": {
+      "request": {
+        "method": "HEAD",
+        "target": "/assets/main.txt",
+        "body": "",
+        "headers": {
+          "Host": "spa.test",
+          "Accept-Encoding": "identity"
+        }
+      },
+      "body": "",
+      "status": 200,
+      "count": 1,
+      "length": 1376,
+      "vary": true
+    },
+    "spa.range": {
+      "request": {
+        "method": "GET",
+        "target": "/assets/main.txt",
+        "body": "",
+        "headers": {
+          "Host": "spa.test",
+          "Accept-Encoding": "identity",
+          "Range": "bytes=2-6"
+        }
+      },
+      "body": "cal s",
+      "status": 206,
+      "count": 1,
+      "length": 5
+    },
+    "spa.etag": {
+      "request": {
+        "method": "GET",
+        "target": "/assets/main.txt",
+        "body": "",
+        "headers": {
+          "Host": "spa.test",
+          "Accept-Encoding": "identity",
+          "If-None-Match": "$etag"
+        }
+      },
+      "body": "",
+      "status": 304,
+      "count": 1
+    },
+    "spa.modified": {
+      "request": {
+        "method": "GET",
+        "target": "/assets/main.txt",
+        "body": "",
+        "headers": {
+          "Host": "spa.test",
+          "Accept-Encoding": "identity",
+          "If-Modified-Since": "$last-modified"
+        }
+      },
+      "body": "",
+      "status": 304,
+      "count": 1
+    },
+    "spa.dir": {
+      "request": {
+        "method": "GET",
+        "target": "/assets/doc?k=9",
+        "body": "",
+        "headers": {
+          "Host": "spa.test",
+          "Accept-Encoding": "identity"
+        }
+      },
+      "body": "",
+      "status": 308,
+      "count": 1,
+      "location": "/assets/doc/?k=9",
+      "canonical": true
+    },
+    "spa.file": {
+      "request": {
+        "method": "GET",
+        "target": "/assets/main.txt/?k=9",
+        "body": "",
+        "headers": {
+          "Host": "spa.test",
+          "Accept-Encoding": "identity"
+        }
+      },
+      "body": "",
+      "status": 308,
+      "count": 1,
+      "location": "/assets/main.txt?k=9",
+      "canonical": true
+    },
+    "spa.index": {
+      "request": {
+        "method": "GET",
+        "target": "/assets/doc/",
+        "body": "",
+        "headers": {
+          "Host": "spa.test",
+          "Accept-Encoding": "identity"
+        }
+      },
+      "body": "<!doctype html><title>Help</title>\n",
+      "status": 200,
+      "count": 1
+    },
+    "spa.gzip": {
+      "request": {
+        "method": "GET",
+        "target": "/assets/main.txt",
+        "body": "",
+        "headers": {
+          "Host": "spa.test",
+          "Accept-Encoding": "gzip"
+        }
+      },
+      "body": "local static line 00 checks gzip and zstd.\nlocal static line 01 checks gzip and zstd.\nlocal static line 02 checks gzip and zstd.\nlocal static line 03 checks gzip and zstd.\nlocal static line 04 checks gzip and zstd.\nlocal static line 05 checks gzip and zstd.\nlocal static line 06 checks gzip and zstd.\nlocal static line 07 checks gzip and zstd.\nlocal static line 08 checks gzip and zstd.\nlocal static line 09 checks gzip and zstd.\nlocal static line 10 checks gzip and zstd.\nlocal static line 11 checks gzip and zstd.\nlocal static line 12 checks gzip and zstd.\nlocal static line 13 checks gzip and zstd.\nlocal static line 14 checks gzip and zstd.\nlocal static line 15 checks gzip and zstd.\nlocal static line 16 checks gzip and zstd.\nlocal static line 17 checks gzip and zstd.\nlocal static line 18 checks gzip and zstd.\nlocal static line 19 checks gzip and zstd.\nlocal static line 20 checks gzip and zstd.\nlocal static line 21 checks gzip and zstd.\nlocal static line 22 checks gzip and zstd.\nlocal static line 23 checks gzip and zstd.\nlocal static line 24 checks gzip and zstd.\nlocal static line 25 checks gzip and zstd.\nlocal static line 26 checks gzip and zstd.\nlocal static line 27 checks gzip and zstd.\nlocal static line 28 checks gzip and zstd.\nlocal static line 29 checks gzip and zstd.\nlocal static line 30 checks gzip and zstd.\nlocal static line 31 checks gzip and zstd.\n",
+      "status": 200,
+      "count": 1,
+      "coding": "gzip",
+      "vary": true
+    },
+    "spa.zstd": {
+      "request": {
+        "method": "GET",
+        "target": "/assets/main.txt",
+        "body": "",
+        "headers": {
+          "Host": "spa.test",
+          "Accept-Encoding": "zstd, gzip;q=0.5"
+        }
+      },
+      "body": "local static line 00 checks gzip and zstd.\nlocal static line 01 checks gzip and zstd.\nlocal static line 02 checks gzip and zstd.\nlocal static line 03 checks gzip and zstd.\nlocal static line 04 checks gzip and zstd.\nlocal static line 05 checks gzip and zstd.\nlocal static line 06 checks gzip and zstd.\nlocal static line 07 checks gzip and zstd.\nlocal static line 08 checks gzip and zstd.\nlocal static line 09 checks gzip and zstd.\nlocal static line 10 checks gzip and zstd.\nlocal static line 11 checks gzip and zstd.\nlocal static line 12 checks gzip and zstd.\nlocal static line 13 checks gzip and zstd.\nlocal static line 14 checks gzip and zstd.\nlocal static line 15 checks gzip and zstd.\nlocal static line 16 checks gzip and zstd.\nlocal static line 17 checks gzip and zstd.\nlocal static line 18 checks gzip and zstd.\nlocal static line 19 checks gzip and zstd.\nlocal static line 20 checks gzip and zstd.\nlocal static line 21 checks gzip and zstd.\nlocal static line 22 checks gzip and zstd.\nlocal static line 23 checks gzip and zstd.\nlocal static line 24 checks gzip and zstd.\nlocal static line 25 checks gzip and zstd.\nlocal static line 26 checks gzip and zstd.\nlocal static line 27 checks gzip and zstd.\nlocal static line 28 checks gzip and zstd.\nlocal static line 29 checks gzip and zstd.\nlocal static line 30 checks gzip and zstd.\nlocal static line 31 checks gzip and zstd.\n",
+      "status": 200,
+      "count": 1,
+      "coding": "zstd",
+      "vary": true
+    },
+    "rules.host": {
+      "request": {
+        "method": "POST",
+        "target": "/submit?lane=fast&k=a%2Bb",
+        "body": "synthetic write",
+        "headers": {
+          "Host": "other.test:8088",
+          "Accept-Encoding": "identity",
+          "X-Mode": "blue",
+          "X-Discard": "original"
+        }
+      },
+      "body": "from origin",
+      "status": 200,
+      "count": 1,
+      "origins": [
+        "A"
+      ]
+    },
+    "rules.match": {
+      "request": {
+        "method": "POST",
+        "target": "/submit?lane=fast&k=a%2Bb",
+        "body": "synthetic write",
+        "headers": {
+          "Host": "rules.test:8088",
+          "Accept-Encoding": "identity",
+          "X-Mode": "blue",
+          "X-Discard": "original"
+        }
+      },
+      "body": "from origin",
+      "status": 200,
+      "count": 1,
+      "origins": [
+        "B"
+      ]
+    },
+    "rules.method": {
+      "request": {
+        "method": "GET",
+        "target": "/submit?lane=fast&k=a%2Bb",
+        "body": "",
+        "headers": {
+          "Host": "rules.test:8088",
+          "Accept-Encoding": "identity",
+          "X-Mode": "blue",
+          "X-Discard": "original"
+        }
+      },
+      "body": "unmatched",
+      "status": 404,
+      "count": 1
+    },
+    "rules.header": {
+      "request": {
+        "method": "POST",
+        "target": "/submit?lane=fast&k=a%2Bb",
+        "body": "synthetic write",
+        "headers": {
+          "Host": "rules.test:8088",
+          "Accept-Encoding": "identity",
+          "X-Mode": "green",
+          "X-Discard": "original"
+        }
+      },
+      "body": "unmatched",
+      "status": 404,
+      "count": 1
+    },
+    "rules.query": {
+      "request": {
+        "method": "POST",
+        "target": "/submit?lane=slow&k=a%2Bb",
+        "body": "synthetic write",
+        "headers": {
+          "Host": "rules.test:8088",
+          "Accept-Encoding": "identity",
+          "X-Mode": "blue",
+          "X-Discard": "original"
+        }
+      },
+      "body": "unmatched",
+      "status": 404,
+      "count": 1
+    },
+    "rules.redirect": {
+      "request": {
+        "method": "GET",
+        "target": "/old?a=x%2By&a=2",
+        "body": "",
+        "headers": {
+          "Host": "rules.test:8088",
+          "Accept-Encoding": "identity"
+        }
+      },
+      "body": "",
+      "status": 307,
+      "count": 1,
+      "location": "/new?a=x%2By&a=2"
+    },
+    "rules.rewrite": {
+      "request": {
+        "method": "GET",
+        "target": "/rewrite?discard=1",
+        "body": "",
+        "headers": {
+          "Host": "rules.test:8088",
+          "Accept-Encoding": "identity"
+        }
+      },
+      "body": "from origin",
+      "status": 200,
+      "count": 1,
+      "origins": [
+        "A"
+      ],
+      "upstream": "/target?foo=bar"
+    },
+    "rules.cookies": {
+      "request": {
+        "method": "GET",
+        "target": "/cookies",
+        "body": "",
+        "headers": {
+          "Host": "rules.test:8088",
+          "Accept-Encoding": "identity"
+        }
+      },
+      "body": "cookies",
+      "status": 200,
+      "count": 1
+    },
+    "rules.forward": {
+      "request": {
+        "method": "GET",
+        "target": "/forward",
+        "body": "",
+        "headers": {
+          "Host": "rules.test:8088",
+          "Accept-Encoding": "identity",
+          "X-Forwarded-For": "192.0.2.50",
+          "X-Forwarded-Host": "wrong.test",
+          "X-Forwarded-Proto": "https"
+        }
+      },
+      "body": "from origin",
+      "status": 200,
+      "count": 1,
+      "origins": [
+        "A"
+      ]
+    },
+    "rules.sort": {
+      "request": {
+        "method": "GET",
+        "target": "/priority",
+        "body": "",
+        "headers": {
+          "Host": "rules.test:8088",
+          "Accept-Encoding": "identity"
+        }
+      },
+      "body": "",
+      "status": 308,
+      "count": 1,
+      "location": "/sorted"
+    },
+    "rules.route": {
+      "request": {
+        "method": "GET",
+        "target": "/explicit",
+        "body": "",
+        "headers": {
+          "Host": "rules.test:8088",
+          "Accept-Encoding": "identity"
+        }
+      },
+      "body": "explicit",
+      "status": 200,
+      "count": 1
+    },
+    "pool.healthy": {
+      "request": {
+        "method": "GET",
+        "target": "/pool",
+        "body": "",
+        "headers": {
+          "Host": "rules.test:8088",
+          "Accept-Encoding": "identity"
+        }
+      },
+      "body": "from origin",
+      "status": 200,
+      "count": 4,
+      "origins": [
+        "A",
+        "B"
+      ]
+    },
+    "pool.exclude": {
+      "request": {
+        "method": "GET",
+        "target": "/pool",
+        "body": "",
+        "headers": {
+          "Host": "rules.test:8088",
+          "Accept-Encoding": "identity"
+        }
+      },
+      "body": "from origin",
+      "status": 200,
+      "count": 4,
+      "origins": [
+        "B"
+      ]
+    },
+    "pool.recover": {
+      "request": {
+        "method": "GET",
+        "target": "/pool",
+        "body": "",
+        "headers": {
+          "Host": "rules.test:8088",
+          "Accept-Encoding": "identity"
+        }
+      },
+      "body": "from origin",
+      "status": 200,
+      "count": 4,
+      "origins": [
+        "A",
+        "B"
+      ]
+    }
+  },
+  "source_sha256": {
+    "tests/m22_sites.py": "32e9edefd4b8be56401b4c93066f96235dbd587ec3c52ac473e2f30fe9a8c576",
+    "tests/m22_sites_cases.py": "8e3c2936b014c37c7848e8788649e357f9ba1aabfbfec7bdda0c8edab749553a",
+    "examples/m22/sites/Caddyfile.in": "96269f1ceee5cbb6453e23efea6b551015ba726ea170b3014fda519df83db407",
+    "examples/m22/sites/kubio.toml.in": "845419307d3ee1454abc7162472bc42768f4859fd1baec691f131d482728bc09",
+    "examples/m22/sites/README.md": "695c89b7e5040e632e5206c3770ff413258742268b66921a7f2589431546a5b0",
+    "examples/m22/sites/public/index.html": "ca37fec073f2ec564a4775c95db1dcb2b4729448a3bac5d7262e5325bb97eedf",
+    "examples/m22/sites/public/assets/main.txt": "2ec06807c18245e8a4a4a93fec4303622cc4b2887eb2763ce77100e1380a74ac",
+    "examples/m22/sites/public/assets/doc/index.html": "eda06cf502ab61e061040a8e7c49f1c9397a7e8400bdf37b7c63c9b752315922"
+  }
+}

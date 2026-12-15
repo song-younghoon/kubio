@@ -1,0 +1,51 @@
+--- a/bench/m10.py
++++ b/bench/m10.py
+@@ -25,6 +25,9 @@
+     if phase == 'smoke':
+         return [job('A'), job('B', 'rate', workers=True), job('A', 'h2', sockets=4, workers=True),
+                 job('nginx16', 'h2', sockets=4)]
++    if phase == 'pool':
++        return [dict(entry, variant='shared' if entry['variant']=='A' else 'split')
++                for entry in plan('primary')]
+     if phase == 'primary':
+         # Both independent A runs precede both scored orders. No instrumentation in these 12 rows.
+         return ([job(v, case, order) for order in ('AA', 'AB', 'BA')
+@@ -73,6 +76,10 @@
+     else:
+         bins['workers'] = root/'workers'
+         files += ['m10_workers.patch', 'build_m10_workers.sh']
++    if phase == 'pool':
++        bins['pools'] = root/'pools'
++        bins['pools-workers'] = root/'pools-workers'
++        files += ['build_m10_pool.sh','m10_pool.patch','m10_picks.patch']
+     for name in files:
+         meta['inputs'][name] = digest(m8.HERE/name)
+     for key, path in bins.items():
+@@ -178,6 +185,8 @@
+     variant = job['variant']
+     name = 'nginx' if variant.startswith('nginx') else 'kubio'
+     binary = 'workers' if job['workers'] else name
++    if cfg['phase']=='pool':
++        binary = 'pools-workers' if job['workers'] else 'pools'
+     placements = [[cpu] for cpu in m8.PROXY] if variant=='B' else [m8.PROXY]
+     row['binary'] = binary
+     row['instances'] = instances = []
+@@ -196,6 +205,9 @@
+             conf.write_text(text)
+             instance = dict(http=http, tls=tls, config=text, sha256=digest(conf))
+             instances.append(instance)
++            if cfg['phase']=='pool':
++                instance['pool_count'] = 2 if variant=='split' else 1
++                command = ['env',f"KUBIO_DIAG_POOLS={instance['pool_count']}",*command]
+             if sampler:
+                 sampler.raw = path/'sample.pc'
+                 command = sampler.wrap(command)
+@@ -277,7 +289,7 @@
+ 
+ if __name__=='__main__':
+     p=argparse.ArgumentParser(description=__doc__,allow_abbrev=False)
+-    p.add_argument('--phase',choices=['smoke','primary','profile','h2'],default='primary')
++    p.add_argument('--phase',choices=['smoke','primary','profile','h2','pool'],default='primary')
+     p.add_argument('--output',type=Path)
+     p.add_argument('--dry-run',action='store_true')
+     a=p.parse_args()

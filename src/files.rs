@@ -30,6 +30,8 @@ pub struct Config {
     index: Option<String>,
     #[serde(default)]
     try_files: Vec<String>,
+    #[serde(default)]
+    pub canonical_uris: bool,
 }
 
 pub struct Files {
@@ -41,6 +43,7 @@ struct Directory {
     fd: File,
     index: String,
     fallbacks: Vec<String>,
+    canonical_uris: bool,
 }
 
 impl Config {
@@ -73,6 +76,7 @@ impl Config {
                 fd: fd.into(),
                 index,
                 fallbacks: self.try_files,
+                canonical_uris: self.canonical_uris,
             }),
         })
     }
@@ -119,13 +123,29 @@ struct Asset {
     mime: &'static str,
     coding: Option<Coding>,
     dynamic: bool,
+    directory_index: bool,
 }
 
 impl Directory {
     fn lookup(&self, path: &str, prefs: Preferences) -> Result<Asset, u16> {
-        for candidate in std::iter::once(path).chain(self.fallbacks.iter().map(String::as_str)) {
-            match self.asset(&candidate[1..], prefs) {
-                Ok(file) => return Ok(file),
+        for (i, candidate) in std::iter::once(path)
+            .chain(self.fallbacks.iter().map(String::as_str))
+            .enumerate()
+        {
+            let direct = self.canonical_uris && i == 0;
+            let relative = &candidate[1..];
+            let lookup = if direct {
+                relative.trim_end_matches('/')
+            } else {
+                relative
+            };
+            match self.asset(lookup, prefs) {
+                Ok(file) => {
+                    if direct && file.directory_index != path.ends_with('/') {
+                        return Err(308);
+                    }
+                    return Ok(file);
+                }
                 Err(e) => match e.kind() {
                     io::ErrorKind::NotFound | io::ErrorKind::NotADirectory => continue,
                     io::ErrorKind::PermissionDenied => return Err(403),
@@ -143,7 +163,8 @@ impl Directory {
         let mut file = open_beneath(&self.fd, if path.is_empty() { "." } else { path })?;
         let mut meta = file.metadata()?;
         let index;
-        let path = if meta.is_dir() {
+        let directory_index = meta.is_dir();
+        let path = if directory_index {
             file = open_beneath(&file, &self.index)?;
             meta = file.metadata()?;
             index = if path.is_empty() {
@@ -167,6 +188,7 @@ impl Directory {
             mime,
             coding: None,
             dynamic: false,
+            directory_index,
         };
         if let Some(coding) = prefs.preferred {
             let sidecar = format!("{path}.{}", coding.extension());
@@ -179,6 +201,7 @@ impl Directory {
                         mime,
                         coding: Some(coding),
                         dynamic: false,
+                        directory_index,
                     });
                 }
             }
@@ -237,6 +260,24 @@ impl Files {
         });
         let (asset, bytes) = match lookup.await {
             Ok(Ok(result)) => result,
+            Ok(Err(308)) => {
+                // Original validated bytes only. No decoded path or fallback leaks into Location.
+                let path = req.uri.path();
+                let mut location = path
+                    .strip_suffix('/')
+                    .map(str::to_owned)
+                    .unwrap_or_else(|| format!("{path}/"));
+                if let Some(q) = req.uri.query() {
+                    location.push('?');
+                    location.push_str(q);
+                }
+                let Ok(value) = HeaderValue::try_from(location) else {
+                    return reply(400, "");
+                };
+                let mut res = reply(308, "");
+                res.headers_mut().insert(LOCATION, value);
+                return res;
+            }
             Ok(Err(status)) => return reply(status, ""),
             Err(_) => return reply(500, ""),
         };

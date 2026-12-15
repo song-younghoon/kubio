@@ -1,0 +1,1127 @@
+{
+  "schema": "m9-nginx-h2",
+  "cfg": {
+    "profile": "quick",
+    "phase": "compare",
+    "servers": [
+      "nginx"
+    ],
+    "cases": [
+      "h2"
+    ],
+    "backend": "rust",
+    "backend_cpus": [
+      2
+    ],
+    "repeat": 2,
+    "warmup": 1,
+    "duration": 5,
+    "rate": 0
+  },
+  "command": [
+    "--output",
+    "bench/results/m9/nginx-h2.json"
+  ],
+  "idle_per_worker": [
+    16,
+    32,
+    32,
+    16
+  ],
+  "complete": true,
+  "started_utc": "2026-12-15T02:36:09+00:00",
+  "rows": [
+    {
+      "job": {
+        "product": "nginx",
+        "case": "h2",
+        "backend": "rust",
+        "backend_cpus": 2,
+        "rate": 0,
+        "repeat": 0
+      },
+      "started": "2026-12-15T02:36:09+00:00",
+      "idle_per_worker": 16,
+      "backend_info": {
+        "cpus": [
+          4,
+          5
+        ],
+        "threads": 3,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "config_sha256": "276b1fa063e4c980cacd6a8cc05cb289d1a0ad94099bd8e82c5ea26b73b445e3",
+      "parity": [
+        {
+          "path": "/api",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/users?x=%2F",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/big",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1048576,
+          "sha256": "aca1cd027e979588d14b877b7b0cb8585ad9fec599eb45801992ee5382b3760f",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1048576",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo?q=%2F",
+          "method": "POST",
+          "status": 200,
+          "bytes": 20,
+          "sha256": "81613f6a1e22f3f16eee4ffdf846d62df4f3b333844c6805e30091c498b94975",
+          "mime": "text/plain; charset=utf-8",
+          "length": "20",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 200,
+          "bytes": 4106,
+          "sha256": "3f77c5dacb696c45acb661763b4dc253edd5165926e18e24f028716575f9aa67",
+          "mime": "text/plain; charset=utf-8",
+          "length": "4106",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/apix",
+          "method": "GET",
+          "status": 404,
+          "bytes": 153,
+          "sha256": "b1e6a9c8f79ca2c2a47171fe23028698ab509046070dfc1e9eccf25a7d8ca741",
+          "mime": "text/html",
+          "length": "153",
+          "encoding": null,
+          "origin_calls": 0
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 413,
+          "bytes": 10,
+          "sha256": "ff1f0810612c5aee19f8d127171ed327c1f17bb51ff4118025e94e3226347ae3",
+          "mime": "text/plain; charset=utf-8",
+          "length": "10",
+          "encoding": null,
+          "origin_calls": 1
+        }
+      ],
+      "tls": {
+        "http/1.1": {
+          "tls": "TLSv1.3",
+          "alpn": "http/1.1",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        },
+        "h2": {
+          "tls": "TLSv1.3",
+          "alpn": "h2",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        }
+      },
+      "product_info": {
+        "cpus": [
+          0,
+          1
+        ],
+        "threads": 1,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "client_info": {
+        "cpus": [
+          2,
+          3,
+          8,
+          9
+        ],
+        "threads": 6,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "524287",
+          "524288"
+        ]
+      },
+      "metrics": {
+        "protocol": "HTTP/2.0",
+        "tls_version": "TLS 1.3",
+        "alpn": "h2",
+        "reused": 192018,
+        "planned": 0,
+        "launch_p99_ms": 5e-05,
+        "service_p99_ms": 1.433599,
+        "peak_client_rss_kib": 29304,
+        "peak_client_fds": 8,
+        "rps": 38371.77848363677,
+        "p50_ms": 0.782335,
+        "p95_ms": 1.187839,
+        "p99_ms": 1.433599,
+        "ok": 192018,
+        "errors": 0,
+        "timeouts": 0,
+        "missed": 0,
+        "mib_s": 37.472439925426535,
+        "seconds": 5.004146474,
+        "cpu_s": 6.868992,
+        "server_cpu_s": 4.972407,
+        "rss_kib": 29140,
+        "peak_rss_kib": 29140,
+        "fds": 66,
+        "server": {
+          "cpu_s": 4.972407,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-9ea5cd883d3742efafd3d0658ea7d0ef.scope",
+          "memory_current_kib": 15672,
+          "memory_peak_kib": 16816,
+          "peak_current_kib": 16532,
+          "peak_pss_kib": 8209,
+          "peak_rss_kib": 29140,
+          "peak_fds": 66,
+          "processes": 3,
+          "churn": false,
+          "samples": 52
+        },
+        "client": {
+          "cpu_s": 6.868992,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-798d4bb24d7b4f4d9b48bfce4e98f694.scope",
+          "memory_current_kib": 22720,
+          "memory_peak_kib": 22720,
+          "peak_current_kib": 22720,
+          "peak_pss_kib": 27745,
+          "peak_rss_kib": 29304,
+          "peak_fds": 8,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        },
+        "origin": {
+          "cpu_s": 3.608377,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-0156575e3e5a43bfab10f6e6ea0e8c90.scope",
+          "memory_current_kib": 3064,
+          "memory_peak_kib": 3892,
+          "peak_current_kib": 3696,
+          "peak_pss_kib": 3280,
+          "peak_rss_kib": 5908,
+          "peak_fds": 40,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        }
+      },
+      "upstream": {
+        "connections": 47276,
+        "calls": 229405,
+        "h1": 229405
+      },
+      "slo": null,
+      "distribution": {
+        "worker_requests": {
+          "909167": 0,
+          "909168": 229405
+        },
+        "client_connections": 1,
+        "completed_streams": [
+          {
+            "pid": "909168",
+            "connection": "21",
+            "client_port": "60258",
+            "count": 229405
+          }
+        ]
+      },
+      "origin_reuse": 0.7939190514592097,
+      "finished": "2026-12-15T02:36:15+00:00"
+    },
+    {
+      "job": {
+        "product": "nginx",
+        "case": "h2",
+        "backend": "rust",
+        "backend_cpus": 2,
+        "rate": 0,
+        "repeat": 0
+      },
+      "started": "2026-12-15T02:36:15+00:00",
+      "idle_per_worker": 32,
+      "backend_info": {
+        "cpus": [
+          4,
+          5
+        ],
+        "threads": 3,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "config_sha256": "064d1ab2e170e4ddbbbc3c6463b9ca93c6d1aea6e3b2252e2eb61eb030561173",
+      "parity": [
+        {
+          "path": "/api",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/users?x=%2F",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/big",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1048576,
+          "sha256": "aca1cd027e979588d14b877b7b0cb8585ad9fec599eb45801992ee5382b3760f",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1048576",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo?q=%2F",
+          "method": "POST",
+          "status": 200,
+          "bytes": 20,
+          "sha256": "81613f6a1e22f3f16eee4ffdf846d62df4f3b333844c6805e30091c498b94975",
+          "mime": "text/plain; charset=utf-8",
+          "length": "20",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 200,
+          "bytes": 4106,
+          "sha256": "3f77c5dacb696c45acb661763b4dc253edd5165926e18e24f028716575f9aa67",
+          "mime": "text/plain; charset=utf-8",
+          "length": "4106",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/apix",
+          "method": "GET",
+          "status": 404,
+          "bytes": 153,
+          "sha256": "b1e6a9c8f79ca2c2a47171fe23028698ab509046070dfc1e9eccf25a7d8ca741",
+          "mime": "text/html",
+          "length": "153",
+          "encoding": null,
+          "origin_calls": 0
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 413,
+          "bytes": 10,
+          "sha256": "ff1f0810612c5aee19f8d127171ed327c1f17bb51ff4118025e94e3226347ae3",
+          "mime": "text/plain; charset=utf-8",
+          "length": "10",
+          "encoding": null,
+          "origin_calls": 1
+        }
+      ],
+      "tls": {
+        "http/1.1": {
+          "tls": "TLSv1.3",
+          "alpn": "http/1.1",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        },
+        "h2": {
+          "tls": "TLSv1.3",
+          "alpn": "h2",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        }
+      },
+      "product_info": {
+        "cpus": [
+          0,
+          1
+        ],
+        "threads": 1,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "client_info": {
+        "cpus": [
+          2,
+          3,
+          8,
+          9
+        ],
+        "threads": 6,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "524287",
+          "524288"
+        ]
+      },
+      "metrics": {
+        "protocol": "HTTP/2.0",
+        "tls_version": "TLS 1.3",
+        "alpn": "h2",
+        "reused": 246184,
+        "planned": 0,
+        "launch_p99_ms": 5e-05,
+        "service_p99_ms": 1.114111,
+        "peak_client_rss_kib": 29252,
+        "peak_client_fds": 8,
+        "rps": 49201.673478774304,
+        "p50_ms": 0.626687,
+        "p95_ms": 0.790527,
+        "p99_ms": 1.114111,
+        "ok": 246184,
+        "errors": 0,
+        "timeouts": 0,
+        "missed": 0,
+        "mib_s": 48.04850925661553,
+        "seconds": 5.003569647,
+        "cpu_s": 8.35836,
+        "server_cpu_s": 4.883166,
+        "rss_kib": 29620,
+        "peak_rss_kib": 29620,
+        "fds": 66,
+        "server": {
+          "cpu_s": 4.883166,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-392a616e6a114380a71997888aaa29cf.scope",
+          "memory_current_kib": 14136,
+          "memory_peak_kib": 14580,
+          "peak_current_kib": 14136,
+          "peak_pss_kib": 8719,
+          "peak_rss_kib": 29620,
+          "peak_fds": 66,
+          "processes": 3,
+          "churn": false,
+          "samples": 52
+        },
+        "client": {
+          "cpu_s": 8.35836,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-f2812be114ef4f339f3e3eec7e8e9502.scope",
+          "memory_current_kib": 23388,
+          "memory_peak_kib": 23516,
+          "peak_current_kib": 23388,
+          "peak_pss_kib": 27689,
+          "peak_rss_kib": 29252,
+          "peak_fds": 8,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        },
+        "origin": {
+          "cpu_s": 2.507702,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-c1c48e5afe844a5a8e76118d08edeb18.scope",
+          "memory_current_kib": 2524,
+          "memory_peak_kib": 3460,
+          "peak_current_kib": 3264,
+          "peak_pss_kib": 2873,
+          "peak_rss_kib": 5332,
+          "peak_fds": 40,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        }
+      },
+      "upstream": {
+        "connections": 31,
+        "calls": 297109,
+        "h1": 297109
+      },
+      "slo": null,
+      "distribution": {
+        "worker_requests": {
+          "910218": 297109,
+          "910219": 0
+        },
+        "client_connections": 1,
+        "completed_streams": [
+          {
+            "pid": "910218",
+            "connection": "15",
+            "client_port": "43512",
+            "count": 297109
+          }
+        ]
+      },
+      "origin_reuse": 0.9998956611883181,
+      "finished": "2026-12-15T02:36:21+00:00"
+    },
+    {
+      "job": {
+        "product": "nginx",
+        "case": "h2",
+        "backend": "rust",
+        "backend_cpus": 2,
+        "rate": 0,
+        "repeat": 1
+      },
+      "started": "2026-12-15T02:36:21+00:00",
+      "idle_per_worker": 32,
+      "backend_info": {
+        "cpus": [
+          4,
+          5
+        ],
+        "threads": 3,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "config_sha256": "dd3f48f9b8855a5adf70dd6ca2065ee07a54ad0961536eda7a471074f562aeb4",
+      "parity": [
+        {
+          "path": "/api",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/users?x=%2F",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/big",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1048576,
+          "sha256": "aca1cd027e979588d14b877b7b0cb8585ad9fec599eb45801992ee5382b3760f",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1048576",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo?q=%2F",
+          "method": "POST",
+          "status": 200,
+          "bytes": 20,
+          "sha256": "81613f6a1e22f3f16eee4ffdf846d62df4f3b333844c6805e30091c498b94975",
+          "mime": "text/plain; charset=utf-8",
+          "length": "20",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 200,
+          "bytes": 4106,
+          "sha256": "3f77c5dacb696c45acb661763b4dc253edd5165926e18e24f028716575f9aa67",
+          "mime": "text/plain; charset=utf-8",
+          "length": "4106",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/apix",
+          "method": "GET",
+          "status": 404,
+          "bytes": 153,
+          "sha256": "b1e6a9c8f79ca2c2a47171fe23028698ab509046070dfc1e9eccf25a7d8ca741",
+          "mime": "text/html",
+          "length": "153",
+          "encoding": null,
+          "origin_calls": 0
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 413,
+          "bytes": 10,
+          "sha256": "ff1f0810612c5aee19f8d127171ed327c1f17bb51ff4118025e94e3226347ae3",
+          "mime": "text/plain; charset=utf-8",
+          "length": "10",
+          "encoding": null,
+          "origin_calls": 1
+        }
+      ],
+      "tls": {
+        "http/1.1": {
+          "tls": "TLSv1.3",
+          "alpn": "http/1.1",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        },
+        "h2": {
+          "tls": "TLSv1.3",
+          "alpn": "h2",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        }
+      },
+      "product_info": {
+        "cpus": [
+          0,
+          1
+        ],
+        "threads": 1,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "client_info": {
+        "cpus": [
+          2,
+          3,
+          8,
+          9
+        ],
+        "threads": 6,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "524287",
+          "524288"
+        ]
+      },
+      "metrics": {
+        "protocol": "HTTP/2.0",
+        "tls_version": "TLS 1.3",
+        "alpn": "h2",
+        "reused": 255096,
+        "planned": 0,
+        "launch_p99_ms": 5e-05,
+        "service_p99_ms": 0.860159,
+        "peak_client_rss_kib": 29164,
+        "peak_client_fds": 8,
+        "rps": 50981.0006805127,
+        "p50_ms": 0.622591,
+        "p95_ms": 0.729087,
+        "p99_ms": 0.860159,
+        "ok": 255096,
+        "errors": 0,
+        "timeouts": 0,
+        "missed": 0,
+        "mib_s": 49.78613347706318,
+        "seconds": 5.003746427,
+        "cpu_s": 8.647794,
+        "server_cpu_s": 4.980701,
+        "rss_kib": 29192,
+        "peak_rss_kib": 29192,
+        "fds": 66,
+        "server": {
+          "cpu_s": 4.980701,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-bec6b109e3d34ebab420a065fca07ce2.scope",
+          "memory_current_kib": 13836,
+          "memory_peak_kib": 14112,
+          "peak_current_kib": 13836,
+          "peak_pss_kib": 8323,
+          "peak_rss_kib": 29192,
+          "peak_fds": 66,
+          "processes": 3,
+          "churn": false,
+          "samples": 52
+        },
+        "client": {
+          "cpu_s": 8.647794,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-4edbfb6bcf804fff84d63f8c69fddf45.scope",
+          "memory_current_kib": 22792,
+          "memory_peak_kib": 22792,
+          "peak_current_kib": 22792,
+          "peak_pss_kib": 27566,
+          "peak_rss_kib": 29164,
+          "peak_fds": 8,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        },
+        "origin": {
+          "cpu_s": 2.582806,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-0689d797b0c6443e8aa4e4221d7ef067.scope",
+          "memory_current_kib": 2752,
+          "memory_peak_kib": 3224,
+          "peak_current_kib": 3192,
+          "peak_pss_kib": 2854,
+          "peak_rss_kib": 5268,
+          "peak_fds": 40,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        }
+      },
+      "upstream": {
+        "connections": 31,
+        "calls": 306205,
+        "h1": 306205
+      },
+      "slo": null,
+      "distribution": {
+        "worker_requests": {
+          "911079": 306205,
+          "911080": 0
+        },
+        "client_connections": 1,
+        "completed_streams": [
+          {
+            "pid": "911079",
+            "connection": "9",
+            "client_port": "55716",
+            "count": 306205
+          }
+        ]
+      },
+      "origin_reuse": 0.9998987606342157,
+      "finished": "2026-12-15T02:36:28+00:00"
+    },
+    {
+      "job": {
+        "product": "nginx",
+        "case": "h2",
+        "backend": "rust",
+        "backend_cpus": 2,
+        "rate": 0,
+        "repeat": 1
+      },
+      "started": "2026-12-15T02:36:28+00:00",
+      "idle_per_worker": 16,
+      "backend_info": {
+        "cpus": [
+          4,
+          5
+        ],
+        "threads": 3,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "config_sha256": "39b6fe23f6880dfac610d01422b214f3679687648ee8a25b1435a13f390d4126",
+      "parity": [
+        {
+          "path": "/api",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/users?x=%2F",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1024,
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1024",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/big",
+          "method": "GET",
+          "status": 200,
+          "bytes": 1048576,
+          "sha256": "aca1cd027e979588d14b877b7b0cb8585ad9fec599eb45801992ee5382b3760f",
+          "mime": "text/plain; charset=utf-8",
+          "length": "1048576",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo?q=%2F",
+          "method": "POST",
+          "status": 200,
+          "bytes": 20,
+          "sha256": "81613f6a1e22f3f16eee4ffdf846d62df4f3b333844c6805e30091c498b94975",
+          "mime": "text/plain; charset=utf-8",
+          "length": "20",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 200,
+          "bytes": 4106,
+          "sha256": "3f77c5dacb696c45acb661763b4dc253edd5165926e18e24f028716575f9aa67",
+          "mime": "text/plain; charset=utf-8",
+          "length": "4106",
+          "encoding": null,
+          "origin_calls": 1
+        },
+        {
+          "path": "/apix",
+          "method": "GET",
+          "status": 404,
+          "bytes": 153,
+          "sha256": "b1e6a9c8f79ca2c2a47171fe23028698ab509046070dfc1e9eccf25a7d8ca741",
+          "mime": "text/html",
+          "length": "153",
+          "encoding": null,
+          "origin_calls": 0
+        },
+        {
+          "path": "/api/echo",
+          "method": "POST",
+          "status": 413,
+          "bytes": 10,
+          "sha256": "ff1f0810612c5aee19f8d127171ed327c1f17bb51ff4118025e94e3226347ae3",
+          "mime": "text/plain; charset=utf-8",
+          "length": "10",
+          "encoding": null,
+          "origin_calls": 1
+        }
+      ],
+      "tls": {
+        "http/1.1": {
+          "tls": "TLSv1.3",
+          "alpn": "http/1.1",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        },
+        "h2": {
+          "tls": "TLSv1.3",
+          "alpn": "h2",
+          "sha256": "4613a38a7f79ada3fc343ea4de1488f8828f0fe602d8cb7bdce958040b204b8b"
+        }
+      },
+      "product_info": {
+        "cpus": [
+          0,
+          1
+        ],
+        "threads": 1,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "4096",
+          "524288"
+        ]
+      },
+      "client_info": {
+        "cpus": [
+          2,
+          3,
+          8,
+          9
+        ],
+        "threads": 6,
+        "quota": {
+          "cpu.max": "max 100000",
+          "memory.max": "max"
+        },
+        "fd_limit": [
+          "524287",
+          "524288"
+        ]
+      },
+      "metrics": {
+        "protocol": "HTTP/2.0",
+        "tls_version": "TLS 1.3",
+        "alpn": "h2",
+        "reused": 194843,
+        "planned": 0,
+        "launch_p99_ms": 5.1e-05,
+        "service_p99_ms": 1.589247,
+        "peak_client_rss_kib": 29116,
+        "peak_client_fds": 8,
+        "rps": 38935.95182282424,
+        "p50_ms": 0.761855,
+        "p95_ms": 1.187839,
+        "p99_ms": 1.589247,
+        "ok": 194843,
+        "errors": 0,
+        "timeouts": 0,
+        "missed": 0,
+        "mib_s": 38.023390451976795,
+        "seconds": 5.004192549,
+        "cpu_s": 6.929084,
+        "server_cpu_s": 4.921111,
+        "rss_kib": 29096,
+        "peak_rss_kib": 29096,
+        "fds": 66,
+        "server": {
+          "cpu_s": 4.921111,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-f5bdc4d883b443f8852734f9c445ea26.scope",
+          "memory_current_kib": 12344,
+          "memory_peak_kib": 13040,
+          "peak_current_kib": 12532,
+          "peak_pss_kib": 8438,
+          "peak_rss_kib": 29096,
+          "peak_fds": 66,
+          "processes": 3,
+          "churn": false,
+          "samples": 52
+        },
+        "client": {
+          "cpu_s": 6.929084,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-5d4c74e83d7e4e4e823752f695908619.scope",
+          "memory_current_kib": 23256,
+          "memory_peak_kib": 23256,
+          "peak_current_kib": 23256,
+          "peak_pss_kib": 27720,
+          "peak_rss_kib": 29116,
+          "peak_fds": 8,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        },
+        "origin": {
+          "cpu_s": 3.498999,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/kubio-m8-5cb2c7ac1240478cbcd391faafed981a.scope",
+          "memory_current_kib": 3060,
+          "memory_peak_kib": 3728,
+          "peak_current_kib": 3504,
+          "peak_pss_kib": 3254,
+          "peak_rss_kib": 5660,
+          "peak_fds": 40,
+          "processes": 1,
+          "churn": false,
+          "samples": 52
+        }
+      },
+      "upstream": {
+        "connections": 43323,
+        "calls": 232299,
+        "h1": 232299
+      },
+      "slo": null,
+      "distribution": {
+        "worker_requests": {
+          "911937": 232299,
+          "911938": 0
+        },
+        "client_connections": 1,
+        "completed_streams": [
+          {
+            "pid": "911937",
+            "connection": "8",
+            "client_port": "34666",
+            "count": 232299
+          }
+        ]
+      },
+      "origin_reuse": 0.8135032867123836,
+      "finished": "2026-12-15T02:36:34+00:00"
+    }
+  ],
+  "meta": {
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "cpu": "AMD Ryzen 5 7600 6-Core Processor",
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "fd_limit": [
+      4096,
+      524288
+    ],
+    "go": "go version go1.26.8 linux/amd64",
+    "rust": "rustc 1.98.0 (88d9e12ae 2026-08-18)",
+    "caddy": "v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=",
+    "python": "3.13.14",
+    "openssl": "OpenSSL 3.5.7 9 Jun 2026",
+    "git": "841a8b9c086c9241329c795686012fa309aa7eb6",
+    "dirty": true,
+    "production_dirty": true,
+    "production_sha256": "7e403fa9dcb6cd4d9ab881d73c705126d5b4573f731d577b4bed502a0a962f29",
+    "mem_total_kib": 31422700,
+    "cgroup_limits": {
+      "cpu.max": "max 100000",
+      "memory.max": "max"
+    },
+    "executable": {
+      "load": {
+        "bytes": 9040512,
+        "sha256": "3e9ba6a2509311e9a93b417a3aa3770aaf19de71d8445cec8d30c58e257d626d"
+      },
+      "caddy": {
+        "bytes": 50892960,
+        "sha256": "a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf"
+      },
+      "rust": {
+        "bytes": 1098568,
+        "sha256": "3436b15417a71f0a77159904456632adc952ab531ad551f3094bf0229d1e5162"
+      },
+      "nginx": {
+        "bytes": 1791920,
+        "sha256": "c72385aa18a4d69f1bd98d3a8d1678ac5cb6f62b30620b6cc4dd367d070911f7"
+      }
+    },
+    "inputs": {
+      "tls.py": "d4eef8b89bda38abd6adf4b395c7532b28ce25468ee53ca15d43cbf8d960baeb",
+      "ca.pem": "d119386f64b1e86596d57294670b329574aace86c832b41509b34727da0d5caa",
+      "leaf.pem": "886fe0b0152c79bf89bf486b56008602a2766c8c1f46056bfa62e88609a21ef3",
+      "experiment.py": "9f59ee84786b1a8db58d1096cd74ccec9cca63bbe87cc3f8df7e98b7534ec79e",
+      "load.go": "6086430ff19c27f566d1197c3c5fd3575c03a1a1929247451b82183cd7682aba",
+      "m8.py": "bb0d4cb4c40275fe2b02533eb80f7ab0856ea3578840b2cc2517958b5c548e52",
+      "m8_server.py": "da42d686045c1dcab7cf1a3d3cbcc9d8dfd86056e1e6a33d19e09892cd92d972",
+      "plan.py": "9e08516fbb384660baea678f9db8d6c9842515cf5c70cb81d6bda4af581e7f4a",
+      "products.py": "63cc41a78046e2157f5a60b81f089e2f70a386b5ea4d8864468c61c5cbd6bcb9",
+      "run.py": "1c3996c3f78049d9c5bf79dde06ac52491d10481acf26cc89ea08e95f4405fcf",
+      "Cargo.lock": "f6ce04e7a35aee18c622d6123bdcafe890bb239947fad9b08e677f7fcc8ea899",
+      "Cargo.toml": "877ff453c493f0ebc79cfd6859b4f05e5119b6717a6d0bba5664c7f07916145f",
+      "main.rs": "ea193c6e9af56e665af9a4d61b7fb66ccdb0ba2835f1b2c77bc6d70606bf4dca",
+      "scope.py": "c97a1af5276ebed750b783877e454fe8e88fafcc4d358fb53585ab4a3f1fca41",
+      "m9_h2.py": "4a2d5734f054ffbd7c5dec02b8b15b0c9ef8c593df095cb53a84371daab824dc"
+    },
+    "siblings": {
+      "0": "0,6",
+      "1": "1,7",
+      "2": "2,8",
+      "3": "3,9",
+      "4": "4,10",
+      "5": "5,11",
+      "6": "0,6",
+      "7": "1,7",
+      "8": "2,8",
+      "9": "3,9",
+      "10": "4,10",
+      "11": "5,11"
+    },
+    "scope": true,
+    "versions": {
+      "nginx": {
+        "version": "1.30.9",
+        "url": "https://nginx.org/packages/ubuntu/pool/nginx/n/nginx/nginx_1.30.9-1~resolute_amd64.deb",
+        "archive_sha256": "4eb5d9bb3393d3ba1920a79a7784b1fe716a01542701c9fdf7053924e713a04d",
+        "sha256": "c72385aa18a4d69f1bd98d3a8d1678ac5cb6f62b30620b6cc4dd367d070911f7",
+        "bytes": 1791920,
+        "output": "nginx version: nginx/1.30.9",
+        "tls": "built with OpenSSL 3.5.5 27 Jan 2026",
+        "build": [
+          "built by gcc 15.2.0 (Ubuntu 15.2.0-16ubuntu1) ",
+          "built with OpenSSL 3.5.5 27 Jan 2026",
+          "TLS SNI support enabled",
+          "configure arguments: --prefix=/etc/nginx --sbin-path=/usr/sbin/nginx --modules-path=/usr/lib/nginx/modules --conf-path=/etc/nginx/nginx.conf --error-log-path=/var/log/nginx/error.log --http-log-path=/var/log/nginx/access.log --pid-path=/run/nginx.pid --lock-path=/run/nginx.lock --http-client-body-temp-path=/var/cache/nginx/client_temp --http-proxy-temp-path=/var/cache/nginx/proxy_temp --http-fastcgi-temp-path=/var/cache/nginx/fastcgi_temp --http-uwsgi-temp-path=/var/cache/nginx/uwsgi_temp --http-scgi-temp-path=/var/cache/nginx/scgi_temp --user=nginx --group=nginx --with-compat --with-file-aio --with-threads --with-http_addition_module --with-http_auth_request_module --with-http_dav_module --with-http_flv_module --with-http_gunzip_module --with-http_gzip_static_module --with-http_mp4_module --with-http_random_index_module --with-http_realip_module --with-http_secure_link_module --with-http_slice_module --with-http_ssl_module --with-http_stub_status_module --with-http_sub_module --with-http_v2_module --with-http_v3_module --with-mail --with-mail_ssl_module --with-stream --with-stream_realip_module --with-stream_ssl_module --with-stream_ssl_preread_module --with-cc-opt='-g -O2 -Werror=implicit-function-declaration -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/home/builder/debuild/nginx-1.30.9/debian/debuild-base/nginx-1.30.9=. -flto=auto -ffat-lto-objects -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fdebug-prefix-map=/home/builder/debuild/nginx-1.30.9/debian/debuild-base/nginx-1.30.9=/usr/src/nginx-1.30.9-1~resolute -fPIC' --with-ld-opt='-Wl,-Bsymbolic-functions -Wl,--package-metadata=%7B%22type%22:%22deb%22%2C%22os%22:%22ubuntu%22%2C%22name%22:%22nginx%22%2C%22version%22:%221.30.9-1~resolute%22%2C%22architecture%22:%22amd64%22%7D -flto=auto -ffat-lto-objects -Wl,-z,relro -Wl,-z,now -Wl,--as-needed -pie'"
+        ]
+      }
+    },
+    "templates": {
+      "nginx": {
+        "nginx.conf": "daemon off;\nmaster_process on;\nworker_processes 2;\npid nginx.pid;\nlock_file nginx.lock;\nerror_log stderr error;\nevents { worker_connections 2048; }\nhttp {\n    access_log off;\n    gzip off;\n    client_body_temp_path body;\n    proxy_temp_path proxy;\n    fastcgi_temp_path fastcgi;\n    scgi_temp_path scgi;\n    uwsgi_temp_path uwsgi;\n    keepalive_timeout 30s;\n    keepalive_requests 1000000;\n    upstream api {\n        server 127.0.0.1:19999;\n        keepalive 16;\n        keepalive_timeout 30s;\n        keepalive_requests 1000000;\n    }\n    server {\n        listen 127.0.0.1:18080;\n        listen 127.0.0.1:18443 ssl;\n        server_name manual.test;\n        http2 on;\n        ssl_certificate \"$CERTS/leaf.pem\";\n        ssl_certificate_key \"$CERTS/leaf.key\";\n        if ($host != manual.test) { return 404; }\n        proxy_http_version 1.1;\n        proxy_set_header Host 127.0.0.1:19999;\n        proxy_set_header Connection \"\";\n        proxy_set_header X-Forwarded-For $remote_addr;\n        proxy_set_header X-Forwarded-Host $host;\n        proxy_set_header X-Forwarded-Proto $scheme;\n        proxy_next_upstream off;\n        proxy_buffering off;\n        proxy_request_buffering off;\n        proxy_connect_timeout 3s;\n        proxy_read_timeout 30s;\n        proxy_send_timeout 30s;\n        location = /api { proxy_pass http://api; }\n        location /api/ { proxy_pass http://api; }\n        location / { return 404; }\n    }\n}\n"
+      }
+    },
+    "cpu_sets": {
+      "product": [
+        0,
+        1
+      ],
+      "client": [
+        2,
+        3,
+        8,
+        9
+      ],
+      "origin": [
+        5,
+        4
+      ]
+    },
+    "concurrency": 32,
+    "max_kib": {
+      "product": 262144,
+      "origin": 262144,
+      "client": 524288
+    },
+    "accounting": "Worker, completed streams and upstream counts include warmup. The load generator metrics exclude it. Peak parallel streams unmeasured.",
+    "diagnostic_templates": {
+      "16": "daemon off;\nmaster_process on;\nworker_processes 2;\npid nginx.pid;\nlock_file nginx.lock;\nerror_log stderr error;\nevents { worker_connections 2048; }\nhttp {\n    log_format streams '$pid $connection $remote_port $http2 $status';\n    access_log streams.log streams buffer=32k if=$http_user_agent;\n    gzip off;\n    client_body_temp_path body;\n    proxy_temp_path proxy;\n    fastcgi_temp_path fastcgi;\n    scgi_temp_path scgi;\n    uwsgi_temp_path uwsgi;\n    keepalive_timeout 30s;\n    keepalive_requests 1000000;\n    upstream api {\n        server 127.0.0.1:19999;\n        keepalive 16;\n        keepalive_timeout 30s;\n        keepalive_requests 1000000;\n    }\n    server {\n        listen 127.0.0.1:18080;\n        listen 127.0.0.1:18443 ssl;\n        server_name manual.test;\n        http2 on;\n        ssl_certificate \"$CERTS/leaf.pem\";\n        ssl_certificate_key \"$CERTS/leaf.key\";\n        if ($host != manual.test) { return 404; }\n        proxy_http_version 1.1;\n        proxy_set_header Host 127.0.0.1:19999;\n        proxy_set_header Connection \"\";\n        proxy_set_header X-Forwarded-For $remote_addr;\n        proxy_set_header X-Forwarded-Host $host;\n        proxy_set_header X-Forwarded-Proto $scheme;\n        proxy_next_upstream off;\n        proxy_buffering off;\n        proxy_request_buffering off;\n        proxy_connect_timeout 3s;\n        proxy_read_timeout 30s;\n        proxy_send_timeout 30s;\n        location = /api { proxy_pass http://api; }\n        location /api/ { proxy_pass http://api; }\n        location / { return 404; }\n    }\n}\n",
+      "32": "daemon off;\nmaster_process on;\nworker_processes 2;\npid nginx.pid;\nlock_file nginx.lock;\nerror_log stderr error;\nevents { worker_connections 2048; }\nhttp {\n    log_format streams '$pid $connection $remote_port $http2 $status';\n    access_log streams.log streams buffer=32k if=$http_user_agent;\n    gzip off;\n    client_body_temp_path body;\n    proxy_temp_path proxy;\n    fastcgi_temp_path fastcgi;\n    scgi_temp_path scgi;\n    uwsgi_temp_path uwsgi;\n    keepalive_timeout 30s;\n    keepalive_requests 1000000;\n    upstream api {\n        server 127.0.0.1:19999;\n        keepalive 32;\n        keepalive_timeout 30s;\n        keepalive_requests 1000000;\n    }\n    server {\n        listen 127.0.0.1:18080;\n        listen 127.0.0.1:18443 ssl;\n        server_name manual.test;\n        http2 on;\n        ssl_certificate \"$CERTS/leaf.pem\";\n        ssl_certificate_key \"$CERTS/leaf.key\";\n        if ($host != manual.test) { return 404; }\n        proxy_http_version 1.1;\n        proxy_set_header Host 127.0.0.1:19999;\n        proxy_set_header Connection \"\";\n        proxy_set_header X-Forwarded-For $remote_addr;\n        proxy_set_header X-Forwarded-Host $host;\n        proxy_set_header X-Forwarded-Proto $scheme;\n        proxy_next_upstream off;\n        proxy_buffering off;\n        proxy_request_buffering off;\n        proxy_connect_timeout 3s;\n        proxy_read_timeout 30s;\n        proxy_send_timeout 30s;\n        location = /api { proxy_pass http://api; }\n        location /api/ { proxy_pass http://api; }\n        location / { return 404; }\n    }\n}\n"
+    }
+  },
+  "elapsed_s": 25.132432654034346
+}

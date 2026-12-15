@@ -1,0 +1,72 @@
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -7,6 +7,8 @@
+ 
+ ## 성능 검증과 재개
+ 
++- [M20 첫 성능 결산](bench/M20.md) · [오프라인 HTML](bench/M20.html) · [측정 원본과 재현](bench/results/m20/reproduce.md). M19 일반판 K와 선택형 P, Caddy·NGINX OSS·Traefik Proxy의 새 L1~L3를 완료했다. `python3 -B bench/m20_audit.py --check` 후 `python3 -B bench/m20_present.py bench/results/m20/summary.json --output bench --check`로 검산한다. 제품은 M18 X와 M19 배포 방식으로 유지한다. 다음 과제는 운영 안정성·복구·관측성이다. [L4](docs/m20-extended.md)는 별도 요청 전까지 실행하거나 예약하지 않는다. 아래는 이전 단계의 재개 기록이다.
++
+ - [M19 선택형 PGO](bench/M19.md)와 [원본](bench/results/m19/)을 확인한다. `source scripts/env.sh` 후 `python3 -B bench/verify_m19.py`로 단기 결과를 검산한다. M20 주 비교는 M18 제품의 일반판 A이며 P는 별도 튜닝 비교다. [배포 방법](docs/release.md)과 [해시](bench/results/m19/m20.json)를 확인하고 학습이나 이전 실험을 자동 재개하지 않는다.
+ 
+ - [M18 통합 채택](bench/M18.md)과 [원본](bench/results/m18/)이 현재 제품의 기준이다. `source scripts/env.sh` 후 `python3 -B bench/m18_verify.py`로 제품과 패치를 대조하고, 이전 M16·M17 기준선은 임시 복사본에서 검산한다. 기존 패치나 진단 의존성을 제품에 다시 적용하지 않는다. 후속 부하는 완료했다. [연기 목록](docs/deferred-validation.md)은 자동 실행하지 않는다.
+--- a/STATUS.md
++++ b/STATUS.md
+@@ -1,5 +1,15 @@
+ # 진행 상황 · 2026-12-15
+ 
++## M20 첫 성능 최적화 결산 · 단기 비교 완료
++
++[지시문](docs/Kubio_M20_Codex_Prompt.md) · [오프라인 HTML](bench/M20.html) · [Markdown](bench/M20.md) · [원본과 재현](bench/results/m20/reproduce.md) · [검사 기록](docs/verification/m20-linux-x86_64.txt) · [연기 목록](docs/deferred-validation.md)
++
++- **제품은 M18 X, 배포 방식은 M19 일반판 K와 선택형 P로 유지한다.** 기존 배포 파일을 검증해 Caddy 2.11.9, NGINX OSS 1.30.9, Traefik Proxy 3.8.2와 새로 측정했다. 10.99 + 144.42 + 455.90 = 611.31초다. 기능 검사 6개, 직결 6개, 프록시 85개 시료를 모두 확보했다. 채점용 프록시 요청의 응답 오류와 타임아웃은 0건이었다.
++- 1 KiB HTTP/1.1 동시성 32 중앙값은 K 108,156, NGINX 138,776 RPS다. 같은 블록에서 K/N 처리량 −22.08%, CPU/성공 +25.19%, p99 −19.67%다. p99는 방향이 바뀌었다. 12,000 RPS 고정 도착률은 다섯 실행 파일 모두 3/3회 통과했다. 144만 건 중 58건은 시작하지 못했다.
++- P는 동시성 32·128에서 각각 중앙값 119,386·114,023 RPS다. 12만은 1/3·1/2회, 15만은 두 빌드 모두 0회다. P/K 성공당 CPU는 −10.86%·−8.82%였다. 128에서는 p99와 신규 접속이 두 번 모두 늘었다. M19의 h2 단일 연결 동반 악화는 0/3회다.
++- 직결 여유 1.42·1.53배, SMT 간섭 가능성, NGINX 워커별 연결 편중, 짧은 반복으로 최고 지속 용량과 전면 전환 판단을 유보한다. M21 제안은 **장애와 재로드 시점의 복구 및 자원 반환 관측**이다. L4는 [수동 실행 절차](docs/m20-extended.md)만 준비했다. 별도 요청 전까지 실행·예약하지 않는다.
++- 저장소 루트에서 `python3 -B bench/m20_audit.py --check`, `python3 -B bench/m20_present.py bench/results/m20/summary.json --output bench --check`로 검산한다. 기존 실험을 재개하거나 학습하지 않는다. 아래는 당시 단계별 기록이다.
++
+ ## M19 선택형 PGO 채택 · M20 비교 준비 완료
+ 
+ [지시문](docs/Kubio_M19_Codex_Prompt.md) · [빌드 방법](docs/release.md) · [판정](bench/M19.md) · [원본](bench/results/m19/) · [검증](docs/verification/m19-linux-x86_64.txt)
+--- a/bench/README.md
++++ b/bench/README.md
+@@ -1,5 +1,18 @@
+ # 벤치마크 실행과 해석
+ 
++## M20 첫 성능 최적화 결산
++
++[오프라인 HTML](M20.html) · [Markdown](M20.md) · [행별 CSV](results/m20/samples.csv) · [단계별 원본과 재현 명령](results/m20/reproduce.md) · [검증 기록](../docs/verification/m20-linux-x86_64.txt)
++
++M19 일반 배포판과 Caddy·NGINX OSS·Traefik Proxy의 단기 비교다. PGO는 같은 블록에서 측정한 별도 배포판이다. H·F·S는 본 측정 8초씩 세 번, 확장 조건은 2초씩 두 번이다. 저장소 루트에서 다음 명령을 실행하면 서버를 기동하지 않고 원본, CSV, 요약과 두 보고서를 대조할 수 있다.
++
++```bash
++python3 -B bench/m20_audit.py --check
++python3 -B bench/m20_present.py bench/results/m20/summary.json --output bench --check
++```
++
++[장시간 검증](../docs/m20-extended.md)은 별도 요청이 있어야 실행한다. 아래는 이전 측정과 당시 제품 상태다.
++
+ ## M18 원점 연결과 공통 전송 경로
+ 
+ [설계·판정](M18.md) · [오프라인 검산](M18.md#저장본-검산) · [재현 명령](results/m18/reproduce.md) · [56개 구간](results/m18/samples.csv) · [검증 기록](../docs/verification/m18-linux-x86_64.txt)
+--- a/docs/deferred-validation.md
++++ b/docs/deferred-validation.md
+@@ -12,9 +12,18 @@
+ - **공통 환경**은 Linux x86_64, 물리 6코어 이상, [M8 준비 절차](../bench/README.md)의 CPU 배치, 제품용 2 CPU, 원점과 발생기 각각 별도 CPU다. 제품·원점 각각 256 MiB, 발생기 512 MiB를 중단 기준으로 둔다. 필요 자원에 별도 표시가 없으면 이 조건을 쓴다. [연결 환경](../bench/connections.md)은 FD 32,768과 서버 RSS 1,536 MiB, 원점·발생기·연결 보유자 및 커널 소켓 예산이 추가로 필요하다.
+ - 시간은 시료 수와 기본 측정 창으로 계산한 **계획용 추정치**다. 준비, 직결 대조, 예열, 중단과 정리도 실제 경과 시간에 반영한다. 시료 수로 정확히 산출할 수 없는 항목은 필요한 관찰 창이나 구현 후의 예상 규모를 썼다. 동일 장비에서 빌드나 부하를 겹치지 않는다.
+ 
++## M20 결산 이후 L4 · 전부 미실행, 예약 없음
++
++[독립 실행과 재개 명령, 예상 시간 및 판정](m20-extended.md) · [전용 수동 실행기](../bench/m20_extended.py) · [M20 측정 근거](../bench/results/m20/reproduce.md)
++
++- 일반 4종의 15초 예열·60초 측정 5회, 공통 유휴 연결 상한 64개로 조정한 4종은 별도 비교한다. 각 약 82분이다. 지속 도착률 경계는 지점당 약 32분이다. 발생기와 원점을 별도 호스트에 두고 직결 여유와 네트워크 비용부터 다시 점검한다. M20의 단일 호스트 실행기는 이 분산 조건을 지원하지 않는다.
++- 지속 부하와 대규모 연결은 기존 두 제품 도구로 각각 약 61분, 약 6시간을 계획했다. Kubio의 취소·유휴 풀·FD·메모리 회수는 약 92분, 장애·재로드 검사는 약 38분이다. 메모리 휴지 구간이 있는 실험과 연속 한 시간·24시간 검증을 구분한다.
++- 고동시성의 신규·미사용 원점 접속, TLS 1×32와 4×8에서 워커 편중, 재시도 및 긴 응답의 취소, h3와 gRPC, 재로드 중 이전 설정 세대의 자원 회복을 별도로 확인한다. 이번에는 NGINX만 유휴 한도를 바꾸는 추가 진단을 실행하지 않았다. 실행 순서를 바꾸거나 특정 배치만 재추출하지 않는다.
++
+ ## M19 선택형 PGO 이후 남은 검증
+ 
+-- **M20 단기 비교**. [기록된 일반판](../bench/results/m19/m20.json)과 Caddy·NGINX OSS·Traefik Proxy의 동일 조건 비교는 다음 마일스톤에 수행한다. 선택형 P는 별도로 표시한다. M10과 합산하지 않는다. M19에서는 새 4종 L3를 실행하지 않았다.
++M19 시점에 예정했던 [M20 단기 비교](../bench/M20.md)는 완료했다. L4 항목은 계속 연기한다.
++
+ - **전송·용량 L4**. 격리 호스트에서 64 KiB와 h2 단일 연결을 장기 교차 확인한다. [M19](../bench/M19.md)의 h2 1×32 마지막 쌍은 처리량 −11.27%, p99 2.19배였다. 실행 대기와 흐름 제어를 구분하고 고정 부하 예약 누락, h3 성능, 긴 스트림과 정지한 원점에서 취소를 확인한다.
+ - **자원 L4**. 128에서 P의 신규 접속/성공 1만 건이 네 블록 모두 늘고 FD 최고 표본 변화율 중앙값이 +3.42%였다. 24회 후 종료 PSS 증가분도 A보다 1,402 KiB 컸다. 전체 유휴 만료와 취소·재로드를 반복하여 미사용 종료·허가·메모리와 FD 회복을 추적한다.
+ - **빌드 일반화**. 다른 CPU 세대, 배포 이미지와 glibc, 장기간 트래픽 구성 변화, 독립 재학습의 편차와 미학습 경로를 확인한다. 고정 프로파일 재빌드 검증은 완료했다. 장기 검증은 별도 요청 전까지 연기한다.

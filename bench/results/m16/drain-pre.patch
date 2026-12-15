@@ -1,0 +1,54 @@
+--- a/bench/m16_drain.py
++++ b/bench/m16_drain.py
+@@ -28,7 +28,7 @@
+         await asyncio.sleep(.002)
+ 
+ 
+-async def trial(folder, binary, port, result, rounds):
++async def trial(folder, binary, port, result):
+     peers = set()
+     batch = []
+     errors = result['errors'] = []
+@@ -74,7 +74,7 @@
+                     await asyncio.sleep(.002)
+ 
+             result['start'] = await point(0)
+-            for _ in range(rounds):
++            for _ in range(4):
+                 batch.clear()
+                 pending = asyncio.gather(*(call() for _ in range(128)))
+                 await until(lambda: len(batch) == 128)
+@@ -98,7 +98,7 @@
+         r = data[arm]
+         base = r['start']['fds']
+         require(r['exit_code'] == 0 and r['control_removed'] and not r['errors'], 'shutdown')
+-        require(len(r['rounds']) == data['plan']['rounds'], 'drain coverage')
++        require(len(r['rounds']) == 4, 'drain coverage')
+         for i, row in enumerate(r['rounds'], 1):
+             for key, n in [('full', 128), ('idle', 0)]:
+                 p = row[key]
+@@ -117,13 +117,12 @@
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument('output', type=Path)
+     parser.add_argument('--dry-run', action='store_true')
+-    parser.add_argument('--retention', action='store_true', help='inspect anonymous PSS after warmup')
+     args = parser.parse_args()
+     root = work()
+     bins = {a: root/(a+'16') for a in 'AB'}
+     plan = dict(binaries={a:digest(b) for a,b in bins.items()}, script=digest(Path(__file__)),
+-                rounds=24 if args.retention else 4, width=128, setup_and_barriers_s=6, cleanup_s=3, total_s=9)
+-    dry = args.output.with_name('retention-plan.json' if args.retention else 'drain-plan.json')
++                rounds=4, width=128, setup_and_barriers_s=6, cleanup_s=3, total_s=9)
++    dry = args.output.with_name('drain-plan.json')
+     if args.dry_run:
+         with dry.open('x') as f:
+             print(json.dumps(plan, indent=2), file=f)
+@@ -137,7 +136,7 @@
+             with TemporaryDirectory(dir=root) as directory:
+                 for (arm,binary),port in zip(bins.items(), ports(2), strict=True):
+                     data[arm] = {}
+-                    asyncio.run(asyncio.wait_for(trial(Path(directory)/arm, binary, port, data[arm], plan['rounds']), 3))
++                    asyncio.run(asyncio.wait_for(trial(Path(directory)/arm, binary, port, data[arm]), 3))
+             data['passed'] = validate(data)
+         finally:
+             data['seconds'] = time.monotonic()-begin

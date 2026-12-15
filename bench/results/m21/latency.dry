@@ -1,0 +1,49 @@
+{
+  "phase": "L2",
+  "primary": "472283abeecf05937910b16428f7e4b2169062ad403937d08badafb6131359d1",
+  "charged_s": 122.66,
+  "remaining_s": 27.340000000000003,
+  "budget": 24,
+  "prepare_s": 1,
+  "warmup": 1,
+  "duration": 3,
+  "setup_cleanup_per_window_s": 0.55,
+  "reserve_s": 4,
+  "estimate_s": 23.2,
+  "jobs": [
+    {
+      "group": "main",
+      "case": "F",
+      "block": 1,
+      "pos": 1,
+      "arm": "A",
+      "scrape": false
+    },
+    {
+      "group": "main",
+      "case": "F",
+      "block": 1,
+      "pos": 2,
+      "arm": "B",
+      "scrape": false
+    },
+    {
+      "group": "main",
+      "case": "F",
+      "block": 2,
+      "pos": 1,
+      "arm": "B",
+      "scrape": false
+    },
+    {
+      "group": "main",
+      "case": "F",
+      "block": 2,
+      "pos": 2,
+      "arm": "A",
+      "scrape": false
+    }
+  ],
+  "intent": "AB/BA without concurrent operator activity, identical F inputs. Never replace primary.",
+  "checks": "p99 > 2x or > 10 ms, missed + errors <= 0.1%, compare launch/service and runqueue waits."
+}

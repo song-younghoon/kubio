@@ -1,5 +1,10 @@
 mod admin;
 mod data;
+mod observe;
+use observe::{Drain, Generations};
+pub(crate) use observe::{Session, TunnelGuard, TunnelTracker, health_log};
+tokio::task_local! { pub(crate) static TRACE: std::cell::Cell<crate::proxy::Trace>; }
+
 use crate::{
     Body, BoxError,
     config::{Config, Limits},
@@ -14,7 +19,7 @@ use hyper::{
     server::conn::{http1, http2},
     service::service_fn,
 };
-use hyper_util::rt::{TokioExecutor, TokioIo, TokioTimer};
+use hyper_util::rt::{TokioIo, TokioTimer};
 use std::{
     convert::Infallible,
     net::SocketAddr,
@@ -31,9 +36,11 @@ use tokio_rustls::TlsAcceptor;
 use tokio_util::{sync::CancellationToken, task::TaskTracker};
 
 pub(crate) struct Generation {
+    id: u64,
     pub config: Config,
     pub tls: Option<Arc<tls::Service>>,
-    retired: CancellationToken,
+    retired: Arc<crate::lifetime::Retirement>,
+    alt_svc: Option<http::HeaderValue>,
 }
 
 impl Generation {
@@ -42,19 +49,32 @@ impl Generation {
             Some(p) => Some(p.activate().await?),
             None => None,
         };
+        let alt_svc = config.http3.then(|| {
+            let port = config.https.expect("validated HTTPS listener").port();
+            http::HeaderValue::try_from(format!(r#"h3=":{port}"; ma=300"#)).unwrap()
+        });
         Ok(Self {
+            id: 1,
             config,
             tls,
-            retired: CancellationToken::new(),
+            alt_svc,
+            retired: Arc::default(),
         })
     }
 
-    fn start(&self) {
+    fn start(&self, counters: &Arc<crate::proxy::Counters>) {
         if let Some(t) = &self.tls {
             t.start();
         }
+        for (i, pool) in self.config.pools.iter().enumerate() {
+            pool.start(i, self.id, counters.clone())
+        }
+    }
+
+    fn retire(&self) {
+        self.retired.cancel();
         for pool in &self.config.pools {
-            pool.start()
+            pool.stop()
         }
     }
 }
@@ -68,15 +88,35 @@ struct Metrics {
     failed: AtomicU64,
     rejected: AtomicU64,
     status: [AtomicU64; 6],
+    duration: [AtomicU64; 8],
+    elapsed: AtomicU64,
+    last_reload: AtomicU64,
+    busy: AtomicU64,
+    cancelled: AtomicU64,
+    timeouts: AtomicU64,
+    body_errors: AtomicU64,
+    h2: Drain,
+    h3: Drain,
+    grpc: Drain,
+    sse: Drain,
+    ws: Drain,
+    requests: Drain,
+    ws_timeouts: AtomicU64,
+    expired: AtomicU64,
+    refused: AtomicU64,
 }
 
 pub(crate) struct State {
     live: ArcSwap<Generation>,
     pub limits: Limits,
     pub connections: Arc<Semaphore>,
-    requests: Arc<Semaphore>,
+    requests: Arc<crate::lifetime::Slots>,
     pub shutdown: CancellationToken,
     pub tasks: TaskTracker,
+    force: CancellationToken,
+    generations: std::sync::Mutex<Generations>,
+    deadline: std::sync::OnceLock<tokio::time::Instant>,
+    counters: Arc<crate::proxy::Counters>,
     stats: Metrics,
     log: mpsc::Sender<data::Log>,
 }
@@ -144,6 +184,7 @@ fn serve_tcp(listener: TcpListener, secure: bool, state: Arc<State>) -> Cancella
                 continue;
             };
             let Ok(permit) = state.connections.clone().try_acquire_owned() else {
+                state.refuse();
                 continue;
             };
             let _ = socket.set_nodelay(true);
@@ -159,11 +200,10 @@ fn serve_tcp(listener: TcpListener, secure: bool, state: Arc<State>) -> Cancella
                         return;
                     };
                     let handshake = TlsAcceptor::from(config).accept(socket);
-                    let Ok(Ok(mut io)) = timeout(
+                    let Ok(Ok(mut io)) = (tokio::select! { _=shutdown.cancelled()=>return, result=timeout(
                         Duration::from_secs(server.limits.header_timeout_s),
                         handshake,
-                    )
-                    .await
+                    )=>result })
                     else {
                         return;
                     };
@@ -186,6 +226,29 @@ fn serve_tcp(listener: TcpListener, secure: bool, state: Arc<State>) -> Cancella
     stop
 }
 
+// Hyper dispatches h2 streams separately from the connection driver. Track
+// those tasks too, including when a slow peer exhausts its flow-control window.
+#[derive(Clone)]
+struct H2Tasks(Arc<State>);
+impl<F: Future<Output = ()> + Send + 'static> hyper::rt::Executor<F> for H2Tasks {
+    fn execute(&self, task: F) {
+        self.0.spawn_stream(task);
+    }
+}
+
+impl State {
+    pub(crate) fn spawn_stream<F>(&self, task: F)
+    where
+        F: Future + Send + 'static,
+        F::Output: Send,
+    {
+        let force = self.force.clone();
+        self.tasks.spawn(async move {
+            tokio::select! {_=force.cancelled()=>(),_=task=>()}
+        });
+    }
+}
+
 async fn http<T: AsyncRead + AsyncWrite + Unpin + Send + 'static>(
     io: T,
     state: Arc<State>,
@@ -196,19 +259,33 @@ async fn http<T: AsyncRead + AsyncWrite + Unpin + Send + 'static>(
 ) {
     let lim = state.limits;
     let grace = Duration::from_secs(lim.grace_s);
+    // The negotiated name belongs to the connection, including concurrent streams.
+    let sni = sni.map(Arc::<str>::from);
+    let exec = h2.then(|| H2Tasks(state.clone()));
+    let state = Session::new(state);
     let service = service_fn(move |req: Request<Incoming>| {
         let server = state.clone();
         let name = sni.clone();
         async move {
-            let req = req.map(|b| b.map_err(|e| Box::new(e) as BoxError).boxed_unsync());
+            let req = req.map(|b| {
+                // Hyper guarantees that an ended incoming stream has no further
+                // data or trailers. Upgrade handles live in request extensions.
+                if hyper::body::Body::is_end_stream(&b) {
+                    http_body_util::Empty::<bytes::Bytes>::new()
+                        .map_err(|never| match never {})
+                        .boxed_unsync()
+                } else {
+                    b.map_err(|e| Box::new(e) as BoxError).boxed_unsync()
+                }
+            });
             Ok::<_, Infallible>(server.process(req, peer, name.as_deref()).await)
         }
     });
     let mut timed = tokio_io_timeout::TimeoutStream::new(io);
     timed.set_write_timeout(Some(Duration::from_secs(lim.body_idle_s)));
     let io = TokioIo::new(Box::pin(timed));
-    if h2 {
-        let conn = http2::Builder::new(TokioExecutor::new())
+    if let Some(exec) = exec {
+        let conn = http2::Builder::new(exec)
             .timer(TokioTimer::new())
             .max_concurrent_streams(lim.streams)
             .max_header_list_size(lim.header_bytes as u32)

@@ -1,0 +1,226 @@
+{
+  "phase": "smoke",
+  "elapsed": 14.717947482015006,
+  "complete": true,
+  "decision": {
+    "controlled": true,
+    "advance": true
+  },
+  "control": {
+    "direct": 129,
+    "origin_entries": 814,
+    "trials": {
+      "A": {
+        "stages": [
+          {
+            "side": 0,
+            "held127": [
+              127,
+              0
+            ],
+            "status128": 200,
+            "full": [
+              128,
+              0
+            ],
+            "status129": 503,
+            "freed": [
+              127,
+              0
+            ],
+            "replacement": 200,
+            "remaining": [
+              0,
+              0
+            ]
+          }
+        ],
+        "cancellations": 2,
+        "reasons": {
+          "global_full": 1,
+          "header_timeout": 1,
+          "inbound": 0,
+          "local_full": 0,
+          "no_healthy": 1,
+          "origin_503": 1,
+          "other": 0,
+          "transport_502": 1
+        },
+        "peak": 128,
+        "held": [
+          0,
+          0
+        ],
+        "acquired": 137,
+        "released": 137,
+        "waiters": 0,
+        "lost": 0
+      },
+      "L": {
+        "stages": [
+          {
+            "side": 0,
+            "held127": [
+              64,
+              63
+            ],
+            "status128": 503,
+            "full": [
+              64,
+              64
+            ],
+            "status129": 503,
+            "freed": [
+              63,
+              64
+            ],
+            "replacement": 200,
+            "remaining": [
+              0,
+              0
+            ]
+          },
+          {
+            "side": 1,
+            "held127": [
+              63,
+              64
+            ],
+            "status128": 503,
+            "full": [
+              64,
+              64
+            ],
+            "status129": 503,
+            "freed": [
+              64,
+              63
+            ],
+            "replacement": 200,
+            "remaining": [
+              0,
+              0
+            ]
+          }
+        ],
+        "cancellations": 4,
+        "reasons": {
+          "global_full": 0,
+          "header_timeout": 2,
+          "inbound": 0,
+          "local_full": 4,
+          "no_healthy": 2,
+          "origin_503": 2,
+          "other": 0,
+          "transport_502": 2
+        },
+        "peak": 128,
+        "held": [
+          0,
+          0
+        ],
+        "acquired": 274,
+        "released": 274,
+        "waiters": 0,
+        "lost": 0
+      },
+      "G": {
+        "stages": [
+          {
+            "side": 0,
+            "held127": [
+              64,
+              63
+            ],
+            "status128": 200,
+            "full": [
+              65,
+              63
+            ],
+            "status129": 503,
+            "freed": [
+              64,
+              63
+            ],
+            "replacement": 200,
+            "remaining": [
+              0,
+              0
+            ]
+          },
+          {
+            "side": 1,
+            "held127": [
+              63,
+              64
+            ],
+            "status128": 200,
+            "full": [
+              63,
+              65
+            ],
+            "status129": 503,
+            "freed": [
+              63,
+              64
+            ],
+            "replacement": 200,
+            "remaining": [
+              0,
+              0
+            ]
+          }
+        ],
+        "cancellations": 4,
+        "reasons": {
+          "global_full": 2,
+          "header_timeout": 2,
+          "inbound": 0,
+          "local_full": 0,
+          "no_healthy": 2,
+          "origin_503": 2,
+          "other": 0,
+          "transport_502": 2
+        },
+        "peak": 128,
+        "held": [
+          0,
+          0
+        ],
+        "acquired": 274,
+        "released": 274,
+        "waiters": 0,
+        "lost": 0
+      }
+    },
+    "tests": [
+      {
+        "command": [
+          "python3",
+          "-B",
+          "tests/proxy.py"
+        ],
+        "elapsed": 7.855994030018337,
+        "code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "-B",
+          "tests/proxy_grpc.py"
+        ],
+        "elapsed": 1.1946733710356057,
+        "code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "-B",
+          "tests/reload.py"
+        ],
+        "elapsed": 2.3830071120755747,
+        "code": 0
+      }
+    ]
+  }
+}

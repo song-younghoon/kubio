@@ -1,0 +1,217 @@
+diff --git A/src/proxy.rs B/src/proxy.rs
+index 2dbbb70..8c23b1d 100644
+--- A/src/proxy.rs
++++ B/src/proxy.rs
+@@ -28,6 +28,17 @@ use transport::{Clients, StreamingBody};
+ 
+ use crate::{Body, reply};
+ 
++/// Immutable transport address, constructed once from the accepted connection.
++/// Forwarded host and protocol are still selected for each request.
++#[derive(Clone)]
++pub(crate) struct Peer(HeaderValue);
++
++impl From<SocketAddr> for Peer {
++    fn from(peer: SocketAddr) -> Self {
++        Self(peer.ip().to_string().parse().unwrap())
++    }
++}
++
+ #[derive(Default, Deserialize)]
+ #[serde(rename_all = "snake_case")]
+ enum Balance {
+@@ -354,14 +365,14 @@ impl Pool {
+         .flatten()
+     }
+ 
+-    pub async fn send(&self, req: Request<Body>, peer: SocketAddr, tls: bool) -> Response<Body> {
++    pub async fn send(&self, req: Request<Body>, peer: Peer, tls: bool) -> Response<Body> {
+         self.forward(req, peer, tls, false).await
+     }
+ 
+     pub fn send_auth(
+         &self,
+         req: Request<Body>,
+-        peer: SocketAddr,
++        peer: Peer,
+         tls: bool,
+     ) -> impl Future<Output = Response<Body>> {
+         self.forward(req, peer, tls, true)
+@@ -370,7 +381,7 @@ impl Pool {
+     async fn forward(
+         &self,
+         mut req: Request<Body>,
+-        peer: SocketAddr,
++        peer: Peer,
+         tls: bool,
+         auth: bool,
+     ) -> Response<Body> {
+@@ -518,7 +529,7 @@ fn strip_hop(headers: &mut HeaderMap) {
+     }
+ }
+ 
+-fn forward_headers(req: &mut Request<Body>, peer: SocketAddr, tls: bool, ws: bool, auth: bool) {
++fn forward_headers(req: &mut Request<Body>, peer: Peer, tls: bool, ws: bool, auth: bool) {
+     let host = req
+         .uri()
+         .authority()
+@@ -540,7 +551,7 @@ fn forward_headers(req: &mut Request<Body>, peer: SocketAddr, tls: bool, ws: boo
+     if let Some(host) = host {
+         headers.insert("x-forwarded-host", host);
+     }
+-    headers.insert("x-forwarded-for", peer.ip().to_string().parse().unwrap());
++    headers.insert("x-forwarded-for", peer.0);
+     headers.insert(
+         "x-forwarded-proto",
+         HeaderValue::from_static(if tls { "https" } else { "http" }),
+@@ -598,7 +609,7 @@ mod tests {
+             .unwrap();
+         forward_headers(
+             &mut req,
+-            "127.0.0.1:5000".parse().unwrap(),
++            "127.0.0.1:5000".parse::<SocketAddr>().unwrap().into(),
+             true,
+             false,
+             false,
+@@ -613,6 +624,33 @@ mod tests {
+         assert_eq!(headers[TE], "trailers");
+     }
+ 
++    #[test]
++    fn peer_is_connection_local_and_only_replaces_the_address() {
++        for addr in [
++            "[2001:db8::123]:5111",
++            "[::ffff:192.0.2.1]:433",
++            "192.0.2.2:6000",
++        ] {
++            let socket = addr.parse::<SocketAddr>().unwrap();
++            let peer = Peer::from(socket);
++            for (host, auth) in [("one.test", true), ("two.test:9000", false)] {
++                let mut req = Request::builder()
++                    .header(HOST, host)
++                    .header("x-forwarded-for", "one")
++                    .header("x-forwarded-for", "two")
++                    .header("x-forwarded-uri", "/original")
++                    .body(empty())
++                    .unwrap();
++                forward_headers(&mut req, peer.clone(), false, false, auth);
++                let headers = req.headers();
++                assert_eq!(headers.get_all("x-forwarded-for").iter().count(), 1);
++                assert_eq!(headers["x-forwarded-for"], socket.ip().to_string());
++                assert_eq!(headers["x-forwarded-host"], host);
++                assert_eq!(headers.contains_key("x-forwarded-uri"), auth);
++            }
++        }
++    }
++
+     #[tokio::test]
+     async fn least_busy_and_queue_recovery() {
+         let pool = Config {
+diff --git A/src/quic.rs B/src/quic.rs
+index aa7a7b7..458d3af 100644
+--- A/src/quic.rs
++++ B/src/quic.rs
+@@ -107,7 +107,7 @@ async fn serve(
+     let headers = Duration::from_secs(lim.header_timeout_s);
+     let idle = Duration::from_secs(lim.body_idle_s);
+     let connection = timeout(headers, incoming).await??;
+-    let peer = connection.remote_address();
++    let peer = crate::proxy::Peer::from(connection.remote_address());
+     let tls = connection
+         .handshake_data()
+         .and_then(|d| d.downcast::<HandshakeData>().ok())
+@@ -138,6 +138,7 @@ async fn serve(
+         };
+         let server = state.clone();
+         let name = sni.clone();
++        let peer = peer.clone();
+         state.tasks.spawn(async move {
+             let (request, stream) = timeout(headers, resolver.resolve_request()).await??;
+             let (mut tx, rx) = stream.split();
+diff --git A/src/route.rs B/src/route.rs
+index a613e28..8fe96bc 100644
+--- A/src/route.rs
++++ B/src/route.rs
+@@ -7,7 +7,7 @@ use http::{
+ };
+ use percent_encoding::percent_decode_str;
+ use serde::Deserialize;
+-use std::{borrow::Cow, collections::HashMap, net::SocketAddr, path::Path, sync::Arc};
++use std::{borrow::Cow, collections::HashMap, path::Path, sync::Arc};
+ use tokio::sync::Semaphore;
+ 
+ type Pairs = HashMap<String, String>;
+@@ -381,7 +381,7 @@ impl Route {
+         &self,
+         mut req: Parts,
+         body: Body,
+-        peer: SocketAddr,
++        peer: proxy::Peer,
+         tls: bool,
+         compress: bool,
+     ) -> Response<Body> {
+@@ -389,7 +389,7 @@ impl Route {
+             return reply(400, "");
+         }
+         if let Some(auth) = &self.auth
+-            && let Err(res) = auth.verify(&mut req, peer, tls).await
++            && let Err(res) = auth.verify(&mut req, peer.clone(), tls).await
+         {
+             return res;
+         }
+@@ -437,7 +437,7 @@ impl Auth {
+     async fn verify(
+         &self,
+         req: &mut Parts,
+-        peer: SocketAddr,
++        peer: proxy::Peer,
+         tls: bool,
+     ) -> Result<(), Response<Body>> {
+         match self {
+@@ -512,7 +512,7 @@ impl Auth {
+ pub async fn dispatch(
+     site: &Site,
+     req: Request<Body>,
+-    peer: SocketAddr,
++    peer: proxy::Peer,
+     tls: bool,
+ ) -> Response<Body> {
+     let (parts, body) = req.into_parts();
+diff --git A/src/server/data.rs B/src/server/data.rs
+index aefb106..20951a0 100644
+--- A/src/server/data.rs
++++ B/src/server/data.rs
+@@ -154,7 +154,7 @@ impl Generation {
+     async fn dispatch(
+         &self,
+         req: Request<Body>,
+-        peer: SocketAddr,
++        peer: crate::proxy::Peer,
+         sni: Option<&str>,
+     ) -> Response<Body> {
+         let Some(name) = host(&req) else {
+@@ -203,7 +203,7 @@ impl State {
+     pub(crate) async fn process(
+         self: Arc<Self>,
+         mut req: Request<Body>,
+-        peer: SocketAddr,
++        peer: crate::proxy::Peer,
+         sni: Option<&str>,
+     ) -> Response<Body> {
+         let generation = self.live.load_full();
+diff --git A/src/server.rs B/src/server.rs
+index 7a2feb8..eb0f317 100644
+--- A/src/server.rs
++++ B/src/server.rs
+@@ -196,9 +196,11 @@ async fn http<T: AsyncRead + AsyncWrite + Unpin + Send + 'static>(
+ ) {
+     let lim = state.limits;
+     let grace = Duration::from_secs(lim.grace_s);
++    let peer = crate::proxy::Peer::from(peer);
+     let service = service_fn(move |req: Request<Incoming>| {
+         let server = state.clone();
+         let name = sni.clone();
++        let peer = peer.clone();
+         async move {
+             let req = req.map(|b| b.map_err(|e| Box::new(e) as BoxError).boxed_unsync());
+             Ok::<_, Infallible>(server.process(req, peer, name.as_deref()).await)

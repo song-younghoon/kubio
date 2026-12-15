@@ -1,0 +1,28 @@
+--- a/bench/m17_probe.py
++++ b/bench/m17_probe.py
+@@ -79,9 +79,6 @@
+     root = work()
+     if arm=='A':
+         instrument(root)
+-    else:
+-        edit(root/'hyper-1.13.1/src/m17.rs','name.contains("MaybeHttpsStream")',
+-             'name.contains("MaybeHttpsStream") || name.contains("proxy::wire::Wire")')
+     folder = root/('probe'+arm)
+     shutil.copytree(root/arm,folder)
+     with (folder/'Cargo.toml').open('a') as f:
+@@ -92,13 +89,8 @@
+     edit(src/'proxy.rs','Some(Lease {','hyper::m17::hit(14,1); Some(Lease {')
+     edit(src/'proxy.rs','drop(self.slot.take());','drop(self.slot.take());hyper::m17::hit(15,1);')
+     trans=src/'proxy/transport.rs'
+-    if arm=='A':
+-        edit(trans,'let idle = self.idle;', 'hyper::m17::hit(16,1); let idle = self.idle;')
+-        edit(trans,'self.timer = None;', 'hyper::m17::hit(17,1); self.timer = None;')
+-    else:
+-        edit(trans,'if this.timer.is_none() {','hyper::m17::hit(16,1); if this.timer.is_none() {')
+-        edit(trans,'this.timer.set(None);','hyper::m17::hit(17,1); this.timer.set(None);')
+-        edit(trans,'// Only the detached connector','hyper::m17::hit(19,1); // Only the detached connector')
++    edit(trans,'let idle = self.idle;', 'hyper::m17::hit(16,1); let idle = self.idle;')
++    edit(trans,'self.timer = None;', 'hyper::m17::hit(17,1); self.timer = None;')
+     edit(src/'server/data.rs','if let Poll::Ready(Some(Ok(frame))) = &next {',
+          'if next.is_pending(){hyper::m17::hit(18,1);} if let Poll::Ready(Some(Ok(frame))) = &next {')
+     before = tomllib.loads((folder/'Cargo.lock').read_text())

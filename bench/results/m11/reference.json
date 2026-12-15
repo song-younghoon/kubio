@@ -1,0 +1,306 @@
+{
+  "source": "bench/results/m10/standard.json",
+  "sha256": "9d2180f2d12fb849e788b071078b01f68ab08764a5f7d1e84e3c910b771f8fe9",
+  "usable_as_historical_baseline": true,
+  "changed": [],
+  "changed_inputs": [
+    "ca.pem",
+    "leaf.pem"
+  ],
+  "template_sha256": {
+    "kubio/kubio.toml": "9e0c13457ddf89bc4cb6a585062f590fbe9f0256c6dd6104f42c01f690403163",
+    "caddy/Caddyfile": "57efd49aa07042033145b890dac9d4402ee6380b6e7d18cb777adbb875874c00",
+    "nginx/nginx.conf": "cff2acd0b6d8c254686c29f739158bb66c0ac1fe195ec3175df3ab29fcf4db9f",
+    "traefik/dynamic.toml": "e088eec045c0959bd82447f1db4bd5e5d61ab9707c3a50b613145465d2b5ec4f",
+    "traefik/traefik.toml": "c273b3ccaea513c6416a2232b4622fa52ab6d65396bea3765b8c102278fc51c4"
+  },
+  "cfg": {
+    "profile": "standard",
+    "phase": "compare",
+    "servers": [
+      "kubio",
+      "caddy",
+      "nginx",
+      "traefik"
+    ],
+    "cases": [
+      "a1",
+      "rate",
+      "h2",
+      "tls-h1"
+    ],
+    "backend": "rust",
+    "backend_cpus": [
+      2
+    ],
+    "rate": 12000,
+    "duration": 8,
+    "warmup": 2,
+    "repeat": 3,
+    "time_budget": 600
+  },
+  "executable": {
+    "load": {
+      "bytes": 9040512,
+      "sha256": "3e9ba6a2509311e9a93b417a3aa3770aaf19de71d8445cec8d30c58e257d626d"
+    },
+    "caddy": {
+      "bytes": 50892960,
+      "sha256": "a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf"
+    },
+    "rust": {
+      "bytes": 1098568,
+      "sha256": "d6532af712eafff71781b5e2777a550efbd2fefd3e10ed9b1b679387e139ee10"
+    },
+    "kubio": {
+      "bytes": 12229456,
+      "sha256": "a34e05c2f5e2565abfc1b35489130dbc911b25d2da54a276d9fb62afc8f005a6"
+    },
+    "nginx": {
+      "bytes": 1791920,
+      "sha256": "c72385aa18a4d69f1bd98d3a8d1678ac5cb6f62b30620b6cc4dd367d070911f7"
+    },
+    "traefik": {
+      "bytes": 217329824,
+      "sha256": "aab2e9145e7693e6d097d2bd4ef4e3606292e7c569b2774e7a62f812ed53a5c8"
+    }
+  },
+  "inputs": {
+    "tls.py": "d4eef8b89bda38abd6adf4b395c7532b28ce25468ee53ca15d43cbf8d960baeb",
+    "ca.pem": "8f746fa678fac6a4bee23050720fd6d6782f30ace44e4674d9c035bccb5ae165",
+    "leaf.pem": "187b8d90e32a298cbac68d61b034aeef97e89c29b9e0620db3109bb2b619475e",
+    "experiment.py": "9f59ee84786b1a8db58d1096cd74ccec9cca63bbe87cc3f8df7e98b7534ec79e",
+    "load.go": "6086430ff19c27f566d1197c3c5fd3575c03a1a1929247451b82183cd7682aba",
+    "m8.py": "bb0d4cb4c40275fe2b02533eb80f7ab0856ea3578840b2cc2517958b5c548e52",
+    "m8_server.py": "da42d686045c1dcab7cf1a3d3cbcc9d8dfd86056e1e6a33d19e09892cd92d972",
+    "plan.py": "9e08516fbb384660baea678f9db8d6c9842515cf5c70cb81d6bda4af581e7f4a",
+    "products.py": "63cc41a78046e2157f5a60b81f089e2f70a386b5ea4d8864468c61c5cbd6bcb9",
+    "run.py": "1c3996c3f78049d9c5bf79dde06ac52491d10481acf26cc89ea08e95f4405fcf",
+    "Cargo.lock": "f6ce04e7a35aee18c622d6123bdcafe890bb239947fad9b08e677f7fcc8ea899",
+    "Cargo.toml": "877ff453c493f0ebc79cfd6859b4f05e5119b6717a6d0bba5664c7f07916145f",
+    "main.rs": "ea193c6e9af56e665af9a4d61b7fb66ccdb0ba2835f1b2c77bc6d70606bf4dca",
+    "scope.py": "c97a1af5276ebed750b783877e454fe8e88fafcc4d358fb53585ab4a3f1fca41"
+  },
+  "machine": {
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "cpu": "AMD Ryzen 5 7600 6-Core Processor",
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "siblings": {
+      "0": "0,6",
+      "1": "1,7",
+      "2": "2,8",
+      "3": "3,9",
+      "4": "4,10",
+      "5": "5,11",
+      "6": "0,6",
+      "7": "1,7",
+      "8": "2,8",
+      "9": "3,9",
+      "10": "4,10",
+      "11": "5,11"
+    },
+    "cpu_sets": {
+      "product": [
+        0,
+        1
+      ],
+      "client": [
+        2,
+        3,
+        8,
+        9
+      ],
+      "origin": [
+        5,
+        4
+      ]
+    },
+    "fd_limit": [
+      4096,
+      524288
+    ],
+    "scope": true,
+    "max_kib": {
+      "product": 262144,
+      "origin": 262144,
+      "client": 524288
+    },
+    "cgroup_limits": {
+      "cpu.max": "max 100000",
+      "memory.max": "max"
+    },
+    "concurrency": 32
+  },
+  "production": "7e403fa9dcb6cd4d9ab881d73c705126d5b4573f731d577b4bed502a0a962f29",
+  "layout": {
+    "product": [
+      0,
+      1
+    ],
+    "origin": [
+      5,
+      4
+    ],
+    "client": [
+      2,
+      3,
+      8,
+      9
+    ],
+    "allowed": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "siblings": {
+      "0": "0,6",
+      "1": "1,7",
+      "2": "2,8",
+      "3": "3,9",
+      "4": "4,10",
+      "5": "5,11",
+      "6": "0,6",
+      "7": "1,7",
+      "8": "2,8",
+      "9": "3,9",
+      "10": "4,10",
+      "11": "5,11"
+    },
+    "cores": {
+      "0": {
+        "physical_package_id": 0,
+        "core_id": 0
+      },
+      "1": {
+        "physical_package_id": 0,
+        "core_id": 1
+      },
+      "2": {
+        "physical_package_id": 0,
+        "core_id": 2
+      },
+      "3": {
+        "physical_package_id": 0,
+        "core_id": 3
+      },
+      "4": {
+        "physical_package_id": 0,
+        "core_id": 4
+      },
+      "5": {
+        "physical_package_id": 0,
+        "core_id": 5
+      },
+      "6": {
+        "physical_package_id": 0,
+        "core_id": 0
+      },
+      "7": {
+        "physical_package_id": 0,
+        "core_id": 1
+      },
+      "8": {
+        "physical_package_id": 0,
+        "core_id": 2
+      },
+      "9": {
+        "physical_package_id": 0,
+        "core_id": 3
+      },
+      "10": {
+        "physical_package_id": 0,
+        "core_id": 4
+      },
+      "11": {
+        "physical_package_id": 0,
+        "core_id": 5
+      }
+    },
+    "cgroup": {
+      "lineage": [
+        {
+          "path": "/user.slice/user-1000.slice/user@1000.service/app.slice/codex-managed-app-server.service",
+          "cpu.max": "max 100000",
+          "cpuset.cpus.effective": null
+        },
+        {
+          "path": "/user.slice/user-1000.slice/user@1000.service/app.slice",
+          "cpu.max": "max 100000",
+          "cpuset.cpus.effective": null
+        },
+        {
+          "path": "/user.slice/user-1000.slice/user@1000.service",
+          "cpu.max": "max 100000",
+          "cpuset.cpus.effective": null
+        },
+        {
+          "path": "/user.slice/user-1000.slice",
+          "cpu.max": "max 100000",
+          "cpuset.cpus.effective": null
+        },
+        {
+          "path": "/user.slice",
+          "cpu.max": "max 100000",
+          "cpuset.cpus.effective": "0-11"
+        },
+        {
+          "path": "/",
+          "cpu.max": null,
+          "cpuset.cpus.effective": "0-11"
+        }
+      ],
+      "cpuset_effective": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "quota_cpus": null
+    },
+    "tick_hz": 100,
+    "tick_fields": [
+      "user",
+      "nice",
+      "system",
+      "idle",
+      "iowait",
+      "irq",
+      "softirq",
+      "steal"
+    ],
+    "tick_scope": "/proc/stat host including other processes",
+    "role_per_cpu": null
+  },
+  "groups": 17,
+  "direct_over_peak": 1.3555614935460465
+}

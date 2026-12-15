@@ -1,0 +1,91 @@
+--- a/src/proxy/transport.rs
++++ b/src/proxy/transport.rs
+@@ -55,7 +55,7 @@
+ 
+ #[derive(Clone)]
+ pub(super) struct Clients {
+-    normal: Client<Connector, Upload>,
++    normal: [Client<Connector, Upload>; 2],
+     h2c: Option<Client<Connector, Upload>>,
+     websocket: Client<Connector, Upload>,
+     header_timeout: Duration,
+@@ -83,7 +83,7 @@
+                 .map_err(|_| "upstream TLS protocol mismatch")?
+                 .with_root_certificates(roots)
+                 .with_no_client_auth();
+-        let build = |h2c: bool, force_http1: bool| {
++        let build = |h2c: bool, force_http1: bool, idle: usize| {
+             let mut tcp = HttpConnector::new();
+             tcp.enforce_http(false);
+             tcp.set_nodelay(true);
+@@ -99,7 +99,7 @@
+             Client::builder(TokioExecutor::new())
+                 .pool_timer(TokioTimer::new())
+                 .pool_idle_timeout(Duration::from_millis(cfg.idle_timeout_ms))
+-                .pool_max_idle_per_host(cfg.max_idle)
++                .pool_max_idle_per_host(idle)
+                 .http1_max_buf_size(65_536)
+                 .http2_max_header_list_size(65_536)
+                 .http2_only(h2c)
+@@ -109,14 +109,38 @@
+                     Duration::from_millis(cfg.connect_timeout_ms),
+                 ))
+         };
++        // Both modes use the same selection path. A clone shares Hyper's
++        // pool, while a second build allocates an independent idle cache.
++        let split = match std::env::var("KUBIO_DIAG_POOLS").as_deref() {
++            Ok("1") => false,
++            Ok("2") => true,
++            _ => return Err("expected KUBIO_DIAG_POOLS=1 or 2".into()),
++        };
++        if split && !cfg.max_idle.is_multiple_of(2) {
++            return Err("expected an even idle limit".into());
++        }
++        let first = build(
++            false,
++            false,
++            if split {
++                cfg.max_idle / 2
++            } else {
++                cfg.max_idle
++            },
++        );
++        let second = if split {
++            build(false, false, cfg.max_idle / 2)
++        } else {
++            first.clone()
++        };
+         Ok(Self {
+-            normal: build(false, false),
++            normal: [first, second],
+             h2c: cfg
+                 .targets
+                 .iter()
+                 .any(|s| s.starts_with("h2c://"))
+-                .then(|| build(true, false)),
+-            websocket: build(false, true),
++                .then(|| build(true, false, cfg.max_idle)),
++            websocket: build(false, true, cfg.max_idle),
+             header_timeout: Duration::from_millis(cfg.header_timeout_ms),
+         })
+     }
+@@ -132,7 +156,18 @@
+         } else if ws {
+             &self.websocket
+         } else {
+-            &self.normal
++            // Choose at the first poll of this upstream attempt. The
++            // selected client stays with the future even if its task moves.
++            thread_local! {
++                static LANE: usize = {
++                    let metrics = tokio::runtime::Handle::current().metrics();
++                    assert_eq!(metrics.num_workers(), 2);
++                    let id = std::thread::current().id();
++                    (0..2).find(|&i| metrics.worker_thread_id(i) == Some(id)).unwrap()
++                };
++            }
++            let lane = LANE.with(|&i| i);
++            &self.normal[lane]
+         };
+         timeout(self.header_timeout, client.request(request.map(Upload)))
+             .await
