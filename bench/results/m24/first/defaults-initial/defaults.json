@@ -1,0 +1,82 @@
+{
+  "plan": "b8cdd740973b647e3a020298e780c56b06548ecc1f100bacc8fc389576e01cac",
+  "origin": [
+    {
+      "id": 0,
+      "path": "/probe/a",
+      "generation": 1,
+      "rx_us": 83582,
+      "eof_us": 5087294
+    },
+    {
+      "id": 1,
+      "path": "/b",
+      "generation": 1,
+      "rx_us": 85114,
+      "sent_us": 85116
+    },
+    {
+      "id": 2,
+      "path": "/probe/a",
+      "generation": 1,
+      "rx_us": 5094650,
+      "eof_us": 10095789
+    },
+    {
+      "id": 3,
+      "path": "/b",
+      "generation": 1,
+      "rx_us": 5097044,
+      "sent_us": 5097046
+    }
+  ],
+  "samples": {},
+  "requests": [
+    {
+      "path": "/b",
+      "start_us": 84663,
+      "generation": 1,
+      "status": 200,
+      "end_us": 85276
+    },
+    {
+      "path": "/b",
+      "start_us": 5089427,
+      "generation": 1,
+      "status": 503,
+      "end_us": 5089814
+    },
+    {
+      "path": "/b",
+      "start_us": 5096726,
+      "generation": 1,
+      "status": 200,
+      "end_us": 5097140
+    },
+    {
+      "path": "/b",
+      "start_us": 10098920,
+      "generation": 1,
+      "status": 503,
+      "end_us": 10099225
+    }
+  ],
+  "commands": [],
+  "configs": {},
+  "errors": [],
+  "front": 50825,
+  "port": 44029,
+  "servers": {
+    "C": {
+      "input": "1fe2b1c4415c749408c03ff8cd85f8174f64fad2d20f9878c651207f4d5212ad",
+      "exit": 0
+    },
+    "X": {
+      "input": "bf787e9fe486021c0eb08dde89b2e2115c50380783d167dd9bda37a67be870b4",
+      "exit": 0
+    }
+  },
+  "input_sha256": "1fe2b1c4415c749408c03ff8cd85f8174f64fad2d20f9878c651207f4d5212ad",
+  "toml": "[server]\nhttp_listen = \"127.0.0.1:50825\"\n\n[upstream.pool_1]\ntargets = [\"http://127.0.0.1:44029\"]\nhealth_path = \"/probe/a\"\nhealth_interval_ms = 30000  # Caddy 2.11.9 default (health_interval)\nhealth_timeout_ms = 5000  # Caddy 2.11.9 default (health_timeout)\n\n[[site]]\nhost = \"isolate.test\"\ntls = \"off\"\n\n[[site.route]]\npreserve_host = true\nupstream = \"pool_1\"\n",
+  "elapsed_s": 10.101076326915063
+}

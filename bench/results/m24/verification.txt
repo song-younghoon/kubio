@@ -1,0 +1,35 @@
+M24 · 2026-12-16 KST · Linux x86_64
+main = origin/main = fdafc356d9d4d50de1d50dee23e9946ac16a4e0c
+Clean working tree and index, ahead 0 behind 0. No changes to Cargo.lock or toolchain.
+Before edits and again in a separate git archive of fdafc35 with set -euo pipefail
+  sha256sum --quiet -c bench/results/m23/SHA256SUMS   PASS
+  python3 -B bench/m23_verify.py | cmp - bench/results/m23/decision.json   PASS
+
+Build paths, profiles, compiler versions, SHA-256 and separately timed steps in build.json.
+  old (M23), new (M24), lean (M24 --no-default-features) in separate targets
+  cargo build --release --locked   PASS all three, rustc 1.100.1
+  cargo fmt --all -- --check   PASS
+  cargo clippy --workspace --locked --all-targets [--no-default-features] -- -D warnings   PASS both
+  cargo test --offline --workspace --locked [--no-default-features]   PASS 33 unit + 1 integration each
+  readelf -p .comment identified rustc 1.98.0 for the initial M21 fixture only
+  cargo +1.100.1 build --release --locked   PASS patched Rust origin, verified ELF
+  M21 full regression passed again using this origin and final M24 binary
+  Python 3.13.14, tests/m23-requirements.txt, Ruff 0.17.7
+  python3 -B scripts/migrate_rules.py   PASS 169 features, 43 scoped rules
+  python3 -B -m unittest discover -s tests -p 'test_migrate_*.py'   PASS 54
+  ruff check and ruff format --check   PASS 20 Python sources (see reproduce.md)
+  bash -n bench/m24_run.sh   PASS
+  python3 -B tests/docs.py   PASS after documentation edits, 9 TOML, 5 Caddyfile
+  python3 -B bench/m24_verify.py | cmp - bench/results/m24/decision.json   PASS
+  Zipapp built independently in the offline verifier, identical SHA-256.
+  First attempt patches checked in isolation against recorded files.
+  No previous load, remote tests, PGO, L3/L4, public CA, service change or deployment.
+
+Elapsed wall seconds (GNU time per phase, includes dry run, process lifecycle and cleanup)
+  first/ 80.27 (including two fixture aborts at 2.09 and 10.33)
+  pre-guard/ 26.96 (final server, prior CLI)
+  previous-origin/ 16.44 (final server, prior M21 origin)
+  final 67.77 (smoke 5.75, deadline 16.54, lifecycle 2.12, defaults 10.32,
+               contracts 2.82, variants 6.61, negative 7.25, regression 16.36)
+  sum 191.44 plus 2.00 allowance for directories and setup checks = 193.44 / 330.
+  Build, package installation, static and offline validation outside the real-server budget.

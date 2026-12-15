@@ -1,0 +1,135 @@
+{
+  "plan": {
+    "schema": "m24-negative-1",
+    "cap_s": 18,
+    "estimate_s": {
+      "setup": 1,
+      "warmup": 0,
+      "checks": 12,
+      "cleanup": 1
+    },
+    "sha256": {
+      "cli": "ebbe3fc6143913befa98bf385a45d04ba8546010520ffbdead28674ad84139ed",
+      "X": "0c9195062ef78844530aea6069af1c968a79fee5d4f9dc19f155682c63e0993b",
+      "old": "53508b8847871ac01cc96488ca5fbf92e69bb18487cf1d1e2372f586bab735a4"
+    },
+    "executables": {
+      "cli": "/home/andrew/.codex/tmp/storage/kubio.hVos86jz/kubio-migrate",
+      "X": "/home/andrew/.codex/tmp/storage/kubio.hVos86jz/new/release/kubio",
+      "old": "/home/andrew/.codex/tmp/storage/kubio.hVos86jz/old/release/kubio"
+    },
+    "source_sha256": {
+      "bench/m24_negative.py": "61d703078cc9b2c365508912398cbd295a54c95cb7442d55cd99aab7845d49bc",
+      "bench/m23_negative.py": "54a3eb303192a1b57dbcf2f64b5f64df50ee23ac7801c06257fc6f8b825b1060",
+      "bench/results/m23/negative.json": "88a7546a5240996c0d1b53ed8db292dd4d9ba912602ca0577a42945eb1443f2e",
+      "examples/m23/Caddyfile.blocked": "d2b76e0c9e6110aca85111b5a3b10cd678b9618e1c9afed1ac152939fe5bcb64",
+      "scripts/kubio-migrate": "c08627dd10ecb5f49965dbca41ef1cd95b659b8f1783230a8470af9748819854",
+      "scripts/migrate/__init__.py": "f21ecab1328df86fbd91852a395d4b718fc0b083ba2d1f419728493740c1564f",
+      "scripts/migrate/actions.py": "9680f6f2010842c5106a14cda462de577e1b848957e62aeb9edf2d5b8f864317",
+      "scripts/migrate/cli.py": "e39fe570df4ead36e2df682f3b13bc4a2deda70fe495e48cdca29ca71bafebc6",
+      "scripts/migrate/core.py": "8dec3d98d192ab40961c8f5e62079394827b670367e6d17d7eb911ad72796c34",
+      "scripts/migrate/parser.py": "213482e1aed523f2090ac2f01841b8c9934092623b754dc7526401e789e13e46",
+      "scripts/migrate/report.py": "5912da5a8a8339e38794cbe39a32760afeb48fc9ea2fc58e62a44459b8ed209f",
+      "scripts/migrate/routes.py": "83d3c8e4d6d2241f408467335a5d6ce1b5232175075d97af4f8125da9b5272a2",
+      "scripts/migrate/rules.json": "98d852c711de0c1981232fb6eeca1780f071511497b74f9b8611b42bccd616fd",
+      "scripts/migrate/schema.json": "cd1578328a0c8eb6e60b60dc02e1a79153b7b77199e508a1fd4dc06f3a73b218"
+    },
+    "prior_blocked": [
+      "added-directive",
+      "another-site",
+      "import",
+      "snippet",
+      "environment",
+      "placeholder",
+      "regex",
+      "cel",
+      "dynamic-origin",
+      "tls-trust",
+      "child-option",
+      "ambiguous-prefix",
+      "conflicting-handles",
+      "bcrypt",
+      "multi-user",
+      "origin-credentials",
+      "unbalanced",
+      "bad-quote",
+      "bad-encoding",
+      "incompatible-ports",
+      "unknown-global"
+    ],
+    "new_blocked": {
+      "zero": "probe_duration",
+      "negative": "probe_duration",
+      "range": "probe_duration",
+      "overflow": "probe_duration",
+      "precision": "probe_duration",
+      "unit": "probe_duration",
+      "duplicate": "duplicate_probe_option",
+      "misplaced": "probe_context",
+      "body": "probe_policy",
+      "no-uri": "probe_path_required"
+    },
+    "expected": {
+      "health-timeout": {
+        "*": [
+          30000,
+          500,
+          "caddy_default",
+          "explicit"
+        ]
+      },
+      "reordered": {
+        "*": [
+          30000,
+          500,
+          "caddy_default",
+          "explicit"
+        ]
+      },
+      "defaults": {
+        "*": [
+          30000,
+          5000,
+          "caddy_default",
+          "caddy_default"
+        ]
+      },
+      "two-pools": {
+        "/first": [
+          50,
+          1,
+          "explicit",
+          "explicit"
+        ],
+        "*": [
+          60000,
+          3600000,
+          "explicit",
+          "explicit"
+        ]
+      },
+      "inactive": {}
+    },
+    "io_failures": [
+      "existing-output",
+      "existing-report",
+      "source-output",
+      "output-report",
+      "link-input",
+      "link-output",
+      "link-parent",
+      "bad-parent",
+      "missing-checker"
+    ],
+    "positive_runs": 2,
+    "old_checker": {
+      "check_exit": 1,
+      "convert_exit": 2,
+      "status": "invalid",
+      "validation": "failed",
+      "validation_error": "check_rejected",
+      "published": false
+    }
+  },
+  "dry_s": 0.023383634048514068
+}

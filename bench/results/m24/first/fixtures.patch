@@ -1,0 +1,52 @@
+--- a/tests/m24_defaults.py
++++ b/tests/m24_defaults.py
+@@ -69 +69 @@
+-            gate.child = process = await asyncio.create_subprocess_exec(
++            process = await asyncio.create_subprocess_exec(
+--- a/tests/m24_lifecycle.py
++++ b/tests/m24_lifecycle.py
+@@ -72 +72 @@
+-        return http + site + '[[site.route]]\nrespond={status=200, body="live"}\n'
++        return http + site + 'respond={status=200, body="live"}\n'
+@@ -252,4 +252 @@
+-        request = asyncio.create_task(self.request("/a"))
+-        ordinary = await self.wait_call("/a")
+-        normal_release = asyncio.create_task(self.finish(ordinary, 0.4))
+-        await request
++        await self.request("/a")
+@@ -258 +254,0 @@
+-        await normal_release
+@@ -402,2 +397,0 @@
+-                and ordinary["eof_us"] < ordinary["release_us"]
+-                and 375000 <= ordinary["release_us"] - ordinary["rx_us"] <= 600000
+@@ -464,17 +457,0 @@
+-
+-            def active_config(budget, row=row):
+-                return settings(row["front"], row["origin_port"], "pools", budget)
+-
+-            changes = [
+-                row["configs"][c["config"]]
+-                for c in row["commands"]
+-                if c["verb"] == "reload" and c["exit"] == 0
+-            ]
+-            idle = settings(row["front"], row["origin_port"], "idle")
+-            require(
+-                changes
+-                == [config, active_config(600), idle]
+-                + [active_config(600), idle] * 3
+-                + [active_config(600)],
+-                "reload sequence",
+-            )
+@@ -482,12 +458,0 @@
+-            for value, check, reload in zip(INVALID, bad[::2], bad[1::2], strict=True):
+-                invalid = (
+-                    active_config(value)
+-                    if value != "no-path"
+-                    else active_config(500).replace('health_path="/probe/a"\n', "")
+-                )
+-                require(
+-                    check["config"] == reload["config"]
+-                    and row["configs"][check["config"]] == invalid
+-                    and check["field_error"],
+-                    "validation context",
+-                )

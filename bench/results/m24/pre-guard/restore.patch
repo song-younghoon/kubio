@@ -1,0 +1,24 @@
+--- a/scripts/migrate/actions.py
++++ b/scripts/migrate/actions.py
+@@ -160,7 +159,0 @@
+-    # Kubio omits the default HTTP port from Host. Caddy constructs its
+-    # active probe URL with JoinHostPort, even for port 80.
+-    if any(target.endswith(":80") for target in pool["targets"]):
+-        for key, item in options.items():
+-            trace.fail(item, "probe_host_port", [PROBE_OPTIONS[key]])
+-        return defaults
+-
+--- a/scripts/migrate/report.py
++++ b/scripts/migrate/report.py
+@@ -29,4 +28,0 @@
+-    "probe_host_port": (
+-        "HTTP 80번 원점의 점검 Host에서 포트가 생략되어 다른 가상 호스트가 응답할 수 있습니다.",
+-        "기존 서비스를 유지하세요. 점검 Host를 보존할 수 있는 원점 구성을 확인한 후 다시 분석하세요.",
+-    ),
+--- a/bench/m24_negative.py
++++ b/bench/m24_negative.py
+@@ -90 +89,0 @@
+-        "host-port": (ACTIVE.replace(":9050", ":80"), "probe_host_port"),
+@@ -276 +275 @@
+-            and row["feature_ids"] == (["P15"] if key == "host-port" else ["P16"])
++            and row["feature_ids"] == ["P16"]

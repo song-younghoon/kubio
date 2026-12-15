@@ -1,0 +1,115 @@
+{
+  "schema": "m24-contracts-1",
+  "variants": false,
+  "tests": [
+    "original",
+    "streams"
+  ],
+  "cap_s": 90,
+  "estimate_s": {
+    "setup_and_conversion": 10,
+    "warmup": 0,
+    "interaction": 25,
+    "cleanup": 5
+  },
+  "executables": {
+    "C": "/usr/bin/caddy",
+    "X": "/home/andrew/.codex/tmp/storage/kubio.hVos86jz/new/release/kubio",
+    "cli": "/home/andrew/.codex/tmp/storage/kubio.hVos86jz/kubio-migrate"
+  },
+  "versions": {
+    "C": "v2.11.9",
+    "X": "kubio 0.1.0",
+    "cli": "kubio-migrate M24 (kubio.migrate.v1)"
+  },
+  "sha256": {
+    "C": "a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf",
+    "X": "de6f17e58abd1d1c027d105f1806938f8854fe061290972ace05cc68037b18fb",
+    "cli": "2f11cb524cfbfaa0c7e8b14610d5ffa07c0e3ddf6b7191a3dac8fcd63c1b5f34"
+  },
+  "source_sha256": {
+    "tests/m24_contracts.py": "dcfd676b1f2f3432ffa93275d09086eda369ffd04b25b1df42610f88681a4753",
+    "tests/m22_sites.py": "32e9edefd4b8be56401b4c93066f96235dbd587ec3c52ac473e2f30fe9a8c576",
+    "tests/m22_sites_cases.py": "8e3c2936b014c37c7848e8788649e357f9ba1aabfbfec7bdda0c8edab749553a",
+    "tests/m22_streams.py": "23fccdb70bd8dceb4d9d9c4a6f9faf130cc52381e52e68615488aa99e6de85f5",
+    "tests/m23_contracts.py": "b12d5790dda85352399332952f1b6d44a61cc592b5c191583b59c2cacf2032a2",
+    "tests/m23_contract_variants.py": "78555adc55162ac686a8f90fc0dd7a13de31a08e0cc171f6bcf65c623b6ea748",
+    "tests/tls.py": "d4eef8b89bda38abd6adf4b395c7532b28ce25468ee53ca15d43cbf8d960baeb",
+    "examples/m22/sites/Caddyfile.in": "96269f1ceee5cbb6453e23efea6b551015ba726ea170b3014fda519df83db407",
+    "examples/m22/streams/Caddyfile.in": "17efc15265c80a3b5e8f5e2fb91187814cd147accaa67b24721f8ac38de7e47e",
+    "examples/m22/sites/public/assets/doc/index.html": "eda06cf502ab61e061040a8e7c49f1c9397a7e8400bdf37b7c63c9b752315922",
+    "examples/m22/sites/public/assets/main.txt": "2ec06807c18245e8a4a4a93fec4303622cc4b2887eb2763ce77100e1380a74ac",
+    "examples/m22/sites/public/index.html": "ca37fec073f2ec564a4775c95db1dcb2b4729448a3bac5d7262e5325bb97eedf"
+  },
+  "site_ids": [
+    "spa.root",
+    "spa.deep",
+    "spa.apix",
+    "spa.api",
+    "spa.slash",
+    "spa.strip",
+    "spa.case",
+    "spa.api404",
+    "spa.keep",
+    "spa.asset404",
+    "spa.get",
+    "spa.head",
+    "spa.range",
+    "spa.etag",
+    "spa.modified",
+    "spa.dir",
+    "spa.file",
+    "spa.index",
+    "spa.gzip",
+    "spa.zstd",
+    "rules.host",
+    "rules.match",
+    "rules.method",
+    "rules.header",
+    "rules.query",
+    "rules.redirect",
+    "rules.rewrite",
+    "rules.cookies",
+    "rules.forward",
+    "rules.sort",
+    "rules.route",
+    "pool.healthy",
+    "pool.exclude",
+    "pool.recover"
+  ],
+  "stream_ids": [
+    "stream-sse-deny",
+    "stream-sse-live",
+    "stream-sse-cancel",
+    "stream-sse-reload",
+    "stream-ws-deny",
+    "stream-ws-live",
+    "stream-ws-cancel",
+    "stream-ws-reload",
+    "stream-grpc-deny",
+    "stream-grpc-live",
+    "stream-grpc-cancel",
+    "stream-grpc-reload"
+  ],
+  "normalization": {
+    "Date, Last-Modified": "Runtime timestamps. Check actual conditional GET.",
+    "ETag": "Opaque per provider. Use exact tag from that provider for validation.",
+    "Server, Via, X-Request-Id": "Server identity and dynamic correlation fields.",
+    "Content-Encoding": "Compare negotiated encoding and Vary, decode before hashing.",
+    "Content-Length, Transfer-Encoding": "Representation framing differs. Check bytes and HEAD length.",
+    "Location": "Compare literal URI without following it. No port normalization.",
+    "308 canonical GET body": "Check Caddy's Go-generated HTML link and Kubio's empty body separately.",
+    "Origin Host": "Explicit upstream authority or public request authority, including port.",
+    "Pool order": "Allowed set and counts, no comparison of selection order."
+  },
+  "expected_pool": {
+    "health_path": "/health",
+    "health_interval_ms": 50,
+    "health_timeout_ms": 500
+  },
+  "mapping": {
+    "original": "automatic",
+    "streams": "--http-listen loopback"
+  },
+  "dry_s": 0.11450736201368272
+}
