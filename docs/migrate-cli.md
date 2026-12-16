@@ -22,7 +22,7 @@ cli="$KUBIO_WORK/kubio-migrate"
 "$KUBIO" check -c "$KUBIO_WORK/site.toml"
 ```
 
-`kubio-migrate` 한 파일을 실행 권한과 함께 복사할 수 있다. 소스 트리에서는 `./scripts/kubio-migrate`도 같은 동작을 한다. `--kubio`를 생략하면 PATH에서 `kubio`를 찾는다. 신뢰하는 바이너리의 절대 경로를 권장한다. 입력 파일이나 다운로드한 실행문을 검사기로 지정하지 않는다. 검사기나 일반판의 버전이 달라지면 [계약 재검증](../bench/results/m29/reproduce.md)이 필요하다.
+`kubio-migrate` 한 파일을 실행 권한과 함께 복사할 수 있다. 소스 트리에서는 `./scripts/kubio-migrate`도 같은 동작을 한다. `--kubio`를 생략하면 PATH에서 `kubio`를 찾는다. 신뢰하는 바이너리의 절대 경로를 권장한다. 입력 파일이나 다운로드한 실행문을 검사기로 지정하지 않는다. 검사기나 일반판의 버전이 달라지면 [계약 재검증](../bench/results/m30/reproduce.md)이 필요하다.
 
 [성공 예제](../examples/m23/Caddyfile)는 `demo.test`의 `/api/*`에서 접두사를 제거하고 예제 원점에 보낸다. `/api`와 `/apix`에서는 고정 응답을 선택한다. 파일 생성과 검사에는 원점이나 사용 가능한 포트가 필요하지 않다. [JSON 예시](../bench/results/m23/Caddyfile.json)의 첫 두 경로는 `/api/*`, `*` 순이다.
 
@@ -64,6 +64,32 @@ M26부터 `inspect`와 `convert` 보고서는 파일마다 `selection.mode` 한 
 | `automatic` | 매핑이나 집계 정책 변경 없이 준비됨 |
 
 `selection.mappings`에는 지정한 매핑의 **이름**만, `selection.probe_counting`에는 선택 인자 또는 `null`을 남긴다. `selection.pools`에는 선택한 집계 정책을 적용할 풀 이름이 들어간다. `selection.limits`에서 보장되지 않는 동작을 확인한다. `probe_pools[]`에는 점검 구문을 읽을 수 있는 풀의 이름, `reverse_proxy`의 행·열, 사이트와 경로, 원점 수, 복귀·제외 임계값을 담는다.
+
+## 인증된 다중 원점
+
+[한 명령으로 실습하기](../examples/m30/README.md) · [시험 결과](../bench/M30.md). 수동 TLS 한 사이트에서 인증 입력이 [세션 계약](#외부-인증-이식)을 충족할 때만 `--auth-input session`을 선택한다. 먼저 [분기 순서와 재작성](#인증-경로와-재작성)의 명령으로 검사한다. 검사기에는 M30 일반판을 지정한다. 새 키를 거절하면 생성 파일을 게시하지 않는다.
+
+`items[].branch.pool`에서 프록시 행 번호, 풀 이름, 선언 순서대로 나열된 `targets`, `balance`와 `balance_source`, 동률 처리, 능동 점검 경로·횟수 정책, `passive_health`와 `retries`를 읽는다. 같은 분기의 `auth`와 `verify`, 원본 위치, `feature_ids`, 대상 TOML 키, 점검별 `settings`를 함께 본다. 보고서도 내부 주소가 포함된 비공개 파일로 관리한다.
+
+| 원본 | 이식 결과와 조치 |
+|---|---|
+| 여러 고정 HTTP 원점, 정책 생략 | Caddy 2.11.9 기본값 `random`을 기록한다. `balance_source=caddy_default`다. |
+| `lb_policy round_robin`, `random`, `first`, `least_conn` | 원본 선택을 기록한다. `least_conn`은 전용 원점만 허용하고 `random_ties=true`를 쓴다. [커서와 용량의 차이](proxy.md#부하-분산과-수동-제외)를 확인한다. |
+| `health_uri` | [점검 범위](#상태-점검-이식)를 적용한다. 생략한 간격과 시한은 30초·5초다. 점검 경로가 없는 풀에는 점검을 추가하지 않는다. |
+| 수동 제외와 재시도 생략 | 새 보호 업무 풀에는 `passive_health=false`와 `retries=0`을 쓴다. 기존 단일 대상 축약형과 일반 경로는 종전과 같이 네이티브 수동 제외 기본값을 사용한다. |
+| 명시적 `fail_duration`, 실패 기준, `unhealthy_request_count`, `lb_retries`, `lb_try_*` | 의미를 보존할 수 없어 파일 전체를 차단한다. 해당 정책이 필요한 서비스는 기존 설정을 유지한다. |
+
+점검 임계값이 2 이상이면 두 선택이 모두 필요하다. 아래 명령에서 `pool`은 `inspect`의 점검 풀 이름, `opts`는 아래 [인증 경로 예시](#인증-경로와-재작성)의 배열이다. 횟수 차이를 확인한 뒤에만 변환을 진행한다.
+
+```bash
+"$cli" compare ./Caddyfile "${opts[@]}" --pool "$pool" --initial up --sequence FFSSFSSS
+"$cli" inspect ./Caddyfile "${opts[@]}" --probe-counting caddy-2.11.9 --format json
+```
+
+- 한 풀은 서로 다른 고정 주소 1~256개, 세션 사이트의 업무 대상은 중복 사용을 포함해 총 1,024개까지다. 명시 포트가 있는 IPv4 또는 DNS 이름을 사용한다. 모호한 숫자 표기, 443, 능동 점검의 80, 동적 대상, 전송 신뢰 변경과 임의 헤더 조작은 차단한다.
+- 모든 인증 주소를 각 업무 원점과 대조한다. 호스트 대소문자와 `http://` 유무를 정규화한다. 오프라인 검사는 DNS 별칭, 서로 다른 이름으로 연결되는 같은 서비스와 실제 네트워크 경로를 확인할 수 없다. 운영자가 주소와 신뢰 범위를 확인한다.
+- 별도 Basic 분기는 세션과 겹치지 않는 원점에만 연결한다. 다중 대상은 두 자격 제거와 검증된 ID 전달, 명시적 순환, 능동 점검 없음 조합만 이식한다. 공개 공유 분기는 기존의 여섯 필드 제거와 단일 원점 조건을 유지한다.
+- 풀 이름은 사이트와 매칭 조건, 인증 방식, 세션 위임·재작성 정보에 따라 정한다. 분기 위치만 바뀌어도 이름을 유지한다. 재로드 시 풀 설정 전체가 같아야 제외를 인계한다. Basic 계정 교체 자체는 이름을 바꾸지 않는다.
 
 ## 인증 경로와 재작성
 
@@ -122,7 +148,7 @@ if "$cli" inspect "$demo/input/Caddyfile.blocked" "${opts[@]}"; then exit 1; els
 
 첫 차단 `session_input`은 원본 파일만으로 인증 서버 의존성을 확인할 수 없기 때문이다. `--auth-input session`은 이 입력 계약을 명시적으로 선택한다. `selection.mode=policy`, `selection.auth_input`과 `items[].forward_auth`에서 입력 필드·방향별 복사·승인 후 제거·한계를 확인한다. 두 번째 차단 `session_strip`은 Cookie 제거 누락이다. 인증 서버와 업무 원점의 자격 요구를 먼저 대조하고 원본의 명시적 `route`에서 인증 직후 두 자격을 제거한 후 새 경로로 다시 검사한다. 원본이 자격을 유지해야 한다면 이식을 중지한다.
 
-- 단일 수동 TLS 사이트의 명시적 `route`에서 `forward_auth`, `request_header -Authorization`과 `request_header -Cookie`, 분기별 고정 HTTP 업무 원점 하나를 순서대로 사용한다. 두 삭제의 순서는 서로 바꿀 수 있다. 인증 지시어 자체를 기본 정렬에 맡기거나 중첩 인증, 동적 대상, 추가 전달 옵션, 여러 번의 재작성을 쓰면 차단한다.
+- 단일 수동 TLS 사이트의 명시적 `route`에서 `forward_auth`, `request_header -Authorization`과 `request_header -Cookie`, 분기별 고정 HTTP 업무 원점 또는 [업무 풀](#인증된-다중-원점)을 순서대로 사용한다. 두 삭제의 순서는 서로 바꿀 수 있다. 인증 지시어 자체를 기본 정렬에 맡기거나 중첩 인증, 동적 대상, 추가 전달 옵션, 여러 번의 재작성을 쓰면 차단한다.
 - 인증 대상은 명시적 포트를 가진 루프백 IPv4 HTTP 하나다. 443과 URL 쿼리는 지원하지 않는다. `uri /verify`처럼 고정 경로를 쓴다. 검증 GET에도 인증 시점의 쿼리가 전달된다. 경로·쿼리·Location에 세션 비밀을 넣지 않는다.
 - `copy_headers`는 생략, 사용자 하나, 사용자와 그룹 둘을 지원한다. `Remote-User>X-Authenticated-User`처럼 이름을 바꾸거나 같은 이름을 그대로 쓴다. 한 줄에 나열하거나 블록 안에서 한 줄에 한 항목을 지정한다.
 - 공개 기본 프록시를 같이 쓰는 예로 `handle /private/*` 또는 정확 경로 `handle /private` 안에 보호용 `route` 하나를 두고 다음 `handle`에서 같은 업무 원점에 연결한다. 공개 `reverse_proxy`에는 `header_up -Authorization`, `-Cookie`, `-Remote-User`, `-Remote-Groups`, `-X-Authenticated-User`, `-X-Authenticated-Groups`를 각각 별도의 `header_up` 줄로 쓴다. `/private/*`는 `/private`를 포함하지 않는다. 두 경계가 모두 보호돼야 하면 이 한 분기로 바꾸지 않는다.
@@ -277,9 +303,9 @@ out=$(mktemp -d "$KUBIO_WORK/policy.XXXXXXXX")
 
 `--probe-counting caddy-2.11.9`는 임계값이 하나라도 2 이상인 **모든 지원 풀**에 `health_counting = "caddy_2_11_9"`를 쓴다. 원본의 2와 3, 두 원점, HEAD, 204, 전용 헤더, 250ms 간격과 800ms 시한은 유지한다. 점검이 없거나 두 임계값이 생략 또는 1인 풀에는 새 키를 추가하지 않는다. 기존의 다른 차단 사유는 그대로 남는다.
 
-보고서의 `items[].probe_option`은 명시한 P16 옵션이다. `settings[]`에서 대상 키 `target`과 값 `value`, 출처 `source`를 확인한다. `explicit`은 원본에 쓴 값, `caddy_default`는 Caddy의 기본값, `policy`는 사용자가 고른 집계 정책이다. 기본값과 선택 정책은 `health_uri` 위치에서 확인한다. `emitted=false`인 기본 키는 TOML에 쓰지 않는다. 구버전 검사기가 새 키를 거절하면 최종 TOML은 생성되지 않는다. 실제로 실행할 M28 일반판을 검사기로 지정해 새 출력 경로로 재시도한다.
+보고서의 `items[].probe_option`은 명시한 P16 옵션이다. `settings[]`에서 대상 키 `target`과 값 `value`, 출처 `source`를 확인한다. `explicit`은 원본에 쓴 값, `caddy_default`는 Caddy의 기본값, `policy`는 사용자가 고른 집계 정책이다. 기본값과 선택 정책은 `health_uri` 위치에서 확인한다. `emitted=false`인 기본 키는 TOML에 쓰지 않는다. 구버전 검사기가 새 키를 거절하면 최종 TOML은 생성되지 않는다. 실제로 실행할 M30 일반판을 검사기로 지정해 새 출력 경로로 재시도한다.
 
-**같은 완료 순서에서의 횟수 집계만 지원한다.** Kubio는 대상별로 점검을 마친 뒤 간격을 기다린다. Caddy에서는 점검이 겹쳐 완료 순서와 재제외 시점이 달라질 수 있다. 일반 요청 장애는 기존 Kubio 정책으로 즉시 적용해 진행 횟수를 무효화한다. 재로드 시 동일한 평문 풀의 제외만 인계하며 진행은 새로 시작한다. 격리 환경에서 [관리 소켓](operations.md)의 상태와 원점 수신을 [실제 전환 검증](../bench/M26.md)처럼 대조한다. 연속 판정을 원할 경우 [별도 TOML 예제](../examples/m25/kubio.toml)로 새 정책을 검토한다. 임계값을 낮춰 자동 이식을 통과시키지 않는다.
+**같은 완료 순서에서의 횟수 집계만 지원한다.** Kubio는 대상별로 점검을 마친 뒤 간격을 기다린다. Caddy에서는 점검이 겹쳐 완료 순서와 재제외 시점이 달라질 수 있다. 수동 제외가 켜진 풀에서만 일반 요청 장애가 진행 횟수를 무효화한다. 재로드 시 동일한 평문 풀의 제외만 인계하며 진행은 새로 시작한다. 격리 환경에서 [관리 소켓](operations.md)의 상태와 원점 수신을 [실제 전환 검증](../bench/M26.md)처럼 대조한다. 연속 판정을 원할 경우 [별도 TOML 예제](../examples/m25/kubio.toml)로 새 정책을 검토한다. 임계값을 낮춰 자동 이식을 통과시키지 않는다.
 
 ## 차단 예제와 복구
 

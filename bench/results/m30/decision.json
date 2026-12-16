@@ -1,0 +1,1478 @@
+{
+  "M29_control": {
+    "C": {
+      "exclude-B": "CACACACACACA",
+      "healthy": "BCABCABCABCA",
+      "return": "BCABCABCABCA"
+    },
+    "M29": {
+      "exclude-B": "ACCACCACCACC",
+      "healthy": "ABCABCABCABC",
+      "return": "ABCABCABCABC"
+    }
+  },
+  "between_probes": {
+    "C": {
+      "503": {
+        "after_probe": "CAB",
+        "next": "CAB",
+        "receipt": "B",
+        "status": 503
+      },
+      "delay": {
+        "after_probe": "CAB",
+        "next": "CAB",
+        "receipt": "B",
+        "status": 200
+      },
+      "drop": {
+        "after_probe": "CAB",
+        "next": "CAB",
+        "receipt": "B",
+        "status": 502
+      },
+      "refused": {
+        "after_probe": "CAB",
+        "next": "CAB",
+        "receipt": null,
+        "status": 502
+      }
+    },
+    "K": {
+      "503": {
+        "after_probe": "CAB",
+        "next": "CAB",
+        "receipt": "B",
+        "status": 503
+      },
+      "delay": {
+        "after_probe": "CAB",
+        "next": "CAB",
+        "receipt": "B",
+        "status": 200
+      },
+      "drop": {
+        "after_probe": "CAB",
+        "next": "CAB",
+        "receipt": "B",
+        "status": 502
+      },
+      "refused": {
+        "after_probe": "CAB",
+        "next": "CAB",
+        "receipt": null,
+        "status": 502
+      }
+    },
+    "M29": {
+      "503": {
+        "after_probe": "CAB",
+        "next": "CAC",
+        "receipt": "B",
+        "status": 503
+      },
+      "delay": {
+        "after_probe": "CAB",
+        "next": "CAB",
+        "receipt": "B",
+        "status": 200
+      },
+      "drop": {
+        "after_probe": "CAB",
+        "next": "CAC",
+        "receipt": "B",
+        "status": 502
+      },
+      "refused": {
+        "after_probe": "CAB",
+        "next": "CAC",
+        "receipt": null,
+        "status": 502
+      }
+    }
+  },
+  "counts": {
+    "expected_difference": 2,
+    "failed": 0,
+    "matched": 40,
+    "not_run": 0,
+    "policy": 17
+  },
+  "decision": {
+    "migration": "explicit session only, allowlisted pools",
+    "production": "hold for independent host",
+    "server": "adopt"
+  },
+  "distribution": {
+    "arms": {
+      "C": {
+        "counts": {
+          "auth": 4195,
+          "clients": 4202,
+          "denied": 7,
+          "orders": 4194,
+          "probes": 114
+        },
+        "phases": {
+          "bare": {
+            "two-default-no-probe": {
+              "count": {
+                "A": 268,
+                "B": 308
+              },
+              "order": "AAABBABBABBA",
+              "status": {
+                "200": 576
+              }
+            }
+          },
+          "first": {
+            "failback": {
+              "count": {
+                "A": 6
+              },
+              "order": "AAAAAA",
+              "status": {
+                "200": 6
+              }
+            },
+            "primary": {
+              "count": {
+                "A": 6
+              },
+              "order": "AAAAAA",
+              "status": {
+                "200": 6
+              }
+            },
+            "standby": {
+              "count": {
+                "B": 6
+              },
+              "order": "BBBBBB",
+              "status": {
+                "200": 6
+              }
+            },
+            "tertiary": {
+              "count": {
+                "C": 6
+              },
+              "order": "CCCCCC",
+              "status": {
+                "200": 6
+              }
+            }
+          },
+          "implicit": {
+            "default": {
+              "count": {
+                "A": 210,
+                "B": 178,
+                "C": 188
+              },
+              "order": "CBBACCACACAA",
+              "status": {
+                "200": 576
+              }
+            },
+            "default-exclude-B": {
+              "count": {
+                "A": 298,
+                "C": 278
+              },
+              "order": "ACCCCACACACC",
+              "status": {
+                "200": 576
+              }
+            }
+          },
+          "least_conn": {
+            "after-release": {
+              "count": {
+                "A": 275,
+                "B": 301
+              },
+              "order": "AAAAABBBAABA",
+              "status": {
+                "200": 576
+              }
+            },
+            "equal": {
+              "count": {
+                "A": 281,
+                "B": 295
+              },
+              "order": "AAAABBAABBAA",
+              "status": {
+                "200": 576
+              }
+            },
+            "held-body": {
+              "count": {
+                "A": 8,
+                "B": 1
+              },
+              "order": "BAAAAAAAA",
+              "status": {
+                "200": 9
+              }
+            }
+          },
+          "mixed": {
+            "basic": {
+              "count": {
+                "C": 2,
+                "D": 2
+              },
+              "order": "DCDC",
+              "status": {
+                "200": 4
+              }
+            },
+            "basic-denied": {
+              "count": {},
+              "order": "",
+              "status": {
+                "401": 1
+              }
+            },
+            "independent": {
+              "count": {
+                "A": 3,
+                "B": 3
+              },
+              "order": "BABABA",
+              "status": {
+                "200": 6
+              }
+            },
+            "public": {
+              "count": {
+                "A": 2
+              },
+              "order": "AA",
+              "status": {
+                "200": 2
+              }
+            },
+            "session-primary": {
+              "count": {
+                "A": 4
+              },
+              "order": "AAAA",
+              "status": {
+                "200": 4
+              }
+            }
+          },
+          "random": {
+            "random": {
+              "count": {
+                "A": 174,
+                "B": 216,
+                "C": 186
+              },
+              "order": "BAABACBCACCA",
+              "status": {
+                "200": 576
+              }
+            },
+            "random-exclude-B": {
+              "count": {
+                "A": 294,
+                "C": 282
+              },
+              "order": "CCACACACAACA",
+              "status": {
+                "200": 576
+              }
+            }
+          },
+          "rr2": {
+            "only-A": {
+              "count": {
+                "A": 4
+              },
+              "order": "AAAA",
+              "status": {
+                "200": 4
+              }
+            },
+            "two-healthy": {
+              "count": {
+                "A": 3,
+                "B": 3
+              },
+              "order": "BABABA",
+              "status": {
+                "200": 6,
+                "403": 2
+              }
+            },
+            "two-restored": {
+              "count": {
+                "A": 3,
+                "B": 3
+              },
+              "order": "BABABA",
+              "status": {
+                "200": 6
+              }
+            }
+          },
+          "rr3": {
+            "B-only": {
+              "count": {
+                "B": 3
+              },
+              "order": "BBB",
+              "status": {
+                "200": 3
+              }
+            },
+            "all-down": {
+              "body": "",
+              "count": {},
+              "order": "",
+              "status": {
+                "503": 1
+              }
+            },
+            "all-down-denied": {
+              "count": {},
+              "order": "",
+              "status": {
+                "403": 1
+              }
+            },
+            "deny-interleaved": {
+              "count": {
+                "A": 2,
+                "B": 2,
+                "C": 2
+              },
+              "order": "BCABCA",
+              "status": {
+                "200": 6,
+                "403": 3
+              }
+            },
+            "exclude-A": {
+              "count": {
+                "B": 6,
+                "C": 6
+              },
+              "order": "CBCBCBCBCBCB",
+              "status": {
+                "200": 12
+              }
+            },
+            "exclude-B": {
+              "count": {
+                "A": 6,
+                "C": 6
+              },
+              "order": "CACACACACACA",
+              "status": {
+                "200": 12
+              }
+            },
+            "exclude-C": {
+              "count": {
+                "A": 6,
+                "B": 6
+              },
+              "order": "ABABABABABAB",
+              "status": {
+                "200": 12
+              }
+            },
+            "healthy": {
+              "count": {
+                "A": 4,
+                "B": 4,
+                "C": 4
+              },
+              "order": "BCABCABCABCA",
+              "status": {
+                "200": 12
+              }
+            },
+            "restored": {
+              "count": {
+                "A": 4,
+                "B": 4,
+                "C": 4
+              },
+              "order": "CABCABCABCAB",
+              "status": {
+                "200": 12
+              }
+            },
+            "return": {
+              "count": {
+                "A": 4,
+                "B": 4,
+                "C": 4
+              },
+              "order": "CABCABCABCAB",
+              "status": {
+                "200": 12
+              }
+            }
+          },
+          "threshold": {
+            "interrupted": {
+              "count": {
+                "B": 4
+              },
+              "order": "BBBB",
+              "status": {
+                "200": 4
+              }
+            },
+            "pass-one": {
+              "count": {
+                "B": 4
+              },
+              "order": "BBBB",
+              "status": {
+                "200": 4
+              }
+            },
+            "pass-two": {
+              "count": {
+                "A": 2,
+                "B": 2
+              },
+              "order": "ABAB",
+              "status": {
+                "200": 4
+              }
+            },
+            "start-down": {
+              "count": {
+                "B": 4
+              },
+              "order": "BBBB",
+              "status": {
+                "200": 4
+              }
+            }
+          }
+        }
+      },
+      "K": {
+        "counts": {
+          "auth": 4205,
+          "clients": 4212,
+          "denied": 7,
+          "orders": 4204,
+          "probes": 114
+        },
+        "phases": {
+          "bare": {
+            "two-default-no-probe": {
+              "count": {
+                "A": 290,
+                "B": 286
+              },
+              "order": "AAAAABAAABBA",
+              "status": {
+                "200": 576
+              }
+            }
+          },
+          "first": {
+            "failback": {
+              "count": {
+                "A": 6
+              },
+              "order": "AAAAAA",
+              "status": {
+                "200": 6
+              }
+            },
+            "primary": {
+              "count": {
+                "A": 6
+              },
+              "order": "AAAAAA",
+              "status": {
+                "200": 6
+              }
+            },
+            "standby": {
+              "count": {
+                "B": 6
+              },
+              "order": "BBBBBB",
+              "status": {
+                "200": 6
+              }
+            },
+            "tertiary": {
+              "count": {
+                "C": 6
+              },
+              "order": "CCCCCC",
+              "status": {
+                "200": 6
+              }
+            }
+          },
+          "implicit": {
+            "default": {
+              "count": {
+                "A": 175,
+                "B": 204,
+                "C": 197
+              },
+              "order": "CBBACABCABCC",
+              "status": {
+                "200": 576
+              }
+            },
+            "default-exclude-B": {
+              "count": {
+                "A": 286,
+                "C": 290
+              },
+              "order": "AAAACAAAAACA",
+              "status": {
+                "200": 576
+              }
+            }
+          },
+          "least_conn": {
+            "after-release": {
+              "count": {
+                "A": 280,
+                "B": 296
+              },
+              "order": "ABABABBBBABB",
+              "status": {
+                "200": 576
+              }
+            },
+            "equal": {
+              "count": {
+                "A": 287,
+                "B": 289
+              },
+              "order": "ABBAAABBABBB",
+              "status": {
+                "200": 576
+              }
+            },
+            "held-body": {
+              "count": {
+                "A": 8,
+                "B": 1
+              },
+              "order": "BAAAAAAAA",
+              "status": {
+                "200": 9
+              }
+            }
+          },
+          "mixed": {
+            "basic": {
+              "count": {
+                "C": 2,
+                "D": 2
+              },
+              "order": "CDCD",
+              "status": {
+                "200": 4
+              }
+            },
+            "basic-denied": {
+              "count": {},
+              "order": "",
+              "status": {
+                "401": 1
+              }
+            },
+            "independent": {
+              "count": {
+                "A": 3,
+                "B": 3
+              },
+              "order": "ABABAB",
+              "status": {
+                "200": 6
+              }
+            },
+            "public": {
+              "count": {
+                "A": 2
+              },
+              "order": "AA",
+              "status": {
+                "200": 2
+              }
+            },
+            "session-primary": {
+              "count": {
+                "A": 4
+              },
+              "order": "AAAA",
+              "status": {
+                "200": 4
+              }
+            }
+          },
+          "random": {
+            "random": {
+              "count": {
+                "A": 189,
+                "B": 195,
+                "C": 192
+              },
+              "order": "CBAACACABBBC",
+              "status": {
+                "200": 576
+              }
+            },
+            "random-exclude-B": {
+              "count": {
+                "A": 291,
+                "C": 285
+              },
+              "order": "CCCACCCCCAAA",
+              "status": {
+                "200": 576
+              }
+            }
+          },
+          "rr2": {
+            "only-A": {
+              "count": {
+                "A": 4
+              },
+              "order": "AAAA",
+              "status": {
+                "200": 4
+              }
+            },
+            "two-healthy": {
+              "count": {
+                "A": 3,
+                "B": 3
+              },
+              "order": "ABABAB",
+              "status": {
+                "200": 6,
+                "403": 2
+              }
+            },
+            "two-restored": {
+              "count": {
+                "A": 3,
+                "B": 3
+              },
+              "order": "BABABA",
+              "status": {
+                "200": 6
+              }
+            }
+          },
+          "rr3": {
+            "B-only": {
+              "count": {
+                "B": 3
+              },
+              "order": "BBB",
+              "status": {
+                "200": 3
+              }
+            },
+            "all-down": {
+              "body": "upstream unavailable",
+              "count": {},
+              "order": "",
+              "status": {
+                "503": 1
+              }
+            },
+            "all-down-denied": {
+              "count": {},
+              "order": "",
+              "status": {
+                "403": 1
+              }
+            },
+            "deny-interleaved": {
+              "count": {
+                "A": 2,
+                "B": 2,
+                "C": 2
+              },
+              "order": "ABCABC",
+              "status": {
+                "200": 6,
+                "403": 3
+              }
+            },
+            "exclude-A": {
+              "count": {
+                "B": 6,
+                "C": 6
+              },
+              "order": "CBCBCBCBCBCB",
+              "status": {
+                "200": 12
+              }
+            },
+            "exclude-B": {
+              "count": {
+                "A": 6,
+                "C": 6
+              },
+              "order": "ACACACACACAC",
+              "status": {
+                "200": 12
+              }
+            },
+            "exclude-C": {
+              "count": {
+                "A": 6,
+                "B": 6
+              },
+              "order": "ABABABABABAB",
+              "status": {
+                "200": 12
+              }
+            },
+            "healthy": {
+              "count": {
+                "A": 4,
+                "B": 4,
+                "C": 4
+              },
+              "order": "ABCABCABCABC",
+              "status": {
+                "200": 12
+              }
+            },
+            "restored": {
+              "count": {
+                "A": 4,
+                "B": 4,
+                "C": 4
+              },
+              "order": "CABCABCABCAB",
+              "status": {
+                "200": 12
+              }
+            },
+            "return": {
+              "count": {
+                "A": 4,
+                "B": 4,
+                "C": 4
+              },
+              "order": "CABCABCABCAB",
+              "status": {
+                "200": 12
+              }
+            },
+            "rollback": {
+              "count": {
+                "A": 2,
+                "B": 2,
+                "C": 2
+              },
+              "order": "ABCABC",
+              "status": {
+                "200": 6
+              }
+            },
+            "switch-first": {
+              "count": {
+                "A": 4
+              },
+              "order": "AAAA",
+              "status": {
+                "200": 4
+              }
+            }
+          },
+          "threshold": {
+            "interrupted": {
+              "count": {
+                "B": 4
+              },
+              "order": "BBBB",
+              "status": {
+                "200": 4
+              }
+            },
+            "pass-one": {
+              "count": {
+                "B": 4
+              },
+              "order": "BBBB",
+              "status": {
+                "200": 4
+              }
+            },
+            "pass-two": {
+              "count": {
+                "A": 2,
+                "B": 2
+              },
+              "order": "ABAB",
+              "status": {
+                "200": 4
+              }
+            },
+            "start-down": {
+              "count": {
+                "B": 4
+              },
+              "order": "BBBB",
+              "status": {
+                "200": 4
+              }
+            }
+          }
+        }
+      }
+    },
+    "differential": 34,
+    "extra": 2,
+    "mutations": [
+      "wrong-target",
+      "wrong-type",
+      "excluded-delivery",
+      "denied-delivery",
+      "missing-post",
+      "duplicate-post",
+      "wrong-identity",
+      "wrong-path",
+      "wrong-generation",
+      "wrong-recovery"
+    ]
+  },
+  "distribution_and_transport": {
+    "C": {
+      "duplicate_post": 0,
+      "origin_after_denial": 0,
+      "post_receipts": 4208,
+      "session_not_approved": 15
+    },
+    "K": {
+      "duplicate_post": 0,
+      "origin_after_denial": 0,
+      "post_receipts": 4223,
+      "session_not_approved": 15
+    }
+  },
+  "features": {
+    "A02": {
+      "M22": "미지원",
+      "scope": "mixed/basic"
+    },
+    "A03": {
+      "M22": "부분 지원",
+      "scope": "rr3 + transport"
+    },
+    "P01": {
+      "M22": "실측 일치",
+      "scope": "static HTTP"
+    },
+    "P03": {
+      "M22": "실측 일치",
+      "scope": "preserve_host"
+    },
+    "P06": {
+      "M22": "실측 일치",
+      "scope": "rr2 rr3"
+    },
+    "P07": {
+      "M22": "부분 지원",
+      "scope": "least_conn dedicated only"
+    },
+    "P08": {
+      "M22": "미지원",
+      "scope": "implicit random bare"
+    },
+    "P11": {
+      "M22": "미지원",
+      "scope": "first"
+    },
+    "P15": {
+      "M22": "실측 일치",
+      "scope": "serial active checks, schedule differs"
+    },
+    "P16": {
+      "M22": "미지원",
+      "scope": "threshold + M25 HTTP + M26 serial"
+    },
+    "P17": {
+      "M22": "부분 지원",
+      "scope": "passive off only, no fail_duration mapping"
+    },
+    "P18": {
+      "M22": "부분 지원",
+      "scope": "native slots only"
+    },
+    "P19": {
+      "M22": "의도된 차이",
+      "scope": "zero migrated, native empty safe requests only"
+    }
+  },
+  "grades": {
+    "active-window/503": "matched",
+    "active-window/delay": "matched",
+    "active-window/drop": "matched",
+    "active-window/refused": "matched",
+    "bare/two-default-no-probe": "policy",
+    "first/failback": "matched",
+    "first/primary": "matched",
+    "first/standby": "matched",
+    "first/tertiary": "matched",
+    "implicit/default": "policy",
+    "implicit/default-exclude-B": "policy",
+    "least_conn/after-release": "policy",
+    "least_conn/equal": "policy",
+    "least_conn/held-body": "policy",
+    "mixed/basic": "policy",
+    "mixed/basic-denied": "matched",
+    "mixed/independent": "policy",
+    "mixed/public": "matched",
+    "mixed/session-primary": "matched",
+    "random/random": "policy",
+    "random/random-exclude-B": "policy",
+    "rr2/only-A": "matched",
+    "rr2/two-healthy": "policy",
+    "rr2/two-restored": "matched",
+    "rr3/B-only": "matched",
+    "rr3/all-down": "expected_difference",
+    "rr3/all-down-denied": "matched",
+    "rr3/deny-interleaved": "policy",
+    "rr3/exclude-A": "matched",
+    "rr3/exclude-B": "policy",
+    "rr3/exclude-C": "matched",
+    "rr3/healthy": "policy",
+    "rr3/restored": "matched",
+    "rr3/return": "matched",
+    "threshold/interrupted": "matched",
+    "threshold/pass-one": "matched",
+    "threshold/pass-two": "matched",
+    "threshold/start-down": "matched",
+    "transport/after-down": "matched",
+    "transport/after-up": "matched",
+    "transport/auth-302": "matched",
+    "transport/auth-401": "matched",
+    "transport/auth-403": "matched",
+    "transport/auth-503": "matched",
+    "transport/auth-drop": "matched",
+    "transport/auth-late": "expected_difference",
+    "transport/auth-refused": "matched",
+    "transport/busy": "matched",
+    "transport/h2-one": "policy",
+    "transport/h2-reset": "matched",
+    "transport/h2-three": "policy",
+    "transport/h2-two": "matched",
+    "transport/lost": "matched",
+    "transport/partial": "policy",
+    "transport/prefix": "matched",
+    "transport/refused": "matched",
+    "transport/slow-header": "matched",
+    "transport/sse": "matched",
+    "transport/ws": "matched"
+  },
+  "history": {
+    "M28": {
+      "faults": {
+        "auth_disconnect_ms": {
+          "slow-body": 900.952,
+          "timeout": 901.014
+        },
+        "auth_get": 20,
+        "business": 12,
+        "credentials_or_identity_leaks": 0,
+        "elapsed_s": 3.1336,
+        "fd": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "invalid_pairs": 15,
+        "requests": 23,
+        "secret_hits": 0,
+        "status": {
+          "101": 2,
+          "200": 10,
+          "502": 6,
+          "503": 1,
+          "504": 2,
+          "reset": 1,
+          "stop": 1
+        }
+      },
+      "legacy": true,
+      "scope": 6,
+      "sessions": {
+        "equal": 38,
+        "expected_differences": [
+          "direct-empty",
+          "other-host",
+          "client-extra",
+          "client-identities",
+          "missing",
+          "empty",
+          "hop-by-hop",
+          "response-headers",
+          "user-over",
+          "groups-over",
+          "combined-over",
+          "duplicate-user",
+          "duplicate-groups"
+        ],
+        "extra_probe": "client-aliases",
+        "same_input": 51
+      },
+      "unchanged_faults": {
+        "1": 502,
+        "2": 200,
+        "3": 502,
+        "4": 502,
+        "5": 502,
+        "6": 502,
+        "7": 502,
+        "8": 200,
+        "9": 200,
+        "10": 504,
+        "11": 504,
+        "12": "reset",
+        "13": 200,
+        "14": 200,
+        "15": 503,
+        "16": 200,
+        "17": 101,
+        "18": 101,
+        "19": 200,
+        "20": 200,
+        "21": 200,
+        "22": 200,
+        "23": "stop"
+      },
+      "unchanged_invalid": [
+        "alias",
+        "case",
+        "clock-high",
+        "clock-low",
+        "credential",
+        "destination",
+        "extra",
+        "many-to-one",
+        "no-strip",
+        "permit-high",
+        "permit-low",
+        "query",
+        "restore-cookie",
+        "rewrite-id",
+        "strip-field"
+      ],
+      "unchanged_scope": [
+        "challenge-page",
+        "failure",
+        "other-session",
+        "nominated-cookie",
+        "duplicate-authorization",
+        "other-site"
+      ],
+      "unchanged_session_cases": [
+        "aggregate-limit",
+        "alternate-denied",
+        "alternate-one",
+        "alternate-return",
+        "alternate-two",
+        "bearer-only",
+        "canonical",
+        "client-aliases",
+        "client-extra",
+        "client-identities",
+        "combined-over",
+        "cookie-post",
+        "direct-block",
+        "direct-empty",
+        "duplicate-groups",
+        "duplicate-user",
+        "empty",
+        "encoded-uri",
+        "events",
+        "exact-case-deny",
+        "exact-ok",
+        "exact-slash-public",
+        "forbidden-post",
+        "groups-limit",
+        "groups-missing",
+        "groups-over",
+        "head",
+        "hop-by-hop",
+        "large-post",
+        "login",
+        "missing",
+        "no-copy",
+        "other-host",
+        "parallel-deny",
+        "parallel-one",
+        "parallel-two",
+        "prefix-case-post",
+        "prefix-public-base",
+        "prefix-sibling",
+        "prefix-slash-deny",
+        "rejected-v3",
+        "response-headers",
+        "reverse",
+        "revoked-on-h1",
+        "server-error",
+        "unauthorized",
+        "user-limit",
+        "user-missing",
+        "user-only",
+        "user-over",
+        "v2-denied",
+        "v2-new-target"
+      ]
+    },
+    "M29": {
+      "lifecycle": {
+        "auth_get": 17,
+        "auth_timeout_ms": 5000.793,
+        "business": 10,
+        "cases": 19,
+        "elapsed_s": 8.862646,
+        "fd": [
+          13,
+          13,
+          13
+        ],
+        "generation_after_reject": 2,
+        "generation_mutation_rejected": true,
+        "retired_after": 0,
+        "retired_at_reload": 1,
+        "rollback_generation": 3,
+        "secret_hits": 0
+      },
+      "native_limit": {
+        "auth_get": 2,
+        "business": 0,
+        "elapsed_s": 0.116478,
+        "overflow": 3,
+        "public_control": 1,
+        "secret_hits": 0
+      },
+      "routes": {
+        "credential_leak": 0,
+        "differences": [
+          "other-host"
+        ],
+        "duplicate_post": 0,
+        "failed": 0,
+        "kubio_only": 4,
+        "matched": 78,
+        "mutations": [
+          "branch",
+          "auth_uri",
+          "forwarded",
+          "final_uri",
+          "origin",
+          "denied_dispatch",
+          "missing",
+          "duplicate",
+          "generation"
+        ],
+        "profiles": 14,
+        "receipts": {
+          "C": {
+            "app": 58,
+            "auth": 67,
+            "post": 21
+          },
+          "X": {
+            "app": 60,
+            "auth": 68,
+            "post": 21
+          }
+        },
+        "secret_hits": 0,
+        "shared": 79,
+        "unauthorized": 0,
+        "wrong_origin": 0,
+        "wrong_user": 0
+      }
+    },
+    "older": {
+      "basic": 47,
+      "basic_differences": [
+        "ascii-73-prefix-limit",
+        "unknown-host",
+        "utf8-73-prefix-limit",
+        "reuse-h1-deleted",
+        "reuse-h2-rotated"
+      ],
+      "go": 29,
+      "guards": {
+        "denied_with_probe_selection": 15,
+        "publication": [
+          "mode",
+          "unchanged",
+          "symlink",
+          "interruption",
+          "old-checker"
+        ],
+        "secret_hits": 0,
+        "unsafe_publications": 0
+      },
+      "http": 33,
+      "native": {
+        "active_after_disconnect": 2,
+        "idle_fds": [
+          14,
+          14,
+          14,
+          14,
+          14
+        ],
+        "invalid_pairs": 26,
+        "release_after_disconnect_ms": 671.489,
+        "requests": {
+          "cancelled": 503,
+          "duplicate": 401,
+          "file": 200,
+          "file-no-auth": 401,
+          "legacy": 200,
+          "legacy-no-auth": 401,
+          "overload": 503,
+          "recovered": 200
+        },
+        "secret_hits": 0
+      },
+      "negative": {
+        "blocked": 67,
+        "io_failures": 9,
+        "migrated": 5,
+        "new_blocked": 35,
+        "old_checker_rejected": 1,
+        "policy": 10,
+        "positive_runs": 2,
+        "prior_blocked": 32
+      },
+      "rust_per_build": [
+        55,
+        1
+      ],
+      "selection": {
+        "M25_rejected": true,
+        "blocked": 61,
+        "selected": 6,
+        "unsafe_publications": 0
+      },
+      "serial": 11,
+      "services": {
+        "multi": {
+          "automatic": 14,
+          "blocked": 0,
+          "failed": 0,
+          "mapping": 0,
+          "not_run": 0,
+          "policy": 0
+        },
+        "spa": {
+          "automatic": 20,
+          "blocked": 0,
+          "failed": 0,
+          "mapping": 0,
+          "not_run": 0,
+          "policy": 0
+        },
+        "streams": {
+          "automatic": 0,
+          "blocked": 0,
+          "failed": 0,
+          "mapping": 12,
+          "not_run": 0,
+          "policy": 0
+        }
+      },
+      "shared": {
+        "alias_forwarded": 0,
+        "cases": 5,
+        "per_arm_ids": 2,
+        "per_arm_receipts": 4,
+        "public_id": 0,
+        "response_markers": {
+          "C": 4,
+          "X": 0
+        },
+        "secret_hits": 0,
+        "unauthorized_dispatch": 0
+      },
+      "steps": 63,
+      "variants": 14
+    }
+  },
+  "manual": [
+    "healthy",
+    "exclude-B",
+    "all-down",
+    "all-down-denied",
+    "B-only",
+    "return",
+    "switch-first",
+    "rollback"
+  ],
+  "publication": {
+    "M29_retained": [
+      23,
+      18
+    ],
+    "M29_to_M30": [
+      "two-upstreams",
+      "round-robin",
+      "unit-9222"
+    ],
+    "denied": 22,
+    "double_selection": 1,
+    "secret_hits": 0,
+    "unsafe": 0
+  },
+  "time": {
+    "attempts_s": {
+      "baseline": 1.91,
+      "boundary": 0.21,
+      "contracts": 3.11,
+      "distribution": 24.0,
+      "faults": 3.36,
+      "go": 7.57,
+      "guards": 3.82,
+      "http": 2.11,
+      "https": 10.79,
+      "manual": 2.64,
+      "native": 2.61,
+      "negative": 18.53,
+      "passive": 14.36,
+      "publication": 7.79,
+      "reference": 0.61,
+      "regression": 16.42,
+      "routes": 11.29,
+      "scope": 0.25,
+      "selection": 5.31,
+      "serial": 31.5,
+      "sessions": 7.88,
+      "shared": 1.19,
+      "smoke": 5.83,
+      "transport": 12.92,
+      "try-publication1": 4.77,
+      "try-publication2": 5.74,
+      "try-transport1": 12.74,
+      "variants": 7.85,
+      "walkthrough": 8.97
+    },
+    "charged_s": 241.08,
+    "reserve_s": 5
+  },
+  "transport": {
+    "C": {
+      "auth": 27,
+      "bad_identity_or_delivery": 0,
+      "late_ms": 5254.81,
+      "late_status": 503,
+      "origin": {
+        "A": 4,
+        "B": 2,
+        "C": 12
+      },
+      "partial_status": "truncated",
+      "post": 22,
+      "post_receipts": 14,
+      "probe": 110,
+      "rejected_or_interrupted_auth": 9,
+      "replayed_post": 0,
+      "requests": 28
+    },
+    "K": {
+      "auth": 34,
+      "bad_identity_or_delivery": 0,
+      "late_ms": 5001.176,
+      "late_status": 504,
+      "origin": {
+        "A": 5,
+        "B": 6,
+        "C": 14
+      },
+      "partial_status": "truncated",
+      "post": 27,
+      "post_receipts": 19,
+      "probe": 112,
+      "rejected_or_interrupted_auth": 9,
+      "replayed_post": 0,
+      "requests": 35
+    },
+    "N": {
+      "fd": [
+        13,
+        13
+      ],
+      "native_samples": 13,
+      "retries": 3
+    },
+    "differential_scenarios": [
+      "auth-refused",
+      "refused",
+      "auth-401",
+      "auth-403",
+      "auth-302",
+      "auth-503",
+      "auth-drop",
+      "prefix",
+      "lost",
+      "partial",
+      "busy",
+      "slow-header",
+      "h2-reset",
+      "h2-one",
+      "h2-two",
+      "h2-three",
+      "sse",
+      "ws",
+      "auth-late",
+      "after-down",
+      "after-up"
+    ],
+    "elapsed_s": 12.472143,
+    "generation_samples": 7,
+    "mutations_detected": [
+      "swap_target",
+      "leak",
+      "id",
+      "rewrite",
+      "replay",
+      "missing",
+      "probe_as_order",
+      "after_deny",
+      "excluded",
+      "generation",
+      "recovery"
+    ],
+    "reference_pipe_discarded": {
+      "authorization": [],
+      "cookie": [],
+      "group": [
+        14
+      ],
+      "payload": [],
+      "user": [
+        14
+      ]
+    }
+  }
+}

@@ -1,0 +1,76 @@
+--- a/tests/m30_faults.py
++++ b/tests/m30_faults.py
+@@ -12 +11,0 @@
+-import subprocess
+@@ -634,47 +632,0 @@
+-    @contextlib.contextmanager
+-    def supervised(self, args):
+-        if self.arm != "C":
+-            with ref.process(self.root, args, self.data, self.private) as child:
+-                yield child
+-            return
+-        # The reference can include headers in an interrupted-response warning.
+-        # Do not collect those lines. Classify synthetic matches at the pipe
+-        # boundary and retain counts and request numbers only.
+-        self.data["reference_pipe"] = counter = {
+-            field: []
+-            for field in ("cookie", "authorization", "user", "group", "payload")
+-        }
+-        with subprocess.Popen(
+-            args,
+-            cwd=self.root,
+-            env=ref.env(self.root),
+-            stdout=subprocess.PIPE,
+-            stderr=subprocess.STDOUT,
+-        ) as child:
+-
+-            def discard():
+-                for line in child.stdout:
+-                    for k, tokens in self.tokens.items():
+-                        for field, value in zip(
+-                            counter, [*tokens, self.payload[k]], strict=True
+-                        ):
+-                            if value.encode() in line:
+-                                counter[field].append(self.ids[k])
+-
+-            drain = threading.Thread(target=discard, daemon=True)
+-            drain.start()
+-            try:
+-                yield child
+-            finally:
+-                child.terminate()
+-                try:
+-                    self.data["exit"] = child.wait(timeout=4)
+-                except subprocess.TimeoutExpired:
+-                    child.kill()
+-                    self.data["exit"] = child.wait()
+-                drain.join(timeout=1)
+-                require(not drain.is_alive(), "reference pipe")
+-                self.data["log_secret_hits"] = hits(
+-                    json.dumps(counter).encode(), self.private
+-                )
+-
+@@ -700 +652,6 @@
+-                self.supervised([CADDY if caddy else self.kubio, "run", *opt, self.cfg])
++                ref.process(
++                    self.root,
++                    [CADDY if caddy else self.kubio, "run", *opt, self.cfg],
++                    self.data,
++                    self.private,
++                )
+--- a/tests/m30_fault_verify.py
++++ b/tests/m30_fault_verify.py
+@@ -122 +121,0 @@
+-            "Caddy log pipe is discarded after in-memory classification. No credential/body match, no raw logs persisted. Report any request identity fields at this boundary separately. Kubio logs must have zero matches.",
+@@ -152,9 +150,0 @@
+-    if arm == "C":
+-        pipe = row["reference_pipe"]
+-        require(
+-            not pipe["cookie"]
+-            and not pipe["authorization"]
+-            and not pipe["payload"]
+-            and all(i in ids.values() for i in pipe["user"] + pipe["group"]),
+-            "reference pipe",
+-        )
+@@ -427 +416,0 @@
+-        "reference_pipe_discarded": arms["C"]["reference_pipe"],

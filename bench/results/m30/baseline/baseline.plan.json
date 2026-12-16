@@ -1,0 +1,43 @@
+{
+  "schema": "m30-preflight-1",
+  "cap_s": 12,
+  "estimate_s": {
+    "setup": 2,
+    "probes": 3,
+    "cleanup": 1
+  },
+  "tools": {
+    "kubio": {
+      "path": "/home/andrew/project/kubio/dist/m29/kubio",
+      "sha256": "14993bb45289b7a43c00e79224a66b9524ac2922594ae1e79282d2ec5fd2c29e"
+    },
+    "caddy": {
+      "path": "/usr/bin/caddy",
+      "sha256": "a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf"
+    }
+  },
+  "sources": {
+    "baseline.py": "6c138c134accfcb623dff9eaa2539005ac7bb6f03a009cebc6c2b3acd1d1ddff",
+    "lab.py": "2cb870cc891cc74fcac6d041a6c26bee085f302711a2a7ba2873da2a9d78c87d",
+    "Caddyfile.in": "8bc914fb1559bd64a4780bfffd7b5c450d984355078cc767dd0847cc702f86f1",
+    "m27_reference.py": "b48665c55c6b7dc722542ee4cc31338395f7c92f3570ce7d0a4c0f10ea20d8d5",
+    "tls.py": "d4eef8b89bda38abd6adf4b395c7532b28ce25468ee53ca15d43cbf8d960baeb"
+  },
+  "steps": [
+    [
+      "healthy",
+      ""
+    ],
+    [
+      "exclude-B",
+      "B"
+    ],
+    [
+      "return",
+      ""
+    ]
+  ],
+  "post_per_step": 12,
+  "probe_evidence": "wait for EOF for A/B/C in new condition, Kubio status, then actual serial receipts",
+  "expect": "Caddy RR even, native M29 bias C:A = 2:1 when B down. All approved exactly one auth GET and one POST. Stop on credential, identity or destination mismatch."
+}

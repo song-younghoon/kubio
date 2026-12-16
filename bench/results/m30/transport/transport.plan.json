@@ -1,0 +1,643 @@
+{
+  "schema": "m30-faults-1",
+  "tools": {
+    "cli": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.PydjoMVd/kubio-migrate",
+      "sha256": "dcb5a3601062e977d7d8ea7d95aa59495b9708f891c18e333de3f0bf0114f60a"
+    },
+    "kubio": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.PydjoMVd/new/release/kubio",
+      "sha256": "c8c989ead585808d4ea8417854a6d515385c639f1b6313182470dd8a2648dee7"
+    },
+    "caddy": {
+      "path": "/usr/bin/caddy",
+      "sha256": "a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf"
+    }
+  },
+  "sources": {
+    "m30_fault_verify.py": "6a462caf1768209b0e2fbc06b65e6fc47e713724cde77b2a13a3bbb5da03029b",
+    "m30_faults.py": "370c7d8ba91a105dcfdbee0342625c1965796f1b7cee387f95ccc287efefc104",
+    "m22_streams.py": "23fccdb70bd8dceb4d9d9c4a6f9faf130cc52381e52e68615488aa99e6de85f5",
+    "m27_reference.py": "b48665c55c6b7dc722542ee4cc31338395f7c92f3570ce7d0a4c0f10ea20d8d5",
+    "m28_fault_peers.py": "7aca1a1ea965407453a8409f6af09b96dd9556083816e271c84177243912db35",
+    "tls.py": "d4eef8b89bda38abd6adf4b395c7532b28ce25468ee53ca15d43cbf8d960baeb"
+  },
+  "cap_s": 50,
+  "estimate_s": {
+    "prepare": 4,
+    "transport": 4,
+    "parallel": 3,
+    "late": 12,
+    "generation": 4,
+    "native": 4,
+    "cleanup": 3
+  },
+  "policy": [
+    "Caddy log pipe is discarded after in-memory classification. No credential/body match, no raw logs persisted. Report any request identity fields at this boundary separately. Kubio logs must have zero matches.",
+    "C Caddy and K migrated. N native Kubio. Stop on auth, replay or routing failure. Authorization first with empty GET. ID and body checked only in RAM.",
+    "orders first C,B without active probes. Auth, then C are bound before listening. Interrupted responses may yield disconnect, truncated 200, or 502. Handler reads prefix 16 of 2048. Wait at least 200ms before slow headers.",
+    "h2 mixed round_robin A,B. Concurrent auth GETs, release stream 5,3,1 in that order. '?' must be opposite target from other success.",
+    "live first A,B. Exclude after two /ready failure sends and K status. Existing SSE and WS on A must remain usable while POST goes only to B. Two healthy probe sends before A returns.",
+    "Gate late auth. Expect 5s K timeout 4.8..6s. C may wait for explicit 503 after 5.2s. No failover on authentication error.",
+    "K only. Same reload inherits A exclusion. v2 moves live to C,B and changes route order. Held SSE and pending auth remain on B. Incompatible v3 grace refused. Roll back v1. FD growth <=1.",
+    "Native first with one slot per target. Hold two streams, reject third, cancel A and reuse. Retries=1 on eligible methods only. Wait 400ms for response deadline (300..1000). Legacy passive 5xx exclusion shifts next request to B."
+  ],
+  "columns": [
+    "route",
+    "method",
+    "gateway_status_or_zero_if_no_reply",
+    "business_receipts",
+    "client_status"
+  ],
+  "requests": {
+    "C": {
+      "auth-refused": [
+        "orders",
+        "POST",
+        null,
+        "",
+        502
+      ],
+      "refused": [
+        "orders",
+        "POST",
+        204,
+        "",
+        502
+      ],
+      "after-refused": [
+        "orders",
+        "POST",
+        204,
+        "C",
+        200
+      ],
+      "auth-401": [
+        "orders",
+        "POST",
+        401,
+        "",
+        401
+      ],
+      "auth-403": [
+        "orders",
+        "POST",
+        403,
+        "",
+        403
+      ],
+      "auth-302": [
+        "orders",
+        "POST",
+        302,
+        "",
+        302
+      ],
+      "auth-503": [
+        "orders",
+        "POST",
+        503,
+        "",
+        503
+      ],
+      "auth-drop": [
+        "orders",
+        "POST",
+        0,
+        "",
+        502
+      ],
+      "after-auth": [
+        "orders",
+        "POST",
+        204,
+        "C",
+        200
+      ],
+      "prefix": [
+        "orders",
+        "POST",
+        204,
+        "C",
+        502
+      ],
+      "after-prefix": [
+        "orders",
+        "POST",
+        204,
+        "C",
+        200
+      ],
+      "lost": [
+        "orders",
+        "POST",
+        204,
+        "C",
+        502
+      ],
+      "after-lost": [
+        "orders",
+        "POST",
+        204,
+        "C",
+        200
+      ],
+      "partial": [
+        "orders",
+        "POST",
+        204,
+        "C",
+        "truncated"
+      ],
+      "after-partial": [
+        "orders",
+        "POST",
+        204,
+        "C",
+        200
+      ],
+      "busy": [
+        "orders",
+        "POST",
+        204,
+        "C",
+        503
+      ],
+      "after-busy": [
+        "orders",
+        "POST",
+        204,
+        "C",
+        200
+      ],
+      "slow-header": [
+        "orders",
+        "POST",
+        204,
+        "C",
+        200
+      ],
+      "h2-reset": [
+        "mixed",
+        "GET",
+        0,
+        "",
+        "reset"
+      ],
+      "h2-one": [
+        "mixed",
+        "GET",
+        204,
+        "?",
+        200
+      ],
+      "h2-two": [
+        "mixed",
+        "GET",
+        403,
+        "",
+        403
+      ],
+      "h2-three": [
+        "mixed",
+        "GET",
+        204,
+        "?",
+        200
+      ],
+      "sse": [
+        "live",
+        "GET",
+        204,
+        "A",
+        200
+      ],
+      "ws": [
+        "live",
+        "GET",
+        204,
+        "A",
+        101
+      ],
+      "after-down": [
+        "live",
+        "POST",
+        204,
+        "B",
+        200
+      ],
+      "after-up": [
+        "live",
+        "POST",
+        204,
+        "A",
+        200
+      ],
+      "auth-late": [
+        "orders",
+        "POST",
+        503,
+        "",
+        503
+      ],
+      "after-late": [
+        "orders",
+        "POST",
+        204,
+        "C",
+        200
+      ]
+    },
+    "K": {
+      "auth-refused": [
+        "orders",
+        "POST",
+        null,
+        "",
+        502
+      ],
+      "refused": [
+        "orders",
+        "POST",
+        204,
+        "",
+        502
+      ],
+      "after-refused": [
+        "orders",
+        "POST",
+        204,
+        "C",
+        200
+      ],
+      "auth-401": [
+        "orders",
+        "POST",
+        401,
+        "",
+        401
+      ],
+      "auth-403": [
+        "orders",
+        "POST",
+        403,
+        "",
+        403
+      ],
+      "auth-302": [
+        "orders",
+        "POST",
+        302,
+        "",
+        302
+      ],
+      "auth-503": [
+        "orders",
+        "POST",
+        503,
+        "",
+        503
+      ],
+      "auth-drop": [
+        "orders",
+        "POST",
+        0,
+        "",
+        502
+      ],
+      "after-auth": [
+        "orders",
+        "POST",
+        204,
+        "C",
+        200
+      ],
+      "prefix": [
+        "orders",
+        "POST",
+        204,
+        "C",
+        502
+      ],
+      "after-prefix": [
+        "orders",
+        "POST",
+        204,
+        "C",
+        200
+      ],
+      "lost": [
+        "orders",
+        "POST",
+        204,
+        "C",
+        502
+      ],
+      "after-lost": [
+        "orders",
+        "POST",
+        204,
+        "C",
+        200
+      ],
+      "partial": [
+        "orders",
+        "POST",
+        204,
+        "C",
+        "truncated"
+      ],
+      "after-partial": [
+        "orders",
+        "POST",
+        204,
+        "C",
+        200
+      ],
+      "busy": [
+        "orders",
+        "POST",
+        204,
+        "C",
+        503
+      ],
+      "after-busy": [
+        "orders",
+        "POST",
+        204,
+        "C",
+        200
+      ],
+      "slow-header": [
+        "orders",
+        "POST",
+        204,
+        "C",
+        200
+      ],
+      "h2-reset": [
+        "mixed",
+        "GET",
+        0,
+        "",
+        "reset"
+      ],
+      "h2-one": [
+        "mixed",
+        "GET",
+        204,
+        "?",
+        200
+      ],
+      "h2-two": [
+        "mixed",
+        "GET",
+        403,
+        "",
+        403
+      ],
+      "h2-three": [
+        "mixed",
+        "GET",
+        204,
+        "?",
+        200
+      ],
+      "sse": [
+        "live",
+        "GET",
+        204,
+        "A",
+        200
+      ],
+      "ws": [
+        "live",
+        "GET",
+        204,
+        "A",
+        101
+      ],
+      "after-down": [
+        "live",
+        "POST",
+        204,
+        "B",
+        200
+      ],
+      "after-up": [
+        "live",
+        "POST",
+        204,
+        "A",
+        200
+      ],
+      "auth-late": [
+        "orders",
+        "POST",
+        0,
+        "",
+        504
+      ],
+      "after-late": [
+        "orders",
+        "POST",
+        204,
+        "C",
+        200
+      ],
+      "down": [
+        "live",
+        "GET",
+        204,
+        "B",
+        200
+      ],
+      "same": [
+        "live",
+        "POST",
+        204,
+        "B",
+        200
+      ],
+      "overlap-sse": [
+        "live",
+        "GET",
+        204,
+        "B",
+        200
+      ],
+      "pending": [
+        "live",
+        "POST",
+        204,
+        "B",
+        200
+      ],
+      "changed": [
+        "live",
+        "POST",
+        204,
+        "C",
+        200
+      ],
+      "rejected": [
+        "live",
+        "POST",
+        204,
+        "C",
+        200
+      ],
+      "rollback": [
+        "live",
+        "POST",
+        204,
+        "A",
+        200
+      ]
+    },
+    "N": {
+      "held-a": [
+        "slot",
+        "GET",
+        204,
+        "A",
+        200
+      ],
+      "held-b": [
+        "slot",
+        "GET",
+        204,
+        "B",
+        200
+      ],
+      "full": [
+        "slot",
+        "POST",
+        204,
+        "",
+        503
+      ],
+      "released": [
+        "slot",
+        "POST",
+        204,
+        "A",
+        200
+      ],
+      "get": [
+        "get",
+        "GET",
+        204,
+        "AB",
+        200
+      ],
+      "head": [
+        "head",
+        "HEAD",
+        204,
+        "AB",
+        200
+      ],
+      "options": [
+        "options",
+        "OPTIONS",
+        204,
+        "AB",
+        200
+      ],
+      "ws-drop": [
+        "ws",
+        "GET",
+        204,
+        "A",
+        502
+      ],
+      "post-drop": [
+        "post",
+        "POST",
+        204,
+        "A",
+        502
+      ],
+      "body-drop": [
+        "body",
+        "GET",
+        204,
+        "A",
+        502
+      ],
+      "five": [
+        "five",
+        "GET",
+        204,
+        "A",
+        503
+      ],
+      "passive": [
+        "five",
+        "GET",
+        204,
+        "B",
+        200
+      ],
+      "deadline": [
+        "slow",
+        "POST",
+        204,
+        "A",
+        504
+      ]
+    }
+  },
+  "ids": {
+    "auth-refused": 1,
+    "refused": 2,
+    "after-refused": 3,
+    "auth-401": 4,
+    "auth-403": 5,
+    "auth-302": 6,
+    "auth-503": 7,
+    "auth-drop": 8,
+    "after-auth": 9,
+    "prefix": 10,
+    "after-prefix": 11,
+    "lost": 12,
+    "after-lost": 13,
+    "partial": 14,
+    "after-partial": 15,
+    "busy": 16,
+    "after-busy": 17,
+    "slow-header": 18,
+    "h2-reset": 19,
+    "h2-one": 20,
+    "h2-two": 21,
+    "h2-three": 22,
+    "sse": 23,
+    "ws": 24,
+    "after-down": 25,
+    "after-up": 26,
+    "auth-late": 27,
+    "after-late": 28,
+    "down": 29,
+    "same": 30,
+    "overlap-sse": 31,
+    "pending": 32,
+    "changed": 33,
+    "rejected": 34,
+    "rollback": 35,
+    "held-a": 36,
+    "held-b": 37,
+    "full": 38,
+    "released": 39,
+    "get": 40,
+    "head": 41,
+    "options": 42,
+    "ws-drop": 43,
+    "post-drop": 44,
+    "body-drop": 45,
+    "five": 46,
+    "passive": 47,
+    "deadline": 48
+  },
+  "body_bytes": 2048
+}

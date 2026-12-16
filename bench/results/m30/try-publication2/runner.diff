@@ -1,0 +1,35 @@
+--- a/bench/m30_guards.py
++++ b/bench/m30_guards.py
+@@ -92,30 +92,2 @@
+-    # The standalone 9222 unit fixture is gate.test. Keep the original
+-    # input byte-for-byte and issue a matching ephemeral leaf locally.
+-    shutil.copyfile(root / "leaf.key", root / "c.key")
+-    (root / "gate.ext").write_text(
+-        "subjectAltName=DNS:gate.test\nkeyUsage=critical,digitalSignature\nextendedKeyUsage=serverAuth\n"
+-    )
+-    subprocess.run(
+-        [
+-            "openssl",
+-            "x509",
+-            "-req",
+-            "-in",
+-            "leaf.csr",
+-            "-CA",
+-            "ca.pem",
+-            "-CAkey",
+-            "ca.key",
+-            "-CAcreateserial",
+-            "-days",
+-            "1",
+-            "-extfile",
+-            "gate.ext",
+-            "-out",
+-            "c.pem",
+-        ],
+-        cwd=root,
+-        timeout=5,
+-        check=True,
+-        capture_output=True,
+-    )
++    for suffix, leaf in (("pem", "pem"), ("key", "key")):
++        shutil.copyfile(root / f"leaf.{leaf}", root / f"c.{suffix}")

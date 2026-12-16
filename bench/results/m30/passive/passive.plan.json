@@ -1,0 +1,45 @@
+{
+  "schema": "m30-active-window-1",
+  "tools": {
+    "C": {
+      "path": "/usr/bin/caddy",
+      "sha256": "a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf"
+    },
+    "M29": {
+      "path": "/home/andrew/project/kubio/dist/m29/kubio",
+      "sha256": "14993bb45289b7a43c00e79224a66b9524ac2922594ae1e79282d2ec5fd2c29e"
+    },
+    "K": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.PydjoMVd/new/release/kubio",
+      "sha256": "c8c989ead585808d4ea8417854a6d515385c639f1b6313182470dd8a2648dee7"
+    },
+    "cli": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.PydjoMVd/kubio-migrate",
+      "sha256": "dcb5a3601062e977d7d8ea7d95aa59495b9708f891c18e333de3f0bf0114f60a"
+    }
+  },
+  "estimate_s": {
+    "setup": 2,
+    "configuration": 2,
+    "windows": 13,
+    "cleanup": 2
+  },
+  "cap_s": 28,
+  "interval_ms": 900,
+  "timeout_ms": 100,
+  "header_wait_ms": 150,
+  "expect": "Between successful active probes, B refuses, closes before headers after a full POST, returns 503, or responds after 150 ms. Require one auth, at most one delivery. Reopen before three subsequent calls. No active result may intervene. Recheck after B returns.",
+  "responses": {
+    "refused": 502,
+    "drop": 502,
+    "503": 503,
+    "delay": 200
+  },
+  "next_three_after_failure": {
+    "C": "CAB",
+    "M29": "CAC",
+    "K": "CAB"
+  },
+  "next_three_after_delay": "CAB",
+  "post_recovery": "all three"
+}
