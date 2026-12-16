@@ -1,0 +1,57 @@
+{
+    admin off
+    persist_config off
+    auto_https off
+    grace_period 3s
+    servers {
+        protocols h1 h2
+    }
+}
+
+https://manual.test:@TLS@ {
+    bind 127.0.0.1
+    tls leaf.pem leaf.key
+    route {
+        handle /api/health {
+            respond "ok" 200
+        }
+        handle /api/orders {
+            route {
+                forward_auth 127.0.0.1:@AUTH@ {
+                    uri /verify-v1
+                    copy_headers Remote-User>X-Authenticated-User Remote-Groups>X-Authenticated-Groups
+                }
+                request_header -Authorization
+                request_header -Cookie
+                rewrite * /internal/orders
+                reverse_proxy 127.0.0.1:@CUSTOMER@
+            }
+        }
+        handle /api/admin/* {
+            route {
+                forward_auth 127.0.0.1:@AUTH@ {
+                    uri /verify-v1
+                    copy_headers Remote-User>X-Authenticated-User Remote-Groups>X-Authenticated-Groups
+                }
+                request_header -Authorization
+                request_header -Cookie
+                rewrite * /internal/admin
+                reverse_proxy 127.0.0.1:@ADMIN@
+            }
+        }
+        handle /api/* {
+            route {
+                forward_auth 127.0.0.1:@AUTH@ {
+                    uri /verify-v1
+                    copy_headers Remote-User>X-Authenticated-User Remote-Groups>X-Authenticated-Groups
+                }
+                request_header -Authorization
+                request_header -Cookie
+                reverse_proxy 127.0.0.1:@CUSTOMER@
+            }
+        }
+        handle {
+            respond "not found" 404
+        }
+    }
+}
