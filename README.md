@@ -6,6 +6,8 @@ Linux x86_64에서 동작하는 Rust 웹 서버와 리버스 프록시다. 기�
 
 | 필요한 작업 | 시작할 곳 |
 |---|---|
+| 내 서비스에 맞는지 판단하기 | [사용 사례 67개](bench/M35-features.md) · [M35 종합 평가](bench/M35.md) · [오프라인 보고서](bench/M35.html) |
+| 주문 원점 장애와 설정 원복 연습하기 | [시험 환경](bench/results/m35/reproduce.md)을 준비하고 [HTTPS 주문 실습](examples/m35/README.md)을 실행한다. 부하 측정은 별도 명령이다. |
 | 내 컴퓨터에서 HTTPS 열기 | [루프백 설정](docs/tls.md#로컬-시작)으로 실행한 뒤 `curl --cacert`에 로컬 루트만 지정한다. |
 | 지금 조치할 사이트 찾기 | `kubio cert status -c site.toml --only-problems --check`로 현재 위험과 조치를 본다. |
 | 밤사이 끝난 장애 확인 | `kubio cert events -c site.toml --limit 256`으로 보관 범위와 당시 사이트·시각·원인을 본다. [한 명령 실습](examples/m34/README.md) · [실측](bench/M34.md) |
@@ -21,7 +23,7 @@ Rust 1.100.1, C 컴파일러, CMake, Python 3이 필요하다. rustup 사용 시
 ./scripts/smoke.sh
 ```
 
-직접 실행할 때는 다음 명령을 사용한다. `source`는 빌드 디렉터리와 바이너리 경로를 현재 셸에 설정한다. 이미 쓰는 포트라면 예제의 `http_listen`을 변경한다.
+직접 실행할 때는 다음 명령을 사용한다. `source`는 빌드 디렉터리와 바이너리 경로를 현재 셸에 설정한다. 직접 요청에는 curl이 필요하다. 이미 쓰는 포트라면 예제의 `http_listen`과 아래 curl 주소의 포트를 함께 변경한다.
 
 ```bash
 source scripts/env.sh

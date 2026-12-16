@@ -1,0 +1,1402 @@
+{
+  "schema": "kubio.m35.cases.v1",
+  "rows": [
+    {
+      "id": "I01",
+      "area": "설치·첫 실행",
+      "case": "깨끗한 사본에서 일반판으로 첫 HTTP 사이트 열기",
+      "server": "지원",
+      "migration": "해당 없음",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/first-3/first.json",
+        "scripts/smoke.sh",
+        "examples/hello.toml"
+      ],
+      "limit": "Linux x86_64, 문서의 고정 포트 18080",
+      "impact": "포트가 사용 중이면 설정 변경 후 다시 검사",
+      "priority": "P1",
+      "m22_ids": [],
+      "service_contracts": []
+    },
+    {
+      "id": "I02",
+      "area": "설치·첫 실행",
+      "case": "HTTP/3 제외판으로 같은 사이트 열기",
+      "server": "지원",
+      "migration": "해당 없음",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/first-3/first.json",
+        "tests/http3.py"
+      ],
+      "limit": "http3=true 검사 거절",
+      "impact": "UDP가 필요한 사이트는 일반판 선택",
+      "priority": "P1",
+      "m22_ids": [
+        "L14"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "I03",
+      "area": "설치·첫 실행",
+      "case": "구성 오류와 비밀값 노출을 기동 전 차단",
+      "server": "지원",
+      "migration": "해당 없음",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/first-3/first.json",
+        "tests/core.py"
+      ],
+      "limit": "check는 포트와 원점 도달성 미확인",
+      "impact": "실제 기동 전 포트와 연결 권한 별도 확인",
+      "priority": "P0",
+      "m22_ids": [
+        "S08"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "I04",
+      "area": "설치·첫 실행",
+      "case": "상태·지표 조회 후 정상 종료",
+      "server": "지원",
+      "migration": "해당 없음",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/first-3/first.json",
+        "examples/hello.toml",
+        "tests/reload.py"
+      ],
+      "limit": "설정 경로와 소켓 소유권 일치 필요",
+      "impact": "다른 경로로 복사한 설정에서 제어 불가",
+      "priority": "P1",
+      "m22_ids": [
+        "O07",
+        "O13"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "I05",
+      "area": "설치·첫 실행",
+      "case": "로컬 루트로 첫 HTTPS 사이트 검증",
+      "server": "지원",
+      "migration": "차단",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/first-3/first.json",
+        "docs/tls.md"
+      ],
+      "limit": "localhost와 개별 루트 지정",
+      "impact": "공개 발급 실적으로 사용할 수 없음",
+      "priority": "P1",
+      "m22_ids": [
+        "L03",
+        "L19"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "W01",
+      "area": "정적 웹",
+      "case": "SPA 하위 주소와 API 오류 분리",
+      "server": "지원",
+      "migration": "조건부",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/service.json",
+        "docs/files.md"
+      ],
+      "limit": "API를 먼저 선언하고 고정 대체 파일 사용",
+      "impact": "잘못된 순서면 누락된 API가 HTML을 받을 수 있음",
+      "priority": "P0",
+      "m22_ids": [
+        "R03",
+        "F04",
+        "H09"
+      ],
+      "service_contracts": [
+        "Files"
+      ]
+    },
+    {
+      "id": "W02",
+      "area": "정적 웹",
+      "case": "인덱스·MIME·GET과 HEAD 제공",
+      "server": "지원",
+      "migration": "조건부",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/first-3/first.json",
+        "tests/files.py",
+        "bench/results/m35/service.json"
+      ],
+      "limit": "디렉터리별 인덱스 이름 하나",
+      "impact": "미등록 확장자는 application/octet-stream",
+      "priority": "P1",
+      "m22_ids": [
+        "F01",
+        "F02",
+        "F03"
+      ],
+      "service_contracts": [
+        "Static"
+      ]
+    },
+    {
+      "id": "W03",
+      "area": "정적 웹",
+      "case": "ETag와 수정 시각으로 캐시 재검증",
+      "server": "지원",
+      "migration": "조건부",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/first-3/first.json",
+        "tests/files.py",
+        "bench/results/m35/service.json"
+      ],
+      "limit": "표현마다 검증자 구분",
+      "impact": "배포·압축 변경 후 캐시를 다시 검증",
+      "priority": "P1",
+      "m22_ids": [
+        "F08"
+      ],
+      "service_contracts": [
+        "Static"
+      ]
+    },
+    {
+      "id": "W04",
+      "area": "정적 웹",
+      "case": "단일 바이트 구간과 조건부 다운로드",
+      "server": "제한 지원",
+      "migration": "조건부",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/first-3/first.json",
+        "tests/files.py",
+        "bench/results/m35/service.json"
+      ],
+      "limit": "206·416과 If-Range 지원, 다중 구간 무시",
+      "impact": "여러 구간을 요청하면 전체 파일을 받을 수 있음",
+      "priority": "P1",
+      "m22_ids": [
+        "F07",
+        "F09"
+      ],
+      "service_contracts": [
+        "Static"
+      ]
+    },
+    {
+      "id": "W05",
+      "area": "정적 웹",
+      "case": "gzip·zstd 협상과 사전 압축 제공",
+      "server": "지원",
+      "migration": "조건부",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/first-3/first.json",
+        "tests/files.py",
+        "docs/files.md",
+        "bench/results/m35/service.json"
+      ],
+      "limit": "사전 압축 파일의 내용 일치 여부는 게시자가 확인",
+      "impact": "수정 시각과 원본 무결성을 배포 때 함께 확인",
+      "priority": "P1",
+      "m22_ids": [
+        "E01",
+        "E02",
+        "E03"
+      ],
+      "service_contracts": [
+        "Static"
+      ]
+    },
+    {
+      "id": "W06",
+      "area": "정적 웹",
+      "case": "루트 이탈과 심볼릭 링크 접근 거절",
+      "server": "지원",
+      "migration": "조건부",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/first-3/first.json",
+        "tests/files.py",
+        "docs/files.md",
+        "bench/results/m35/service.json"
+      ],
+      "limit": "Linux openat2 필요, 루트 내 링크도 거절",
+      "impact": "공개 파일만 별도 디렉터리에 배치",
+      "priority": "P0",
+      "m22_ids": [
+        "F12"
+      ],
+      "service_contracts": [
+        "Files"
+      ]
+    },
+    {
+      "id": "W07",
+      "area": "정적 웹",
+      "case": "혼합 디렉터리에서 숨김 패턴 지정",
+      "server": "미지원",
+      "migration": "차단",
+      "freshness": "코드·문서 확인",
+      "evidence": [
+        "docs/files.md",
+        "src/files.rs"
+      ],
+      "limit": "일반 숨김 파일과 하드 링크를 자동으로 거르지 않음",
+      "impact": "설정·키와 공개 자료를 같은 루트에 두지 말 것",
+      "priority": "P0",
+      "m22_ids": [
+        "F11"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "R01",
+      "area": "라우팅·프록시",
+      "case": "정확한 호스트와 한 단계 와일드카드 선택",
+      "server": "지원",
+      "migration": "조건부",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/first-3/first.json",
+        "tests/core.py",
+        "tests/tls.py",
+        "bench/results/m35/service.json"
+      ],
+      "limit": "미등록 호스트에 기본 사이트 배정 없음",
+      "impact": "호스트 목록과 SNI 일치 여부 확인",
+      "priority": "P0",
+      "m22_ids": [
+        "S01",
+        "S02",
+        "L02"
+      ],
+      "service_contracts": [
+        "Isolation"
+      ]
+    },
+    {
+      "id": "R02",
+      "area": "라우팅·프록시",
+      "case": "경로 우선순위와 메서드·헤더·쿼리 조합",
+      "server": "지원",
+      "migration": "조건부",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/first-3/first.json",
+        "tests/core.py",
+        "docs/config.md"
+      ],
+      "limit": "선언 순서 첫 일치, 각 조건은 AND",
+      "impact": "보호 분기를 기본 응답 앞에 배치",
+      "priority": "P0",
+      "m22_ids": [
+        "M02",
+        "M06",
+        "M07",
+        "M08",
+        "M09",
+        "M22"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "R03",
+      "area": "라우팅·프록시",
+      "case": "접두사 제거와 쿼리 보존·고정 경로 변경",
+      "server": "지원",
+      "migration": "조건부",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/first-3/first.json",
+        "tests/core.py",
+        "bench/results/m35/service.json"
+      ],
+      "limit": "동적 치환이나 재매칭 없음",
+      "impact": "승인 시점 URI와 업무 URI를 따로 대조",
+      "priority": "P0",
+      "m22_ids": [
+        "R04",
+        "U04"
+      ],
+      "service_contracts": [
+        "Rewrite"
+      ]
+    },
+    {
+      "id": "R04",
+      "area": "라우팅·프록시",
+      "case": "고정 쿼리 교체와 질의가 있는 이동",
+      "server": "지원",
+      "migration": "조건부",
+      "freshness": "과거 실측",
+      "evidence": [
+        "bench/results/m22/sites.json",
+        "docs/config.md"
+      ],
+      "limit": "고정 문자열 단위의 쿼리 교체",
+      "impact": "개별 값 변환은 원점에 위임",
+      "priority": "P1",
+      "m22_ids": [
+        "U01",
+        "U03",
+        "U05"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "R05",
+      "area": "라우팅·프록시",
+      "case": "원점 요청과 클라이언트 응답 헤더 편집",
+      "server": "지원",
+      "migration": "조건부",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/first-3/first.json",
+        "tests/core.py",
+        "tests/proxy.py",
+        "bench/results/m35/service.json"
+      ],
+      "limit": "연결·프레이밍 필드 제한",
+      "impact": "지정한 헤더를 실제 원점에서 확인",
+      "priority": "P0",
+      "m22_ids": [
+        "H01",
+        "H02",
+        "H03"
+      ],
+      "service_contracts": [
+        "Rewrite"
+      ]
+    },
+    {
+      "id": "R06",
+      "area": "라우팅·프록시",
+      "case": "업스트림 유휴 연결과 전달 주소 관리",
+      "server": "지원",
+      "migration": "조건부",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/first-3/first.json",
+        "tests/proxy.py",
+        "docs/proxy.md"
+      ],
+      "limit": "클라이언트가 준 전달 주소 제거",
+      "impact": "실제 연결 상대만 주소 근거로 삼음",
+      "priority": "P0",
+      "m22_ids": [
+        "P04",
+        "T05"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "R07",
+      "area": "라우팅·프록시",
+      "case": "신뢰할 전단 프록시 범위와 실제 사용자 IP 정책",
+      "server": "미지원",
+      "migration": "차단",
+      "freshness": "코드·문서 확인",
+      "evidence": [
+        "docs/proxy.md",
+        "src/proxy/wire.rs"
+      ],
+      "limit": "신뢰 CIDR 지정 불가",
+      "impact": "CDN 뒤의 감사·주소별 접근 제어는 별도 설계",
+      "priority": "P0",
+      "m22_ids": [
+        "M11",
+        "P05"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "R08",
+      "area": "라우팅·프록시",
+      "case": "정규식 경로와 표현식에 따른 분기",
+      "server": "미지원",
+      "migration": "차단",
+      "freshness": "코드·문서 확인",
+      "evidence": [
+        "docs/config.md",
+        "src/route.rs"
+      ],
+      "limit": "정확·접두사 조건과 고정 재작성 사용",
+      "impact": "동적 라우팅 규칙은 재설계 필요",
+      "priority": "P1",
+      "m22_ids": [
+        "M13",
+        "M16"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "R09",
+      "area": "라우팅·프록시",
+      "case": "PHP-FPM으로 직접 요청 전달",
+      "server": "미지원",
+      "migration": "차단",
+      "freshness": "코드·문서 확인",
+      "evidence": [
+        "docs/compatibility.md",
+        "src/proxy/transport.rs"
+      ],
+      "limit": "FastCGI 전송 없음",
+      "impact": "별도 HTTP 게이트웨이 필요",
+      "priority": "P1",
+      "m22_ids": [
+        "P23"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "A01",
+      "area": "인증·격리",
+      "case": "기존 단일 Argon2id로 승인과 거절",
+      "server": "지원",
+      "migration": "조건부",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/first-3/first.json",
+        "tests/core.py",
+        "docs/config.md"
+      ],
+      "limit": "자격 제거 후 승인된 요청만 전달",
+      "impact": "기존 설정을 유지하되 실제 배포는 TLS 사용",
+      "priority": "P0",
+      "m22_ids": [
+        "A01"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "A02",
+      "area": "인증·격리",
+      "case": "여러 Basic 계정과 검증한 사용자 ID 전달",
+      "server": "제한 지원",
+      "migration": "조건부",
+      "freshness": "과거 실측",
+      "evidence": [
+        "bench/M27.md",
+        "docs/config.md"
+      ],
+      "limit": "TLS 전용 목록, 한 목록에 한 알고리즘, bcrypt 72바이트 이하",
+      "impact": "다중 사용자 연결과 교체 후 철회 절차 확인",
+      "priority": "P0",
+      "m22_ids": [
+        "A02",
+        "H02"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "A03",
+      "area": "인증·격리",
+      "case": "인증 계산 취소 후 작업 허가 반환",
+      "server": "지원",
+      "migration": "해당 없음",
+      "freshness": "이번 단위 확인",
+      "evidence": [
+        "bench/results/m35/verification.txt",
+        "src/route/basic.rs"
+      ],
+      "limit": "프로세스 전체 두 작업, 취소해도 계산 종료까지 점유",
+      "impact": "로그인 폭주 시 503과 인증 오류 401을 구분",
+      "priority": "P0",
+      "m22_ids": [
+        "A02"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "A04",
+      "area": "인증·격리",
+      "case": "외부 세션 승인 뒤 사용자와 그룹 전달",
+      "server": "제한 지원",
+      "migration": "명시 선택",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/service.json",
+        "docs/config.md",
+        "src/route/forward.rs"
+      ],
+      "limit": "2xx면 승인, 신원 필드 누락 자체는 거절 사유가 아님",
+      "impact": "필수 신원은 인증기에서 강제하고 원점 직접 접근 제한",
+      "priority": "P0",
+      "m22_ids": [
+        "A03",
+        "H02"
+      ],
+      "service_contracts": [
+        "Session",
+        "Identity",
+        "Post"
+      ]
+    },
+    {
+      "id": "A05",
+      "area": "인증·격리",
+      "case": "거절·인증기 장애에서 업무 원점 보호",
+      "server": "지원",
+      "migration": "명시 선택",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/service.json",
+        "docs/config.md"
+      ],
+      "limit": "검증 경로가 단일 고정 주소에 의존",
+      "impact": "인증기 장애 시 업무 서비스 가용성도 저하",
+      "priority": "P0",
+      "m22_ids": [
+        "A03"
+      ],
+      "service_contracts": [
+        "Refusal",
+        "AuthFault"
+      ]
+    },
+    {
+      "id": "A06",
+      "area": "인증·격리",
+      "case": "인증 응답 대기 중 취소와 허가 반환",
+      "server": "지원",
+      "migration": "명시 선택",
+      "freshness": "과거 실측",
+      "evidence": [
+        "bench/M28.md",
+        "tests/m28_faults.py"
+      ],
+      "limit": "일반 인증 처리와 업무 허가 분리",
+      "impact": "인증이 늦으면 인증 풀 포화와 업무 장애를 구별",
+      "priority": "P0",
+      "m22_ids": [
+        "A03"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "A07",
+      "area": "인증·격리",
+      "case": "공개 경로와 세션 전용 API 분리",
+      "server": "지원",
+      "migration": "명시 선택",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/service.json",
+        "docs/config.md"
+      ],
+      "limit": "공개 분기의 자격 제거는 별도로 설정",
+      "impact": "공개 경로에서 업무 원점의 신원 정책 우회 금지",
+      "priority": "P0",
+      "m22_ids": [
+        "R03",
+        "A03"
+      ],
+      "service_contracts": [
+        "Public",
+        "Session"
+      ]
+    },
+    {
+      "id": "A08",
+      "area": "인증·격리",
+      "case": "이미 열린 스트림의 계정 즉시 철회",
+      "server": "미지원",
+      "migration": "해당 없음",
+      "freshness": "코드·문서 확인",
+      "evidence": [
+        "docs/operations.md",
+        "src/route.rs"
+      ],
+      "limit": "수립된 스트림에 메시지별 재인증 없음",
+      "impact": "원점에서 세션·스트림을 종료해야 함",
+      "priority": "P0",
+      "m22_ids": [
+        "A02",
+        "A03",
+        "O10"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "B01",
+      "area": "가용성",
+      "case": "라운드 로빈 분산과 전체 장애 시 503",
+      "server": "지원",
+      "migration": "조건부",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/first-3/first.json",
+        "tests/proxy.py"
+      ],
+      "limit": "대상이 포화되면 선택에서 건너뜀",
+      "impact": "원점 수신과 프록시 오류를 함께 확인",
+      "priority": "P0",
+      "m22_ids": [
+        "P06"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "B02",
+      "area": "가용성",
+      "case": "무작위와 최소 진행 요청 우선 분산",
+      "server": "지원",
+      "migration": "명시 선택",
+      "freshness": "과거 실측",
+      "evidence": [
+        "bench/M30.md",
+        "docs/proxy.md"
+      ],
+      "limit": "least_conn은 요청 수 기준, 스트림도 점유",
+      "impact": "연결 수만으로 예상 분포를 추정하지 말 것",
+      "priority": "P1",
+      "m22_ids": [
+        "P07",
+        "P08"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "B03",
+      "area": "가용성",
+      "case": "능동 점검으로 제외 후 재편입",
+      "server": "지원",
+      "migration": "조건부",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/first-3/first.json",
+        "tests/proxy.py",
+        "docs/proxy.md"
+      ],
+      "limit": "대상별 직렬, 완료 후 간격 적용",
+      "impact": "복귀 시각은 실제 점검 완료 시각에 의존",
+      "priority": "P0",
+      "m22_ids": [
+        "P15"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "B04",
+      "area": "가용성",
+      "case": "점검 결과의 연속 또는 누적 판정",
+      "server": "제한 지원",
+      "migration": "명시 선택",
+      "freshness": "이번 단위 확인",
+      "evidence": [
+        "bench/results/m35/verification.txt",
+        "src/proxy/probe.rs",
+        "bench/M26.md"
+      ],
+      "limit": "기본 연속, 명시 시 전환 사이 누적, 본문 조건 없음",
+      "impact": "집계 정책과 점검 순서에 따라 제외 시점이 달라짐",
+      "priority": "P1",
+      "m22_ids": [
+        "P16"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "B05",
+      "area": "가용성",
+      "case": "점검 성공 중에도 업무 503으로 B 전환과 A 복귀",
+      "server": "지원",
+      "migration": "명시 선택",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/service.json",
+        "docs/proxy.md",
+        "src/proxy/passive.rs"
+      ],
+      "limit": "각 실패가 따로 만료, 전환을 일으킨 요청은 재생하지 않음",
+      "impact": "사용자 실패와 대기 원점의 다음 성공을 분리해 기록",
+      "priority": "P0",
+      "m22_ids": [
+        "P11",
+        "P17"
+      ],
+      "service_contracts": [
+        "Passive",
+        "Expiry"
+      ]
+    },
+    {
+      "id": "B06",
+      "area": "가용성",
+      "case": "포화 거절과 응답 종료 후 허가 재사용",
+      "server": "지원",
+      "migration": "차단",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/first-3/first.json",
+        "tests/proxy.py"
+      ],
+      "limit": "시험은 허가 한 개, 기본 대기 0",
+      "impact": "긴 스트림이 허가를 점유하므로 서비스별 한도 조정",
+      "priority": "P0",
+      "m22_ids": [
+        "P18"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "B07",
+      "area": "가용성",
+      "case": "대기 중 실패 만료에 따른 재선택",
+      "server": "제한 지원",
+      "migration": "차단",
+      "freshness": "이번 단위 확인",
+      "evidence": [
+        "bench/results/m35/verification.txt",
+        "src/proxy/passive.rs",
+        "docs/proxy.md"
+      ],
+      "limit": "큐는 명시적으로 활성화하고 FIFO 보장 없음",
+      "impact": "큐 시간과 머무는 요청 수를 제한",
+      "priority": "P1",
+      "m22_ids": [
+        "P18"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "B08",
+      "area": "가용성",
+      "case": "헤더 지연과 본문 정체의 시한 적용",
+      "server": "지원",
+      "migration": "차단",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/first-3/first.json",
+        "tests/proxy.py"
+      ],
+      "limit": "시작 후에는 응답 교체가 어려워 본문이 끊길 수 있음",
+      "impact": "상태와 콘텐츠 길이를 함께 검증",
+      "priority": "P0",
+      "m22_ids": [
+        "T06"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "B09",
+      "area": "가용성",
+      "case": "응답 전 단절 시 주문의 중복 방지",
+      "server": "지원",
+      "migration": "차단",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/first-3/first.json",
+        "tests/proxy.py",
+        "docs/proxy.md",
+        "bench/results/m35/service.json"
+      ],
+      "limit": "POST 재전송 금지, 원점 처리 결과는 미확정",
+      "impact": "주문 ID로 업무 원장 조회 후 조치",
+      "priority": "P0",
+      "m22_ids": [
+        "P19"
+      ],
+      "service_contracts": [
+        "Indeterminate",
+        "Post"
+      ]
+    },
+    {
+      "id": "B10",
+      "area": "가용성",
+      "case": "변동하는 원점 목록의 자동 탐색",
+      "server": "미지원",
+      "migration": "차단",
+      "freshness": "코드·문서 확인",
+      "evidence": [
+        "docs/compatibility.md",
+        "src/proxy.rs"
+      ],
+      "limit": "고정 대상만 선언",
+      "impact": "원점 목록 변경은 유효한 설정으로 재로드",
+      "priority": "P1",
+      "m22_ids": [
+        "P20"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "B11",
+      "area": "가용성",
+      "case": "사용자별 고정 세션으로 분산",
+      "server": "미지원",
+      "migration": "차단",
+      "freshness": "코드·문서 확인",
+      "evidence": [
+        "docs/proxy.md",
+        "src/proxy.rs"
+      ],
+      "limit": "쿠키·사용자별 고정 기능 없음",
+      "impact": "원점별 로컬 세션을 공유 저장소로 분리",
+      "priority": "P1",
+      "m22_ids": [
+        "P12",
+        "P13",
+        "P14"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "T01",
+      "area": "연결·전송",
+      "case": "같은 HTTPS 포트에서 HTTP/1.1과 h2 협상",
+      "server": "지원",
+      "migration": "조건부",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/first-3/first.json",
+        "tests/http3.py",
+        "tests/tls.py"
+      ],
+      "limit": "인증서와 SNI 검증 필요",
+      "impact": "재로드 후 기존 연결의 다음 스트림 확인",
+      "priority": "P0",
+      "m22_ids": [
+        "L13"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "T02",
+      "area": "연결·전송",
+      "case": "QUIC에서 h3 협상과 UDP 설정 해제 후 h2·HTTP/1.1 사용",
+      "server": "지원",
+      "migration": "차단",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/first-3/first.json",
+        "tests/http3.py"
+      ],
+      "limit": "일반판에서 명시적으로 켬, 클라이언트의 자동 전환 시간은 미측정",
+      "impact": "UDP 바인딩과 광고 상태를 별도로 점검",
+      "priority": "P1",
+      "m22_ids": [
+        "L14"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "T03",
+      "area": "연결·전송",
+      "case": "SSE 첫 데이터와 스트림 유지",
+      "server": "지원",
+      "migration": "조건부",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/first-3/first.json",
+        "tests/proxy.py",
+        "bench/results/m35/service.json"
+      ],
+      "limit": "일반 요청과 같은 허가를 소비",
+      "impact": "본문 유휴 시한보다 자주 데이터를 보내야 함",
+      "priority": "P1",
+      "m22_ids": [
+        "T09"
+      ],
+      "service_contracts": [
+        "Streaming"
+      ]
+    },
+    {
+      "id": "T04",
+      "area": "연결·전송",
+      "case": "HTTP/1.1 WebSocket 업그레이드와 양방향 전송",
+      "server": "제한 지원",
+      "migration": "조건부",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/first-3/first.json",
+        "tests/proxy.py",
+        "docs/compatibility.md"
+      ],
+      "limit": "확장 CONNECT 미지원, 재로드 후 종료 유예",
+      "impact": "클라이언트 재연결 필요",
+      "priority": "P1",
+      "m22_ids": [
+        "T10",
+        "T12"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "T05",
+      "area": "연결·전송",
+      "case": "gRPC 양방향 스트림과 트레일러·원점 신뢰 검증",
+      "server": "지원",
+      "migration": "조건부",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/first-3/first.json",
+        "tests/proxy_grpc.py"
+      ],
+      "limit": "명시한 h2c 또는 서버 이름을 검증한 TLS h2",
+      "impact": "신뢰 루트나 SAN이 맞지 않으면 원점 요청 실패",
+      "priority": "P0",
+      "m22_ids": [
+        "T01",
+        "T11"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "T06",
+      "area": "연결·전송",
+      "case": "대형 업로드와 느린 수신·중도 취소",
+      "server": "지원",
+      "migration": "해당 없음",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/first-3/first.json",
+        "tests/proxy.py"
+      ],
+      "limit": "32 MiB 단기 전송, 장기 정체 미검증",
+      "impact": "취소 이후 원점 종료와 허가 회수 확인",
+      "priority": "P0",
+      "m22_ids": [
+        "H11",
+        "H13"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "T07",
+      "area": "연결·전송",
+      "case": "h2·h3 병렬 스트림 중 하나만 취소",
+      "server": "지원",
+      "migration": "해당 없음",
+      "freshness": "과거 실측",
+      "evidence": [
+        "bench/M21.md",
+        "tests/m21_mux.py"
+      ],
+      "limit": "멈춘 원점의 장기 취소 지연 미검증",
+      "impact": "클라이언트 취소 후 다른 스트림 유지 확인",
+      "priority": "P1",
+      "m22_ids": [
+        "T09",
+        "L14"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "T08",
+      "area": "연결·전송",
+      "case": "원점까지 HTTP/3으로 프록시",
+      "server": "미지원",
+      "migration": "차단",
+      "freshness": "코드·문서 확인",
+      "evidence": [
+        "docs/proxy.md",
+        "src/proxy/transport.rs"
+      ],
+      "limit": "h3는 수신 측만 지원",
+      "impact": "원점에는 HTTP/1.1 또는 h2 필요",
+      "priority": "P1",
+      "m22_ids": [
+        "T13"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "C01",
+      "area": "인증서",
+      "case": "수동 인증서 교체와 별도 SNI 유지",
+      "server": "지원",
+      "migration": "조건부",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/service.json",
+        "docs/tls.md"
+      ],
+      "limit": "새 인증서는 새 연결에 적용, 파일 경로 변경은 전체 재로드",
+      "impact": "기존 스트림과 새 피어 지문을 각각 확인",
+      "priority": "P0",
+      "m22_ids": [
+        "L01",
+        "L02"
+      ],
+      "service_contracts": [
+        "Rotation",
+        "Isolation"
+      ]
+    },
+    {
+      "id": "C02",
+      "area": "인증서",
+      "case": "격리 CA에서 발급·갱신과 장애 복구",
+      "server": "제한 지원",
+      "migration": "차단",
+      "freshness": "과거 실측",
+      "evidence": [
+        "bench/M34.md",
+        "bench/results/m34/auto-2/auto.json"
+      ],
+      "limit": "재시도 중 만료 가능, 보조 CA 자동 전환 없음",
+      "impact": "현재 상태와 새 연결을 함께 검증",
+      "priority": "P0",
+      "m22_ids": [
+        "L05",
+        "L10"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "C03",
+      "area": "인증서",
+      "case": "공개 도메인의 실제 공인 발급과 자동 갱신",
+      "server": "미확정",
+      "migration": "차단",
+      "freshness": "미검증",
+      "evidence": [
+        "docs/tls.md",
+        "docs/deferred-validation.md"
+      ],
+      "limit": "제품 경로는 있으나 외부 발급 미실행",
+      "impact": "DNS와 외부 도달성·정책 검증 전 전환 보류",
+      "priority": "P0",
+      "m22_ids": [
+        "L05",
+        "L20"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "C04",
+      "area": "인증서",
+      "case": "DNS-01로 공개 와일드카드 자동 발급",
+      "server": "미지원",
+      "migration": "차단",
+      "freshness": "코드·문서 확인",
+      "evidence": [
+        "docs/tls.md",
+        "src/tls.rs"
+      ],
+      "limit": "DNS 공급자 통합 없음",
+      "impact": "와일드카드 인증서를 수동으로 준비",
+      "priority": "P1",
+      "m22_ids": [
+        "Z02"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "C05",
+      "area": "인증서",
+      "case": "여러 인스턴스에서 발급 저장소 공유",
+      "server": "미지원",
+      "migration": "해당 없음",
+      "freshness": "코드·문서 확인",
+      "evidence": [
+        "docs/tls.md",
+        "docs/compatibility.md"
+      ],
+      "limit": "분산 저장·락 지원 없음",
+      "impact": "복제 시 발급 주체와 상태 백업을 별도 설계",
+      "priority": "P0",
+      "m22_ids": [
+        "L10"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "C06",
+      "area": "인증서",
+      "case": "요청한 클라이언트의 인증서로 접근 통제",
+      "server": "미지원",
+      "migration": "차단",
+      "freshness": "코드·문서 확인",
+      "evidence": [
+        "src/tls.rs",
+        "docs/config.md"
+      ],
+      "limit": "수신 mTLS 정책 없음",
+      "impact": "클라이언트 인증서가 필수인 사이트는 전환 보류",
+      "priority": "P0",
+      "m22_ids": [
+        "L08"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "C07",
+      "area": "인증서",
+      "case": "현재 인증서 위험과 최근 해제 원인 조회",
+      "server": "지원",
+      "migration": "해당 없음",
+      "freshness": "과거 실측",
+      "evidence": [
+        "bench/M34.md",
+        "docs/operations.md"
+      ],
+      "limit": "소유자 소켓, 전역 최근 256건, 재시작 시 초기화",
+      "impact": "공백 뒤에는 누락된 이름을 복원할 수 없음",
+      "priority": "P1",
+      "m22_ids": [
+        "O09"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "C08",
+      "area": "인증서",
+      "case": "수집 사이의 위험 진입과 관측 공백 구분",
+      "server": "제한 지원",
+      "migration": "해당 없음",
+      "freshness": "과거 실측",
+      "evidence": [
+        "bench/results/m34/monitor/monitor.json",
+        "examples/m34/monitor/README.md"
+      ],
+      "limit": "별도 로컬 수집기, 외부 알림 전달 미검증",
+      "impact": "현재값과 최근 사건·수집 실패 경보를 구분",
+      "priority": "P1",
+      "m22_ids": [
+        "O07",
+        "O09"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "O01",
+      "area": "운영·복구",
+      "case": "구조화 접근 로그와 소유자용 지표",
+      "server": "지원",
+      "migration": "해당 없음",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/first-3/first.json",
+        "tests/reload.py",
+        "docs/operations.md"
+      ],
+      "limit": "로그는 유한 버퍼, 로컬 소켓의 지표는 별도 수집 필요",
+      "impact": "로그 누락 누계와 상태를 같이 확인",
+      "priority": "P1",
+      "m22_ids": [
+        "O01",
+        "O07"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "O02",
+      "area": "운영·복구",
+      "case": "유효한 재로드 중 기존 응답과 새 요청 분리",
+      "server": "지원",
+      "migration": "해당 없음",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/first-3/first.json",
+        "tests/reload.py",
+        "tests/tls.py",
+        "bench/results/m35/service.json"
+      ],
+      "limit": "기존 응답은 이전 세대, 한도 변경은 재시작 필요",
+      "impact": "진행 중 요청을 구 설정 제거 전에 확인",
+      "priority": "P0",
+      "m22_ids": [
+        "O10",
+        "O14"
+      ],
+      "service_contracts": [
+        "Reload"
+      ]
+    },
+    {
+      "id": "O03",
+      "area": "운영·복구",
+      "case": "무효 변경 거절 후 마지막 정상 설정으로 원복",
+      "server": "지원",
+      "migration": "해당 없음",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/service.json",
+        "docs/operations.md"
+      ],
+      "limit": "정상 파일을 직접 보관하고 다시 적용",
+      "impact": "제품 재시작이 필요한 변경과 구분",
+      "priority": "P0",
+      "m22_ids": [
+        "O10",
+        "O11"
+      ],
+      "service_contracts": [
+        "Invalid",
+        "Rollback"
+      ]
+    },
+    {
+      "id": "O04",
+      "area": "운영·복구",
+      "case": "장애 해소 후 대기·허가·은퇴 세대와 메모리 관찰",
+      "server": "제한 지원",
+      "migration": "해당 없음",
+      "freshness": "이번 실서버 확인",
+      "evidence": [
+        "bench/results/m35/service.json",
+        "docs/operations.md"
+      ],
+      "limit": "짧은 루프백 관찰만 수행",
+      "impact": "PSS 잔류만으로 장기 누수 결론을 내릴 수 없음",
+      "priority": "P0",
+      "m22_ids": [
+        "O10",
+        "O13"
+      ],
+      "service_contracts": [
+        "Drain"
+      ]
+    },
+    {
+      "id": "O05",
+      "area": "운영·복구",
+      "case": "소켓 이외의 원격 관리 API로 구성 배포",
+      "server": "미지원",
+      "migration": "해당 없음",
+      "freshness": "코드·문서 확인",
+      "evidence": [
+        "src/server/admin.rs",
+        "docs/operations.md"
+      ],
+      "limit": "소유자 Unix 소켓만 제공",
+      "impact": "호스트별 접근 권한과 구성 관리 절차 필요",
+      "priority": "P1",
+      "m22_ids": [
+        "O11",
+        "O12"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "O06",
+      "area": "운영·복구",
+      "case": "독립 장비의 서비스 수용량과 지연 목표 충족",
+      "server": "미확정",
+      "migration": "해당 없음",
+      "freshness": "미검증",
+      "evidence": [
+        "bench/M22_5.md",
+        "docs/deferred-validation.md"
+      ],
+      "limit": "분리 호스트 실측과 장기 검증 미실행",
+      "impact": "고정 부하 p99와 동시성 128 위험 해소 전 전환 보류",
+      "priority": "P0",
+      "m22_ids": [],
+      "service_contracts": []
+    },
+    {
+      "id": "X01",
+      "area": "이식 도구",
+      "case": "검증한 정적 웹·API·다중 호스트 입력을 TOML로 변환",
+      "server": "제한 지원",
+      "migration": "조건부",
+      "freshness": "과거 실측",
+      "evidence": [
+        "bench/M26.md",
+        "docs/migrate-cli.md"
+      ],
+      "limit": "과거 사이트 34건 자동, 스트림 12건 리스너 매핑",
+      "impact": "새 서비스는 생성 후 계약을 다시 확인",
+      "priority": "P1",
+      "m22_ids": [
+        "S08",
+        "R03",
+        "A01"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "X02",
+      "area": "이식 도구",
+      "case": "인증 분기·원점 풀·업무 제외를 선택해 변환",
+      "server": "제한 지원",
+      "migration": "명시 선택",
+      "freshness": "이번 단위 확인",
+      "evidence": [
+        "bench/results/m35/verification.txt",
+        "tests/test_migrate_session.py",
+        "tests/test_migrate_window.py"
+      ],
+      "limit": "전용 세션 풀과 고정 원점, 선택 인자 필요",
+      "impact": "지원하지 않는 조합은 전체 게시를 중단",
+      "priority": "P0",
+      "m22_ids": [
+        "A03",
+        "P17"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "X03",
+      "area": "이식 도구",
+      "case": "점검 횟수 정책을 비교한 뒤 변환",
+      "server": "제한 지원",
+      "migration": "명시 선택",
+      "freshness": "이번 단위 확인",
+      "evidence": [
+        "bench/results/m35/verification.txt",
+        "tests/test_migrate_counting.py"
+      ],
+      "limit": "임계값 2 이상은 명시 선택, 예약 방식은 다름",
+      "impact": "실제 복귀 시점은 별도 확인",
+      "priority": "P1",
+      "m22_ids": [
+        "P16"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "X04",
+      "area": "이식 도구",
+      "case": "설정 사전 검사와 이식기의 파일 보호",
+      "server": "지원",
+      "migration": "지원",
+      "freshness": "이번 단위 확인",
+      "evidence": [
+        "bench/results/m35/verification.txt",
+        "tests/test_migrate_io.py",
+        "docs/migrate-cli.md"
+      ],
+      "limit": "파일 전체 단위 차단, 허용 범위도 실제 검사기 필요",
+      "impact": "기존 파일을 덮어쓰지 않고 새 경로로 재시도",
+      "priority": "P0",
+      "m22_ids": [
+        "S08"
+      ],
+      "service_contracts": []
+    },
+    {
+      "id": "X05",
+      "area": "이식 도구",
+      "case": "외부 파일과 환경 변수로 확장한 구성을 자동 전개",
+      "server": "미지원",
+      "migration": "차단",
+      "freshness": "코드·문서 확인",
+      "evidence": [
+        "docs/migrate-cli.md",
+        "scripts/migrate/routes.py"
+      ],
+      "limit": "import·snippet·자동 변수 확장 없음",
+      "impact": "신뢰할 수 있는 단일 입력으로 재구성",
+      "priority": "P1",
+      "m22_ids": [
+        "S06",
+        "S10"
+      ],
+      "service_contracts": []
+    }
+  ]
+}

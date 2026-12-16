@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "release_sha256": {
+    "K": "dfb8bfc8af80c6a2a521b3c273b6daa892d0fd1ba59ccde81433e466378e467f",
+    "lean": "755227ac40fef951c42092e21f4c0b45f7ab10237f479753330d814886634947"
+  },
+  "inputs": {
+    "scripts/env.sh": "b72187df2e2a55b7a496cbf6091906d4ff1f194c58db989d9f19cf9d73179acd",
+    "scripts/smoke.sh": "8c0e2e0ff56a3316b125bd917d1536af84cdd861a110508106020c2416b5ada7",
+    "examples/hello.toml": "3197084f69d9b96bfa39d135347df63d3d5e08fc70695d0bd79156a6b587fbe0",
+    "examples/public/index.html": "8d079133d767973b39912f0fe72956d52f6c97bfb0c976ed656422ab449e50dc",
+    "examples/local.toml": "631cc1888dca2f86291e39d29bbadee3e0b153b47b0ec4987a72bd70ab690e82",
+    "tests/core.py": "46b7e4e6e9cc225d542f24246f0266d7ea7dc22ea920a5a0abbf451f05c582e4",
+    "tests/integration.rs": "0d7317b11a7b6a355b49779f726a777ba1fefe637648f8a91c66da81a4f3c493",
+    "tests/proxy.py": "5fa9c779bdae6c899b15cf58cf20e110e2bd119a8a12cffa791feec9032cabfa",
+    "tests/reload.py": "ce241ae69af1a28e89286f254a4a891ef6df5e65f29b47dc51415e5073493db1",
+    "tests/http3.py": "1e5ef172a6467b407463147d5586a14e76fd755c1a576ebf2536a701b76580d0",
+    "tests/tls.py": "d4eef8b89bda38abd6adf4b395c7532b28ce25468ee53ca15d43cbf8d960baeb",
+    "tests/files.py": "2e6bb93179d161e197639ecd509e12a2de70827b674d69f8bbab6d581e145a1f",
+    "tests/proxy_grpc.py": "9dd4c3212098f376f12944f53c57a5e78223a1908d676fd02ea29579d4fabe29",
+    "local.toml": "9dcfd104055b6d6d29791e54011996b9fafd7ed03fb43b99831ca2a792dc8c9d"
+  },
+  "cap_s": 17,
+  "budget_s": {
+    "checks": 1,
+    "integration": 3,
+    "first": 2,
+    "parallel_suites": 10,
+    "cleanup": 1
+  },
+  "expect": {
+    "smoke": [
+      "M1 OK",
+      "M2 OK",
+      "Limits and control OK",
+      "1 passed; 0 failed"
+    ],
+    "lean-integration": [
+      "M1 OK",
+      "M2 OK",
+      "Limits and control OK",
+      "1 passed; 0 failed"
+    ],
+    "proxy": [
+      "M3 exact B",
+      "POST count 1",
+      "WebSocket OK",
+      "slow download"
+    ],
+    "reload": [
+      "failures=0 poison=0",
+      "old response completed"
+    ],
+    "http3": [
+      "verified ALPN h3",
+      "UDP off"
+    ],
+    "tls": [
+      "verified local CA",
+      "+ H2 reload"
+    ],
+    "files": [
+      "validators, range, gzip, zstd, isolation OK"
+    ],
+    "proxy_grpc": [
+      "gRPC streams",
+      "unknown CA and mismatched SAN rejected"
+    ]
+  },
+  "order": [
+    "scripts/smoke.sh",
+    "K hello",
+    "lean hello",
+    "local TLS",
+    "lean-integration",
+    "parallel regression"
+  ]
+}

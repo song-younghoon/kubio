@@ -1,0 +1,12 @@
+--- a/bench/m35_hosts_mix.py
++++ b/bench/m35_hosts_mix.py
+@@ -235,9 +235,6 @@
+     ctx.load_verify_locations("leaf.pem")
+     ctx.set_alpn_protocols(["http/1.1"])
+     raw = socket.create_connection((p["ip"], p["port"]), timeout=4)
+-    # We set the TLS peer explicitly and bypass HTTPConnection.connect().
+-    # Keep its TCP_NODELAY behavior for separate header and POST writes.
+-    raw.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+     check(raw.getsockname()[0] == m["client"]["ip"], "source IP")
+     conn = http.client.HTTPConnection("orders.test")
+     conn.sock = ctx.wrap_socket(raw, server_hostname="orders.test")

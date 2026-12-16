@@ -1,0 +1,526 @@
+{
+  "plan": {
+    "schema": "m35-hosts/1",
+    "manifest_sha256": "542cb4666dffa69c85719c1e338c8395dc61428f0c09c5fd30568114c00395b9",
+    "topology": "loopback",
+    "inputs": {
+      "m35_hosts.py": "22925eb0ca0383e6039f7fa00860d67da0ced1954c309d07aa2b67a02b3511d6",
+      "m35_hosts_mix.py": "74591c1414b11fec74e39446d807fdcbb36f9990fb8686ad76f69355b2a0bb10",
+      "m35_hosts_run.py": "2f423f66d55ca947c4cc580af5acbdc206772cf48f75cadeada7395582c21f1f",
+      "m22_hosts.py": "1dd0e634fe27516d242400d24ae34aabb39d35284a5060e2a55a7354eac540de",
+      "m22bind.patch": "4ac893bc1876044f9fcb21481dbda827d7b4e5bc04b279ebdc63301c988b738f",
+      "m22load.patch": "45a09f48a0dc2c4a4aefc861c7d4121711fd6562f10c2cc5c7b504a97c0d2936",
+      "m20_counts.py": "afc51a0b6ea04f7f0319fc0f505ff3a14a115cc3e4668858ff12e44239587454",
+      "m10_resources.py": "3054448882f269fb2a8b422bd6a2f9ecf67a896c452c98fb92fb6baa26987c46",
+      "m11_cpu.py": "9d5395b181e8ef09a96ab9508158ff00f8186f5abf9cd86937b9f39cb1f3eeff",
+      "m22_report.py": "0b9248fdac7901a201d38be4aa68c00be90cb0ab34ce8c34d9e277562a42cf0e",
+      "orders.toml.in": "6ef234315a605205e2b69d368857031be508086176c872c421dca3f46c5939bb",
+      "workload.py": "a6e296dbd8a150ce1c0abad8392cd582a08ab5dc1ac2754098975e86b30eda61"
+    },
+    "clock_uncertainty_ms": 2,
+    "id": "local-practice-002",
+    "case": "S",
+    "arm": "K",
+    "group": "practice",
+    "model": "scheduled",
+    "rate": 100,
+    "planned": 300,
+    "connections": 4,
+    "separate_sse": 1,
+    "proxy_toml": "[server]\nhttp_listen = \"127.0.0.1:41879\"\nhttps_listen = \"127.0.0.1:47599\"\n\n[upstream.orders]\ntargets = [\"http://127.0.0.1:53899\", \"http://127.0.0.1:47625\"]\nbalance = \"first\"\nhealth_path = \"/ready\"\nhealth_interval_ms = 200\nhealth_timeout_ms = 500\npassive_health = false\nfail_duration_ms = 5000\nmax_fails = 2\nunhealthy_status = [\"503\"]\nretries = 0\n\n[[site]]\nhost = \"orders.test\"\ntls = { cert = \"orders.pem\", key = \"orders.key\" }\ncompress = true\n\n[[site.route]]\npath = \"/public\"\nrespond = { status = 200, body = \"ok\" }\nresponse_headers = { X-Revision = \"v1\" }\n\n[[site.route]]\npath = \"/api/orders\"\nrewrite = \"/internal/orders\"\nupstream = \"orders\"\npreserve_host = true\nrequest_headers = { X-Revision = \"v1\" }\nresponse_headers = { X-Revision = \"v1\" }\n[site.route.forward_auth]\nurl = \"http://127.0.0.1:39955/verify\"\nstrip_credentials = true\ncopy_headers = { Remote-User = \"X-Authenticated-User\", Remote-Groups = \"X-Authenticated-Groups\" }\n\n[[site.route]]\npath_prefix = \"/api\"\nrespond = { status = 404, body = \"unknown\" }\n\n[[site.route]]\nfiles = { root = \"./public\", try_files = [\"/index.html\"] }\n\n[[site]]\nhost = \"other.test\"\ntls = { cert = \"other.pem\", key = \"other.key\" }\n[[site.route]]\nrespond = { status = 200, body = \"other\" }\n",
+    "config_sha256": "ffefa28505d29dd304f5c3bb2f7f2a53bd8987b2867bc21cde9f5af180005d41",
+    "roles": {
+      "client": {
+        "ip": "127.0.0.1",
+        "cpus": [
+          0
+        ],
+        "boot_sha256": "71d62fc5671f8c4999ae4edfc7fb5edb9ef72148979f1dc7e9216f62808a2442",
+        "sha256": "b200d6c7ae464af64f81808ba246a856b1a1cdf3b2ae7088d37d87d31aebe9ff",
+        "python_sha256": "b200d6c7ae464af64f81808ba246a856b1a1cdf3b2ae7088d37d87d31aebe9ff"
+      },
+      "proxy": {
+        "ip": "127.0.0.1",
+        "port": 47599,
+        "cpus": [
+          1,
+          2
+        ],
+        "boot_sha256": "71d62fc5671f8c4999ae4edfc7fb5edb9ef72148979f1dc7e9216f62808a2442",
+        "http_port": 41879,
+        "sha256": "dfb8bfc8af80c6a2a521b3c273b6daa892d0fd1ba59ccde81433e466378e467f"
+      },
+      "origin": {
+        "ip": "127.0.0.1",
+        "port": 53899,
+        "cpus": [
+          3,
+          4
+        ],
+        "boot_sha256": "71d62fc5671f8c4999ae4edfc7fb5edb9ef72148979f1dc7e9216f62808a2442",
+        "sha256": "b200d6c7ae464af64f81808ba246a856b1a1cdf3b2ae7088d37d87d31aebe9ff",
+        "second_port": 47625,
+        "python_sha256": "b200d6c7ae464af64f81808ba246a856b1a1cdf3b2ae7088d37d87d31aebe9ff"
+      },
+      "auth": {
+        "ip": "127.0.0.1",
+        "port": 39955,
+        "cpus": [
+          5
+        ],
+        "boot_sha256": "71d62fc5671f8c4999ae4edfc7fb5edb9ef72148979f1dc7e9216f62808a2442",
+        "python_sha256": "b200d6c7ae464af64f81808ba246a856b1a1cdf3b2ae7088d37d87d31aebe9ff",
+        "sha256": "b200d6c7ae464af64f81808ba246a856b1a1cdf3b2ae7088d37d87d31aebe9ff"
+      }
+    },
+    "start_ns": 1797432212000000000,
+    "setup_max_s": 5,
+    "warmup_s": 1,
+    "warmup_in_setup": true,
+    "score_s": 3,
+    "close_s": 2,
+    "reserve_s": 2,
+    "cap_s": 12
+  },
+  "identity": {
+    "role": "proxy",
+    "host": {
+      "ip": "127.0.0.1",
+      "port": 47599,
+      "cpus": [
+        1,
+        2
+      ],
+      "boot_sha256": "71d62fc5671f8c4999ae4edfc7fb5edb9ef72148979f1dc7e9216f62808a2442",
+      "http_port": 41879,
+      "sha256": "dfb8bfc8af80c6a2a521b3c273b6daa892d0fd1ba59ccde81433e466378e467f"
+    },
+    "binary": "/home/andrew/.codex/tmp/storage/kubio.74HMcOqN/K/target/release/kubio",
+    "sibling_groups": [
+      [
+        1,
+        7
+      ],
+      [
+        2,
+        8
+      ]
+    ],
+    "hz": 100,
+    "kernel": "7.0.0-44-generic",
+    "limits": {
+      "lineage": [
+        {
+          "path": "/user.slice/user-1000.slice/user@1000.service/app.slice/codex-managed-app-server.service",
+          "cpu.max": "max 100000",
+          "cpuset.cpus.effective": null
+        },
+        {
+          "path": "/user.slice/user-1000.slice/user@1000.service/app.slice",
+          "cpu.max": "max 100000",
+          "cpuset.cpus.effective": null
+        },
+        {
+          "path": "/user.slice/user-1000.slice/user@1000.service",
+          "cpu.max": "max 100000",
+          "cpuset.cpus.effective": null
+        },
+        {
+          "path": "/user.slice/user-1000.slice",
+          "cpu.max": "max 100000",
+          "cpuset.cpus.effective": null
+        },
+        {
+          "path": "/user.slice",
+          "cpu.max": "max 100000",
+          "cpuset.cpus.effective": "0-11"
+        },
+        {
+          "path": "/",
+          "cpu.max": null,
+          "cpuset.cpus.effective": "0-11"
+        }
+      ],
+      "cpuset_effective": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "quota_cpus": null
+    }
+  },
+  "started_ns": 1797432207264167363,
+  "complete": true,
+  "argv": [
+    "taskset",
+    "-c",
+    "1,2",
+    "/home/andrew/.codex/tmp/storage/kubio.74HMcOqN/K/target/release/kubio",
+    "run",
+    "-c",
+    "kubio.toml"
+  ],
+  "baseline": [
+    {
+      "local": "127.0.0.1",
+      "peer": "127.0.0.1:53899",
+      "tcp_srtt_us": 42,
+      "http_ns": null
+    },
+    {
+      "local": "127.0.0.1",
+      "peer": "127.0.0.1:53899",
+      "tcp_srtt_us": 10,
+      "http_ns": null
+    },
+    {
+      "local": "127.0.0.1",
+      "peer": "127.0.0.1:53899",
+      "tcp_srtt_us": 9,
+      "http_ns": null
+    },
+    {
+      "local": "127.0.0.1",
+      "peer": "127.0.0.1:47625",
+      "tcp_srtt_us": 10,
+      "http_ns": null
+    },
+    {
+      "local": "127.0.0.1",
+      "peer": "127.0.0.1:47625",
+      "tcp_srtt_us": 8,
+      "http_ns": null
+    },
+    {
+      "local": "127.0.0.1",
+      "peer": "127.0.0.1:47625",
+      "tcp_srtt_us": 8,
+      "http_ns": null
+    },
+    {
+      "local": "127.0.0.1",
+      "peer": "127.0.0.1:39955",
+      "tcp_srtt_us": 8,
+      "http_ns": null
+    },
+    {
+      "local": "127.0.0.1",
+      "peer": "127.0.0.1:39955",
+      "tcp_srtt_us": 9,
+      "http_ns": null
+    },
+    {
+      "local": "127.0.0.1",
+      "peer": "127.0.0.1:39955",
+      "tcp_srtt_us": 8,
+      "http_ns": null
+    }
+  ],
+  "live_sha256": "dfb8bfc8af80c6a2a521b3c273b6daa892d0fd1ba59ccde81433e466378e467f",
+  "first": {
+    "mono": 1051074963327166,
+    "utc": 1797432211961252349,
+    "user_system_ticks": 5,
+    "threads": {
+      "3539743": {
+        "pid": 3539743,
+        "name": "kubio",
+        "start": 105107100,
+        "cpu": 2,
+        "affinity": [
+          1,
+          2
+        ],
+        "runtime_ns": 2467787,
+        "runqueue_ns": 11651,
+        "slices": 5,
+        "migrations": 2,
+        "voluntary_switches": 3,
+        "involuntary_switches": 2
+      },
+      "3539748": {
+        "pid": 3539743,
+        "name": "tokio-rt-worker",
+        "start": 105107100,
+        "cpu": 2,
+        "affinity": [
+          1,
+          2
+        ],
+        "runtime_ns": 37871089,
+        "runqueue_ns": 1798646,
+        "slices": 235,
+        "migrations": 13,
+        "voluntary_switches": 227,
+        "involuntary_switches": 8
+      },
+      "3539749": {
+        "pid": 3539743,
+        "name": "tokio-rt-worker",
+        "start": 105107100,
+        "cpu": 2,
+        "affinity": [
+          1,
+          2
+        ],
+        "runtime_ns": 1116940,
+        "runqueue_ns": 429695,
+        "slices": 25,
+        "migrations": 8,
+        "voluntary_switches": 22,
+        "involuntary_switches": 3
+      },
+      "3539750": {
+        "pid": 3539743,
+        "name": "tokio-rt-worker",
+        "start": 105107100,
+        "cpu": 1,
+        "affinity": [
+          1,
+          2
+        ],
+        "runtime_ns": 10479026,
+        "runqueue_ns": 356838,
+        "slices": 232,
+        "migrations": 12,
+        "voluntary_switches": 230,
+        "involuntary_switches": 2
+      },
+      "3539751": {
+        "pid": 3539743,
+        "name": "tokio-rt-worker",
+        "start": 105107100,
+        "cpu": 1,
+        "affinity": [
+          1,
+          2
+        ],
+        "runtime_ns": 592300,
+        "runqueue_ns": 107881,
+        "slices": 23,
+        "migrations": 10,
+        "voluntary_switches": 21,
+        "involuntary_switches": 2
+      },
+      "3539752": {
+        "pid": 3539743,
+        "name": "kubio",
+        "start": 105107100,
+        "cpu": 1,
+        "affinity": [
+          1,
+          2
+        ],
+        "runtime_ns": 56696,
+        "runqueue_ns": 0,
+        "slices": 1,
+        "migrations": 0,
+        "voluntary_switches": 1,
+        "involuntary_switches": 0
+      }
+    },
+    "start": 105107100,
+    "pid": 3539743,
+    "clock_ticks": {
+      "1": [
+        5196834,
+        9293,
+        1875431,
+        96852562,
+        15680,
+        0,
+        325295,
+        0
+      ],
+      "2": [
+        14692768,
+        43386,
+        3087933,
+        86063388,
+        26696,
+        0,
+        143171,
+        0
+      ],
+      "7": [
+        3920710,
+        6721,
+        1191413,
+        99389310,
+        12537,
+        0,
+        48943,
+        0
+      ],
+      "8": [
+        12674161,
+        27872,
+        1898877,
+        89871931,
+        14768,
+        0,
+        84960,
+        0
+      ]
+    }
+  },
+  "last": {
+    "mono": 1051078062841871,
+    "utc": 1797432215060766974,
+    "user_system_ticks": 8,
+    "threads": {
+      "3539743": {
+        "pid": 3539743,
+        "name": "kubio",
+        "start": 105107100,
+        "cpu": 2,
+        "affinity": [
+          1,
+          2
+        ],
+        "runtime_ns": 2467787,
+        "runqueue_ns": 11651,
+        "slices": 5,
+        "migrations": 2,
+        "voluntary_switches": 3,
+        "involuntary_switches": 2
+      },
+      "3539748": {
+        "pid": 3539743,
+        "name": "tokio-rt-worker",
+        "start": 105107100,
+        "cpu": 1,
+        "affinity": [
+          1,
+          2
+        ],
+        "runtime_ns": 55817215,
+        "runqueue_ns": 16961489,
+        "slices": 681,
+        "migrations": 26,
+        "voluntary_switches": 667,
+        "involuntary_switches": 14
+      },
+      "3539749": {
+        "pid": 3539743,
+        "name": "tokio-rt-worker",
+        "start": 105107100,
+        "cpu": 1,
+        "affinity": [
+          1,
+          2
+        ],
+        "runtime_ns": 3007251,
+        "runqueue_ns": 1680296,
+        "slices": 91,
+        "migrations": 41,
+        "voluntary_switches": 84,
+        "involuntary_switches": 7
+      },
+      "3539750": {
+        "pid": 3539743,
+        "name": "tokio-rt-worker",
+        "start": 105107100,
+        "cpu": 2,
+        "affinity": [
+          1,
+          2
+        ],
+        "runtime_ns": 31713238,
+        "runqueue_ns": 9790665,
+        "slices": 726,
+        "migrations": 29,
+        "voluntary_switches": 711,
+        "involuntary_switches": 15
+      },
+      "3539751": {
+        "pid": 3539743,
+        "name": "tokio-rt-worker",
+        "start": 105107100,
+        "cpu": 1,
+        "affinity": [
+          1,
+          2
+        ],
+        "runtime_ns": 2384726,
+        "runqueue_ns": 599168,
+        "slices": 93,
+        "migrations": 30,
+        "voluntary_switches": 83,
+        "involuntary_switches": 10
+      },
+      "3539752": {
+        "pid": 3539743,
+        "name": "kubio",
+        "start": 105107100,
+        "cpu": 1,
+        "affinity": [
+          1,
+          2
+        ],
+        "runtime_ns": 56696,
+        "runqueue_ns": 0,
+        "slices": 1,
+        "migrations": 0,
+        "voluntary_switches": 1,
+        "involuntary_switches": 0
+      }
+    },
+    "start": 105107100,
+    "pid": 3539743,
+    "clock_ticks": {
+      "1": [
+        5196856,
+        9293,
+        1875434,
+        96852844,
+        15680,
+        0,
+        325295,
+        0
+      ],
+      "2": [
+        14692802,
+        43386,
+        3087941,
+        86063652,
+        26696,
+        0,
+        143171,
+        0
+      ],
+      "7": [
+        3920727,
+        6721,
+        1191415,
+        99389599,
+        12537,
+        0,
+        48943,
+        0
+      ],
+      "8": [
+        12674183,
+        27872,
+        1898879,
+        89872215,
+        14768,
+        0,
+        84960,
+        0
+      ]
+    }
+  },
+  "exit": 0,
+  "elapsed_s": 8.13918790500611,
+  "finished_ns": 1797432215403355509
+}

@@ -1,0 +1,145 @@
+{
+  "plan": {
+    "schema": "m35-hosts/1",
+    "manifest_sha256": "57036f38d40ead772b6e347842674d44cb48b6ed825a2331793c12cdd11e4059",
+    "topology": "loopback",
+    "inputs": {
+      "m35_hosts.py": "22925eb0ca0383e6039f7fa00860d67da0ced1954c309d07aa2b67a02b3511d6",
+      "m35_hosts_mix.py": "e2ddace6461d67c9ea8f4d1a09de37cfd93e5aaf4643c910e0a3e3471dfb85f6",
+      "m35_hosts_run.py": "2f423f66d55ca947c4cc580af5acbdc206772cf48f75cadeada7395582c21f1f",
+      "m22_hosts.py": "1dd0e634fe27516d242400d24ae34aabb39d35284a5060e2a55a7354eac540de",
+      "m22bind.patch": "4ac893bc1876044f9fcb21481dbda827d7b4e5bc04b279ebdc63301c988b738f",
+      "m22load.patch": "45a09f48a0dc2c4a4aefc861c7d4121711fd6562f10c2cc5c7b504a97c0d2936",
+      "m20_counts.py": "afc51a0b6ea04f7f0319fc0f505ff3a14a115cc3e4668858ff12e44239587454",
+      "m10_resources.py": "3054448882f269fb2a8b422bd6a2f9ecf67a896c452c98fb92fb6baa26987c46",
+      "m11_cpu.py": "9d5395b181e8ef09a96ab9508158ff00f8186f5abf9cd86937b9f39cb1f3eeff",
+      "m22_report.py": "0b9248fdac7901a201d38be4aa68c00be90cb0ab34ce8c34d9e277562a42cf0e",
+      "orders.toml.in": "6ef234315a605205e2b69d368857031be508086176c872c421dca3f46c5939bb",
+      "workload.py": "a6e296dbd8a150ce1c0abad8392cd582a08ab5dc1ac2754098975e86b30eda61"
+    },
+    "clock_uncertainty_ms": 2,
+    "id": "local-practice-001",
+    "case": "F",
+    "arm": "K",
+    "group": "practice",
+    "model": "scheduled",
+    "rate": 12000,
+    "planned": 36000,
+    "connections": 32,
+    "separate_sse": 0,
+    "proxy_toml": "[server]\nhttp_listen = \"127.0.0.1:36453\"\naccess_log = false\n[server.limits]\nconnections = 2048\nrequests = 2048\nlog_buffer = 1024\n[upstream.api]\ntargets = [\"http://127.0.0.1:58547\"]\nmax_idle = 32\nmax_in_flight = 128\nmax_queue = 0\nconnect_timeout_ms = 3000\nheader_timeout_ms = 30000\nidle_timeout_ms = 30000\nretries = 0\n[[site]]\nhost = \"manual.test\"\ntls = \"off\"\n[[site.route]]\npath_prefix = \"/api\"\nupstream = \"api\"\n",
+    "config_sha256": "78efa9fe7f67ae87454cb371f595ec50102fe1c56d19a9b2020e76751fdfc074",
+    "roles": {
+      "client": {
+        "ip": "127.0.0.1",
+        "cpus": [
+          0
+        ],
+        "boot_sha256": "71d62fc5671f8c4999ae4edfc7fb5edb9ef72148979f1dc7e9216f62808a2442",
+        "sha256": "cf48323947d3f39949d2e4daf7e1e408b0136702ef2b643d54b7b4b4ca93b663",
+        "python_sha256": "b200d6c7ae464af64f81808ba246a856b1a1cdf3b2ae7088d37d87d31aebe9ff"
+      },
+      "proxy": {
+        "ip": "127.0.0.1",
+        "port": 36453,
+        "cpus": [
+          1,
+          2
+        ],
+        "boot_sha256": "71d62fc5671f8c4999ae4edfc7fb5edb9ef72148979f1dc7e9216f62808a2442",
+        "http_port": 58741,
+        "sha256": "dfb8bfc8af80c6a2a521b3c273b6daa892d0fd1ba59ccde81433e466378e467f"
+      },
+      "origin": {
+        "ip": "127.0.0.1",
+        "port": 58547,
+        "cpus": [
+          3,
+          4
+        ],
+        "boot_sha256": "71d62fc5671f8c4999ae4edfc7fb5edb9ef72148979f1dc7e9216f62808a2442",
+        "sha256": "eb79a2f0d5b4361b589f4a52dc2c14660bc023680aedbe22f3b04576c8f2807b",
+        "second_port": 57353,
+        "python_sha256": "b200d6c7ae464af64f81808ba246a856b1a1cdf3b2ae7088d37d87d31aebe9ff"
+      }
+    },
+    "start_ns": 1797432136000000000,
+    "setup_max_s": 5,
+    "warmup_s": 1,
+    "warmup_in_setup": true,
+    "score_s": 3,
+    "close_s": 2,
+    "reserve_s": 2,
+    "cap_s": 12
+  },
+  "identity": {
+    "role": "client",
+    "host": {
+      "ip": "127.0.0.1",
+      "cpus": [
+        0
+      ],
+      "boot_sha256": "71d62fc5671f8c4999ae4edfc7fb5edb9ef72148979f1dc7e9216f62808a2442",
+      "sha256": "cf48323947d3f39949d2e4daf7e1e408b0136702ef2b643d54b7b4b4ca93b663",
+      "python_sha256": "b200d6c7ae464af64f81808ba246a856b1a1cdf3b2ae7088d37d87d31aebe9ff"
+    },
+    "binary": "/home/andrew/.codex/tmp/storage/kubio.74HMcOqN/m22load",
+    "sibling_groups": [
+      [
+        0,
+        6
+      ]
+    ],
+    "hz": 100,
+    "kernel": "7.0.0-44-generic",
+    "limits": {
+      "lineage": [
+        {
+          "path": "/user.slice/user-1000.slice/user@1000.service/app.slice/codex-managed-app-server.service",
+          "cpu.max": "max 100000",
+          "cpuset.cpus.effective": null
+        },
+        {
+          "path": "/user.slice/user-1000.slice/user@1000.service/app.slice",
+          "cpu.max": "max 100000",
+          "cpuset.cpus.effective": null
+        },
+        {
+          "path": "/user.slice/user-1000.slice/user@1000.service",
+          "cpu.max": "max 100000",
+          "cpuset.cpus.effective": null
+        },
+        {
+          "path": "/user.slice/user-1000.slice",
+          "cpu.max": "max 100000",
+          "cpuset.cpus.effective": null
+        },
+        {
+          "path": "/user.slice",
+          "cpu.max": "max 100000",
+          "cpuset.cpus.effective": "0-11"
+        },
+        {
+          "path": "/",
+          "cpu.max": null,
+          "cpuset.cpus.effective": "0-11"
+        }
+      ],
+      "cpuset_effective": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "quota_cpus": null
+    }
+  }
+}

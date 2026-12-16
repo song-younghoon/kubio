@@ -1,0 +1,1450 @@
+{
+  "plan": {
+    "schema": "m35-hosts/1",
+    "manifest_sha256": "57036f38d40ead772b6e347842674d44cb48b6ed825a2331793c12cdd11e4059",
+    "topology": "loopback",
+    "inputs": {
+      "m35_hosts.py": "22925eb0ca0383e6039f7fa00860d67da0ced1954c309d07aa2b67a02b3511d6",
+      "m35_hosts_mix.py": "e2ddace6461d67c9ea8f4d1a09de37cfd93e5aaf4643c910e0a3e3471dfb85f6",
+      "m35_hosts_run.py": "2f423f66d55ca947c4cc580af5acbdc206772cf48f75cadeada7395582c21f1f",
+      "m22_hosts.py": "1dd0e634fe27516d242400d24ae34aabb39d35284a5060e2a55a7354eac540de",
+      "m22bind.patch": "4ac893bc1876044f9fcb21481dbda827d7b4e5bc04b279ebdc63301c988b738f",
+      "m22load.patch": "45a09f48a0dc2c4a4aefc861c7d4121711fd6562f10c2cc5c7b504a97c0d2936",
+      "m20_counts.py": "afc51a0b6ea04f7f0319fc0f505ff3a14a115cc3e4668858ff12e44239587454",
+      "m10_resources.py": "3054448882f269fb2a8b422bd6a2f9ecf67a896c452c98fb92fb6baa26987c46",
+      "m11_cpu.py": "9d5395b181e8ef09a96ab9508158ff00f8186f5abf9cd86937b9f39cb1f3eeff",
+      "m22_report.py": "0b9248fdac7901a201d38be4aa68c00be90cb0ab34ce8c34d9e277562a42cf0e",
+      "orders.toml.in": "6ef234315a605205e2b69d368857031be508086176c872c421dca3f46c5939bb",
+      "workload.py": "a6e296dbd8a150ce1c0abad8392cd582a08ab5dc1ac2754098975e86b30eda61"
+    },
+    "clock_uncertainty_ms": 2,
+    "id": "local-practice-002",
+    "case": "S",
+    "arm": "K",
+    "group": "practice",
+    "model": "scheduled",
+    "rate": 100,
+    "planned": 300,
+    "connections": 4,
+    "separate_sse": 1,
+    "proxy_toml": "[server]\nhttp_listen = \"127.0.0.1:58741\"\nhttps_listen = \"127.0.0.1:36453\"\n\n[upstream.orders]\ntargets = [\"http://127.0.0.1:58547\", \"http://127.0.0.1:57353\"]\nbalance = \"first\"\nhealth_path = \"/ready\"\nhealth_interval_ms = 200\nhealth_timeout_ms = 500\npassive_health = false\nfail_duration_ms = 5000\nmax_fails = 2\nunhealthy_status = [\"503\"]\nretries = 0\n\n[[site]]\nhost = \"orders.test\"\ntls = { cert = \"orders.pem\", key = \"orders.key\" }\ncompress = true\n\n[[site.route]]\npath = \"/public\"\nrespond = { status = 200, body = \"ok\" }\nresponse_headers = { X-Revision = \"v1\" }\n\n[[site.route]]\npath = \"/api/orders\"\nrewrite = \"/internal/orders\"\nupstream = \"orders\"\npreserve_host = true\nrequest_headers = { X-Revision = \"v1\" }\nresponse_headers = { X-Revision = \"v1\" }\n[site.route.forward_auth]\nurl = \"http://127.0.0.1:34661/verify\"\nstrip_credentials = true\ncopy_headers = { Remote-User = \"X-Authenticated-User\", Remote-Groups = \"X-Authenticated-Groups\" }\n\n[[site.route]]\npath_prefix = \"/api\"\nrespond = { status = 404, body = \"unknown\" }\n\n[[site.route]]\nfiles = { root = \"./public\", try_files = [\"/index.html\"] }\n\n[[site]]\nhost = \"other.test\"\ntls = { cert = \"other.pem\", key = \"other.key\" }\n[[site.route]]\nrespond = { status = 200, body = \"other\" }\n",
+    "config_sha256": "f9299f27143f0fc4a7eca8df956b428c06b027a09f684fcead24228abd93f8f2",
+    "roles": {
+      "client": {
+        "ip": "127.0.0.1",
+        "cpus": [
+          0
+        ],
+        "boot_sha256": "71d62fc5671f8c4999ae4edfc7fb5edb9ef72148979f1dc7e9216f62808a2442",
+        "sha256": "b200d6c7ae464af64f81808ba246a856b1a1cdf3b2ae7088d37d87d31aebe9ff",
+        "python_sha256": "b200d6c7ae464af64f81808ba246a856b1a1cdf3b2ae7088d37d87d31aebe9ff"
+      },
+      "proxy": {
+        "ip": "127.0.0.1",
+        "port": 36453,
+        "cpus": [
+          1,
+          2
+        ],
+        "boot_sha256": "71d62fc5671f8c4999ae4edfc7fb5edb9ef72148979f1dc7e9216f62808a2442",
+        "http_port": 58741,
+        "sha256": "dfb8bfc8af80c6a2a521b3c273b6daa892d0fd1ba59ccde81433e466378e467f"
+      },
+      "origin": {
+        "ip": "127.0.0.1",
+        "port": 58547,
+        "cpus": [
+          3,
+          4
+        ],
+        "boot_sha256": "71d62fc5671f8c4999ae4edfc7fb5edb9ef72148979f1dc7e9216f62808a2442",
+        "sha256": "b200d6c7ae464af64f81808ba246a856b1a1cdf3b2ae7088d37d87d31aebe9ff",
+        "second_port": 57353,
+        "python_sha256": "b200d6c7ae464af64f81808ba246a856b1a1cdf3b2ae7088d37d87d31aebe9ff"
+      },
+      "auth": {
+        "ip": "127.0.0.1",
+        "port": 34661,
+        "cpus": [
+          5
+        ],
+        "boot_sha256": "71d62fc5671f8c4999ae4edfc7fb5edb9ef72148979f1dc7e9216f62808a2442",
+        "python_sha256": "b200d6c7ae464af64f81808ba246a856b1a1cdf3b2ae7088d37d87d31aebe9ff",
+        "sha256": "b200d6c7ae464af64f81808ba246a856b1a1cdf3b2ae7088d37d87d31aebe9ff"
+      }
+    },
+    "start_ns": 1797432145000000000,
+    "setup_max_s": 5,
+    "warmup_s": 1,
+    "warmup_in_setup": true,
+    "score_s": 3,
+    "close_s": 2,
+    "reserve_s": 2,
+    "cap_s": 12
+  },
+  "identity": {
+    "role": "origin",
+    "host": {
+      "ip": "127.0.0.1",
+      "port": 58547,
+      "cpus": [
+        3,
+        4
+      ],
+      "boot_sha256": "71d62fc5671f8c4999ae4edfc7fb5edb9ef72148979f1dc7e9216f62808a2442",
+      "sha256": "b200d6c7ae464af64f81808ba246a856b1a1cdf3b2ae7088d37d87d31aebe9ff",
+      "second_port": 57353,
+      "python_sha256": "b200d6c7ae464af64f81808ba246a856b1a1cdf3b2ae7088d37d87d31aebe9ff"
+    },
+    "binary": "/home/andrew/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/bin/python3.13",
+    "sibling_groups": [
+      [
+        3,
+        9
+      ],
+      [
+        4,
+        10
+      ]
+    ],
+    "hz": 100,
+    "kernel": "7.0.0-44-generic",
+    "limits": {
+      "lineage": [
+        {
+          "path": "/user.slice/user-1000.slice/user@1000.service/app.slice/codex-managed-app-server.service",
+          "cpu.max": "max 100000",
+          "cpuset.cpus.effective": null
+        },
+        {
+          "path": "/user.slice/user-1000.slice/user@1000.service/app.slice",
+          "cpu.max": "max 100000",
+          "cpuset.cpus.effective": null
+        },
+        {
+          "path": "/user.slice/user-1000.slice/user@1000.service",
+          "cpu.max": "max 100000",
+          "cpuset.cpus.effective": null
+        },
+        {
+          "path": "/user.slice/user-1000.slice",
+          "cpu.max": "max 100000",
+          "cpuset.cpus.effective": null
+        },
+        {
+          "path": "/user.slice",
+          "cpu.max": "max 100000",
+          "cpuset.cpus.effective": "0-11"
+        },
+        {
+          "path": "/",
+          "cpu.max": null,
+          "cpuset.cpus.effective": "0-11"
+        }
+      ],
+      "cpuset_effective": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "quota_cpus": null
+    }
+  },
+  "started_ns": 1797432140270857055,
+  "complete": true,
+  "argv": [
+    "taskset",
+    "-c",
+    "3,4",
+    "/home/andrew/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/bin/python3.13",
+    "-B",
+    "/home/andrew/project/kubio/bench/m35_hosts_mix.py",
+    "origin"
+  ],
+  "live_sha256": "b200d6c7ae464af64f81808ba246a856b1a1cdf3b2ae7088d37d87d31aebe9ff",
+  "first": {
+    "mono": 1051007962681311,
+    "utc": 1797432144960606584,
+    "user_system_ticks": 5,
+    "threads": {
+      "3529854": {
+        "pid": 3529854,
+        "name": "python3.13",
+        "start": 105100327,
+        "cpu": 4,
+        "affinity": [
+          3,
+          4
+        ],
+        "runtime_ns": 45599759,
+        "runqueue_ns": 4008,
+        "slices": 6,
+        "migrations": 1,
+        "voluntary_switches": 5,
+        "involuntary_switches": 1
+      },
+      "3529857": {
+        "pid": 3529854,
+        "name": "python3.13",
+        "start": 105100331,
+        "cpu": 3,
+        "affinity": [
+          3,
+          4
+        ],
+        "runtime_ns": 2696987,
+        "runqueue_ns": 1098708,
+        "slices": 112,
+        "migrations": 12,
+        "voluntary_switches": 107,
+        "involuntary_switches": 5
+      },
+      "3529858": {
+        "pid": 3529854,
+        "name": "python3.13",
+        "start": 105100331,
+        "cpu": 3,
+        "affinity": [
+          3,
+          4
+        ],
+        "runtime_ns": 2077428,
+        "runqueue_ns": 1479711,
+        "slices": 98,
+        "migrations": 10,
+        "voluntary_switches": 93,
+        "involuntary_switches": 5
+      },
+      "3530344": {
+        "pid": 3529854,
+        "name": "python3.13",
+        "start": 105100660,
+        "cpu": 4,
+        "affinity": [
+          3,
+          4
+        ],
+        "runtime_ns": 273342,
+        "runqueue_ns": 0,
+        "slices": 2,
+        "migrations": 0,
+        "voluntary_switches": 2,
+        "involuntary_switches": 0
+      }
+    },
+    "start": 105100327,
+    "pid": 3529854,
+    "clock_ticks": {
+      "3": [
+        4163578,
+        6612,
+        1562653,
+        98347715,
+        14667,
+        0,
+        135134,
+        0
+      ],
+      "4": [
+        5526758,
+        13629,
+        1956851,
+        96311300,
+        18156,
+        0,
+        178744,
+        0
+      ],
+      "9": [
+        3688256,
+        5257,
+        1158340,
+        99674312,
+        11129,
+        0,
+        57011,
+        0
+      ],
+      "10": [
+        4336457,
+        9701,
+        1234235,
+        98984605,
+        13149,
+        0,
+        30859,
+        0
+      ]
+    }
+  },
+  "last": {
+    "mono": 1051011062794412,
+    "utc": 1797432148060719504,
+    "user_system_ticks": 8,
+    "threads": {
+      "3529854": {
+        "pid": 3529854,
+        "name": "python3.13",
+        "start": 105100327,
+        "cpu": 4,
+        "affinity": [
+          3,
+          4
+        ],
+        "runtime_ns": 45599759,
+        "runqueue_ns": 4008,
+        "slices": 6,
+        "migrations": 1,
+        "voluntary_switches": 5,
+        "involuntary_switches": 1
+      },
+      "3529857": {
+        "pid": 3529854,
+        "name": "python3.13",
+        "start": 105100331,
+        "cpu": 4,
+        "affinity": [
+          3,
+          4
+        ],
+        "runtime_ns": 4276813,
+        "runqueue_ns": 1098708,
+        "slices": 163,
+        "migrations": 13,
+        "voluntary_switches": 158,
+        "involuntary_switches": 5
+      },
+      "3529858": {
+        "pid": 3529854,
+        "name": "python3.13",
+        "start": 105100331,
+        "cpu": 4,
+        "affinity": [
+          3,
+          4
+        ],
+        "runtime_ns": 3438635,
+        "runqueue_ns": 1847702,
+        "slices": 155,
+        "migrations": 15,
+        "voluntary_switches": 150,
+        "involuntary_switches": 5
+      },
+      "3530344": {
+        "pid": 3529854,
+        "name": "python3.13",
+        "start": 105100660,
+        "cpu": 4,
+        "affinity": [
+          3,
+          4
+        ],
+        "runtime_ns": 425867,
+        "runqueue_ns": 0,
+        "slices": 3,
+        "migrations": 0,
+        "voluntary_switches": 3,
+        "involuntary_switches": 0
+      },
+      "3531204": {
+        "pid": 3529854,
+        "name": "python3.13",
+        "start": 105101090,
+        "cpu": 4,
+        "affinity": [
+          3,
+          4
+        ],
+        "runtime_ns": 954946,
+        "runqueue_ns": 3667,
+        "slices": 8,
+        "migrations": 1,
+        "voluntary_switches": 7,
+        "involuntary_switches": 1
+      }
+    },
+    "start": 105100327,
+    "pid": 3529854,
+    "clock_ticks": {
+      "3": [
+        4163587,
+        6612,
+        1562655,
+        98348012,
+        14667,
+        0,
+        135135,
+        0
+      ],
+      "4": [
+        5526767,
+        13629,
+        1956855,
+        96311597,
+        18156,
+        0,
+        178744,
+        0
+      ],
+      "9": [
+        3688259,
+        5257,
+        1158342,
+        99674617,
+        11129,
+        0,
+        57011,
+        0
+      ],
+      "10": [
+        4336462,
+        9701,
+        1234237,
+        98984907,
+        13149,
+        0,
+        30859,
+        0
+      ]
+    }
+  },
+  "receipts": {
+    "event": "receipts",
+    "rows": [
+      {
+        "probe": "B",
+        "utc": 1797432141004658397
+      },
+      {
+        "probe": "A",
+        "utc": 1797432141004808016
+      },
+      {
+        "probe": "A",
+        "utc": 1797432141206602908
+      },
+      {
+        "probe": "B",
+        "utc": 1797432141206694869
+      },
+      {
+        "probe": "A",
+        "utc": 1797432141408911788
+      },
+      {
+        "probe": "B",
+        "utc": 1797432141409091503
+      },
+      {
+        "probe": "B",
+        "utc": 1797432141610824670
+      },
+      {
+        "probe": "A",
+        "utc": 1797432141611022699
+      },
+      {
+        "probe": "A",
+        "utc": 1797432141812988080
+      },
+      {
+        "probe": "B",
+        "utc": 1797432141813080582
+      },
+      {
+        "probe": "B",
+        "utc": 1797432142014941796
+      },
+      {
+        "probe": "A",
+        "utc": 1797432142015115520
+      },
+      {
+        "probe": "A",
+        "utc": 1797432142216832737
+      },
+      {
+        "probe": "B",
+        "utc": 1797432142217038972
+      },
+      {
+        "probe": "A",
+        "utc": 1797432142418765427
+      },
+      {
+        "probe": "B",
+        "utc": 1797432142418876664
+      },
+      {
+        "probe": "B",
+        "utc": 1797432142620595764
+      },
+      {
+        "probe": "A",
+        "utc": 1797432142620748989
+      },
+      {
+        "probe": "B",
+        "utc": 1797432142822648658
+      },
+      {
+        "probe": "A",
+        "utc": 1797432142822745078
+      },
+      {
+        "probe": "B",
+        "utc": 1797432143024319507
+      },
+      {
+        "probe": "A",
+        "utc": 1797432143024607043
+      },
+      {
+        "probe": "B",
+        "utc": 1797432143225279262
+      },
+      {
+        "probe": "A",
+        "utc": 1797432143226582431
+      },
+      {
+        "probe": "B",
+        "utc": 1797432143426264614
+      },
+      {
+        "probe": "A",
+        "utc": 1797432143428635865
+      },
+      {
+        "i": -1,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432143605640024
+      },
+      {
+        "probe": "B",
+        "utc": 1797432143627407771
+      },
+      {
+        "probe": "A",
+        "utc": 1797432143629788389
+      },
+      {
+        "i": 2,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432143630641550
+      },
+      {
+        "i": 0,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432143611303303
+      },
+      {
+        "i": 5,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432143660610538
+      },
+      {
+        "i": 11,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432143721356160
+      },
+      {
+        "i": 14,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432143751477682
+      },
+      {
+        "i": 17,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432143780530582
+      },
+      {
+        "probe": "B",
+        "utc": 1797432143829616634
+      },
+      {
+        "i": 22,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432143830446492
+      },
+      {
+        "probe": "A",
+        "utc": 1797432143830694724
+      },
+      {
+        "i": 20,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432143810436492
+      },
+      {
+        "i": 25,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432143860506048
+      },
+      {
+        "i": 31,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432143920661089
+      },
+      {
+        "i": 34,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432143954016751
+      },
+      {
+        "i": 37,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432143983977995
+      },
+      {
+        "i": 42,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432144030473206
+      },
+      {
+        "probe": "B",
+        "utc": 1797432144030826415
+      },
+      {
+        "probe": "A",
+        "utc": 1797432144031980046
+      },
+      {
+        "i": 40,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432144010471843
+      },
+      {
+        "i": 45,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432144060444609
+      },
+      {
+        "i": 51,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432144120655123
+      },
+      {
+        "i": 54,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432144151032743
+      },
+      {
+        "i": 57,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432144182003408
+      },
+      {
+        "i": 62,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432144231644125
+      },
+      {
+        "probe": "B",
+        "utc": 1797432144231950216
+      },
+      {
+        "probe": "A",
+        "utc": 1797432144233105610
+      },
+      {
+        "i": 60,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432144210726483
+      },
+      {
+        "i": 65,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432144261397080
+      },
+      {
+        "i": 71,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432144322617136
+      },
+      {
+        "i": 74,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432144350555428
+      },
+      {
+        "i": 77,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432144380499119
+      },
+      {
+        "i": 81,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432144420547260
+      },
+      {
+        "probe": "B",
+        "utc": 1797432144433387110
+      },
+      {
+        "probe": "A",
+        "utc": 1797432144433510981
+      },
+      {
+        "i": 84,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432144450582431
+      },
+      {
+        "i": 90,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432144510602079
+      },
+      {
+        "i": 93,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432144540541282
+      },
+      {
+        "i": 96,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432144570495231
+      },
+      {
+        "probe": "B",
+        "utc": 1797432144635673147
+      },
+      {
+        "probe": "A",
+        "utc": 1797432144635916341
+      },
+      {
+        "i": 99,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432144600581137
+      },
+      {
+        "probe": "A",
+        "utc": 1797432144837522782
+      },
+      {
+        "probe": "B",
+        "utc": 1797432144837721262
+      },
+      {
+        "i": 102,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432145021220560
+      },
+      {
+        "probe": "A",
+        "utc": 1797432145038980795
+      },
+      {
+        "probe": "B",
+        "utc": 1797432145039289140
+      },
+      {
+        "i": 100,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432145001264402
+      },
+      {
+        "i": 105,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432145050763133
+      },
+      {
+        "i": 111,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432145110905510
+      },
+      {
+        "i": 114,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432145141164749
+      },
+      {
+        "i": 117,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432145170901876
+      },
+      {
+        "i": 122,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432145221033507
+      },
+      {
+        "probe": "B",
+        "utc": 1797432145240904506
+      },
+      {
+        "probe": "A",
+        "utc": 1797432145241054146
+      },
+      {
+        "i": 120,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432145201058684
+      },
+      {
+        "i": 125,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432145251165789
+      },
+      {
+        "i": 131,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432145310726952
+      },
+      {
+        "i": 134,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432145340659783
+      },
+      {
+        "i": 137,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432145370625816
+      },
+      {
+        "i": 142,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432145420646100
+      },
+      {
+        "i": 140,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432145400707514
+      },
+      {
+        "probe": "A",
+        "utc": 1797432145442446226
+      },
+      {
+        "probe": "B",
+        "utc": 1797432145442518912
+      },
+      {
+        "i": 145,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432145450590081
+      },
+      {
+        "i": 151,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432145510712160
+      },
+      {
+        "i": 154,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432145540885058
+      },
+      {
+        "i": 157,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432145570662980
+      },
+      {
+        "i": 162,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432145620622220
+      },
+      {
+        "i": 160,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432145600500703
+      },
+      {
+        "probe": "A",
+        "utc": 1797432145644466689
+      },
+      {
+        "probe": "B",
+        "utc": 1797432145644668775
+      },
+      {
+        "i": 165,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432145650566081
+      },
+      {
+        "i": 171,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432145710792326
+      },
+      {
+        "i": 174,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432145741073014
+      },
+      {
+        "i": 177,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432145771060186
+      },
+      {
+        "i": 181,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432145810876855
+      },
+      {
+        "i": 184,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432145840958383
+      },
+      {
+        "probe": "A",
+        "utc": 1797432145846439092
+      },
+      {
+        "probe": "B",
+        "utc": 1797432145846667377
+      },
+      {
+        "i": 190,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432145901042160
+      },
+      {
+        "i": 193,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432145930980812
+      },
+      {
+        "i": 196,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432145960860213
+      },
+      {
+        "i": 202,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432146020853522
+      },
+      {
+        "i": 199,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432145991370110
+      },
+      {
+        "i": 200,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432146001017297
+      },
+      {
+        "probe": "A",
+        "utc": 1797432146047934165
+      },
+      {
+        "probe": "B",
+        "utc": 1797432146048138366
+      },
+      {
+        "i": 205,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432146050582172
+      },
+      {
+        "i": 211,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432146110933709
+      },
+      {
+        "i": 214,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432146140942871
+      },
+      {
+        "i": 217,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432146170575182
+      },
+      {
+        "i": 222,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432146220531927
+      },
+      {
+        "i": 220,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432146200576530
+      },
+      {
+        "probe": "A",
+        "utc": 1797432146249368073
+      },
+      {
+        "probe": "B",
+        "utc": 1797432146249592802
+      },
+      {
+        "i": 225,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432146250587526
+      },
+      {
+        "i": 231,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432146311001911
+      },
+      {
+        "i": 234,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432146340781395
+      },
+      {
+        "i": 237,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432146371285321
+      },
+      {
+        "i": 242,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432146421830754
+      },
+      {
+        "i": 240,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432146403316955
+      },
+      {
+        "probe": "A",
+        "utc": 1797432146450390595
+      },
+      {
+        "i": 245,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432146450654527
+      },
+      {
+        "probe": "B",
+        "utc": 1797432146450865109
+      },
+      {
+        "i": 251,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432146510686788
+      },
+      {
+        "i": 254,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432146540848777
+      },
+      {
+        "i": 257,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432146570854412
+      },
+      {
+        "i": 262,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432146620666498
+      },
+      {
+        "i": 260,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432146600655527
+      },
+      {
+        "probe": "A",
+        "utc": 1797432146650519721
+      },
+      {
+        "i": 265,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432146650628744
+      },
+      {
+        "probe": "B",
+        "utc": 1797432146651929960
+      },
+      {
+        "i": 271,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432146710647330
+      },
+      {
+        "i": 274,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432146740503397
+      },
+      {
+        "i": 277,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432146770735416
+      },
+      {
+        "i": 281,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432146810690303
+      },
+      {
+        "i": 284,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432146840525711
+      },
+      {
+        "probe": "A",
+        "utc": 1797432146852426801
+      },
+      {
+        "probe": "B",
+        "utc": 1797432146852695001
+      },
+      {
+        "i": 290,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432146900669341
+      },
+      {
+        "i": 293,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432146930732054
+      },
+      {
+        "i": 296,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432146961138868
+      },
+      {
+        "i": 302,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432147020965867
+      },
+      {
+        "i": 299,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432146990799772
+      },
+      {
+        "i": 300,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432147001108523
+      },
+      {
+        "i": 305,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432147050776670
+      },
+      {
+        "probe": "A",
+        "utc": 1797432147054289289
+      },
+      {
+        "probe": "B",
+        "utc": 1797432147054482840
+      },
+      {
+        "i": 311,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432147111127286
+      },
+      {
+        "i": 314,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432147141358062
+      },
+      {
+        "i": 317,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432147171001282
+      },
+      {
+        "i": 322,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432147220611762
+      },
+      {
+        "i": 320,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432147200772311
+      },
+      {
+        "i": 325,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432147250742391
+      },
+      {
+        "probe": "A",
+        "utc": 1797432147255177190
+      },
+      {
+        "probe": "B",
+        "utc": 1797432147256824091
+      },
+      {
+        "i": 331,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432147310717436
+      },
+      {
+        "i": 334,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432147341280452
+      },
+      {
+        "i": 337,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432147370592725
+      },
+      {
+        "i": 342,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432147420645159
+      },
+      {
+        "i": 340,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432147400745506
+      },
+      {
+        "i": 345,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432147450822606
+      },
+      {
+        "probe": "A",
+        "utc": 1797432147456077033
+      },
+      {
+        "probe": "B",
+        "utc": 1797432147458293385
+      },
+      {
+        "i": 351,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432147511564961
+      },
+      {
+        "i": 354,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432147542543131
+      },
+      {
+        "i": 357,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432147570716772
+      },
+      {
+        "i": 362,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432147621415911
+      },
+      {
+        "i": 360,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432147600763054
+      },
+      {
+        "i": 365,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432147650632597
+      },
+      {
+        "probe": "A",
+        "utc": 1797432147656833919
+      },
+      {
+        "probe": "B",
+        "utc": 1797432147659002743
+      },
+      {
+        "i": 371,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432147710577796
+      },
+      {
+        "i": 374,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432147740738071
+      },
+      {
+        "i": 377,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432147770694164
+      },
+      {
+        "i": 381,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432147810522736
+      },
+      {
+        "i": 384,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432147840592752
+      },
+      {
+        "probe": "A",
+        "utc": 1797432147858576323
+      },
+      {
+        "probe": "B",
+        "utc": 1797432147859933523
+      },
+      {
+        "i": 390,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432147900914494
+      },
+      {
+        "i": 393,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432147930803182
+      },
+      {
+        "i": 396,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432147960804751
+      },
+      {
+        "i": 399,
+        "valid": true,
+        "origin": "A",
+        "utc": 1797432147990736189
+      },
+      {
+        "probe": "A",
+        "utc": 1797432148059868117
+      },
+      {
+        "probe": "B",
+        "utc": 1797432148061090256
+      },
+      {
+        "probe": "A",
+        "utc": 1797432148261581587
+      },
+      {
+        "probe": "B",
+        "utc": 1797432148261671214
+      }
+    ]
+  },
+  "exit": 0,
+  "elapsed_s": 8.145114516140893,
+  "finished_ns": 1797432148415971982
+}

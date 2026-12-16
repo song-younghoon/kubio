@@ -1,0 +1,124 @@
+Baseline prior to any edits. Verified M34 SHA256SUMS and m34_verify, M22 hosts offline dry-run, M22.5 independent archive (SHA256SUMS, deps, decision).
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.143s
+
+OK
+03813bc05890a39e41068e758575c3d9b58d40a18a9f5ff609f563c128965015  dist/m22_5/kubio-X
+dfb8bfc8af80c6a2a521b3c273b6daa892d0fd1ba59ccde81433e466378e467f  dist/m34/kubio
+{"after": {"constrained": 25, "latest": 176, "unverified": 0}, "before": {"constrained": 37, "latest": 161, "superseded": 6, "unverified": 0}}
+baseline-PASS
+Clean K and X Git archives, separate target paths. Rust toolchain
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+go version go1.26.8 linux/amd64
+set -euo pipefail
+export CARGO_BUILD_JOBS=10
+for arm in K X lean; do
+ variant=$arm;args=()
+ if [[ $arm == lean ]];then variant=K;args=(--no-default-features); export CARGO_TARGET_DIR="$w/lean";else export CARGO_TARGET_DIR="$w/$arm/target";fi
+ (cd "$w/$variant"; echo "$arm $(date -u -Iseconds)"; cargo build --release --locked --offline "${args[@]}";sha256sum "$CARGO_TARGET_DIR/release/kubio")
+done
+for arm in K lean;do
+ if [[ $arm == lean ]];then args=(--no-default-features);export CARGO_TARGET_DIR="$w/lean";else args=();export CARGO_TARGET_DIR="$w/K/target";fi
+ (cd "$w/K";echo "$arm checks $(date -u -Iseconds)"; cargo fmt --all --check;cargo clippy --locked --offline --workspace --all-targets "${args[@]}" -- -D warnings;cargo test --locked --offline --workspace "${args[@]}" --bins; cargo test --locked --offline --workspace "${args[@]}" --test integration --no-run)
+done
+echo DONE $(date -u -Iseconds)
+K 2026-12-16T14:33:35+00:00
+    Finished `release` profile [optimized] target(s) in 39.48s
+dfb8bfc8af80c6a2a521b3c273b6daa892d0fd1ba59ccde81433e466378e467f  /home/andrew/.codex/tmp/storage/kubio.74HMcOqN/K/target/release/kubio
+X 2026-12-16T14:34:15+00:00
+    Finished `release` profile [optimized] target(s) in 32.62s
+2921c5ffe917e4e39d49b364ced5ae1da4633d998cc9b8c29b22b7d157890f92  /home/andrew/.codex/tmp/storage/kubio.74HMcOqN/X/target/release/kubio
+lean 2026-12-16T14:34:47+00:00
+    Finished `release` profile [optimized] target(s) in 31.88s
+755227ac40fef951c42092e21f4c0b45f7ab10237f479753330d814886634947  /home/andrew/.codex/tmp/storage/kubio.74HMcOqN/lean/release/kubio
+K checks 2026-12-16T14:35:19+00:00
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.44s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 18.56s
+test result: ok. 78 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.03s
+  Executable tests/integration.rs (target/debug/build/kubio/9cd8a2f7ccc26d3f/out/integration-9cd8a2f7ccc26d3f)
+lean checks 2026-12-16T14:35:57+00:00
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.54s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.44s
+test result: ok. 78 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.58s
+  Executable tests/integration.rs (/home/andrew/.codex/tmp/storage/kubio.74HMcOqN/lean/debug/build/kubio/d8c971a81d2ea5a0/out/integration-d8c971a81d2ea5a0)
+DONE 2026-12-16T14:36:31+00:00
+bench/build_m22tools.sh with GOTOOLCHAIN=local GOPROXY=off
+--- PASS: TestM12LaneLayout (0.01s)
+--- PASS: TestM12VerifiedHTTPS (0.00s)
+--- PASS: TestM12Redial (0.00s)
+--- PASS: TestAdmissionFailure (0.00s)
+--- PASS: TestM13PlaintextConcurrency (0.00s)
+--- PASS: TestM13LoadConstraints (0.00s)
+--- PASS: TestMediumValidation (0.00s)
+--- PASS: TestScreen (0.00s)
+--- PASS: TestFollowWarmup (0.00s)
+--- PASS: TestM20Windows (0.00s)
+--- PASS: TestM20Accounting (0.00s)
+--- PASS: TestLedgerWindow (0.00s)
+--- PASS: TestPortAndLoadLimits (0.00s)
+--- PASS: TestScheduleAndGates (0.00s)
+--- PASS: TestPooledPercentileAndAccounting (0.00s)
+--- PASS: TestContentAndProtocol (0.00s)
+PASS
+cf48323947d3f39949d2e4daf7e1e408b0136702ef2b643d54b7b4b4ca93b663  /home/andrew/.codex/tmp/storage/kubio.74HMcOqN/m22load
+ce640ee1b7341afa819b769775e3656ee3c8ad072202350ce1fb2ab6d80abff0  /home/andrew/.codex/tmp/storage/kubio.74HMcOqN/m22load.test
+    Finished `release` profile [optimized] target(s) in 6.92s
+python3 -B -m unittest discover -s tests -p test_migrate*.py
+----------------------------------------------------------------------
+Ran 111 tests in 6.695s
+
+OK
+M35 final offline checks on the working tree
+2026-12-16T14:55:13+00:00
+Archived K and X checksums, verifiers and retained dist
+03813bc05890a39e41068e758575c3d9b58d40a18a9f5ff609f563c128965015  dist/m22_5/kubio-X
+dfb8bfc8af80c6a2a521b3c273b6daa892d0fd1ba59ccde81433e466378e467f  dist/m34/kubio
+CLI and TOML examples
+169 features, 51 scoped rules, references checked
+Documented examples verified {'toml': 12, 'caddyfile': 0}
+e63c27e4f4a4d74294f7887dd992bd02ba6dc3c2d938899c6c5ead7a44cef074  -
+dd7ac15b3fa70383b108519c7003df735caaae9bb58208fc1a3d9659d276391f  -
+Documented examples verified {'toml': 12, 'caddyfile': 0}
+e63c27e4f4a4d74294f7887dd992bd02ba6dc3c2d938899c6c5ead7a44cef074  -
+dd7ac15b3fa70383b108519c7003df735caaae9bb58208fc1a3d9659d276391f  -
+Independent host plan dry run and offline tests
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.857s
+
+OK
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.703s
+
+OK
+{"rows": 67, "areas": 9, "support": {"지원": 40, "제한 지원": 12, "미지원": 13, "미확정": 2}, "freshness": {"이번 실서버 확인": 37, "코드·문서 확인": 13, "과거 실측": 9, "이번 단위 확인": 6, "미검증": 2}, "m22_linked_cases": 40}
+167 table rows agree
+HTML chromium offline viewport, body width, table rows, chart values, timeline bottom, extra requests
+1280 [1280, 167, 24, 734.75] 0
+390 [390, 167, 24, 1415.3125] 0
+320 [320, 167, 24, 1504.40625] 0
+Ruff format and pyflakes
+19 files already formatted
+All checks passed!
+Ruff configured checks, excluding already sealed m35_perf.py and demo.py (see reproduction notes)
+All checks passed!
+2026-12-16T14:55:19+00:00
+Additional configured Ruff style checks on the two frozen inputs (source digest retained)
+bench/m35_perf.py: 11 C408, 1 SIM905
+examples/m35/demo.py: 1 I001
+Offline verification from an independent git archive of selected files
+SHA256SUMS OK, bench/m35_verify.py | cmp - bench/results/m35/decision.json OK
+bench/m35_present.py --check OK, features OK, hosts offline tests 7 + 2 OK
+Direct first (3 walkthroughs, 8 suites), service, roles and performance replay OK
+Bash syntax OK for README, examples/m35, docs/m35-hosts and reproduction commands
