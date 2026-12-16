@@ -1,0 +1,50 @@
+[server]
+http_listen = "@HTTP@"
+https_listen = "@HTTPS@"
+
+[upstream.orders]
+targets = ["http://@FIRST@", "http://@SECOND@"]
+balance = "first"
+health_path = "/ready"
+health_interval_ms = 200
+health_timeout_ms = 500
+passive_health = false
+fail_duration_ms = 5000
+max_fails = 2
+unhealthy_status = ["503"]
+retries = 0
+
+[[site]]
+host = "orders.test"
+tls = { cert = "orders.pem", key = "orders.key" }
+compress = true
+
+[[site.route]]
+path = "/public"
+respond = { status = 200, body = "ok" }
+response_headers = { X-Revision = "v1" }
+
+[[site.route]]
+path = "/api/orders"
+rewrite = "/internal/orders"
+upstream = "orders"
+preserve_host = true
+request_headers = { X-Revision = "v1" }
+response_headers = { X-Revision = "v1" }
+[site.route.forward_auth]
+url = "http://@AUTH@/verify"
+strip_credentials = true
+copy_headers = { Remote-User = "X-Authenticated-User", Remote-Groups = "X-Authenticated-Groups" }
+
+[[site.route]]
+path_prefix = "/api"
+respond = { status = 404, body = "unknown" }
+
+[[site.route]]
+files = { root = "./public", try_files = ["/index.html"] }
+
+[[site]]
+host = "other.test"
+tls = { cert = "other.pem", key = "other.key" }
+[[site.route]]
+respond = { status = 200, body = "other" }
