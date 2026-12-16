@@ -18,6 +18,8 @@
 
 ## 성능 검증과 재개
 
+- [M28 외부 인증](bench/M28.md) · [검산 환경](bench/results/m28/reproduce.md). 시험 의존성을 준비한 뒤 `set -o pipefail`, `sha256sum --quiet -c bench/results/m28/SHA256SUMS`, `python3 -B bench/m28_verify.py | cmp - bench/results/m28/decision.json`으로 시작한다. `--auth-input session`은 지정 입력과 제거 순서에만 유효하다. 다음 후보는 M29 경로 매칭·재작성·라우팅 우선순위다. 운영 전환은 독립 호스트 검증까지 보류한다. 부하·L3·L4·PGO는 자동 실행하지 않는다. M27 검산기는 `455582fa977da5d92e7d1d367dab71e103352e8a` 독립 복사본에서만 사용한다. 아래는 당시 기록이다.
+
 - [M27 Basic 인증 이식](bench/M27.md) · [재현 환경](bench/results/m27/reproduce.md). `source scripts/env.sh`와 시험 환경 준비 후 `set -o pipefail`, `sha256sum --quiet -c bench/results/m27/SHA256SUMS`, `python3 -B bench/m27_verify.py | cmp - bench/results/m27/decision.json`으로 먼저 검산한다. 복수 계정과 원점 ID는 수동 TLS·고정 프록시에서 검증했다. bcrypt 72바이트 초과 거절과 기존 스트림 유지를 확인한다. 다음 후보는 M22 A03 외부 인증 위임과 검증된 신원 헤더 전달이다. 독립 호스트 검증 전 운영 전환은 보류한다. 기존 부하·L3·L4·PGO는 자동 실행하지 않는다. 이전 M26 검산기는 `160b7f834f735cf373f8e6b9dde88c04b8c0edc6` 독립 복사본에서만 실행한다. 아래는 당시 기록이다.
 
 - [M26 점검 집계와 전환 비교](bench/M26.md) · [재현 환경](bench/results/m26/reproduce.md). `source scripts/env.sh`와 시험 의존성 준비 후 `set -o pipefail`, `sha256sum --quiet -c bench/results/m26/SHA256SUMS`, `python3 -B bench/m26_verify.py | cmp - bench/results/m26/decision.json`으로 먼저 검산한다. 기존 서버는 기본 연속 판정, CLI도 기본 차단을 유지한다. `--probe-counting caddy-2.11.9`는 같은 완료 순서에서의 집계만 선택한다. 중첩 일정과 일반 요청 장애까지 동등하다고 가정하지 않는다. 다음 후보는 M22 A02 bcrypt·다중 사용자 Basic 인증 이식이다. 독립 호스트 검증 전 운영 전환은 보류하고 기존 부하·L3·L4·PGO를 자동 실행하지 않는다. M25 검산기는 `041fd6ba7eeb90146e8e1c421dfabbdcfa103e49` 독립 복사본에서만 실행한다. 아래는 당시 기록이다.

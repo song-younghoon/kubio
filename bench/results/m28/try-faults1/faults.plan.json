@@ -1,0 +1,201 @@
+{
+  "schema": "m28-native-1",
+  "exe": "/home/andrew/.codex/tmp/storage/kubio.LzfIBNjs/new/release/kubio",
+  "sha256": "e8fda237664fa187092a7809a0553efd6e452e805f5974115332d57f3bc2c895",
+  "source": {
+    "m28_faults.py": "8040ff21605dfe5da6cb284f0177a857015926fa7a602e2ed95f1c5be7d9dfea",
+    "m22_streams.py": "23fccdb70bd8dceb4d9d9c4a6f9faf130cc52381e52e68615488aa99e6de85f5",
+    "m27_reference.py": "b48665c55c6b7dc722542ee4cc31338395f7c92f3570ce7d0a4c0f10ea20d8d5",
+    "m28_fault_peers.py": "7aca1a1ea965407453a8409f6af09b96dd9556083816e271c84177243912db35",
+    "tls.py": "d4eef8b89bda38abd6adf4b395c7532b28ce25468ee53ca15d43cbf8d960baeb"
+  },
+  "cap_s": 30,
+  "estimate_s": {
+    "setup": 3,
+    "faults": 7,
+    "streams": 4,
+    "shutdown": 4
+  },
+  "cases": {
+    "refused": {
+      "id": 1,
+      "status": 502,
+      "method": "GET",
+      "auth": 0,
+      "business": 0
+    },
+    "recovered": {
+      "id": 2,
+      "status": 200,
+      "method": "GET",
+      "auth": 1,
+      "business": 1
+    },
+    "untrusted": {
+      "id": 3,
+      "status": 502,
+      "method": "GET",
+      "auth": 0,
+      "business": 0
+    },
+    "interrupted": {
+      "id": 4,
+      "status": 502,
+      "method": "GET",
+      "auth": 1,
+      "business": 0
+    },
+    "invalid-head": {
+      "id": 5,
+      "status": 502,
+      "method": "GET",
+      "auth": 1,
+      "business": 0
+    },
+    "partial": {
+      "id": 6,
+      "status": 502,
+      "method": "GET",
+      "auth": 1,
+      "business": 0
+    },
+    "limit-plus": {
+      "id": 7,
+      "status": 502,
+      "method": "GET",
+      "auth": 1,
+      "business": 0
+    },
+    "limit": {
+      "id": 8,
+      "status": 200,
+      "method": "GET",
+      "auth": 1,
+      "business": 1
+    },
+    "reuse": {
+      "id": 9,
+      "status": 200,
+      "method": "GET",
+      "auth": 1,
+      "business": 1
+    },
+    "timeout": {
+      "id": 10,
+      "status": 504,
+      "method": "GET",
+      "auth": 1,
+      "business": 0
+    },
+    "slow-body": {
+      "id": 11,
+      "status": 504,
+      "method": "GET",
+      "auth": 1,
+      "business": 0
+    },
+    "cancel-before": {
+      "id": 12,
+      "status": "reset",
+      "method": "GET",
+      "auth": 1,
+      "business": 0
+    },
+    "hold-first": {
+      "id": 13,
+      "status": 200,
+      "method": "GET",
+      "auth": 1,
+      "business": 1
+    },
+    "hold-second": {
+      "id": 14,
+      "status": 200,
+      "method": "GET",
+      "auth": 1,
+      "business": 1
+    },
+    "overload": {
+      "id": 15,
+      "status": 503,
+      "method": "GET",
+      "auth": 0,
+      "business": 0
+    },
+    "large": {
+      "id": 16,
+      "status": 200,
+      "method": "POST",
+      "auth": 1,
+      "business": 1
+    },
+    "ws": {
+      "id": 17,
+      "status": 101,
+      "method": "GET",
+      "auth": 1,
+      "business": 1
+    },
+    "ws-cancel": {
+      "id": 18,
+      "status": 101,
+      "method": "GET",
+      "auth": 1,
+      "business": 1
+    },
+    "grpc": {
+      "id": 19,
+      "status": 200,
+      "method": "POST",
+      "auth": 1,
+      "business": 1
+    },
+    "grpc-cancel": {
+      "id": 20,
+      "status": 200,
+      "method": "POST",
+      "auth": 1,
+      "business": 1
+    },
+    "restore": {
+      "id": 21,
+      "status": 200,
+      "method": "GET",
+      "auth": 1,
+      "business": 1
+    },
+    "again": {
+      "id": 22,
+      "status": 200,
+      "method": "GET",
+      "auth": 1,
+      "business": 1
+    },
+    "shutdown": {
+      "id": 23,
+      "status": "stop",
+      "method": "GET",
+      "auth": 1,
+      "business": 0
+    }
+  },
+  "deadline_ms": 900,
+  "permits": 2,
+  "max_fd_growth": 1,
+  "expectations": [
+    "Native structured TLS site. One non-listening auth port then same URL listening. Untrusted TLS peer sees handshake failure.",
+    "Match private cookie and authorization and synthetic URI on auth GET. Reject identity input. No business credentials or unverified identity. No replays.",
+    "No complete auth reply, no dispatch. Hang before or after headers. Hold two auth GETs, reject third without dispatch. Reuse after a 64 KiB reply.",
+    "HTTP/2 reset before approval closes pending auth. Large POST reaches origin before client sends remainder. WebSocket and gRPC echo then cancellation reaches origin. Verify safe trailers both directions.",
+    "Reject invalid check/reload. Reload three times and verify idle permits, sockets, generation and FD. Graceful stop while auth pending, no business dispatch. Partial start releases occupied listener candidate."
+  ],
+  "idle": [
+    "active_requests",
+    "connections",
+    "upstream_in_use",
+    "upstream_waiting",
+    "active_probes",
+    "retired_generations",
+    "upstream_open_connections"
+  ]
+}

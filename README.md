@@ -1,5 +1,7 @@
 # Kubio
 
+**외부 인증 이식** · [M28 실습과 CLI](docs/migrate-cli.md#외부-인증-이식)에서 쿠키를 인증 GET으로 확인하고, 승인된 POST만 사용자·그룹과 함께 업무 원점으로 보낸다. `--auth-input session`은 제한된 입력 계약을 선택한다. [비교 결과](bench/M28.md) · [장애 및 세션 철회](docs/operations.md#외부-인증-장애와-복구).
+
 **다중 사용자 Basic 인증** · [M27 예제와 변환 명령](docs/migrate-cli.md#두-계정으로-변환과-차단-확인하기)으로 기존 bcrypt·Argon2id 계정의 이식 가능 여부를 확인한다. `python3 -B examples/m27/generate.py "$KUBIO_WORK/demo"`는 `source scripts/env.sh`로 준비한 새 디렉터리에 합성 입력을 만든다. [실제 HTTPS 검증](bench/M27.md) · [계정 교체와 롤백](docs/operations.md#basic-계정-교체와-복구).
 
 **Caddyfile 이식** · `./scripts/kubio-migrate inspect examples/m25/Caddyfile`로 시작한다. [설치와 차단 해소](docs/migrate-cli.md) · [M26 검증](bench/M26.md). 사이트 34건은 자동으로, 인증 스트림 12건은 리스너를 지정해 통과했다. 기본은 연속 판정이다. 원점 복귀·제외 횟수가 2 이상이면 이식을 기본 차단한다. `compare`로 전환 차이를 확인하고 Caddy 2.11.9의 집계 방식을 명시적으로 선택할 수 있다. 운영 전환은 보류한다.

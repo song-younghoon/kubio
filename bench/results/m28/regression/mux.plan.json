@@ -1,0 +1,22 @@
+{
+  "sha256": "a2e1d111c7411468f0229729ec9a2c91469be332eaabc3f26667873b6e28e7e6",
+  "inputs": {
+    "m21_mux.py": "ac56484ab4999b39128f1e7f9fc2352c67dd8760805b9e140278c4e6bd90f4d9",
+    "tls.py": "d4eef8b89bda38abd6adf4b395c7532b28ce25468ee53ca15d43cbf8d960baeb",
+    "m18_mux.py": "5561b8c6963e9afef6bbddd292a36ede7b7f536142b2decfbbc42ef01d76660e"
+  },
+  "budget_s": 15,
+  "estimate_s": 2,
+  "protocols": [
+    "h2",
+    "h3"
+  ],
+  "steps": [
+    "open two streams on one verified connection to generation 1",
+    "cancel one and observe its upstream disconnect and permit release",
+    "reload to a second origin with different request and response headers",
+    "finish a new stream before releasing the first generation sibling",
+    "verify 1 aborted and 2 completed, 0 active, waiting, held and retired",
+    "terminate each fixture and verify exit, log and control socket cleanup"
+  ]
+}

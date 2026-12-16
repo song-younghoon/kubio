@@ -1,0 +1,1892 @@
+{
+  "decision": {
+    "cli": "explicit --auth-input session only",
+    "server": "adopt scoped session policy",
+    "traffic": "hold independent host"
+  },
+  "faults": {
+    "auth_disconnect_ms": {
+      "slow-body": 901.325,
+      "timeout": 901.777
+    },
+    "auth_get": 20,
+    "business": 12,
+    "credentials_or_identity_leaks": 0,
+    "elapsed_s": 3.2253,
+    "fd": [
+      13,
+      13,
+      13,
+      13
+    ],
+    "invalid_pairs": 15,
+    "requests": 23,
+    "secret_hits": 0,
+    "status": {
+      "101": 2,
+      "200": 10,
+      "502": 6,
+      "503": 1,
+      "504": 2,
+      "reset": 1,
+      "stop": 1
+    }
+  },
+  "first_candidate": {
+    "cases": 52,
+    "native": 23
+  },
+  "mutations_rejected": [
+    "missing-auth",
+    "duplicate-origin",
+    "wrong-number",
+    "denied-dispatch",
+    "identity",
+    "credential",
+    "generation"
+  ],
+  "paired": {
+    "equal": 38,
+    "expected_differences": [
+      "direct-empty",
+      "other-host",
+      "client-extra",
+      "client-identities",
+      "missing",
+      "empty",
+      "hop-by-hop",
+      "response-headers",
+      "user-over",
+      "groups-over",
+      "combined-over",
+      "duplicate-user",
+      "duplicate-groups"
+    ],
+    "extra_probe": "client-aliases",
+    "same_input": 51
+  },
+  "publication": {
+    "blocked_with_both_flags": 24,
+    "compare": {
+      "auth": "blocked",
+      "probe": [
+        [
+          6,
+          7
+        ]
+      ]
+    },
+    "default": [
+      "session_input"
+    ],
+    "old": "check_rejected",
+    "protections": [
+      "0600",
+      "unchanged",
+      "symlink",
+      "interruption",
+      "cleanup",
+      "retry",
+      "old-checker"
+    ],
+    "secret_hits": 0,
+    "unsafe_publications": 0
+  },
+  "reference": {
+    "final_log_hits": 0,
+    "first_caddy_diagnostic_hits": 1,
+    "legacy_unchanged": true
+  },
+  "regression": {
+    "basic": 47,
+    "basic_differences": [
+      "ascii-73-prefix-limit",
+      "unknown-host",
+      "utf8-73-prefix-limit",
+      "reuse-h1-deleted",
+      "reuse-h2-rotated"
+    ],
+    "go_tests": 29,
+    "guards": {
+      "denied_with_probe_selection": 15,
+      "publication": [
+        "mode",
+        "unchanged",
+        "symlink",
+        "interruption",
+        "old-checker"
+      ],
+      "secret_hits": 0,
+      "unsafe_publications": 0
+    },
+    "http": 33,
+    "native": {
+      "active_after_disconnect": 2,
+      "idle_fds": [
+        14,
+        14,
+        14,
+        14,
+        14
+      ],
+      "invalid_pairs": 26,
+      "release_after_disconnect_ms": 671.928,
+      "requests": {
+        "cancelled": 503,
+        "duplicate": 401,
+        "file": 200,
+        "file-no-auth": 401,
+        "legacy": 200,
+        "legacy-no-auth": 401,
+        "overload": 503,
+        "recovered": 200
+      },
+      "secret_hits": 0
+    },
+    "negative": {
+      "blocked": 67,
+      "io_failures": 9,
+      "migrated": 5,
+      "new_blocked": 35,
+      "old_checker_rejected": 1,
+      "policy": 10,
+      "positive_runs": 2,
+      "prior_blocked": 32
+    },
+    "rust_per_build": [
+      49,
+      1
+    ],
+    "selection": {
+      "M25_rejected": true,
+      "blocked": 61,
+      "selected": 6,
+      "unsafe_publications": 0
+    },
+    "serial": 11,
+    "services": {
+      "multi": {
+        "automatic": 14,
+        "blocked": 0,
+        "failed": 0,
+        "mapping": 0,
+        "not_run": 0,
+        "policy": 0
+      },
+      "spa": {
+        "automatic": 20,
+        "blocked": 0,
+        "failed": 0,
+        "mapping": 0,
+        "not_run": 0,
+        "policy": 0
+      },
+      "streams": {
+        "automatic": 0,
+        "blocked": 0,
+        "failed": 0,
+        "mapping": 12,
+        "not_run": 0,
+        "policy": 0
+      }
+    },
+    "shared": {
+      "alias_forwarded": 0,
+      "cases": 5,
+      "per_arm_ids": 2,
+      "per_arm_receipts": 4,
+      "public_id": 0,
+      "response_markers": {
+        "C": 4,
+        "X": 0
+      },
+      "secret_hits": 0,
+      "unauthorized_dispatch": 0
+    },
+    "steps": 63,
+    "variants": 14
+  },
+  "scope": {
+    "X": "a2e1d111c7411468f0229729ec9a2c91469be332eaabc3f26667873b6e28e7e6",
+    "auth": [
+      1,
+      2,
+      3
+    ],
+    "business": [
+      3,
+      6
+    ],
+    "challenge": true,
+    "config": "07cffd0d0b745c5f8f17a572138b2d39c8c1eaca9384976e268a4f848d13e28b",
+    "exit": 0,
+    "groups": [
+      false,
+      true
+    ],
+    "log_secret_hits": 0,
+    "page": true,
+    "preserved": true,
+    "seal": "0701206324ec334250adc01d1cb2dd37792d48d6b1d77ac39e5387cbed6924d9",
+    "status": [
+      401,
+      503,
+      200,
+      400,
+      400,
+      200
+    ]
+  },
+  "sessions": {
+    "cases": {
+      "aggregate-limit": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        }
+      },
+      "alternate-denied": {
+        "C": {
+          "alias_probe": 0,
+          "app": 0,
+          "auth": 1,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 403
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 0,
+          "auth": 1,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 403
+        }
+      },
+      "alternate-one": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        }
+      },
+      "alternate-return": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        }
+      },
+      "alternate-two": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              2
+            ],
+            "X-Authenticated-User": [
+              2
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              2
+            ],
+            "X-Authenticated-User": [
+              2
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        }
+      },
+      "bearer-only": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        }
+      },
+      "canonical": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        }
+      },
+      "client-aliases": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 8,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        }
+      },
+      "client-extra": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": true,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        }
+      },
+      "client-identities": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 4,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        }
+      },
+      "combined-over": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 0,
+          "auth": 1,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 502
+        }
+      },
+      "cookie-post": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        }
+      },
+      "direct-block": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "Remote-Groups": [
+              1
+            ],
+            "Remote-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "Remote-Groups": [
+              1
+            ],
+            "Remote-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        }
+      },
+      "direct-empty": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {},
+          "input_client_ids": 4,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        }
+      },
+      "duplicate-groups": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 0,
+          "auth": 1,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 502
+        }
+      },
+      "duplicate-user": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 0,
+          "auth": 1,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 502
+        }
+      },
+      "empty": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {},
+          "input_client_ids": 4,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        }
+      },
+      "encoded-uri": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        }
+      },
+      "events": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        }
+      },
+      "exact-case-deny": {
+        "C": {
+          "alias_probe": 0,
+          "app": 0,
+          "auth": 1,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 403
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 0,
+          "auth": 1,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 403
+        }
+      },
+      "exact-ok": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        }
+      },
+      "exact-slash-public": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 0,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 0,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        }
+      },
+      "forbidden-post": {
+        "C": {
+          "alias_probe": 0,
+          "app": 0,
+          "auth": 1,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 403
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 0,
+          "auth": 1,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 403
+        }
+      },
+      "groups-limit": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        }
+      },
+      "groups-missing": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        }
+      },
+      "groups-over": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 0,
+          "auth": 1,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 502
+        }
+      },
+      "head": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        }
+      },
+      "hop-by-hop": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        }
+      },
+      "large-post": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        }
+      },
+      "login": {
+        "C": {
+          "alias_probe": 0,
+          "app": 0,
+          "auth": 1,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 302
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 0,
+          "auth": 1,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 302
+        }
+      },
+      "missing": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {},
+          "input_client_ids": 4,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        }
+      },
+      "no-copy": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        }
+      },
+      "other-host": {
+        "C": {
+          "alias_probe": 0,
+          "app": 0,
+          "auth": 0,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 0,
+          "auth": 0,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 404
+        }
+      },
+      "parallel-deny": {
+        "C": {
+          "alias_probe": 0,
+          "app": 0,
+          "auth": 1,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 401
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 0,
+          "auth": 1,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 401
+        }
+      },
+      "parallel-one": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        }
+      },
+      "parallel-two": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              2
+            ],
+            "X-Authenticated-User": [
+              2
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              2
+            ],
+            "X-Authenticated-User": [
+              2
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        }
+      },
+      "prefix-case-post": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        }
+      },
+      "prefix-public-base": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 0,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 0,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        }
+      },
+      "prefix-sibling": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 0,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 0,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        }
+      },
+      "prefix-slash-deny": {
+        "C": {
+          "alias_probe": 0,
+          "app": 0,
+          "auth": 1,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 401
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 0,
+          "auth": 1,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 401
+        }
+      },
+      "rejected-v3": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              2
+            ],
+            "X-Authenticated-User": [
+              2
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              2
+            ],
+            "X-Authenticated-User": [
+              2
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        }
+      },
+      "response-headers": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 12,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        }
+      },
+      "reverse": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "Remote-Groups": [
+              1
+            ],
+            "Remote-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "Remote-Groups": [
+              1
+            ],
+            "Remote-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        }
+      },
+      "revoked-on-h1": {
+        "C": {
+          "alias_probe": 0,
+          "app": 0,
+          "auth": 1,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 401
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 0,
+          "auth": 1,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 401
+        }
+      },
+      "server-error": {
+        "C": {
+          "alias_probe": 0,
+          "app": 0,
+          "auth": 1,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 503
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 0,
+          "auth": 1,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 503
+        }
+      },
+      "unauthorized": {
+        "C": {
+          "alias_probe": 0,
+          "app": 0,
+          "auth": 1,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 401
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 0,
+          "auth": 1,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 401
+        }
+      },
+      "user-limit": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        }
+      },
+      "user-missing": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        }
+      },
+      "user-only": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-User": [
+              2
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-User": [
+              2
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        }
+      },
+      "user-over": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              1
+            ],
+            "X-Authenticated-User": [
+              1
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 0,
+          "auth": 1,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 502
+        }
+      },
+      "v2-denied": {
+        "C": {
+          "alias_probe": 0,
+          "app": 0,
+          "auth": 1,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 401
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 0,
+          "auth": 1,
+          "ids": {},
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 401
+        }
+      },
+      "v2-new-target": {
+        "C": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              2
+            ],
+            "X-Authenticated-User": [
+              2
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        },
+        "X": {
+          "alias_probe": 0,
+          "app": 1,
+          "auth": 1,
+          "ids": {
+            "X-Authenticated-Groups": [
+              2
+            ],
+            "X-Authenticated-User": [
+              2
+            ]
+          },
+          "input_client_ids": 0,
+          "input_extra": false,
+          "response_markers": 0,
+          "status": 200
+        }
+      }
+    },
+    "credential_dispatch": 0,
+    "denied_dispatch": 0,
+    "different": [
+      "direct-empty",
+      "other-host",
+      "client-extra",
+      "client-identities",
+      "client-aliases",
+      "missing",
+      "empty",
+      "hop-by-hop",
+      "response-headers",
+      "user-over",
+      "groups-over",
+      "combined-over",
+      "duplicate-user",
+      "duplicate-groups"
+    ],
+    "duplicate_post": 0,
+    "matched": 38,
+    "planned": 52,
+    "secret_hits": 0,
+    "totals": {
+      "C": {
+        "app": 41,
+        "auth": 48,
+        "post": 3,
+        "status": {
+          "200": 42,
+          "302": 1,
+          "401": 5,
+          "403": 3,
+          "503": 1
+        }
+      },
+      "X": {
+        "app": 36,
+        "auth": 48,
+        "post": 3,
+        "status": {
+          "200": 36,
+          "302": 1,
+          "401": 5,
+          "403": 3,
+          "404": 1,
+          "502": 5,
+          "503": 1
+        }
+      }
+    },
+    "wrong_id": 0
+  },
+  "time": {
+    "allowance_s": 5,
+    "budgeted_s": 152.34,
+    "elapsed_s": 147.34,
+    "phase_s": {
+      "baseline": 1.19,
+      "contracts": 2.96,
+      "faults": 3.46,
+      "first-reference": 0.58,
+      "go": 7.53,
+      "guards": 3.71,
+      "http": 2.06,
+      "https": 10.63,
+      "native": 2.61,
+      "negative": 18.43,
+      "publication": 3.08,
+      "reference": 0.74,
+      "regression": 16.42,
+      "scope": 0.25,
+      "sealed-baseline": 0.62,
+      "sealed-reference": 0.61,
+      "selection": 5.0,
+      "serial": 31.12,
+      "sessions": 7.91,
+      "shared": 1.19,
+      "smoke": 5.87,
+      "try-demo1": 0.09,
+      "try-faults1": 3.66,
+      "try-https1": 9.41,
+      "variants": 7.57,
+      "walkthrough": 0.64
+    }
+  }
+}

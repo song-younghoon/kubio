@@ -1,0 +1,37 @@
+{
+  "cap_s": 30,
+  "estimate_s": {
+    "setup": 5,
+    "interaction": 10,
+    "cleanup": 2
+  },
+  "expected": {
+    "legacy": 200,
+    "legacy-no-auth": 401,
+    "file": 200,
+    "file-no-auth": 401,
+    "duplicate": 401,
+    "overload": 503,
+    "cancelled": 503,
+    "recovered": 200
+  },
+  "jobs": 2,
+  "preconditions": "Two observed bcrypt verifications. Reject third Argon2id across reload. After disconnect retain permits until worker exit. Stop with jobs active.",
+  "native": "fixed legacy with UTF-8 username and default kubio realm, list file access with explicit realm; bad configurations fail check + reload atomically",
+  "idle": [
+    "active_probes",
+    "upstream_in_use",
+    "upstream_waiting",
+    "active_requests",
+    "retired_generations",
+    "upstream_open_connections",
+    "auth_jobs_active"
+  ],
+  "fd_growth_max": 1,
+  "privacy": "synthetic material only, no secret in diagnostics, status, log or ledger",
+  "sha256": {
+    "X": "a2e1d111c7411468f0229729ec9a2c91469be332eaabc3f26667873b6e28e7e6",
+    "C": "a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf"
+  },
+  "source": "de63efb2c9352546a8ec93c62fe9b53f7060bf118c2f55d59bf3ee98a7202e58"
+}

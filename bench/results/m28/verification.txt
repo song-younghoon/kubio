@@ -1,0 +1,15 @@
+2026-12-16 KST · Linux x86_64 · Rust 1.100.1 · Python 3.13.14 · Caddy 2.11.9
+main=origin/main=455582fa977da5d92e7d1d367dab71e103352e8a, 작업 트리·인덱스 깨끗함, 미푸시 0. 변경 전 M27 SHA256SUMS와 판정 cmp 일치. 변경 후 해당 커밋 git archive 독립본에서 두 검사 재확인.
+Cargo.toml·Cargo.lock·feature 변경 없음. 추가 Rust·Python 실행 의존성 없음. RustSec DB 신규 조회는 수행하지 않았다. M27 감사 기록은 당시 시점의 자료다.
+cargo fmt --all -- --check 통과. 기본 http3와 --no-default-features 각각 아래 검사 통과.
+cargo build --locked --offline --release
+cargo clippy --locked --offline --workspace --all-targets -- -D warnings
+cargo test --locked --offline --workspace --no-run
+cargo test --locked --offline --workspace (smoke/checks.log 각 49+1)
+초기 Limited 본문 수집 경로의 Send 제약으로 컴파일 실패. 프레임 단위로 크기를 검사하고 성공 본문을 즉시 버리는 경로로 해결했다. 최종 빌드와 정적 분석의 증분 시간은 build.json, 초기 의존성 컴파일·설치 시간은 미계측이며 실서버 합계에 포함하지 않았다.
+CLI unittest 88개 성공. 규칙 45개와 M22 169개 참조 검증. zipapp 별도 생성 및 cmp 일치. ruff check, ruff format --check, bash -n 통과. tests/docs.py 문서 예제 TOML 10개와 Caddyfile 5개 성공.
+Go 테스트를 최초에 한 번에 빌드하려다 독립 실행기별 심볼 차이로 실패했다. load · m10load · M22 패치를 적용한 임시 복사본을 분리했다. M22 go vet, 실행 파일 3개에서 최상위 Go 검사 29개 통과. 인증서 거절·ALPN 불일치의 테스트용 TLS 진단이 있었다.
+first-reference는 진단용 Caddy 연결 거부 로그에서 임의 쿼리 표식 1개를 메모리에서 검출했다. 원문은 저장하지 않았다. 거부 연결에는 쿼리를 쓰지 않고 승인·403에 원래 쿼리 검산을 유지했다. 초기 reference와 baseline에서는 장애 프로세스의 로그 계수가 앞선 프로세스 값을 덮었다. sealed-baseline과 sealed-reference에서 두 프로세스별로 각각 검사해 0건을 확인했다.
+try-https1과 try-faults1은 첫 후보의 시험이다. 인증 서비스의 장애를 1ms 동안 전체 사용자에 적용하던 방식에서 세션별 다음 요청을 곧바로 새로 검증하도록 변경했다. 최종 실행은 sessions, faults, scope다. 원래 문자열 설정과 업무 풀의 수동 장애 판정은 유지했다.
+variants에서 로컬 원점이 이미 닫힌 소켓에 쓰며 BrokenPipeError 1회 출력. 원본을 변경하지 않고 기존 14개 수신·응답 검산을 통과했다. try-demo1은 임시 디렉터리 중복 생성으로 기동 전 실패했다. 하위 디렉터리를 만들도록 수정하고 walkthrough 통과. 시도 시간을 합산했다.
+CLI 거절·파일 보호와 Go 단위 실행, 모든 실제 서버 시험의 dry-run과 정리, 실패·재시도까지 합계 147.34초. 준비·바깥 실행기 여유 5초 합산 152.34초. 고부하·L3·L4·PGO·공인 인증서·운영 배포 없음.

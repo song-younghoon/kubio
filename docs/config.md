@@ -61,7 +61,7 @@
 | `method` | 모든 메서드 | HTTP 메서드 토큰 하나, 대소문자 구별. CONNECT 미지원 |
 | `headers`, `query` | 제한 없음 | 문자열 표. 각 키에 대해 값 하나 이상이 정확히 일치. 쿼리는 form URL 방식으로 디코딩 |
 | `basic_auth` | 인증 없음 | 기존 단일 Argon2id 또는 [고정 계정 목록](#basic-인증과-사용자-식별). 올바른 자격만 승인하고 원점 요청에서 Authorization 제거 |
-| `forward_auth` | 인증 없음 | 고정 HTTP(S) URL로 GET. Authorization, Cookie, 원래 경로·메서드·호스트 전달. 2xx에서만 진행. 거절 시 인증 서버 응답 전달. Basic과 함께 사용 금지 |
+| `forward_auth` | 인증 없음 | 기존 문자열 URL 또는 [외부 인증 표](#외부-인증과-요청별-신원). GET 위임, 2xx 승인. Basic과 함께 사용 금지 |
 | `rewrite` | 원래 경로 | 고정 절대 경로로 교체하고 원래 쿼리 유지 |
 | `rewrite_query` | 기존 쿼리 유지 | `rewrite`와 `proxy` 또는 `upstream`이 필요. `"v=2&k=%2B"`로 전체 교체, `""`로 삭제. 앞의 물음표, 공백, 제어문자, 역슬래시, #, 잘못된 % 인코딩, 비ASCII 원문 불가 |
 | `redirect_status` | 308 | `redirect`가 있을 때 301·302·303·307·308 중 하나 |
@@ -85,6 +85,42 @@
 | `files` | [정적 루트·인덱스·대체 경로](files.md) |
 
 M22에서 추가한 선택지는 모두 재로드 가능하다. 유효한 이전 TOML의 우선순위와 기본값은 같다. 새 키를 읽을 수 없는 구버전으로 복원할 때는 설정 파일도 함께 되돌린다. [파일과 API](../examples/m22/sites/kubio.toml.in)와 [인증 스트리밍](../examples/m22/streams/kubio.toml.in) 예제의 자리표시는 시험기가 실제 포트로 교체한다.
+
+## 외부 인증과 요청별 신원
+
+`forward_auth`는 한 라우트에서 `basic_auth`와 함께 쓸 수 없다. 두 형식 모두 원래 요청의 본문을 읽기 전에 인증 서버로 별도 GET을 보낸다. 인증 결과는 저장하지 않는다.
+
+- **기존 문자열** `forward_auth = "http://127.0.0.1:9191/verify"`는 인증 대상의 Host와 설정한 URL을 쓴다. 원래 URI는 `X-Forwarded-Uri`로 전한다. 승인 시 신원을 복사하지 않고 별도 편집이 없으면 자격도 원점으로 간다.
+- **표 형식**은 TLS 사이트에서 `http_exceptions` 없이, 재작성하지 않는 프록시 경로에 지정한다. 아래는 수동 인증서를 준비한 사이트에 넣는 예다. 전체 파일은 [로컬 예제](migrate-cli.md#외부-인증-이식)로 생성한다.
+
+```text
+[[site.route]]
+proxy = "http://127.0.0.1:9101"
+preserve_host = true
+
+[site.route.forward_auth]
+url = "http://127.0.0.1:9191/verify"
+strip_credentials = true
+copy_headers = { Remote-User = "X-Authenticated-User", Remote-Groups = "X-Authenticated-Groups" }
+timeout_ms = 5000
+max_in_flight = 128
+```
+
+| 표 항목 | 의미와 범위 |
+|---|---|
+| `url` | 필수. 고정 HTTP(S) 주소와 검증 경로. 자격·쿼리·프래그먼트·동적 식 금지. 평문은 신뢰할 수 있는 루프백에서만 사용 권장. HTTPS는 인증서 검증을 유지한다. |
+| `strip_credentials` | 필수, `true`만 허용. 승인 후 업무 요청의 Authorization과 Cookie를 모두 제거한다. 이 자격을 정적 편집으로 다시 넣을 수 없다. |
+| `copy_headers` | 생략 시 복사하지 않는다. 사용자 한 필드와 선택적 그룹 한 필드를 `원본 = "목적지"`로 지정한다. 이름 유지도 같은 방법을 쓴다. 사용자끼리 `Remote-User` 또는 `X-Authenticated-User`, 그룹끼리 `Remote-Groups` 또는 `X-Authenticated-Groups`를 쓴다. |
+| `timeout_ms` | 기본 5,000 ms, 1~60,000. 풀 진입·연결·최종 헤더·인증 응답 본문까지 한 번의 시한이다. 연결에는 별도로 3초 제한이 먼저 적용될 수 있다. 일반 업로드·헤더·본문 시한과 독립이다. |
+| `max_in_flight` | 기본 128, 1~128. 라우트와 세대별 인증 풀의 동시 요청 상한이다. 큐와 재시도는 없다. 업무 원점 허가는 승인 후 얻는다. |
+
+검증 GET에는 원래 사이트 Host와 쿼리를 사용한다. 원래 메서드·경로와 쿼리·호스트·스킴·연결 IP는 `X-Forwarded-Method`, `X-Forwarded-Uri`, `X-Forwarded-Host`, `X-Forwarded-Proto`, `X-Forwarded-For`에 넣는다. 입력 자격은 Authorization과 Cookie만 복사한다. 추가 헤더나 클라이언트의 전달 주소를 인증 정책에서 요구하면 이 구성을 적용하지 않는다. Authorization 중복 또는 Connection으로 자격 필드를 지목한 요청은 400으로 거절한다.
+
+유효한 **2xx 자체가 승인 조건**이다. 사용자나 그룹이 없거나 비어 있으면 해당 필드를 빼고 전달한다. 사용자가 반드시 필요한 서비스는 인증 서버에서 누락 시 401 또는 403을 반환해야 한다. 한 역할에 값 하나만 허용한다. 앞뒤 공백 없는 출력 가능 ASCII로 사용자 256바이트, 그룹 1,024바이트, 합계 1,152바이트까지다. 사용자는 쉼표를 금지한다. 그룹은 한 줄 그대로 전달하며 목록으로 재해석하지 않는다. 같은 이름의 여러 행, 잘못된 값이나 크기 초과는 502로 거절하고 일부만 복사하지 않는다. Connection이 지목한 필드는 복사 대상에서 제외한다.
+
+표 형식이 있는 사이트의 **모든 분기**에서 네 신원 필드와 하이픈을 밑줄로 바꾼 별칭을 클라이언트 요청, 응답, 양방향 트레일러에서 제거한다. 매처·정적 헤더 편집과의 충돌은 시작 전에 거절한다. 여러 경로가 있는 경우 디코딩 후 비ASCII 경로는 404다. 공개 분기가 자격을 받으면 안 되는 경우 별도로 `remove_request_headers = ["Authorization", "Cookie"]`를 둔다. 다른 사이트의 같은 업무 원점 접근도 따로 통제해야 한다.
+
+인증 응답은 최대 65,536바이트다. 2xx 본문은 읽으면서 버리고, 거절 본문만 한도 안에서 모은다. 인증이 완료되기 전에는 업무 원점을 호출하지 않는다. 일반 거절의 상태·챌린지·Location·복수 Set-Cookie와 본문을 전달하고 리다이렉트를 따라가지 않는다. 기존 `site.errors`로 오류 본문을 교체하면 WWW-Authenticate 등 기존 보존 목록만 남고 쿠키 등 다른 필드는 사라질 수 있다. [장애 대응과 세션 철회](operations.md#외부-인증-장애와-복구)를 참고한다.
 
 ## Basic 인증과 사용자 식별
 

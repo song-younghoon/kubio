@@ -1,0 +1,43 @@
+{
+  "source": "9dadbf7d165a307628cfe8550c2b155e753e5d019f50c5e898db17d24545300a",
+  "template": "30fe182237ba0a6f67a1ca4f55986a9fa3f126560ad8e6092c5497e638f42006",
+  "executable": {
+    "X": "/home/andrew/.codex/tmp/storage/kubio.LzfIBNjs/new/release/kubio",
+    "old": "/home/andrew/project/kubio/dist/m27/kubio",
+    "cli": "/home/andrew/.codex/tmp/storage/kubio.LzfIBNjs/kubio-migrate"
+  },
+  "sha256": {
+    "X": "a2e1d111c7411468f0229729ec9a2c91469be332eaabc3f26667873b6e28e7e6",
+    "old": "0e0237eaeefa17606c61020b39d60d35eefc6e44c526e483a19432eb51286e7a",
+    "cli": "e1cb1583e895f07705e788c78b5ff7c9ee8bc4cc8e7d1894eb3b1f4b3be1a2f7"
+  },
+  "cases": {
+    "dynamic-target": "session_target",
+    "multiple-targets": "session_target",
+    "transport": "session_target",
+    "no-uri": "session_uri",
+    "dynamic-uri": "session_uri",
+    "query": "session_uri",
+    "two-uris": "session_option",
+    "extra-input": "session_option",
+    "duplicate": "session_copy",
+    "alias": "session_copy",
+    "many-to-one": "session_copy",
+    "groups-only": "session_copy",
+    "credentials": "session_copy",
+    "routing": "session_copy",
+    "framing": "session_copy",
+    "bad-block": "session_copy",
+    "raw-token": "session_strip",
+    "raw-cookie": "session_strip",
+    "replace-identity": "session_proxy",
+    "replace-cookie": "session_proxy",
+    "redirect": "session_strip",
+    "rewrite": "session_strip",
+    "wrong-order": "session_scope",
+    "second-site": "session_scope"
+  },
+  "expect": "block without explicit session selection and unsafe edits even with both flags; preserve original, 0600, reject old, interrupt and retry; M26 compare still differs at 6 and 7",
+  "estimate_s": 6,
+  "cap_s": 30
+}

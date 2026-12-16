@@ -22,7 +22,7 @@ cli="$KUBIO_WORK/kubio-migrate"
 "$KUBIO" check -c "$KUBIO_WORK/site.toml"
 ```
 
-`kubio-migrate` 한 파일을 실행 권한과 함께 복사할 수 있다. 소스 트리에서는 `./scripts/kubio-migrate`도 같은 동작을 한다. `--kubio`를 생략하면 PATH에서 `kubio`를 찾는다. 신뢰하는 바이너리의 절대 경로를 권장한다. 입력 파일이나 다운로드한 실행문을 검사기로 지정하지 않는다. 검사기나 일반판의 버전이 달라지면 [계약 재검증](../bench/results/m27/reproduce.md)이 필요하다.
+`kubio-migrate` 한 파일을 실행 권한과 함께 복사할 수 있다. 소스 트리에서는 `./scripts/kubio-migrate`도 같은 동작을 한다. `--kubio`를 생략하면 PATH에서 `kubio`를 찾는다. 신뢰하는 바이너리의 절대 경로를 권장한다. 입력 파일이나 다운로드한 실행문을 검사기로 지정하지 않는다. 검사기나 일반판의 버전이 달라지면 [계약 재검증](../bench/results/m28/reproduce.md)이 필요하다.
 
 [성공 예제](../examples/m23/Caddyfile)는 `demo.test`의 `/api/*`에서 접두사를 제거하고 예제 원점에 보낸다. `/api`와 `/apix`에서는 고정 응답을 선택한다. 파일 생성과 검사에는 원점이나 사용 가능한 포트가 필요하지 않다. [JSON 예시](../bench/results/m23/Caddyfile.json)의 첫 두 경로는 `/api/*`, `*` 순이다.
 
@@ -59,11 +59,51 @@ M26부터 `inspect`와 `convert` 보고서는 파일마다 `selection.mode` 한 
 | `mode` | 의미 |
 |---|---|
 | `blocked` | 미해결 진단이나 검사 실패로 게시할 수 없음 |
-| `policy` | 한 풀 이상에서 사용자가 선택한 횟수 집계 정책을 적용. 환경 매핑을 병행해도 한 번만 집계 |
+| `policy` | 점검 횟수 정책이나 외부 인증 입력 계약을 명시해 적용. 환경 매핑을 병행해도 한 번만 집계 |
 | `mapping` | 환경 매핑 후 준비됨 |
 | `automatic` | 매핑이나 집계 정책 변경 없이 준비됨 |
 
 `selection.mappings`에는 지정한 매핑의 **이름**만, `selection.probe_counting`에는 선택 인자 또는 `null`을 남긴다. `selection.pools`에는 선택한 집계 정책을 적용할 풀 이름이 들어간다. `selection.limits`에서 보장되지 않는 동작을 확인한다. `probe_pools[]`에는 점검 구문을 읽을 수 있는 풀의 이름, `reverse_proxy`의 행·열, 사이트와 경로, 원점 수, 복귀·제외 임계값을 담는다.
+
+## 외부 인증 이식
+
+인증 서버가 쿠키 또는 Authorization, 사이트 Host와 원래 요청 정보만으로 승인 여부를 정하는지 먼저 확인한다. [전체 설정](config.md#외부-인증과-요청별-신원)과 [실제 비교 결과](../bench/M28.md)를 참고한다. 인증 서버가 User-Agent, 사용자 정의 헤더, 클라이언트가 제공한 신원 또는 전송 본문을 검사하면 아래 선택을 사용하지 않는다.
+
+위 설치 명령의 `cli`와 `KUBIO`를 사용한다. 저장소 루트에서 OpenSSL과 Python으로 진행한다. 첫 명령은 예산과 기대값만 보여 준다. 둘째 명령은 루프백 서버 세 개를 띄우고 폐기용 TLS와 메모리 안의 세션으로 실제 POST를 보낸다. 종료 시 모두 정리한다.
+
+```bash
+python3 -B examples/m28/demo.py exercise --cli "$cli" --kubio "$KUBIO" --dry-run
+python3 -B examples/m28/demo.py exercise --cli "$cli" --kubio "$KUBIO"
+```
+
+출력 열은 사례, 클라이언트 상태, 인증 GET 수, 업무 POST 수다. `cookie 200 1 1`, `login 302 1 0`, `gateway-off 502 0 0`, `recovered 200 1 1` 다음에 동일 입력으로 재생성한 파일 교체와 복원도 200이 된다. 실제 인증 대상 변경과 잘못된 설정 거절은 [세대 시험](../bench/M28.md#세션과-세대)에서 별도 대조했다.
+
+### 입력과 산출물을 직접 확인하기
+
+`prepare`는 새 비공개 디렉터리에 [템플릿](../examples/m28/Caddyfile.in)의 임시 포트, 인증서와 키를 준비한다. 업무 원점과 인증 서버는 기동하지 않는다. 생성물은 운영에 사용하지 않는다.
+
+```bash
+demo=$(mktemp -d "$KUBIO_WORK/session.XXXXXXXX")
+python3 -B examples/m28/demo.py prepare "$demo/input"
+http=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["HTTP"])' "$demo/input/ports.json")
+input="$demo/input/Caddyfile"
+listen=(--http-listen "127.0.0.1:$http")
+if "$cli" inspect "$input" "${listen[@]}"; then exit 1; else test "$?" -eq 2; fi
+opts=("${listen[@]}" --auth-input session)
+"$cli" inspect "$input" "${opts[@]}" --format json
+if "$cli" inspect "$demo/input/Caddyfile.blocked" "${opts[@]}"; then exit 1; else test "$?" -eq 2; fi
+"$cli" convert "$input" "${opts[@]}" --kubio "$KUBIO" \
+    --out "$demo/kubio.toml" --report "$demo/migration.json"
+"$KUBIO" check -c "$demo/kubio.toml"
+```
+
+첫 차단 `session_input`은 원본 파일만으로 인증 서버 의존성을 확인할 수 없기 때문이다. `--auth-input session`은 이 입력 계약을 명시적으로 선택한다. `selection.mode=policy`, `selection.auth_input`과 `items[].forward_auth`에서 입력 필드·방향별 복사·승인 후 제거·한계를 확인한다. 두 번째 차단 `session_strip`은 Cookie 제거 누락이다. 인증 서버와 업무 원점의 자격 요구를 먼저 대조하고 원본의 명시적 `route`에서 인증 직후 두 자격을 제거한 후 새 경로로 다시 검사한다. 원본이 자격을 유지해야 한다면 이식을 중지한다.
+
+- 단일 수동 TLS 사이트의 명시적 `route`에서 `forward_auth`, `request_header -Authorization`과 `request_header -Cookie`, 고정 HTTP 업무 원점 하나를 순서대로 사용한다. 두 삭제의 순서는 서로 바꿀 수 있다. 기본 정렬에 맡기거나 중첩 인증, 동적 대상, 추가 전달 옵션, 인증 앞뒤 재작성을 쓰면 차단한다.
+- 인증 대상은 명시적 포트를 가진 루프백 IPv4 HTTP 하나다. 443과 URL 쿼리는 지원하지 않는다. `uri /verify`처럼 고정 경로를 쓴다. 검증 GET에도 원래 쿼리가 전달된다. 경로·쿼리·Location에 세션 비밀을 넣지 않는다.
+- `copy_headers`는 생략, 사용자 하나, 사용자와 그룹 둘을 지원한다. `Remote-User>X-Authenticated-User`처럼 이름을 바꾸거나 같은 이름을 그대로 쓴다. 한 줄에 나열하거나 블록 안에서 한 줄에 한 항목을 지정한다.
+- 공개 경로를 같이 쓰려면 `handle /private/*` 또는 정확 경로 `handle /private` 안에 보호용 `route` 하나를 두고 다음 `handle`에서 같은 업무 원점에 연결한다. 공개 `reverse_proxy`에는 `header_up -Authorization`, `-Cookie`, `-Remote-User`, `-Remote-Groups`, `-X-Authenticated-User`, `-X-Authenticated-Groups`를 각각 별도의 `header_up` 줄로 쓴다. `/private/*`는 `/private`를 포함하지 않는다. 두 경계가 모두 보호돼야 하면 이 한 분기로 바꾸지 않는다.
+- 인증 게이트웨이의 신뢰와 세션이 누락된 경우의 정책을 별도로 검사한다. 발급한 쿠키가 승인 응답에만 있으면 클라이언트로 전달되지 않는다. 인증이 시급한 서비스에서 경고를 피하려고 새 키를 제거하거나 옛 검사기로 바꾸지 않는다.
 
 ## Basic 인증과 원점 사용자 ID 이식
 
@@ -214,7 +254,7 @@ out=$(mktemp -d "$KUBIO_WORK/policy.XXXXXXXX")
 
 `--probe-counting caddy-2.11.9`는 임계값이 하나라도 2 이상인 **모든 지원 풀**에 `health_counting = "caddy_2_11_9"`를 쓴다. 원본의 2와 3, 두 원점, HEAD, 204, 전용 헤더, 250ms 간격과 800ms 시한은 유지한다. 점검이 없거나 두 임계값이 생략 또는 1인 풀에는 새 키를 추가하지 않는다. 기존의 다른 차단 사유는 그대로 남는다.
 
-보고서의 `items[].probe_option`은 명시한 P16 옵션이다. `settings[]`에서 대상 키 `target`과 값 `value`, 출처 `source`를 확인한다. `explicit`은 원본에 쓴 값, `caddy_default`는 Caddy의 기본값, `policy`는 사용자가 고른 집계 정책이다. 기본값과 선택 정책은 `health_uri` 위치에서 확인한다. `emitted=false`인 기본 키는 TOML에 쓰지 않는다. 구버전 검사기가 새 키를 거절하면 최종 TOML은 생성되지 않는다. 실제로 실행할 M27 일반판을 검사기로 지정해 새 출력 경로로 재시도한다.
+보고서의 `items[].probe_option`은 명시한 P16 옵션이다. `settings[]`에서 대상 키 `target`과 값 `value`, 출처 `source`를 확인한다. `explicit`은 원본에 쓴 값, `caddy_default`는 Caddy의 기본값, `policy`는 사용자가 고른 집계 정책이다. 기본값과 선택 정책은 `health_uri` 위치에서 확인한다. `emitted=false`인 기본 키는 TOML에 쓰지 않는다. 구버전 검사기가 새 키를 거절하면 최종 TOML은 생성되지 않는다. 실제로 실행할 M28 일반판을 검사기로 지정해 새 출력 경로로 재시도한다.
 
 **같은 완료 순서에서의 횟수 집계만 지원한다.** Kubio는 대상별로 점검을 마친 뒤 간격을 기다린다. Caddy에서는 점검이 겹쳐 완료 순서와 재제외 시점이 달라질 수 있다. 일반 요청 장애는 기존 Kubio 정책으로 즉시 적용해 진행 횟수를 무효화한다. 재로드 시 동일한 평문 풀의 제외만 인계하며 진행은 새로 시작한다. 격리 환경에서 [관리 소켓](operations.md)의 상태와 원점 수신을 [실제 전환 검증](../bench/M26.md)처럼 대조한다. 연속 판정을 원할 경우 [별도 TOML 예제](../examples/m25/kubio.toml)로 새 정책을 검토한다. 임계값을 낮춰 자동 이식을 통과시키지 않는다.
 
@@ -260,7 +300,7 @@ Caddyfile.blocked  unsupported  check=not_run
 - `http://호스트:포트` 또는 `https://호스트:포트`와 단일 IPv4 `bind`를 명시한다. 여러 사이트는 스킴과 리스너가 같아야 한다. 경로는 안전한 ASCII 정확 일치나 `/prefix/*` 하위 경로를 사용한다. 지원하는 이름 있는 매처는 단일 경로·메서드·헤더·쿼리의 교집합이다. `handle`은 배타 분기, `handle_path`는 접두사를 제거한다. `route`는 작성 순서를 유지한다. 최종 기본 분기가 필요하다.
 - `respond`, 로컬 307·308, 고정 재작성, `file_server`, `try_files {path} /index.html` 형태, `encode zstd gzip`, 반복 Set-Cookie·Link, 제한된 원점 헤더 교체·삭제를 지원한다. 고정 HTTP 원점, 명시한 round_robin과 상태 점검, Host를 지정한 단일 h2c 원점을 다룬다. 압축 해제 본문, 반복 헤더, 원점 요청 대상과 개수를 대조한다.
 - HTTPS는 `auto_https off`, `protocols h1 h2`와 수동 인증서가 필요하다. [Basic 인증](#basic-인증과-원점-사용자-id-이식) 뒤에는 `request_header -Authorization`이 필요하다. 인증 실패 응답에 상위 추가 헤더가 적용될 수 있는 조합은 차단한다. 관리 API·저장·종료 정책 차이는 [검증 기록](../bench/M23.md)에서 확인한다.
-- 외부 인증, 동적 계정 저장소, 정규식, CEL, 동적 원점, TLS 신뢰 변경, 미확인 플러그인, 임의 자리표시자, import, snippet, 환경 치환은 차단한다. 외부 파일이나 변수는 펼치지 않는다. 기존 인증과 신뢰 정책을 유지하고 해당 기능을 지원할 때까지 이식을 보류한다. 파일은 UTF-8 1 MiB 이하, 블록 깊이 32 이하로 제한한다. 변환 상한은 1,024개 구문, 4,096개 단어, 단어당 4,096자, 사이트 128개, 사이트당 경로 256개다.
+- 위 범위를 벗어난 외부 인증, 동적 계정 저장소, 정규식, CEL, 동적 원점, TLS 신뢰 변경, 미확인 플러그인, 임의 자리표시자, import, snippet, 환경 치환은 차단한다. 외부 파일이나 변수는 펼치지 않는다. 기존 인증과 신뢰 정책을 유지하고 해당 기능을 지원할 때까지 이식을 보류한다. 파일은 UTF-8 1 MiB 이하, 블록 깊이 32 이하로 제한한다. 변환 상한은 1,024개 구문, 4,096개 단어, 단어당 4,096자, 사이트 128개, 사이트당 경로 256개다.
 
 ## 파일 보호
 

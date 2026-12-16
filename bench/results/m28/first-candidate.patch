@@ -1,0 +1,284 @@
+--- a/src/proxy.rs
++++ b/src/proxy.rs
+@@ -105,0 +106 @@
++            fail_timeout_ms: 1,
+@@ -326,7 +326,0 @@
+-}
+-
+-#[derive(Clone, Copy, PartialEq)]
+-enum Pass {
+-    Business { preserve_host: bool },
+-    Legacy,
+-    Session,
+@@ -580,2 +574 @@
+-        self.forward(req, peer, tls, Pass::Business { preserve_host })
+-            .await
++        self.forward(req, peer, tls, false, preserve_host).await
+@@ -591,6 +584 @@
+-        self.forward(
+-            req,
+-            peer,
+-            tls,
+-            if session { Pass::Session } else { Pass::Legacy },
+-        )
++        self.forward(req, peer, tls, true, session)
+@@ -604 +592,2 @@
+-        pass: Pass,
++        auth: bool,
++        preserve_host: bool,
+@@ -606,8 +594,0 @@
+-        let auth = !matches!(pass, Pass::Business { .. });
+-        let preserve_host = matches!(
+-            pass,
+-            Pass::Session
+-                | Pass::Business {
+-                    preserve_host: true
+-                }
+-        );
+@@ -696,6 +677 @@
+-                    let reason = Failure::ServerError.record(counters);
+-                    // Every session check must ask the gateway again. Its 5xx
+-                    // can describe one session, not the health of all users.
+-                    if pass != Pass::Session {
+-                        target.failed(self, reason);
+-                    }
++                    target.failed(self, Failure::ServerError.record(counters));
+@@ -733 +709 @@
+-                    if pass == Pass::Session && res.status().is_success() {
++                    if auth && preserve_host && res.status().is_success() {
+@@ -750 +725,0 @@
+-                        && pass != Pass::Session
+@@ -921,22 +895,0 @@
+-    }
+-
+-    #[test]
+-    fn gateway_trust_stops_at_the_private_response() {
+-        let mut headers = HeaderMap::new();
+-        for key in ["remote-user", "remote-groups", "x-authenticated-user"] {
+-            headers.insert(key, HeaderValue::from_static("one"));
+-        }
+-        let mut unrelated = headers.clone();
+-        Fields::Response.filter(&mut unrelated);
+-        assert_eq!(unrelated.len(), 2);
+-        assert!(unrelated.contains_key("remote-groups"));
+-        headers.append(CONNECTION, HeaderValue::from_static("Remote-User"));
+-        headers.append(
+-            CONNECTION,
+-            HeaderValue::from_static("Connection, Remote-Groups"),
+-        );
+-        Fields::Gateway.filter(&mut headers);
+-        assert_eq!(headers.len(), 1);
+-        assert!(headers.contains_key("x-authenticated-user"));
+-        Fields::Response.filter(&mut headers);
+-        assert!(headers.is_empty());
+--- a/src/route/forward.rs
++++ b/src/route/forward.rs
+@@ -49 +49 @@
+-pub(crate) struct Verified(Headers);
++pub(crate) struct Verified(pub(super) Headers);
+@@ -211,27 +210,0 @@
+-}
+-
+-// The pool pins the network destination. Keep the original authority
+-// available until proxy forwarding headers have been reconstructed.
+-pub(super) fn request(
+-    req: &Parts,
+-    path: Option<http::uri::PathAndQuery>,
+-) -> Result<Request<Body>, u16> {
+-    let mut auth = Request::new(full(""));
+-    let mut parts = req.uri.clone().into_parts();
+-    parts.path_and_query = path;
+-    *auth.uri_mut() = Uri::from_parts(parts).map_err(|_| 400u16)?;
+-    for key in [HOST, AUTHORIZATION, COOKIE] {
+-        for value in req.headers.get_all(&key) {
+-            auth.headers_mut().append(&key, value.clone());
+-        }
+-    }
+-    auth.headers_mut().insert(
+-        "x-forwarded-method",
+-        HeaderValue::try_from(req.method.as_str()).map_err(|_| 400u16)?,
+-    );
+-    let original = req.uri.path_and_query().ok_or(400u16)?;
+-    auth.headers_mut().insert(
+-        "x-forwarded-uri",
+-        HeaderValue::try_from(original.as_str()).map_err(|_| 400u16)?,
+-    );
+-    Ok(auth)
+@@ -261,0 +235,2 @@
++        let mut auth = Request::new(full(""));
++        let mut parts = req.uri.clone().into_parts();
+@@ -267,2 +242,16 @@
+-        let auth = request(req, Some(path.parse().map_err(|_| reply(414, ""))?))
+-            .map_err(|status| reply(status, ""))?;
++        parts.path_and_query = Some(path.parse().map_err(|_| reply(414, ""))?);
++        *auth.uri_mut() = Uri::from_parts(parts).map_err(|_| reply(400, ""))?;
++        for key in [HOST, AUTHORIZATION, COOKIE] {
++            for value in req.headers.get_all(&key) {
++                auth.headers_mut().append(&key, value.clone());
++            }
++        }
++        auth.headers_mut().insert(
++            "x-forwarded-method",
++            HeaderValue::try_from(req.method.as_str()).map_err(|_| reply(400, ""))?,
++        );
++        let original = req.uri.path_and_query().ok_or_else(|| reply(400, ""))?;
++        auth.headers_mut().insert(
++            "x-forwarded-uri",
++            HeaderValue::try_from(original.as_str()).map_err(|_| reply(400, ""))?,
++        );
+@@ -307,123 +295,0 @@
+-
+-#[cfg(test)]
+-mod tests {
+-    use super::*;
+-
+-    fn names(from: &str, to: &str) -> Pairs {
+-        Pairs::from([(from.into(), to.into())])
+-    }
+-
+-    #[test]
+-    fn field_roles_and_aliases_are_closed() {
+-        for invalid in [
+-            "Cookie",
+-            "Authorization",
+-            "X-Real-IP",
+-            "Remote_User",
+-            "Host",
+-            "Remote-Groups",
+-            "X-Authenticated_Groups",
+-            "Connection",
+-            "Content-Length",
+-        ] {
+-            assert!(mapping(names(invalid, "Remote-User")).is_err());
+-            assert!(mapping(names("Remote-User", invalid)).is_err());
+-        }
+-        let mut pairs = names("remote-user", "Remote-User");
+-        pairs.insert("Remote-User".into(), "X-Authenticated-User".into());
+-        assert!(mapping(pairs).is_err());
+-        let mut h = HeaderMap::new();
+-        for name in [
+-            "remote-user",
+-            "remote-groups",
+-            "x-authenticated-user",
+-            "x-authenticated-groups",
+-        ] {
+-            for mask in 0..4 {
+-                let mut bit = 1;
+-                let alias = name
+-                    .chars()
+-                    .map(|ch| {
+-                        if ch == '-' {
+-                            let c = if mask & bit == 0 { '-' } else { '_' };
+-                            bit *= 2;
+-                            c
+-                        } else {
+-                            ch
+-                        }
+-                    })
+-                    .collect::<String>();
+-                assert!(reserved(&alias));
+-                h.append(
+-                    HeaderName::try_from(alias).unwrap(),
+-                    HeaderValue::from_static("test"),
+-                );
+-            }
+-        }
+-        h.insert("x-other", HeaderValue::from_static("test"));
+-        scrub(&mut h);
+-        assert_eq!(h.len(), 1);
+-        assert!(h.contains_key("x-other"));
+-    }
+-
+-    #[test]
+-    fn reject_ambiguous_or_partial_identity() {
+-        let mut pairs = names("remote-user", "X-Authenticated-User");
+-        pairs.insert("remote-groups".into(), "X-Authenticated-Groups".into());
+-        let policy = mapping(pairs).unwrap();
+-        let mut h = HeaderMap::new();
+-        assert!(extract(&h, &policy).unwrap().0.is_empty());
+-        for value in [b" ".as_slice(), b"a,b", b"a\tb", b"\xff"] {
+-            h.insert("remote-user", HeaderValue::from_bytes(value).unwrap());
+-            assert!(extract(&h, &policy).is_err());
+-        }
+-        for (user, group, ok) in [
+-            (256, 896, true),
+-            (256, 897, false),
+-            (257, 1, false),
+-            (1, 1024, true),
+-            (1, 1025, false),
+-        ] {
+-            h.insert(
+-                "remote-user",
+-                HeaderValue::try_from("a".repeat(user)).unwrap(),
+-            );
+-            h.insert(
+-                "remote-groups",
+-                HeaderValue::try_from("b".repeat(group)).unwrap(),
+-            );
+-            assert_eq!(extract(&h, &policy).is_ok(), ok);
+-        }
+-        h.insert("remote-groups", HeaderValue::from_static("a, b"));
+-        assert!(
+-            extract(&h, &policy)
+-                .unwrap()
+-                .0
+-                .iter()
+-                .all(|(_, v)| v.is_sensitive())
+-        );
+-        h.append("remote-groups", HeaderValue::from_static(""));
+-        assert!(extract(&h, &policy).is_err());
+-    }
+-
+-    #[test]
+-    fn explicit_policy_never_falls_back_to_legacy() {
+-        assert!(matches!(
+-            toml::from_str::<super::super::RawRoute>("forward_auth='http://gateway/auth'")
+-                .unwrap()
+-                .forward_auth
+-                .unwrap()
+-                .get_ref(),
+-            Setting::Legacy(_)
+-        ));
+-        for bad in [
+-            "strip_credentials=true, unknown=1",
+-            "copy_headers={}",
+-            "strip_credentials=1",
+-            "strip_credentials=true,strip_credentials=true",
+-        ] {
+-            let raw = format!("forward_auth={{url='http://gateway/auth',{bad}}}");
+-            assert!(toml::from_str::<super::super::RawRoute>(&raw).is_err());
+-        }
+-    }
+-}
+--- a/src/route.rs
++++ b/src/route.rs
+@@ -1 +1 @@
+-use crate::{Body, config::Site, files, proxy, reply};
++use crate::{Body, config::Site, files, full, proxy, reply};
+@@ -730,2 +730,21 @@
+-                let auth = forward::request(req, url.path_and_query().cloned())
+-                    .map_err(|status| reply(status, ""))?;
++                let mut auth = Request::new(full(""));
++                // The configured pool supplies the destination, while X-Forwarded-Host
++                // must identify the protected site, not the authentication service.
++                let mut parts = req.uri.clone().into_parts();
++                parts.path_and_query = url.path_and_query().cloned();
++                *auth.uri_mut() = Uri::from_parts(parts).map_err(|_| reply(400, ""))?;
++                for key in [HOST, AUTHORIZATION, COOKIE] {
++                    for v in req.headers.get_all(&key) {
++                        auth.headers_mut().append(&key, v.clone());
++                    }
++                }
++                auth.headers_mut().insert(
++                    "x-forwarded-method",
++                    HeaderValue::try_from(req.method.as_str()).unwrap(),
++                );
++                if let Some(path) = req.uri.path_and_query() {
++                    auth.headers_mut().insert(
++                        "x-forwarded-uri",
++                        HeaderValue::try_from(path.as_str()).map_err(|_| reply(400, ""))?,
++                    );
++                }
+@@ -863 +882 @@
+-            .body(crate::full(""))
++            .body(full(""))

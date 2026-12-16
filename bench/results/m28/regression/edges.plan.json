@@ -1,0 +1,11 @@
+{
+  "preparation": "block FIFO until starting visible, then publish TLS + HTTP",
+  "write": "commit exactly one POST then close, expect 502, no retries",
+  "headers": "two slow origins, one 170ms budget, 110ms per try, 504 within 270ms",
+  "body": "prefix then abort or idle, no new attempts, then fresh response",
+  "status": "origin 507 once, next request uses another target",
+  "capacity": "128 held, 129 rejected, release 1, reacquire, drain to zero",
+  "reload": "invalid cert, partial bind, shutdown while FIFO parse pending",
+  "cleanup": "no outstanding client, held permits, background probes or listeners",
+  "cap_s": 15
+}
