@@ -99,6 +99,13 @@ impl Default for Config {
 }
 
 impl Config {
+    pub fn session(url: String, timeout_ms: u64, max_in_flight: usize) -> Self {
+        Self {
+            header_timeout_ms: timeout_ms,
+            max_in_flight,
+            ..Self::single(url)
+        }
+    }
     pub fn single(url: String) -> Self {
         Self {
             targets: vec![url],
@@ -316,6 +323,13 @@ impl Target {
             Version::HTTP_11
         };
     }
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Pass {
+    Business { preserve_host: bool },
+    Legacy,
+    Session,
 }
 
 pub struct Pool {
@@ -563,7 +577,8 @@ impl Pool {
         tls: bool,
         preserve_host: bool,
     ) -> Response<Body> {
-        self.forward(req, peer, tls, false, preserve_host).await
+        self.forward(req, peer, tls, Pass::Business { preserve_host })
+            .await
     }
 
     pub fn send_auth(
@@ -571,8 +586,14 @@ impl Pool {
         req: Request<Body>,
         peer: SocketAddr,
         tls: bool,
+        session: bool,
     ) -> impl Future<Output = Response<Body>> {
-        self.forward(req, peer, tls, true, false)
+        self.forward(
+            req,
+            peer,
+            tls,
+            if session { Pass::Session } else { Pass::Legacy },
+        )
     }
 
     async fn forward(
@@ -580,9 +601,16 @@ impl Pool {
         mut req: Request<Body>,
         peer: SocketAddr,
         tls: bool,
-        auth: bool,
-        preserve_host: bool,
+        pass: Pass,
     ) -> Response<Body> {
+        let auth = !matches!(pass, Pass::Business { .. });
+        let preserve_host = matches!(
+            pass,
+            Pass::Session
+                | Pass::Business {
+                    preserve_host: true
+                }
+        );
         if req.method() == Method::CONNECT || !req.uri().path().starts_with('/') {
             return reply(400, "unsupported request target");
         }
@@ -603,6 +631,7 @@ impl Pool {
             None
         };
         let identity = req.extensions_mut().remove::<crate::route::Identity>();
+        let verified = req.extensions_mut().remove::<crate::route::Verified>();
         req.extensions_mut().clear();
         forward_headers(&mut req, peer, tls, ws, auth);
         // The reserved name is always stripped from untrusted headers and
@@ -611,6 +640,9 @@ impl Pool {
         if let Some(identity) = identity {
             req.headers_mut()
                 .insert(crate::route::USER_HEADER, identity.0);
+        }
+        if let Some(v) = verified {
+            v.inject(req.headers_mut());
         }
         if preserve_host && !req.headers().contains_key("x-forwarded-host") {
             return reply(400, "missing authority");
@@ -661,7 +693,12 @@ impl Pool {
                 }
                 let response = self.clients.request(request, target.h2c, ws, None).await?;
                 if response.status().is_server_error() {
-                    target.failed(self, Failure::ServerError.record(counters));
+                    let reason = Failure::ServerError.record(counters);
+                    // Every session check must ask the gateway again. Its 5xx
+                    // can describe one session, not the health of all users.
+                    if pass != Pass::Session {
+                        target.failed(self, reason);
+                    }
                 }
                 Ok((response, lease))
             };
@@ -690,7 +727,14 @@ impl Pool {
                         set_upgrade(res.headers_mut());
                         return res.map(|_| empty());
                     }
-                    Fields::Response.filter(res.headers_mut());
+                    // A gateway 2xx is consumed privately by Policy::verify, never
+                    // sent to the client. Retain its allowed source names only
+                    // until extraction, after Connection nominations are removed.
+                    if pass == Pass::Session && res.status().is_success() {
+                        Fields::Gateway.filter(res.headers_mut());
+                    } else {
+                        Fields::Response.filter(res.headers_mut());
+                    }
                     return res
                         .map(|body| StreamingBody::wrap(body, lease, idle, counters.clone()));
                 }
@@ -703,6 +747,7 @@ impl Pool {
                     }
                     let reason = error.record(counters);
                     if let Some(target) = selected
+                        && pass != Pass::Session
                         && error.retryable()
                     {
                         target.failed(self, reason);
@@ -749,12 +794,13 @@ fn set_upgrade(headers: &mut HeaderMap) {
 enum Fields {
     Request { auth: bool },
     Response,
+    Gateway,
     Trailers,
 }
 
 impl Fields {
     fn discard(self, name: &str) -> bool {
-        if crate::route::identity_field(name)
+        if (!matches!(self, Self::Gateway) && crate::route::identity_field(name))
             || matches!(
                 name,
                 "connection"
@@ -771,7 +817,7 @@ impl Fields {
         {
             return true;
         }
-        if matches!(self, Self::Response) {
+        if matches!(self, Self::Response | Self::Gateway) {
             return false;
         }
         if name.starts_with("x-forwarded-") {
@@ -872,6 +918,28 @@ mod tests {
             listener.accept().unwrap_err().kind(),
             std::io::ErrorKind::WouldBlock
         );
+    }
+
+    #[test]
+    fn gateway_trust_stops_at_the_private_response() {
+        let mut headers = HeaderMap::new();
+        for key in ["remote-user", "remote-groups", "x-authenticated-user"] {
+            headers.insert(key, HeaderValue::from_static("one"));
+        }
+        let mut unrelated = headers.clone();
+        Fields::Response.filter(&mut unrelated);
+        assert_eq!(unrelated.len(), 2);
+        assert!(unrelated.contains_key("remote-groups"));
+        headers.append(CONNECTION, HeaderValue::from_static("Remote-User"));
+        headers.append(
+            CONNECTION,
+            HeaderValue::from_static("Connection, Remote-Groups"),
+        );
+        Fields::Gateway.filter(&mut headers);
+        assert_eq!(headers.len(), 1);
+        assert!(headers.contains_key("x-authenticated-user"));
+        Fields::Response.filter(&mut headers);
+        assert!(headers.is_empty());
     }
 
     #[test]

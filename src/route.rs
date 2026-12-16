@@ -1,10 +1,13 @@
-use crate::{Body, config::Site, files, full, proxy, reply};
+use crate::{Body, config::Site, files, proxy, reply};
 mod basic;
+mod forward;
 pub(crate) use basic::{Identity, USER_HEADER, auth_jobs_active};
 use bytes::Bytes;
+pub(crate) use forward::Verified;
 use http::{
     HeaderMap, HeaderName, HeaderValue, Method, Request, Response, Uri, header::*, request::Parts,
 };
+use http_body_util::BodyExt;
 use percent_encoding::percent_decode_str;
 use serde::Deserialize;
 use std::{borrow::Cow, collections::HashMap, net::SocketAddr, path::Path, sync::Arc};
@@ -47,7 +50,7 @@ pub struct RawRoute {
     headers: Pairs,
     query: Pairs,
     basic_auth: Option<Spanned<basic::Config>>,
-    forward_auth: Option<String>,
+    forward_auth: Option<Spanned<forward::Setting>>,
     rewrite: Option<String>,
     strip_prefix: bool,
     request_headers: Pairs,
@@ -76,6 +79,7 @@ enum Action {
 enum Auth {
     Basic(Box<basic::Policy>),
     Forward(Arc<proxy::Pool>, Uri),
+    Session(Box<forward::Policy>),
 }
 
 struct Edits {
@@ -238,6 +242,13 @@ impl RawRoute {
             ..Default::default()
         }
     }
+    pub fn uses_session(&self) -> bool {
+        matches!(
+            self.forward_auth.as_ref().map(Spanned::get_ref),
+            Some(forward::Setting::Session(_))
+        )
+    }
+
     pub fn listed_accounts(&self) -> Option<usize> {
         self.basic_auth.as_ref()?.get_ref().list_len()
     }
@@ -255,8 +266,9 @@ impl RawRoute {
             .map(basic::Config::prepare)
             .transpose()
             .map_err(|(pos, message)| (Some(pos), message))?;
+        let pos = self.forward_auth.as_ref().map(|a| a.span().start);
         self.build(base, named, pools, last, policy)
-            .map_err(|e| (None, e))
+            .map_err(|e| (pos, e))
     }
 
     fn build(
@@ -337,9 +349,12 @@ impl RawRoute {
             .map(Method::try_from)
             .transpose()
             .map_err(|_| "invalid method, use GET")?;
-        let auth = match (policy, self.forward_auth) {
+        let auth = match (policy, self.forward_auth.map(Spanned::into_inner)) {
             (Some(b), None) => Some(Auth::Basic(Box::new(b))),
-            (None, Some(url)) => {
+            (None, Some(forward::Setting::Session(cfg))) => {
+                Some(Auth::Session(Box::new(cfg.prepare(base, pools)?)))
+            }
+            (None, Some(forward::Setting::Legacy(url))) => {
                 let invalid = "forward_auth expects a fixed URL, e.g. http://127.0.0.1:9000/auth";
                 let uri = url.parse::<Uri>().map_err(|_| invalid)?;
                 let scheme = uri
@@ -450,6 +465,18 @@ impl RawRoute {
         let before = Edits::new(self.request_headers, self.remove_request_headers)?;
         let after = Edits::new(self.response_headers, self.remove_response_headers)?
             .with_appends(self.append_response_headers)?;
+        if matches!(&auth, Some(Auth::Session(_)))
+            && (!matches!(action, Action::Proxy(_))
+                || !matches!(rewrite, Rewrite::Keep)
+                || before
+                    .set
+                    .iter()
+                    .any(|(name, _)| matches!(*name, AUTHORIZATION | COOKIE)))
+        {
+            return Err(
+                "forward_auth table requires a proxy without rewrites or credential edits".into(),
+            );
+        }
         if let Some(Auth::Basic(basic)) = &auth {
             if before.set.iter().any(|(k, _)| k == AUTHORIZATION) {
                 return Err("request_headers cannot set Authorization after basic_auth".into());
@@ -698,29 +725,11 @@ impl Auth {
     ) -> Result<(), Response<Body>> {
         match self {
             Self::Basic(basic) => basic.verify(req).await,
+            Self::Session(policy) => policy.verify(req, peer, tls).await,
             Self::Forward(pool, url) => {
-                let mut auth = Request::new(full(""));
-                // The configured pool supplies the destination, while X-Forwarded-Host
-                // must identify the protected site, not the authentication service.
-                let mut parts = req.uri.clone().into_parts();
-                parts.path_and_query = url.path_and_query().cloned();
-                *auth.uri_mut() = Uri::from_parts(parts).map_err(|_| reply(400, ""))?;
-                for key in [HOST, AUTHORIZATION, COOKIE] {
-                    for v in req.headers.get_all(&key) {
-                        auth.headers_mut().append(&key, v.clone());
-                    }
-                }
-                auth.headers_mut().insert(
-                    "x-forwarded-method",
-                    HeaderValue::try_from(req.method.as_str()).unwrap(),
-                );
-                if let Some(path) = req.uri.path_and_query() {
-                    auth.headers_mut().insert(
-                        "x-forwarded-uri",
-                        HeaderValue::try_from(path.as_str()).map_err(|_| reply(400, ""))?,
-                    );
-                }
-                let res = pool.send_auth(auth, peer, tls).await;
+                let auth = forward::request(req, url.path_and_query().cloned())
+                    .map_err(|status| reply(status, ""))?;
+                let res = pool.send_auth(auth, peer, tls, false).await;
                 if res.status().is_success() {
                     Ok(())
                 } else {
@@ -731,12 +740,37 @@ impl Auth {
     }
 }
 
+impl Route {
+    pub fn check_identity_edits(&self) -> Result<(), &'static str> {
+        if self
+            .headers
+            .iter()
+            .chain(&self.before.set)
+            .chain(&self.after.set)
+            .map(|(key, _)| key)
+            .chain(&self.before.remove)
+            .chain(&self.after.remove)
+            .any(|key| forward::reserved(key.as_str()))
+        {
+            return Err("forward_auth: identity fields are reserved on all branches of this site");
+        }
+        Ok(())
+    }
+}
+
 pub async fn dispatch(
     site: &Site,
     req: Request<Body>,
     peer: SocketAddr,
     tls: bool,
 ) -> Response<Body> {
+    let req = if site.session {
+        let mut req = req;
+        forward::scrub(req.headers_mut());
+        req.map(|body| forward::Scoped(body).boxed_unsync())
+    } else {
+        req
+    };
     let route = safe_path(req.uri().path())
         // A Unicode case mapping in the source proxy must never turn a
         // protected match into an unauthenticated ASCII fallback here.
@@ -762,7 +796,12 @@ pub async fn dispatch(
     {
         res = error_page(res, page);
     }
-    res
+    if site.session {
+        forward::scrub(res.headers_mut());
+        res.map(|body| forward::Scoped(body).boxed_unsync())
+    } else {
+        res
+    }
 }
 
 fn error_page(res: Response<Body>, page: &Bytes) -> Response<Body> {
@@ -821,7 +860,7 @@ mod tests {
         );
         let req = Request::builder()
             .uri("/%41PI/a%2Bb?a=%23&a=two")
-            .body(full(""))
+            .body(crate::full(""))
             .unwrap();
         assert!(legacy.matches(&req, "/api"));
         assert!(!legacy.matches(&req, "/API/v"));

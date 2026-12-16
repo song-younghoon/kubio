@@ -114,6 +114,7 @@ pub struct Site {
     pub errors: HashMap<u16, bytes::Bytes>,
     pub routes: Vec<Route>,
     pub ascii_paths_only: bool,
+    pub session: bool,
 }
 
 pub struct Config {
@@ -190,6 +191,12 @@ pub fn load(file: &Path) -> Result<Config, String> {
                         | "compress"
                         | "strip_prefix"
                         | "basic_auth"
+                        | "forward_auth"
+                        | "url"
+                        | "strip_credentials"
+                        | "copy_headers"
+                        | "timeout_ms"
+                        | "max_in_flight"
                         | "algorithm"
                         | "user_header"
                         | "realm"
@@ -328,10 +335,17 @@ pub fn load(file: &Path) -> Result<Config, String> {
         }
         let last = specs.len() - 1;
         let mut routes = Vec::new();
-        let mut ascii_paths_only = false;
+        let session = specs.iter().any(|spec| spec.get_ref().uses_session());
+        let mut ascii_paths_only = session && last > 0;
         for (i, spec) in specs.into_iter().enumerate() {
             let at = spec.span().start;
             let spec = spec.into_inner();
+            if spec.uses_session() && (!tls || !site.http_exceptions.is_empty()) {
+                return Err(err(
+                    at,
+                    "forward_auth table requires TLS without http_exceptions",
+                ));
+            }
             if let Some(count) = spec.listed_accounts() {
                 if !tls || !site.http_exceptions.is_empty() {
                     return Err(err(
@@ -351,6 +365,9 @@ pub fn load(file: &Path) -> Result<Config, String> {
             let route = spec
                 .compile(base, &named, &mut pools, i == last)
                 .map_err(|(pos, e)| err(pos.unwrap_or(at), &format!("site.route: {e}")))?;
+            if session {
+                route.check_identity_edits().map_err(|e| err(at, e))?;
+            }
             if let Some(root) = route.root() {
                 roots.push((at, root.to_owned()))
             }
@@ -365,6 +382,7 @@ pub fn load(file: &Path) -> Result<Config, String> {
                 errors,
                 routes,
                 ascii_paths_only,
+                session,
             },
         );
     }
