@@ -1,0 +1,158 @@
+rule_files: [alerts.yml]
+evaluation_interval: 5s
+tests:
+  - name: active replacement and grade changes have no overlap
+    interval: 5s
+    input_series:
+      - series: 'up{job="kubio",instance="loop"}'
+        values: '1x6'
+      - series: 'kubio_collection_success{job="kubio",instance="loop"}'
+        values: '1x6'
+      - series: 'kubio_collection_last_success_seconds{job="kubio",instance="loop"}'
+        values: '0+5x6'
+      - series: 'kubio_certificate_risk{job="kubio",instance="loop",site="0",source="acme",assignment="0"}'
+        values: '4 0 1 2 3 0 stale'
+      - series: 'kubio_certificate_risk{job="kubio",instance="loop",site="1",source="manual",assignment="0"}'
+        values: '0 1 2 stale'
+      - series: 'kubio_certificate_risk{job="kubio",instance="loop",site="1",source="manual",assignment="1"}'
+        values: '_ _ _ 2 0 stale'
+      - series: 'kubio_certificate_risk{job="kubio",instance="loop",site="2",source="local",assignment="0"}'
+        values: '0x5 1'
+    alert_rule_test:
+      - {alertname: KubioTLSUnavailable, eval_time: 0s, exp_alerts: []}
+      - {alertname: KubioRenewalRisk, eval_time: 0s, exp_alerts: []}
+      - alertname: KubioManualReplacement
+        eval_time: 5s
+        exp_alerts:
+          - exp_labels: {job: kubio, instance: loop, site: '1', source: manual, assignment: '0', severity: warning}
+      - alertname: KubioManualReplacement
+        eval_time: 10s
+        exp_alerts:
+          - exp_labels: {job: kubio, instance: loop, site: '1', source: manual, assignment: '0', severity: critical}
+      - alertname: KubioManualReplacement
+        eval_time: 15s
+        exp_alerts:
+          - exp_labels: {job: kubio, instance: loop, site: '1', source: manual, assignment: '1', severity: critical}
+      - {alertname: KubioManualReplacement, eval_time: 20s, exp_alerts: []}
+      - alertname: KubioRenewalRisk
+        eval_time: 10s
+        exp_alerts:
+          - exp_labels: {job: kubio, instance: loop, site: '0', source: acme, assignment: '0', severity: warning}
+      - alertname: KubioRenewalRisk
+        eval_time: 15s
+        exp_alerts:
+          - exp_labels: {job: kubio, instance: loop, site: '0', source: acme, assignment: '0', severity: critical}
+      - {alertname: KubioRenewalRisk, eval_time: 20s, exp_alerts: []}
+      - alertname: KubioTLSUnavailable
+        eval_time: 20s
+        exp_alerts:
+          - exp_labels: {job: kubio, instance: loop, site: '0', source: acme, assignment: '0', severity: critical}
+      - {alertname: KubioTLSUnavailable, eval_time: 25s, exp_alerts: []}
+      - {alertname: KubioRenewalRisk, eval_time: 25s, exp_alerts: []}
+      - alertname: KubioRenewalRisk
+        eval_time: 30s
+        exp_alerts:
+          - exp_labels: {job: kubio, instance: loop, site: '2', source: local, assignment: '0', severity: warning}
+      - {alertname: KubioCollectionMissing, eval_time: 30s, exp_alerts: []}
+
+  - name: one slot unavailable on initial grace expiry and no series for TLS off
+    interval: 5s
+    input_series:
+      - series: 'up{job="kubio",instance="loop"}'
+        values: '1x2'
+      - series: 'kubio_collection_success{job="kubio",instance="loop"}'
+        values: '1x2'
+      - series: 'kubio_collection_last_success_seconds{job="kubio",instance="loop"}'
+        values: '0+5x2'
+      - series: 'kubio_certificate_risk{job="kubio",instance="loop",site="0",source="acme",assignment="0"}'
+        values: '4 3 stale'
+    alert_rule_test:
+      - {alertname: KubioTLSUnavailable, eval_time: 0s, exp_alerts: []}
+      - alertname: KubioTLSUnavailable
+        eval_time: 5s
+        exp_alerts:
+          - exp_labels: {job: kubio, instance: loop, site: '0', source: acme, assignment: '0', severity: critical}
+      - {alertname: KubioTLSUnavailable, eval_time: 10s, exp_alerts: []}
+      - {alertname: KubioRenewalRisk, eval_time: 10s, exp_alerts: []}
+
+  - name: stale at strictly more than 30 seconds, exporter error, empty file, collector failure, target failure, clock skew
+    interval: 5s
+    input_series:
+      - series: 'up{job="kubio",instance="loop"}'
+        values: '1x11 0 1 1'
+      - series: 'node_textfile_scrape_error{job="kubio",instance="loop"}'
+        values: '0x8 1 0x4'
+      - series: 'kubio_collection_success{job="kubio",instance="loop"}'
+        values: '1x9 stale 0 1 1 1'
+      - series: 'kubio_collection_last_success_seconds{job="kubio",instance="loop"}'
+        values: '0x7 40 45 stale 45 60 80 70'
+      - series: 'kubio_certificate_risk{job="kubio",instance="loop",site="0",source="manual",assignment="0"}'
+        values: '2x9 stale'
+    alert_rule_test:
+      - {alertname: KubioCollectionMissing, eval_time: 30s, exp_alerts: []}
+      - alertname: KubioCollectionMissing
+        eval_time: 35s
+        exp_alerts: &lost
+          - exp_labels: {job: kubio, instance: loop, severity: critical}
+      - {alertname: KubioManualReplacement, eval_time: 35s, exp_alerts: []}
+      - {alertname: KubioCollectionMissing, eval_time: 40s, exp_alerts: []}
+      - {alertname: KubioCollectionMissing, eval_time: 45s, exp_alerts: *lost}
+      - {alertname: KubioCollectionMissing, eval_time: 50s, exp_alerts: *lost}
+      - {alertname: KubioCollectionMissing, eval_time: 55s, exp_alerts: *lost}
+      - {alertname: KubioCollectionMissing, eval_time: 60s, exp_alerts: *lost}
+      - {alertname: KubioCollectionMissing, eval_time: 65s, exp_alerts: *lost}
+      - {alertname: KubioCollectionMissing, eval_time: 70s, exp_alerts: []}
+
+  - name: target missing from discovery
+    alert_rule_test:
+      - alertname: KubioCollectionMissing
+        eval_time: 0s
+        exp_alerts:
+          - exp_labels: {job: kubio, severity: critical}
+
+  - name: 3s critical event between 10s scrapes is visible only in total
+    interval: 10s
+    input_series:
+      - series: 'up{job="kubio",instance="loop"}'
+        values: '1 1'
+      - series: 'kubio_collection_success{job="kubio",instance="loop"}'
+        values: '1 1'
+      - series: 'kubio_collection_last_success_seconds{job="kubio",instance="loop"}'
+        values: '0 10'
+      - series: 'kubio_certificate_risk{job="kubio",instance="loop",site="0",source="acme",assignment="0"}'
+        values: '0 0'
+      - series: 'kubio_certificate_transitions_total{job="kubio",instance="loop",risk="critical"}'
+        values: '0 1'
+      - series: 'kubio_certificate_event_drops_total{job="kubio",instance="loop"}'
+        values: '0 1'
+    promql_expr_test:
+      - expr: 'sum(kubio_certificate_transitions_total{risk="critical"})'
+        eval_time: 10s
+        exp_samples:
+          - labels: '{}'
+            value: 1
+    alert_rule_test:
+      - {alertname: KubioRenewalRisk, eval_time: 5s, exp_alerts: []}
+      - {alertname: KubioRenewalRisk, eval_time: 10s, exp_alerts: []}
+      - alertname: KubioCertificateObservationLoss
+        eval_time: 10s
+        exp_alerts:
+          - exp_labels: {job: kubio, instance: loop, severity: warning}
+
+  - name: high water mark rises and then stays unchanged
+    interval: 10s
+    input_series:
+      - series: 'up{job="kubio",instance="loop"}'
+        values: '1x8'
+      - series: 'kubio_collection_success{job="kubio",instance="loop"}'
+        values: '1x8'
+      - series: 'kubio_collection_last_success_seconds{job="kubio",instance="loop"}'
+        values: '0+10x8'
+      - series: 'kubio_certificate_observer_lag_seconds{job="kubio",instance="loop"}'
+        values: '0 6x7'
+    alert_rule_test:
+      - alertname: KubioCertificateObservationLoss
+        eval_time: 10s
+        exp_alerts:
+          - exp_labels: {job: kubio, instance: loop, severity: warning}
+      - {alertname: KubioCertificateObservationLoss, eval_time: 70s, exp_alerts: []}

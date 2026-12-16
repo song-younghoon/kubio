@@ -1,0 +1,38 @@
+groups:
+  - name: kubio-certificates
+    rules:
+      - record: kubio:collection_fresh
+        expr: |
+          (up{job="kubio"} == 1)
+          and on (job,instance) (kubio_collection_success{job="kubio"} == 1)
+          and on (job,instance) (time() - kubio_collection_last_success_seconds{job="kubio"} <= 30)
+          and on (job,instance) (time() >= kubio_collection_last_success_seconds{job="kubio"})
+          unless on (job,instance) (node_textfile_scrape_error{job="kubio"} != 0)
+      - alert: KubioCollectionMissing
+        expr: |
+          (up{job="kubio"} unless on (job,instance) kubio:collection_fresh)
+          or absent(up{job="kubio"})
+        labels:
+          severity: critical
+      - record: kubio:current_risk
+        expr: kubio_certificate_risk{job="kubio"} and on (job,instance) kubio:collection_fresh
+      - alert: KubioRenewalRisk
+        expr: (kubio:current_risk{source=~"local|acme"} >= 1) <= 2
+        labels:
+          severity: '{{ if eq $value 2.0 }}critical{{ else }}warning{{ end }}'
+      - alert: KubioManualReplacement
+        expr: (kubio:current_risk{source="manual"} >= 1) <= 2
+        labels:
+          severity: '{{ if eq $value 2.0 }}critical{{ else }}warning{{ end }}'
+      - alert: KubioTLSUnavailable
+        expr: kubio:current_risk == 3
+        labels:
+          severity: critical
+      - alert: KubioCertificateObservationLoss
+        expr: |
+          (increase(kubio_certificate_event_drops_total{job="kubio"}[1m]) > 0
+           or (kubio_certificate_observer_lag_seconds{job="kubio"} > 5
+               and delta(kubio_certificate_observer_lag_seconds{job="kubio"}[1m]) > 0))
+          and on (job,instance) kubio:collection_fresh
+        labels:
+          severity: warning
