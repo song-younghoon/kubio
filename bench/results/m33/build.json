@@ -1,0 +1,185 @@
+{
+  "base": "8017e6ad83f390942edabdb153e258e7c7683c9f",
+  "flags": "cargo build --release --locked --offline, new default http3, lean --no-default-features. No PGO.",
+  "inputs": {
+    "Cargo.lock": "e74e7a77157559e16aa9eddcc27c29588ed3f1bec340a1e25ce5d0b983f9db41",
+    "Cargo.toml": "1ec1e370ebc7ba19f53ed8787626e7bbb8e3cd88dd2885a11d81428d3c0b470d",
+    "bench/m32_run.py": "3ac21800fab76575c6022a4c4e8ebcfc5f3b45cdac8bc8d90795541039fecb41",
+    "bench/m33_build.py": "d9dd84a6b9800df14b1c6e8b8f8e0f5b0c671597cbf9d35523756db7559e4e75",
+    "bench/m33_run.py": "0d2523e01c075160d8e4a2f57a4e1eb21d6bebd65e64b373ec4fcf851d687524",
+    "bench/m33_verify.py": "ba4c8757b971ad2ea24a5894ae78c9a1608cb97997a7e1c626ae772e91d3c13d",
+    "bench/results/m32/auto/auto.json": "28389664cc26bfc49278b6430294906789423c4948d3bfc9979dd6d574b11e37",
+    "bench/results/m32/build.json": "0a823d19c82f01ef7f5408762996c1e816203a2cd9012a4946ec96eb9435c3f2",
+    "examples/m32/demo.py": "50037e16d10020b45644c7732acd24e435f2834fc9b7730368b3dd037d7490c1",
+    "examples/m32/manual.toml.in": "f05e8e4620c4270fc58fd8a9422a375125ccd42b5da44c9def83d1506356a876",
+    "examples/m32/manual_audit.py": "986e7d5446a442ec8fce7aa18c2b96bdf08c02ed0eb0d04cb2318cccc7761a5a",
+    "examples/m32/orders.py": "29ac8e61820cafc37e120af6aa1f08dbda10e50e72e3a0d474f5506cdbf58eeb",
+    "examples/m32/orders.toml.in": "009edf5d674af1f4f93bcbb5b9cf120d4aff45aba6372d056b1f893523a26e4f",
+    "examples/m33/demo.py": "95c6b81d16e922be9461c00a060ba1d1734369e0822a9fc22f5050f1665f766c",
+    "examples/m33/manual.toml.in": "249aac902918857955834b0fb4dfb2c8d62295bbc275edddd7be3e3bf84f92ba",
+    "examples/m33/manual_audit.py": "7dfda7bde7d14841ce8e56855c975a8b875ed98374f1526e91bf1ab5b9298348",
+    "examples/m33/monitor/alerts.yml": "4a2f5f8e736dd8454d69fafd0d390f80c25d2afc9346f75892c1a102d6ec8abc",
+    "examples/m33/monitor/collect.py": "ca34c1a238dc209271139cfcd7b46de4edb6fbd299cee64eb58739462678f6f1",
+    "examples/m33/monitor/prometheus.yml": "c1ef8b860f72cd645836ddfd65a3568f633a549b980d075c3ef97de1302f1371",
+    "examples/m33/monitor/rules.test.yml": "2fa11d70847ce337bfd55ba452ad51cf5db4378b8d643f4ec9a0b3d62b36101a",
+    "examples/m33/monitor/test_collect.py": "30ba1e6eaaa9bfa49c30e3de14a9092a3edcfb92eb65fa67546468ba114f13cc",
+    "examples/m33/monitor/trial.py": "567ad9a7f5d729c3d5604bcf1e7170f21a84481df6dac6542fe9f888c1846722",
+    "rust-toolchain.toml": "7b16a1848c7f6d33fa6f19eb638f590069b46300c8e247c59802b858b4c48cf9",
+    "scripts/build_migrate.py": "4b7ceec0b046b91cd1bbaff7fa1fbc49dbd451a7e41db1aff2a0b3fc7c72b79f",
+    "scripts/env.sh": "b72187df2e2a55b7a496cbf6091906d4ff1f194c58db989d9f19cf9d73179acd",
+    "scripts/kubio-migrate": "c08627dd10ecb5f49965dbca41ef1cd95b659b8f1783230a8470af9748819854",
+    "scripts/migrate/__init__.py": "f21ecab1328df86fbd91852a395d4b718fc0b083ba2d1f419728493740c1564f",
+    "scripts/migrate/actions.py": "b10e44af3b495e3181757289cf94bed0a9e5cd603bfcd1191b908c2a776ab538",
+    "scripts/migrate/auth.py": "eb89386ac64ee6e2e1c83b4637c004952f68fbe820d94b76d07773e17f863525",
+    "scripts/migrate/branches.py": "0af95c49d9b82c3622b715cf7f5481f4ee0ecec00b276f0d78afd59a3ffe62b4",
+    "scripts/migrate/cli.py": "e5053a2387e77d1a8edea832fdf944f69e04bb3c5d55b9edf23f5d92a3484d14",
+    "scripts/migrate/compare.schema.json": "5de0ae0c68dfe7a94a058fa062359e88e69060188d63d449ba006363b6a824b8",
+    "scripts/migrate/core.py": "4b7c5a2ccce4114b26685f160d950fe956f036cbaa539d4175ab005d22bc8455",
+    "scripts/migrate/counting.py": "2d6c5a0c6da3debf2ff16d90c0bd2916da068ea4d255b3347c985931b9292db3",
+    "scripts/migrate/parser.py": "2c1f768380688356e0a80291a614b876bb5471f4f8bad317d48aafd37d5832e4",
+    "scripts/migrate/report.py": "684c25de420a31b84f51806e9142e53a77eabb8318b36254e372d0035a52f041",
+    "scripts/migrate/routes.py": "2333bc4d8df6b7c9fa5b99f1b4d6d3a95e221fb659d2f164eed8ac6ffff2e89d",
+    "scripts/migrate/rules.json": "335ec4d778f1b6be04a42c9c5a9300970d643ef720e11e186d7222d6e0bea3f2",
+    "scripts/migrate/schema.json": "b94313877f9536fc4abf710d78a930003f52d60ccce62576d04fc171f9ffbd0b",
+    "scripts/migrate/session.py": "ba07a231a1fa2d1c9757e3659729124b689376c300ddf6c66891429e03fffb27",
+    "scripts/migrate_rules.py": "c31b6300faee27fc1c291652a1ec3832d011c100dfb480c636b5a80f9f9c9815",
+    "src/cert_status.rs": "794da459404e40a761a5636f3432fddebe5f38a874af4f3697edc4d5b64ceff1",
+    "src/config.rs": "1e02bf5b0eda7aef6e019d6f9d2c5628b510aae856650e5b5d1aed33378646d0",
+    "src/files.rs": "064c7243de0ace6d71e6063e2a26883b62accb41fed934d4d31ca4296ca80eaa",
+    "src/files/encode.rs": "b97148d84e3adbe572f63ef201b94f80edd3b944f28e610d91925f1a72a552e3",
+    "src/lifetime.rs": "4dc51878d251c0c76c88be2833d445253125bc5fef736c18e83aa5dad2405bed",
+    "src/main.rs": "8ee527ef89a7b638a8883d8f1c71db133cb57835ab358a88471165e940e60a95",
+    "src/proxy.rs": "c41d5404d6756794e8ffee36c792c1c889f2637126a7fa9ed856eb6c7d027a28",
+    "src/proxy/observe.rs": "2ddaece4423d9cf1cb14844a8bd7bbaaad09039cecdb51c69d7e4af0e1d11779",
+    "src/proxy/passive.rs": "b217368c26a1f0c9995202bd5935c92bc40f6b09019ce9778a217b4b14e4dc99",
+    "src/proxy/probe.rs": "5682feae7345b618b6eb8fce25d538cd3c55456af4fa235e4c57c07919e7562d",
+    "src/proxy/transport.rs": "a9dda5ad69b0691b73b68aeb15c87b2a80dfe2de39bad722c91a30ca54ffd671",
+    "src/proxy/wire.rs": "976968acbb91bc604a11d9ee8323a406c930d85a1555c649994e38295255271e",
+    "src/quic.rs": "4511eb63cf6f0821b3f2cfb020a9e7bb7b3c1c3956833ca826090e265cd906e0",
+    "src/route.rs": "05c3bb51f2925f2ecba9958a7287421f7e37f72466049014b2e3930a3680a80c",
+    "src/route/basic.rs": "87e94fb7519af994efc15026d358ae6216a016f66cf894467f5c6c84e9ef5abc",
+    "src/route/forward.rs": "3acd817219e9c1d4854f1943d2ea6ff6675dc6a75aebceec3c8fdd5397a5cf73",
+    "src/server.rs": "96263d7c54d4dc834d60a97caa35c7e04074a65070cd62a6ee9d4eee4e3d57b2",
+    "src/server/admin.rs": "8bed474ebff6145ca6d675393dcf9ac00ac4354be8f574aed24d6ee86ace85d9",
+    "src/server/data.rs": "ba8381dad649c071c00915abc1c4893075d34613a8496f394f96e714f04bf2df",
+    "src/server/observe.rs": "d4ece8c2d375b5119050bcda4dcbda8c051253b88d3f87584fc7c5e1527aee29",
+    "src/tls.rs": "8bcbea47d2e9d239a24f62e40d32c79ed53b51d3a4d10abe5bbee8bd788cb80d",
+    "src/tls/acme.rs": "c792df26c8043e11c5b45d6724ac9304a877f2c6f87e7adc340b47270d4a59fb",
+    "src/tls/inventory.rs": "39fd73b324c342b7352608074190039b55347948b66d0c652334f1b5d7993ccd",
+    "src/tls/monitor.rs": "d913b1a8d650f1d168f10657d18d26a44428a210878f092372c75a2941b6be87",
+    "src/tls/risk.rs": "d0ae9912ef558da1a6ad7cf833a9bcd5def84c2921f8596d9f9f06f7776ff639",
+    "src/tls/storage.rs": "39638fd00081990f502ee5f7919f72a6b08dac39392efda5c0a8d79c3b9763c9",
+    "tests/core.py": "46b7e4e6e9cc225d542f24246f0266d7ea7dc22ea920a5a0abbf451f05c582e4",
+    "tests/docs.py": "6548bc5123974ac76f9c7d3983878e449db3786c48bb33c01f434576d80dd8e4",
+    "tests/http3.py": "1e5ef172a6467b407463147d5586a14e76fd755c1a576ebf2536a701b76580d0",
+    "tests/integration.rs": "0d7317b11a7b6a355b49779f726a777ba1fefe637648f8a91c66da81a4f3c493",
+    "tests/m23-requirements.txt": "17f8a91a59d16296e23c8f2b58b90eb3dbc154b1056397c21a8b92a44fa1f79e",
+    "tests/m27_reference.py": "b48665c55c6b7dc722542ee4cc31338395f7c92f3570ce7d0a4c0f10ea20d8d5",
+    "tests/m31_admin.py": "c1a8c14a8ff0ab4b1fa48716e874905cc60ac3995122db3e76ebd4b5487cd038",
+    "tests/m32_auto.py": "a5ca90442f323d2b8f944a5e9e6fa158a9c8898bbaf680a6ffab652099653f63",
+    "tests/m32_auto_audit.py": "94248de15d33471cbc87e5939656d823868f9dab453d41cae1e3f375d8b49004",
+    "tests/m32_order_audit.py": "44904a284ed110028a138c53dd8041369c2633e5bea3da4a32dd869ba036bf92",
+    "tests/m32_orders.py": "d97dc69987aaed79f5c197ceb9cd6e2dfdd8af2551546f86fbf6c1951607d51e",
+    "tests/m32_pebble.py": "bd579585102bee4b60ad5610604fc10743a91903658d3dd3dc079858a4046ecb",
+    "tests/m33_auto.py": "a7fd35c96b170ab5b67487f547550b5af6efec5c8208a37e7ca736a7c5c378d2",
+    "tests/m33_auto_audit.py": "8e05601434703aae1db44f7d3d18e763a1b8a52158cc6d4d44d6f8e4cb1ba746",
+    "tests/m33_pressure.py": "0e13793bd4b7000ba899d6e09ad43082ed60a2c6092fa03a28e42690ce85b9a5",
+    "tests/proxy.py": "5fa9c779bdae6c899b15cf58cf20e110e2bd119a8a12cffa791feec9032cabfa",
+    "tests/proxy_grpc.py": "9dd4c3212098f376f12944f53c57a5e78223a1908d676fd02ea29579d4fabe29",
+    "tests/reload.py": "ce241ae69af1a28e89286f254a4a891ef6df5e65f29b47dc51415e5073493db1",
+    "tests/requirements.txt": "067e855951eccbd3ea256d975f021b5f5ead272ba71b13a32f6098887ba151bc",
+    "tests/test_migrate_auth.py": "bd15a268b2f2a79c2ee551890a4ef0d800bb5b62f89177ede5c98a3872933e72",
+    "tests/test_migrate_counting.py": "d8f7c4d7ae041ba3ccb154c28645f4ace44b1cf2d1f0a62030956a50392bcb94",
+    "tests/test_migrate_io.py": "0b5074da1dcc61c6b96da4677bf4d1e9dae1a168759520aeaf5b37196695685f",
+    "tests/test_migrate_parser.py": "8cde8a083c1a8e44c3f9c79ca765e9186528596afafd4004d9463c1bf690cb57",
+    "tests/test_migrate_pools.py": "939e01308f06f9263f1d2253e327e7e285f10a9dc39b24760c804ff137efe329",
+    "tests/test_migrate_rules.py": "155169e6523f4b6a4504d2232cecc72c78b8bd4b738ae46846229fcf6e8414e7",
+    "tests/test_migrate_session.py": "59040390f492e136806da5b9a642dc2dac1bfdf059352acfa8a8d0c29fab120e",
+    "tests/test_migrate_window.py": "53893522b77c9024831db43fbf5746d540fba510508b1a08a842f2a05250e220",
+    "tests/tls.py": "d4eef8b89bda38abd6adf4b395c7532b28ce25468ee53ca15d43cbf8d960baeb"
+  },
+  "node_exporter": "1.13.1",
+  "pebble": "v2.10.3",
+  "prometheus": "3.13.7",
+  "python": {
+    "aioquic": "1.9.3",
+    "cryptography": "51.0.1",
+    "grpcio": "1.86.0",
+    "h2": "4.4.1",
+    "jsonschema": "4.26.0",
+    "ruff": "0.17.7"
+  },
+  "target": "x86_64-Linux",
+  "tools": {
+    "CHALLTESTSRV": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.bAiccxKW/pebble-challtestsrv-linux-amd64/linux/amd64/pebble-challtestsrv",
+      "sha256": "bac0b03fc250c3277e49e280ce516e8f19a454a6ee4dcfe0d8f9d339698a8581"
+    },
+    "KUBIO": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.bAiccxKW/new/release/kubio",
+      "sha256": "e6e473999eb7b690d06243537460c2b036db271bde7699b10be85d5d078a7b8f"
+    },
+    "KUBIO_LEAN": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.bAiccxKW/lean/release/kubio",
+      "sha256": "7eba0a21a35740a3ecd5192866560662b1859bbc4341ee77cdce788e9022b8ac"
+    },
+    "NODE_EXPORTER": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.bAiccxKW/prom/node_exporter",
+      "sha256": "5c7887543589ddea913d4fe0b29a2e32ca644646d9b0dcaf91e3d6cc767440e1"
+    },
+    "PEBBLE": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.bAiccxKW/pebble-linux-amd64/linux/amd64/pebble",
+      "sha256": "8578a9b335afb8ead81b2b536116010b65f27fee2fb32dbf5288aa7e91e2d203"
+    },
+    "PROMETHEUS": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.bAiccxKW/prom/prometheus",
+      "sha256": "cf800abb053d8f696407796ff3883c2adab83f1f99fb1c537021fa6e9c0736aa"
+    },
+    "PROMTOOL": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.bAiccxKW/prom/promtool",
+      "sha256": "f81c85f793ecedc80796bdc06cfcecb3a6402e5194f7e3681f3a798e3a6d59ef"
+    },
+    "base": {
+      "path": "/home/andrew/project/kubio/dist/m32/kubio",
+      "sha256": "734168cc55cfdc45a3fa721dcc9ab0c4f3db11c16fbe5f9aa7aedc93222f9f1d"
+    },
+    "base_cli": {
+      "path": "/home/andrew/project/kubio/dist/m32/kubio-migrate",
+      "sha256": "a9dc43922ebba630a9e69e92b3b546dee2f0946c070f4bec99ee1d11b7617d8b"
+    },
+    "installed_cli": {
+      "path": "/home/andrew/project/kubio/dist/m33/kubio-migrate",
+      "sha256": "a9dc43922ebba630a9e69e92b3b546dee2f0946c070f4bec99ee1d11b7617d8b"
+    },
+    "openssl": {
+      "path": "/usr/bin/openssl",
+      "sha256": "beb5f4127264f8c00a1675a72813c92b8497421fe30666a87400a1016b01f438"
+    },
+    "python": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.bAiccxKW/py/bin/python3",
+      "sha256": "b200d6c7ae464af64f81808ba246a856b1a1cdf3b2ae7088d37d87d31aebe9ff"
+    },
+    "release": {
+      "path": "/home/andrew/project/kubio/dist/m33/kubio",
+      "sha256": "e6e473999eb7b690d06243537460c2b036db271bde7699b10be85d5d078a7b8f"
+    },
+    "test-lean": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.bAiccxKW/lean/debug/kubio",
+      "sha256": "1a2a67dc8199e3cb719016272d4f11a912b15d1a828d1321d2e2aeefbb98f25f"
+    },
+    "test-new": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.bAiccxKW/new/debug/kubio",
+      "sha256": "e6c28868cba410f92a791be78dd21b0bb484016b8f972a4d61aa90b46ef0476c"
+    },
+    "zipapp": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.bAiccxKW/kubio-migrate",
+      "sha256": "a9dc43922ebba630a9e69e92b3b546dee2f0946c070f4bec99ee1d11b7617d8b"
+    }
+  },
+  "versions": {
+    "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+    "openssl": "OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)",
+    "python3": "Python 3.13.14",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5"
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "cap_s": 30,
+  "contracts": {
+    "M01": "A valid short manual leaf starts outside both thresholds, long B stays healthy.",
+    "M02": "Warning without a read and successful full TLS at the warning deadline.",
+    "M03": "Critical without a read and successful full TLS with three seconds remaining.",
+    "M04": "Expiry without a read refuses a new connection at the server. B remains available.",
+    "M05": "No-query critical episode survives in counters. Repeated reads cause no events.",
+    "M06": "An invalid B blocks publication of a valid A and raises a warning only on B.",
+    "M07": "A valid near-expiry replacement restores TLS but keeps a critical alarm.",
+    "M08": "Successful retry with the original B clears the replacement failure.",
+    "M09": "No-op publication of A leaves the critical deadline unchanged.",
+    "M10": "A chain-only change increments version, preserves the leaf and critical risk.",
+    "M11": "Longer replacement clears the alarm. Client verifies new host and leaf.",
+    "M12": "Policy-only reload raises an alarm without changing the active leaf.",
+    "M13": "Identical reload does not repeat the alarm.",
+    "M14": "Reordering and insertion preserve A's identity and C takes the old index.",
+    "M15": "CLI sorts problems by urgency and then expiry. Text includes the next command.",
+    "M16": "Invalid policy fails check and reload. The last good policy remains.",
+    "M17": "Disabling C retires its alarm and time series without reporting recovery.",
+    "M18": "Removing A retires its alarm and denies new TLS without reporting recovery.",
+    "M19": "Re-adding A starts observation anew.",
+    "M20": "Restart re-emits active warning. Relaxing policy clears it.",
+    "M21": "Regular status, explicit health codes, filtered summary and metrics agree.",
+    "M22": "No socket, starting, draining, malformed, old, oversized and invalid arguments fail closed.",
+    "M23": "Blocked stderr drops bounded events. Current risk, publication and verified HTTPS remain live."
+  },
+  "estimated_s": {
+    "cleanup": 1,
+    "no_queries": 10,
+    "other": 5,
+    "prepare": 2
+  },
+  "expect": "No reads from initial handshake through refused A and verified B. Deadlines at 6, 3 and 0 seconds remaining. Up to 1s integer UTC tolerance, delivery within 1500ms. Elapsed us monotonic. Stop on missing events, wrong peer or unexpected results. No public certificates.",
+  "kubio_sha256": "e6e473999eb7b690d06243537460c2b036db271bde7699b10be85d5d078a7b8f",
+  "schema": "kubio.m33.manual.v1",
+  "sources": {
+    "demo.py": "95c6b81d16e922be9461c00a060ba1d1734369e0822a9fc22f5050f1665f766c",
+    "manual.toml.in": "249aac902918857955834b0fb4dfb2c8d62295bbc275edddd7be3e3bf84f92ba",
+    "manual_audit.py": "7dfda7bde7d14841ce8e56855c975a8b875ed98374f1526e91bf1ab5b9298348"
+  },
+  "transitions": [
+    [
+      1,
+      1,
+      0,
+      "A",
+      "normal",
+      "warning"
+    ],
+    [
+      1,
+      1,
+      0,
+      "A",
+      "warning",
+      "critical"
+    ],
+    [
+      1,
+      1,
+      0,
+      "A",
+      "critical",
+      "unavailable"
+    ],
+    [
+      1,
+      1,
+      1,
+      "B",
+      "normal",
+      "warning"
+    ],
+    [
+      1,
+      1,
+      1,
+      "B",
+      "warning",
+      "normal"
+    ],
+    [
+      1,
+      1,
+      0,
+      "A",
+      "unavailable",
+      "critical"
+    ],
+    [
+      1,
+      1,
+      0,
+      "A",
+      "critical",
+      "normal"
+    ],
+    [
+      1,
+      2,
+      0,
+      "A",
+      "normal",
+      "warning"
+    ],
+    [
+      1,
+      4,
+      0,
+      "C",
+      null,
+      "warning"
+    ],
+    [
+      1,
+      5,
+      0,
+      "C",
+      "warning",
+      "critical"
+    ],
+    [
+      1,
+      6,
+      0,
+      "C",
+      "critical",
+      "removed"
+    ],
+    [
+      1,
+      7,
+      2,
+      "A",
+      "warning",
+      "removed"
+    ],
+    [
+      1,
+      8,
+      0,
+      "A",
+      null,
+      "warning"
+    ],
+    [
+      2,
+      1,
+      0,
+      "A",
+      null,
+      "warning"
+    ],
+    [
+      2,
+      2,
+      0,
+      "A",
+      "warning",
+      "normal"
+    ]
+  ]
+}

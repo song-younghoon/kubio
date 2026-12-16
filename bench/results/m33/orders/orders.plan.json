@@ -1,0 +1,69 @@
+{
+  "cap_s": 55,
+  "estimate_s": {
+    "controls": 10,
+    "http01_and_orders": 30,
+    "prepare_and_cleanup": 6
+  },
+  "expected": {
+    "auto": {
+      "authority": "HTTP-01",
+      "controls": {
+        "main": "AAABAA",
+        "off": "AAAAAA",
+        "refail": "AAABAB"
+      },
+      "max_fails": 2,
+      "new_h2": [
+        8,
+        9,
+        10
+      ],
+      "renew_before_first_expiry": true,
+      "status_403": [
+        2
+      ],
+      "status_503": [
+        3,
+        4
+      ],
+      "stream": 6,
+      "target_by_id": "A-AABBBBAA",
+      "window_ms": 9200
+    },
+    "basis": "UTC seconds for X.509. Elapsed monotonic us per run. Use origin header write and client header receipt to bracket each expiry. 60ms margin for the next choice, 1ms rounding for admin sample. Missing or ambiguous renewal overlap is inconclusive, never accepted.",
+    "contracts": {
+      "O1": "HTTP-01 validation for issue and renewal, same account, matching client and status leaf, no resumption",
+      "O2": "No challenge is seen by either peer. Auth denial 2 has no delivery",
+      "O3": "No credential leakage. Verified identity, headers, original query and rewritten URI per operation",
+      "O4": "Two A failures survive successful probes, each POST received once",
+      "O5": "H2 SSE stays on B through verified fresh F2 and two further approved orders",
+      "O6": "Post-publication old and new TLS connections use B, unchanged generation",
+      "O7": "Remaining exclusion equals original first failure expiry bounds during renewal",
+      "O8": "A gets new orders during partial expiry with one surviving failure and then zero",
+      "O9": "Requests, permits and queue reach zero, no retired generations"
+    }
+  },
+  "files": {
+    "examples/m32/orders.py": "29ac8e61820cafc37e120af6aa1f08dbda10e50e72e3a0d474f5506cdbf58eeb",
+    "examples/m32/orders.toml.in": "009edf5d674af1f4f93bcbb5b9cf120d4aff45aba6372d056b1f893523a26e4f",
+    "tests/m32_order_audit.py": "44904a284ed110028a138c53dd8041369c2633e5bea3da4a32dd869ba036bf92",
+    "tests/m32_orders.py": "d97dc69987aaed79f5c197ceb9cd6e2dfdd8af2551546f86fbf6c1951607d51e",
+    "tests/m32_pebble.py": "bd579585102bee4b60ad5610604fc10743a91903658d3dd3dc079858a4046ecb"
+  },
+  "schema": "kubio.m32.orders.v1",
+  "tools": {
+    "challtestsrv": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.bAiccxKW/pebble-challtestsrv-linux-amd64/linux/amd64/pebble-challtestsrv",
+      "sha256": "bac0b03fc250c3277e49e280ce516e8f19a454a6ee4dcfe0d8f9d339698a8581"
+    },
+    "kubio": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.bAiccxKW/new/release/kubio",
+      "sha256": "e6e473999eb7b690d06243537460c2b036db271bde7699b10be85d5d078a7b8f"
+    },
+    "pebble": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.bAiccxKW/pebble-linux-amd64/linux/amd64/pebble",
+      "sha256": "8578a9b335afb8ead81b2b536116010b65f27fee2fb32dbf5288aa7e91e2d203"
+    }
+  }
+}

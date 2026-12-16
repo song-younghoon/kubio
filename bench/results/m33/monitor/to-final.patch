@@ -1,0 +1,14 @@
+--- a/examples/m33/monitor/trial.py
++++ b/examples/m33/monitor/trial.py
+@@ -75 +75 @@
+-        "estimated_s": {"setup": 3, "collection_and_evaluation": 9, "cleanup": 2},
++        "estimated_s": {"setup": 9, "collection_and_evaluation": 9, "cleanup": 2},
+@@ -299,0 +300,4 @@
++    def first_scrape():
++        q = query()
++        return q and q.get("kubio_collection_success") == 1
++
+@@ -385,0 +390,3 @@
++        # Target discovery starts independently of scrape and rule intervals.
++        tls.wait_for(first_scrape, seconds=10)
++        data["first_scrape_seen_ms"] = round(1000 * (time.monotonic() - start))

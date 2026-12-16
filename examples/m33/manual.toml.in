@@ -1,0 +1,29 @@
+[server]
+http_listen = "127.0.0.1:@HTTP@"
+https_listen = "127.0.0.1:@HTTPS@"
+
+[server.certificate_alerts]
+warning_seconds = 6
+critical_seconds = 3
+initial_grace_seconds = 120
+
+[server.limits]
+log_buffer = 128
+
+[[site]]
+host = "alpha.test"
+tls = { cert = "A.pem", key = "A.key" }
+[[site.route]]
+respond = { status = 200, body = "alpha.test" }
+
+[[site]]
+host = "beta.test"
+tls = { cert = "B.pem", key = "B.key" }
+[[site.route]]
+respond = { status = 200, body = "beta.test" }
+
+[[site]]
+host = "plain.test"
+tls = "off"
+[[site.route]]
+respond = { status = 200, body = "plain.test" }
