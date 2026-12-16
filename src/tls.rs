@@ -1,8 +1,9 @@
 //! SNI and certificate policy. Handshakes only read already prepared keys.
 mod acme;
+pub(crate) mod history;
 mod inventory;
 mod monitor;
-mod risk;
+pub(crate) mod risk;
 use inventory::{Files, Progress};
 pub use inventory::{assignments, earliest, inventory, metrics};
 pub use monitor::Monitor;

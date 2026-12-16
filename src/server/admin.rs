@@ -669,6 +669,7 @@ async fn manage(
                 Err(error) => format!("{error}\n"),
             }
         }
+        "cert events" => state.certificates.events(),
         "status" | "metrics" => format!("OK\n{}", state.report(cmd.trim() == "metrics")),
         "stop" => {
             state.drain();

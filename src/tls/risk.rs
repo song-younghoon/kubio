@@ -2,7 +2,7 @@
 use serde::{Deserialize, Serialize};
 use std::time::{Duration, Instant};
 
-#[derive(Clone, Copy, Deserialize)]
+#[derive(Clone, Copy, Eq, PartialEq, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Policy {
     warning_seconds: i64,
@@ -70,15 +70,16 @@ impl Clock {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
-pub(super) enum Risk {
+pub(crate) enum Risk {
     Normal = 0,
     Warning,
     Critical,
     Unavailable,
     Preparing,
     Off,
+    Unmonitored,
 }
 
 impl Risk {

@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+mod cert_events;
 mod cert_status;
 mod config;
 mod files;
@@ -37,6 +38,7 @@ fn main() -> ExitCode {
     let args: Vec<_> = env::args().skip(1).collect();
     let usage = "kubio {check|run|reload|cert reload|status|metrics|stop} -c kubio.toml";
     let mut status = None;
+    let mut events = None;
     let (command, file) = match args.as_slice() {
         [version] if version == "--version" => {
             println!("kubio {}", env!("CARGO_PKG_VERSION"));
@@ -47,7 +49,20 @@ fn main() -> ExitCode {
                 "{usage}\n{}\n--check exits 0 healthy, 1 warning/preparing, 2 critical/unavailable, 3 control error, 64 invalid arguments",
                 cert_status::USAGE
             );
+            println!("{}", cert_events::USAGE);
             return ExitCode::SUCCESS;
+        }
+        [a, b, rest @ ..] if a == "cert" && b == "events" => {
+            if matches!(rest,[flag] if flag=="--help") {
+                println!("{}", cert_events::USAGE);
+                return ExitCode::SUCCESS;
+            }
+            let Some((path, opts)) = cert_events::parse(rest) else {
+                eprintln!("{}", cert_events::USAGE);
+                return ExitCode::from(64);
+            };
+            events = Some(opts);
+            ("cert events", path)
         }
         [a, b, rest @ ..] if a == "cert" && b == "status" => {
             if matches!(rest,[flag] if flag=="--help") {
@@ -82,6 +97,9 @@ fn main() -> ExitCode {
         };
         let rt = builder.enable_all().build().map_err(|e| e.to_string())?;
         let result = rt.block_on(async {
+            if let Some(opts) = events {
+                return cert_events::run(&file, opts).await;
+            }
             if let Some(opts) = status {
                 return cert_status::run(&file, opts).await;
             }
@@ -107,7 +125,7 @@ fn main() -> ExitCode {
         Ok(code) => ExitCode::from(code),
         Err(e) => {
             eprintln!("{e}");
-            if command == "cert status" {
+            if matches!(command, "cert status" | "cert events") {
                 ExitCode::from(3)
             } else {
                 ExitCode::FAILURE

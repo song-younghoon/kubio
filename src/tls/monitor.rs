@@ -2,6 +2,7 @@
 //! Writers take the material lock before the book. The timer never locks a material.
 use super::{
     Entry, Material, Service,
+    history::{Event, History, Trigger},
     risk::{Clock, Facts, Policy, Risk},
 };
 use crate::server::certificate_event;
@@ -61,19 +62,25 @@ impl Subscription {
         if book.generation != self.generation {
             return;
         }
-        let Some(entry) = book.sites.get_mut(self.host.as_ref()) else {
+        let Book { sites, history, .. } = &mut *book;
+        let Some(entry) = sites.get_mut(self.host.as_ref()) else {
             return;
         };
         let clock = Clock::read();
         // Detect a boundary that elapsed before the timer was scheduled again.
-        entry.evaluate(&self.host, clock, &monitor);
+        entry.evaluate(&self.host, clock, &monitor, history, Trigger::Clock);
         entry.facts = material.facts(entry.facts.source);
         log(
             json!({"event":"certificate_job","phase":phase,"host":self.host.as_ref(),
             "site":entry.site,"generation":self.generation,"version":entry.facts.version,
             "at":clock.utc,"at_ms":clock.ms}),
         );
-        entry.evaluate(&self.host, clock, &monitor);
+        let trigger = match phase {
+            "publish" => Trigger::AutomaticPublish,
+            "begin" | "failure" => Trigger::Job,
+            _ => Trigger::Unknown,
+        };
+        entry.evaluate(&self.host, clock, &monitor, history, trigger);
         monitor.wake.notify_one();
     }
 }
@@ -85,17 +92,61 @@ struct Tracked {
     facts: Facts,
     policy: Policy,
     last: Option<Risk>,
+    reasons: Vec<&'static str>,
     next: Option<Instant>,
 }
 
 impl Tracked {
-    fn evaluate(&mut self, host: &str, clock: Clock, monitor: &Monitor) {
+    fn evaluate(
+        &mut self,
+        host: &str,
+        clock: Clock,
+        monitor: &Monitor,
+        history: &mut History,
+        trigger: Trigger,
+    ) {
         let a = self.facts.assess(clock, self.policy);
         self.next = a.wake.and_then(|delay| clock.tick.checked_add(delay));
-        let previous = self.last.replace(a.risk);
+        let previous = self.last;
+        let previous_reasons = std::mem::replace(&mut self.reasons, a.risk_reasons);
+        self.last = Some(a.risk);
         if previous == Some(a.risk) || (!a.risk.alarm() && !previous.is_some_and(Risk::alarm)) {
             return;
         }
+        history.record(clock, |run_id, seq, elapsed_ms| Event {
+            run_id,
+            seq,
+            elapsed_ms,
+            at_ms: clock.ms,
+            source: self.facts.source.into(),
+            generation: self.generation,
+            site: self.site,
+            host: host.into(),
+            identity: self.identity,
+            version: self.facts.version,
+            previous,
+            risk: a.risk,
+            trigger,
+            ended_in_generation: None,
+            previous_reasons: reasons(&previous_reasons),
+            risk_reasons: reasons(&self.reasons),
+            available: Some(
+                self.facts
+                    .validity
+                    .is_some_and(|(start, end)| (start..end).contains(&clock.utc)),
+            ),
+            remaining_seconds: self
+                .facts
+                .validity
+                .map(|(_, end)| end.saturating_sub(clock.utc).max(0)),
+            not_after: self.facts.validity.map(|(_, end)| end),
+            retry_margin_seconds: a.retry_margin_seconds,
+            failure_stage: self
+                .facts
+                .stage
+                .filter(|_| self.facts.failures != 0)
+                .map(Into::into),
+        });
         monitor.transitions[a.risk as usize].fetch_add(1, Relaxed);
         if a.risk == Risk::Normal {
             monitor.recoveries.fetch_add(1, Relaxed);
@@ -106,15 +157,20 @@ impl Tracked {
             .map(|(_, end)| end.saturating_sub(clock.utc).max(0));
         log(
             json!({"event":"certificate_risk","host":host,"site":self.site,"generation":self.generation,
-            "version":self.facts.version,"previous":previous,"risk":a.risk,"risk_reasons":a.risk_reasons,
+            "version":self.facts.version,"previous":previous,"risk":a.risk,"risk_reasons":self.reasons,
             "action":a.action,"at":clock.utc,"at_ms":clock.ms,"remaining_seconds":remaining,
             "retry_margin_seconds":a.retry_margin_seconds}),
         );
     }
 }
 
+fn reasons(items: &[&str]) -> Box<[Box<str>]> {
+    items.iter().copied().map(Into::into).collect()
+}
+
 #[derive(Default)]
 struct Book {
+    history: History,
     generation: u64,
     sites: HashMap<String, Tracked>,
 }
@@ -128,6 +184,11 @@ pub struct Monitor {
 }
 
 impl Monitor {
+    pub fn events(&self) -> String {
+        let snapshot = self.book.lock().unwrap().history.clone();
+        snapshot.encode()
+    }
+
     // Called inside the generation writer section, before new workers start.
     // Freeze the managed slots across the handoff so no old update can cross it.
     pub fn install(
@@ -152,7 +213,7 @@ impl Monitor {
         let clock = Clock::read();
         for (host, entry) in &mut old {
             if entry.next.is_some_and(|d| d <= clock.tick) {
-                entry.evaluate(host, clock, self);
+                entry.evaluate(host, clock, self, &mut book.history, Trigger::Clock);
             }
         }
         activate();
@@ -172,6 +233,17 @@ impl Monitor {
                 continue;
             };
             let prior = old.remove(host);
+            let trigger = match prior.as_ref() {
+                None => Trigger::Install,
+                // Only attribute a transition to the policy when the new
+                // facts under the old policy still give the previous grade.
+                Some(p)
+                    if p.policy != policy && Some(facts.assess(clock, p.policy).risk) == p.last =>
+                {
+                    Trigger::PolicyChange
+                }
+                Some(_) => Trigger::Reload,
+            };
             let mut entry = Tracked {
                 site,
                 generation,
@@ -181,12 +253,45 @@ impl Monitor {
                 identity: prior
                     .as_ref()
                     .map_or_else(|| fastrand::u64(1..(1 << 53)), |e| e.identity),
-                last: prior.and_then(|e| e.last),
+                last: prior.as_ref().and_then(|e| e.last),
+                reasons: prior.map_or_else(Vec::new, |e| e.reasons),
             };
-            entry.evaluate(host, clock, self);
+            entry.evaluate(host, clock, self, &mut book.history, trigger);
             book.sites.insert(host.clone(), entry);
         }
+        let configured: std::collections::HashSet<_> = if old.is_empty() {
+            Default::default()
+        } else {
+            names.iter().collect()
+        };
         for (host, entry) in old {
+            book.history.record(clock, |run_id, seq, elapsed_ms| Event {
+                run_id,
+                seq,
+                elapsed_ms,
+                at_ms: clock.ms,
+                source: entry.facts.source.into(),
+                generation: entry.generation,
+                site: entry.site,
+                host: host.as_str().into(),
+                identity: entry.identity,
+                version: entry.facts.version,
+                previous: entry.last,
+                risk: Risk::Unmonitored,
+                trigger: if configured.contains(&host) {
+                    Trigger::TlsOff
+                } else {
+                    Trigger::Removed
+                },
+                ended_in_generation: Some(generation),
+                previous_reasons: reasons(&entry.reasons),
+                risk_reasons: Box::default(),
+                available: None,
+                not_after: None,
+                remaining_seconds: None,
+                retry_margin_seconds: None,
+                failure_stage: None,
+            });
             log(
                 json!({"event":"certificate_unmonitored","host":host,"site":entry.site,"generation":generation,
                 "previous_generation":entry.generation,"version":entry.facts.version,"previous":entry.last,
@@ -201,11 +306,12 @@ impl Monitor {
         let result = publish();
         let bundle = service.resolver.bundle.load();
         let clock = Clock::read();
-        for (host, entry) in &mut book.sites {
+        let Book { sites, history, .. } = &mut *book;
+        for (host, entry) in sites {
             if let Some(Entry::Manual(i)) = service.resolver.names.get(host) {
-                entry.evaluate(host, clock, self);
+                entry.evaluate(host, clock, self, history, Trigger::Clock);
                 entry.facts = bundle[*i].facts("manual");
-                entry.evaluate(host, clock, self);
+                entry.evaluate(host, clock, self, history, Trigger::ManualReload);
             }
         }
         self.wake.notify_one();
@@ -233,12 +339,13 @@ impl Monitor {
                     resync = clock.tick + RECHECK;
                 }
                 let mut next = resync;
-                for (host, entry) in &mut book.sites {
+                let Book { sites, history, .. } = &mut *book;
+                for (host, entry) in sites {
                     if recheck || entry.next.is_some_and(|d| d <= clock.tick) {
                         if let Some(d) = entry.next {
                             observed(clock.tick.saturating_duration_since(d), true);
                         }
-                        entry.evaluate(host, clock, &self);
+                        entry.evaluate(host, clock, &self, history, Trigger::Clock);
                     }
                     if let Some(d) = entry.next {
                         next = next.min(d);
