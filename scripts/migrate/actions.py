@@ -10,7 +10,7 @@ from pathlib import Path
 from .auth import USER_HEADER, identity, removed
 from .counting import CHOICE, POLICY, incompatible
 from .parser import walk
-from .report import label
+from .report import RULES, label
 
 # v2.11.9 modules/caddyhttp/reverseproxy/healthchecks.go, on active checks
 # only. Kubio's native TOML defaults are intentionally different.
@@ -45,6 +45,12 @@ PROBE_FIELDS = {
 PROBE_VERIFY = (
     "대상별 점검 결과와 일반 요청 수신을 대조하고 장애·복귀 시점을 확인하세요."
 )
+PASSIVE_FIELDS = {
+    "fail_duration": "fail_duration_ms",
+    "max_fails": "max_fails",
+    "unhealthy_status": "unhealthy_status",
+    "unhealthy_latency": "unhealthy_latency_ms",
+}
 BALANCES = {"round_robin": "P06", "least_conn": "P07", "random": "P08", "first": "P11"}
 SINGLE_VERIFY = "단일 원점에 능동 점검·재시도가 없습니다. Kubio 기본 수동 제외를 유지하므로 통신 장애 직후의 동작이 다를 수 있습니다."
 
@@ -63,10 +69,7 @@ BLOCKED = {
     "client_ip": ("match", "M11"),
     "remote_ip": ("match", "M12"),
     "dynamic": ("upstream", "P20"),
-    **{
-        k: ("passive", "P17")
-        for k in ("fail_duration", "max_fails", "unhealthy_status", "unhealthy_latency")
-    },
+    **dict.fromkeys(PASSIVE_FIELDS, ("passive", "P17")),
     "unhealthy_request_count": ("capacity", "P18"),
     **{
         k: ("retry", "P19")
@@ -210,6 +213,67 @@ def probe_duration(value):
     scale = {"ms": 1, "s": 1000, "m": 60_000, "h": 3_600_000}[unit]
     value_ms, remainder = divmod(int(whole + fraction) * scale, 10 ** len(fraction))
     return value_ms if not remainder and 1 <= value_ms <= 3_600_000 else None
+
+
+def passive_window(trace, options, pool, key):
+    """One independent failure window per business origin, never on auth/probes."""
+    if not options:
+        return {}
+    if "fail_duration" not in options:
+        for item in options.values():
+            trace.fail(item, "passive_window_required", ["P17"])
+        return {}
+
+    defaults = {}
+    for op, field in PASSIVE_FIELDS.items():
+        if op not in options:
+            continue
+        item = options[op]
+        token = item.single_value
+        raw = token.value if token else ""
+        if op == "unhealthy_status":
+            # v2.11.9 counts each match. Keep e.g. 503 5xx and 503 503.
+            args = item.tokens[1:]
+            bad = next(
+                (a for a in args if not re.fullmatch("[2-5](?:[0-9]{2}|xx)", a.value)),
+                None,
+            )
+            if bad or not 1 <= len(args) <= 16:
+                trace.fail(
+                    item,
+                    "passive_status",
+                    ["P17"],
+                    at=bad or (args[16] if len(args) > 16 else None),
+                )
+                continue
+            value = [a.value for a in args]
+        elif op == "max_fails":
+            if not re.fullmatch("[1-9][0-9]{0,3}", raw) or int(raw) > 1024:
+                trace.fail(item, "passive_threshold", ["P17"], at=token)
+                continue
+            value = int(raw)
+        else:
+            value = probe_duration(raw)
+            if value is None:
+                trace.fail(item, "passive_duration", ["P17"], at=token)
+                continue
+        pool[field] = value
+        settings = [{"target": key + field, "value": value, "source": "explicit"}]
+        if op == "fail_duration" and "max_fails" not in options:
+            pool["max_fails"] = 1
+            defaults["max_fails"] = "max_fails"
+            settings.append(
+                {"target": key + "max_fails", "value": 1, "source": "caddy_default"}
+            )
+        trace.note(
+            item,
+            ["P17"],
+            code="passive_" + op,
+            settings=settings,
+            reason=RULES["P17"]["options"][op],
+            verify="인증 거절과 능동 점검은 업무 실패로 세지 않습니다. 원점별 실패와 만료 시점, 다음 요청의 수신처를 확인하세요.",
+        )
+    return defaults
 
 
 def probe_headers(trace, node, pool, target):
@@ -559,8 +623,17 @@ def proxy(site, node, args, route, table, *, protected_match=None):
     set_host = False
     seen = set()
     checks = {}
+    passive = {}
     for opt in node.children or []:
         op, *a = words(opt)
+        if op in PASSIVE_FIELDS and protected and "forward_auth" in route:
+            if opt.children is not None:
+                reject(trace, opt)
+            elif op in passive:
+                trace.fail(opt, "duplicate_passive_option", ["P17"])
+            else:
+                passive[op] = opt
+            continue
         if op in PROBE_OPTIONS:
             if h2c or (opt.children is not None and op != "health_headers"):
                 reject_probe(trace, opt, "probe_context")
@@ -678,6 +751,7 @@ def proxy(site, node, args, route, table, *, protected_match=None):
         if checks
         else {}
     )
+    defaults.update(passive_window(trace, passive, pool, pool_key))
     if protected and any(
         n.start not in trace.entries or incompatible(trace.entries[n.start])
         for n in walk(node.children or [])
@@ -693,7 +767,9 @@ def proxy(site, node, args, route, table, *, protected_match=None):
             pool["balance"] = "random"
             defaults["balance"] = "lb_policy"
         pool.update(passive_health=False, retries=0)
-        defaults.update(passive_health="fail_duration", retries="lb_retries")
+        defaults["retries"] = "lb_retries"
+        if not passive:
+            defaults["passive_health"] = "fail_duration"
     if (
         h2c
         and (not set_host or len(targets) != 1 or len(pool) > 1)

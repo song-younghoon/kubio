@@ -119,6 +119,16 @@ class Branch:
                 "passive_health": p["passive_health"],
                 "retries": p["retries"],
             }
+            if "fail_duration_ms" in p:
+                summary["pool"]["window"] = {
+                    "fail_duration_ms": p["fail_duration_ms"],
+                    "max_fails": p["max_fails"],
+                    "max_fails_source": "caddy_default"
+                    if "max_fails" in defaults
+                    else "explicit",
+                    "unhealthy_status": p.get("unhealthy_status", []),
+                    "unhealthy_latency_ms": p.get("unhealthy_latency_ms"),
+                }
         return summary
 
 
@@ -274,6 +284,8 @@ def check_group(site, group):
                 t.fail(proxy, "session_basic", ["A02", "A03"], at=token)
             elif b.auth == "public" and target not in sessions:
                 t.fail(proxy, "session_public", ["A03", "H02"], at=token)
+            elif name and "fail_duration_ms" in pools[name][0] and uses[target] > 1:
+                t.fail(proxy, "shared_passive", ["P17"], at=token)
             elif least and uses[target] > 1:
                 t.fail(proxy, "shared_least_conn", ["P07"], at=token)
         for first in group[:index]:

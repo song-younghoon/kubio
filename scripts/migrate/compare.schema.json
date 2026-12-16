@@ -189,6 +189,73 @@
               "type": "null"
             }
           ]
+        },
+        "window": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "fail_duration_ms",
+            "max_fails",
+            "max_fails_source",
+            "unhealthy_status",
+            "unhealthy_latency_ms",
+            "rank",
+            "auth",
+            "origins"
+          ],
+          "properties": {
+            "fail_duration_ms": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3600000
+            },
+            "max_fails": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1024
+            },
+            "max_fails_source": {
+              "enum": [
+                "explicit",
+                "caddy_default"
+              ]
+            },
+            "unhealthy_status": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 16,
+              "items": {
+                "type": "string",
+                "pattern": "^[2-5]([0-9]{2}|xx)$"
+              }
+            },
+            "unhealthy_latency_ms": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "maximum": 3600000
+            },
+            "rank": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 256
+            },
+            "auth": {
+              "const": "session"
+            },
+            "origins": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 256,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^http://[A-Za-z0-9.-]+:[0-9]+$"
+              }
+            }
+          }
         }
       }
     },

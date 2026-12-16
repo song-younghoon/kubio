@@ -54,7 +54,7 @@ SCOPES = {
     "P11": "세션 풀의 목록 순서상 첫 가용 원점 선택",
     "P15": "고정 HTTP 경로에 기본 GET·2xx로 점검. 완료 후 간격을 적용하며 Caddy의 주기적 중첩 점검과 시점 차이 가능",
     "P16": "health_uri가 있는 고정 HTTP 원점의 점검 시한·메서드·상태·정적 헤더. 임계값 2 이상은 Caddy 2.11.9 횟수 집계를 명시해야 지원",
-    "P17": "세션 사이트의 명명된 업무 풀에서 Caddy 기본 수동 제외 끔",
+    "P17": "세션 업무 풀은 fail_duration 생략 시 수동 제외를 끕니다. 명시하면 전용 원점별로 각 실패를 기록하고 기간이 지날 때마다 하나씩 지웁니다.",
     "P19": "세션 사이트의 명명된 업무 풀에서 추가 업무 재시도 0회",
     "T11": "명시적 h2c 단일 원점과 원점 Host 지정",
     "T12": "WebSocket 교체 유예가 명시적 전역 grace_period와 같을 때만 공통 유예 사용",
@@ -98,6 +98,12 @@ def generate(matrix, adapter):
             for k in ("after", "meaning", "adapter_ids", "case_ids", "difference")
         } | {"scope": SCOPES.get(row["id"])}
     rules["P16"]["options"] = PROBE_SCOPES
+    rules["P17"]["options"] = {
+        "fail_duration": "업무 전송 실패는 성공 응답과 정상 점검을 거쳐도 남습니다. 원점의 503은 지정한 상태나 지연 조건에 맞을 때만 셉니다. Kubio는 동일한 평문 풀을 재로드할 때 남은 기간을 인계합니다. Caddy의 핸들러 교체 시점과 다를 수 있습니다.",
+        "max_fails": "유효 실패가 임계값 이상이면 다음 요청부터 제외합니다. 생략 시 1회입니다.",
+        "unhealthy_status": "원점의 최종 HTTP 상태와 일치하는 항목마다 한 번씩 셉니다. 중복과 계열 중첩을 보존합니다.",
+        "unhealthy_latency": "업무 전송 시작부터 응답 헤더까지 지정 시간 이상이면 상태 기여와 별도로 한 번 셉니다. 인증·대기열·응답 본문은 제외합니다.",
+    }
     return rules
 
 

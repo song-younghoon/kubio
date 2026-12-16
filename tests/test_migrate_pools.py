@@ -298,7 +298,8 @@ health_fails 2
             + "\nhealth_headers {\n Authorization "
             + self.marker
             + "\n}": "probe_header_name",
-            "fail_duration 1s": "passive",
+            # M31 supports a duration, but this pair also serves /accepted.
+            "fail_duration 1s": "shared_passive",
             "unhealthy_request_count 1": "capacity",
             "lb_retries 2": "retry",
             "lb_try_duration 5s": "retry",

@@ -7,8 +7,8 @@ SEMANTICS = ("probe_passes_semantics", "probe_fails_semantics")
 LIMITS = (
     "Caddy 2.11.9의 점검 횟수만 비교합니다. Kubio는 직전 점검 완료부터 다음 간격을 잽니다.",
     "Caddy 점검은 중첩될 수 있어 같은 원점도 완료 순서와 실제 전환 시점이 달라집니다.",
-    "수동 제외가 켜진 풀에서만 일반 요청 장애를 즉시 처리하며 진행 횟수를 무효화합니다.",
-    "재로드 시 동일한 평문 HTTP 풀의 제외만 인계합니다. 진행 횟수는 새로 셉니다.",
+    "기존 즉시 제외가 켜진 풀만 업무 장애 시 점검 진행을 무효화합니다. 별도 실패 창은 능동 점검과 독립적입니다.",
+    "동일한 평문 풀을 재로드하면 능동 제외와 수동 실패의 잔여 기간을 인계합니다. 점검 진행 횟수는 새로 셉니다.",
 )
 
 
@@ -61,7 +61,7 @@ def compare(report, name, initial, sequence):
     if any(incompatible(item) for item in report["items"]):
         error = "입력의 다른 차단 사유를 inspect로 확인하고 수정한 뒤 다시 비교하세요."
     elif not pools:
-        error = "비교할 능동 점검 풀이 없습니다. 유효한 health_uri를 확인하세요."
+        error = "비교할 능동 점검 풀이 없습니다. health_uri를 확인하세요. 업무 실패 창은 inspect에서 확인할 수 있습니다."
     elif len(matches) != 1:
         error = "inspect의 점검 풀 목록에서 한 개를 골라 --pool로 지정하세요."
     if error:
@@ -91,7 +91,7 @@ def compare(report, name, initial, sequence):
             else:
                 intervals.append([i, i])
 
-    return {
+    result = {
         "schema": SCHEMA,
         "status": "compared",
         **pool,
@@ -110,6 +110,21 @@ def compare(report, name, initial, sequence):
         ),
         "limits": list(LIMITS),
     }
+    for item in report["items"]:
+        branch = item.get("branch", {})
+        business = branch.get("pool", {})
+        if business.get("name") == pool["pool"] and "window" in business:
+            result["window"] = business["window"] | {
+                "rank": branch["rank"],
+                "auth": branch["auth"],
+                "origins": business["targets"],
+            }
+            result["routing"] = (
+                "비교 결과는 능동 점검만 반영합니다. 인증 거절은 업무 실패를 늘리지 않습니다. 상태 중복과 헤더 지연은 각각 셉니다. "
+                "점검 성공 뒤에도 수동 실패가 임계값 미만으로 줄어야 이 원점으로 전달합니다."
+            )
+            break
+    return result
 
 
 def render_preview(result):
@@ -125,6 +140,15 @@ def render_preview(result):
         "유효한 점검 완료 직후의 상태와 다음 전환 진행 횟수입니다.",
         "순번  결과  K 연속     X 전환 사이 누적",
     ]
+    if window := result.get("window"):
+        name = result["pool"]
+        source = "기본값" if window["max_fails_source"] == "caddy_default" else "명시값"
+        lines[2:2] = [
+            f"{result['line']}:{result['column']}  분기 {window['rank']} {window['auth']}  upstream.{name}.targets = "
+            + ", ".join(window["origins"]),
+            f"P17  fail_duration_ms = {window['fail_duration_ms']}  max_fails = {window['max_fails']} ({source})",
+            f"unhealthy_status = {window['unhealthy_status'] or '없음'}  unhealthy_latency_ms = {window['unhealthy_latency_ms'] or '없음'}",
+        ]
     for row in result["steps"]:
         lines.append(
             f"{row['step']:4}  {row['result']}     {state(row['K'])}     {state(row['X'])}"
