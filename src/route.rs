@@ -41,6 +41,8 @@ pub struct RawRoute {
     descendants_only: bool,
     path_ascii_case_insensitive: bool,
     preserve_host: bool,
+    strict_query: bool,
+    rewrite_before_auth: bool,
     rewrite_query: Option<String>,
     redirect_status: Option<u16>,
     preserve_query: bool,
@@ -217,8 +219,10 @@ pub struct Route {
     method: Option<Method>,
     headers: Headers,
     query: Pairs,
+    strict_query: bool,
     auth: Option<Auth>,
     rewrite: Rewrite,
+    rewrite_before_auth: bool,
     plain_proxy: bool,
     before: Edits,
     after: Edits,
@@ -284,6 +288,9 @@ impl RawRoute {
         }
         if self.path_ascii_case_insensitive && self.path.is_none() && self.path_prefix.is_none() {
             return Err("path_ascii_case_insensitive needs path or path_prefix, e.g. /api".into());
+        }
+        if self.strict_query && self.query.is_empty() {
+            return Err("strict_query requires at least one query condition".into());
         }
         if self.rewrite_query.is_some()
             && (self.rewrite.is_none() || (self.proxy.is_none() && self.upstream.is_none()))
@@ -465,17 +472,22 @@ impl RawRoute {
         let before = Edits::new(self.request_headers, self.remove_request_headers)?;
         let after = Edits::new(self.response_headers, self.remove_response_headers)?
             .with_appends(self.append_response_headers)?;
+        if self.rewrite_before_auth
+            && (!matches!(auth, Some(Auth::Session(_))) || matches!(rewrite, Rewrite::Keep))
+        {
+            return Err(
+                "rewrite_before_auth requires a forward_auth table and rewrite or strip_prefix"
+                    .into(),
+            );
+        }
         if matches!(&auth, Some(Auth::Session(_)))
             && (!matches!(action, Action::Proxy(_))
-                || !matches!(rewrite, Rewrite::Keep)
                 || before
                     .set
                     .iter()
                     .any(|(name, _)| matches!(*name, AUTHORIZATION | COOKIE)))
         {
-            return Err(
-                "forward_auth table requires a proxy without rewrites or credential edits".into(),
-            );
+            return Err("forward_auth table requires a proxy without credential edits".into());
         }
         if let Some(Auth::Basic(basic)) = &auth {
             if before.set.iter().any(|(k, _)| k == AUTHORIZATION) {
@@ -512,7 +524,9 @@ impl RawRoute {
             method,
             headers: parse_headers(self.headers)?,
             query: self.query,
+            strict_query: self.strict_query,
             rewrite,
+            rewrite_before_auth: self.rewrite_before_auth,
             plain_proxy,
             before,
             after,
@@ -544,6 +558,15 @@ pub(crate) fn safe_path(path: &str) -> Option<Cow<'_, str>> {
         }
     }
     (!matches!(&path[start..], "." | "..")).then_some(Cow::Borrowed(path))
+}
+
+fn valid_query(query: &str) -> bool {
+    !query.contains(';')
+        && query.match_indices('%').all(|(offset, _)| {
+            query
+                .get(offset + 1..offset + 3)
+                .is_some_and(|hex| hex.bytes().all(|b| b.is_ascii_hexdigit()))
+        })
 }
 
 fn decoded_path(path: &str) -> Option<Cow<'_, str>> {
@@ -596,13 +619,15 @@ impl Route {
                 .headers
                 .iter()
                 .all(|(k, v)| req.headers().get_all(k).iter().any(|h| h == v))
+            // Caddy's MatchQuery treats any Go ParseQuery error as a
+            // non-match, even if a different key matched. Opt in only.
+            && (!self.strict_query || req.uri().query().is_none_or(valid_query))
             && self.query.iter().all(|(k, v)| {
                 form_urlencoded::parse(req.uri().query().unwrap_or("").as_bytes())
                     .any(|(a, b)| a == *k && b == *v)
             })
     }
-    fn transform(&self, req: &mut Parts) -> Result<(), ()> {
-        self.before.apply(&mut req.headers);
+    fn transform_uri(&self, req: &mut Parts) -> Result<(), ()> {
         let target = match &self.rewrite {
             Rewrite::Keep => return Ok(()),
             Rewrite::Replace(path, false) => path.clone(),
@@ -646,12 +671,18 @@ impl Route {
         if self.before.conflicts(&req.headers) {
             return reply(400, "");
         }
+        // Match exactly once, before either stage. Only the URI may move
+        // before verification. Header edits always follow approval.
+        if self.rewrite_before_auth && self.transform_uri(&mut req).is_err() {
+            return reply(414, "");
+        }
         if let Some(auth) = &self.auth
             && let Err(res) = auth.verify(&mut req, peer, tls).await
         {
             return res;
         }
-        if self.transform(&mut req).is_err() {
+        self.before.apply(&mut req.headers);
+        if !self.rewrite_before_auth && self.transform_uri(&mut req).is_err() {
             return reply(414, "");
         }
         let mut res = match &self.action {
@@ -870,7 +901,7 @@ mod tests {
         assert!(extended.matches(&req, "/Api/"));
         assert!(extended.matches(&req, &safe_path(req.uri().path()).unwrap()));
         let (mut parts, _) = req.into_parts();
-        extended.transform(&mut parts).unwrap();
+        extended.transform_uri(&mut parts).unwrap();
         assert_eq!(parts.uri, "/a%2Bb?a=%23&a=two");
     }
 
@@ -889,8 +920,63 @@ mod tests {
                 .body(())
                 .unwrap()
                 .into_parts();
-            route.transform(&mut parts).unwrap();
+            route.transform_uri(&mut parts).unwrap();
             assert_eq!(parts.uri, expected);
+        }
+    }
+
+    #[test]
+    fn strict_query_applies_to_the_whole_input_without_reencoding() {
+        let legacy = compile("query={view='a b'}\nrespond={status=200}");
+        let strict = compile("strict_query=true\nquery={view='a b'}\nrespond={status=200}");
+        for (tail, matches) in [
+            ("&view=two&empty=&k=%3B", true),
+            (";rest", false),
+            ("%", false),
+            ("%2", false),
+            ("%2g", false),
+        ] {
+            let target = format!("/orders?view=1&view=a+b&q=1{tail}");
+            let req = Request::builder()
+                .uri(&target)
+                .body(crate::full(""))
+                .unwrap();
+            assert!(legacy.matches(&req, "/orders"));
+            assert_eq!(strict.matches(&req, "/orders"), matches);
+            assert_eq!(req.uri().to_string(), target);
+        }
+    }
+
+    #[test]
+    fn session_rewrite_has_one_explicit_stage_and_keeps_authority() {
+        let proxy = "proxy='http://localhost:8100'";
+        let policy = "forward_auth={url='http://localhost:9100/verify',strip_credentials=true}";
+        for before in [true, false] {
+            let route = compile(&format!(
+                "{proxy}\n{policy}\nrewrite_before_auth={before}\nrewrite='/target'"
+            ));
+            assert_eq!(route.rewrite_before_auth, before);
+            assert!(!route.plain_proxy);
+            let (mut req, _) = Request::builder()
+                .uri("https://site.test/orders?x=1&x=2&k=&a=+%20")
+                .body(())
+                .unwrap()
+                .into_parts();
+            route.transform_uri(&mut req).unwrap();
+            assert_eq!(req.uri, "https://site.test/target?x=1&x=2&k=&a=+%20");
+        }
+        for options in [
+            "rewrite_before_auth=true\nrewrite='/target'".into(),
+            format!("{policy}\nrewrite_before_auth=true"),
+            "forward_auth='http://localhost:9100/verify'\nrewrite_before_auth=true\nrewrite='/target'".into(),
+            format!("{policy}\nrewrite='/target'\nrequest_headers={{Cookie='invalid'}}"),
+            format!("{policy}\nrewrite='/target'\nstrip_prefix=true\npath_prefix='/a'"),
+            "strict_query=true".into(),
+        ] {
+            assert!(toml::from_str::<RawRoute>(&format!("{proxy}\n{options}"))
+                .unwrap()
+                .compile(Path::new("."), &HashMap::new(), &mut vec![], true)
+                .is_err());
         }
     }
 
