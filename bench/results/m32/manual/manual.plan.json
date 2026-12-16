@@ -1,0 +1,93 @@
+{
+  "cap_s": 35,
+  "clock": "monotonic us, certificate lifetime UTC Unix seconds",
+  "contracts": {
+    "M01": "check leaves no state or peer requests while listener port occupied",
+    "M02": "verified local CA and local response plus exact HTTP redirect",
+    "M03": "unknown and TLS-disabled SNI rejected, cross-host request 421",
+    "M04": "all manual and local fingerprints match owner-only service state",
+    "M05": "one invalid key aborts both candidates",
+    "M06": "SAN mismatch aborts both candidates",
+    "M07": "expired credential aborts both candidates",
+    "M08": "wrong usage aborts both candidates",
+    "M09": "unreadable file aborts both candidates",
+    "M10": "two-site publication changes both fingerprints and versions",
+    "M11": "same pair no-op",
+    "M12": "existing HTTP/1.1 connection and bidirectional WebSocket retained",
+    "M13": "fresh verified HTTP/3 handshakes with changed certificate",
+    "M14": "session denial isolated with exactly-once authorized POST and rewritten URI",
+    "M15": "passive deadline unaffected during manual changes",
+    "M16": "disk origin swap effective only on full reload",
+    "M17": "simultaneous reloads resolve only active file paths",
+    "M18": "rollback, failed restart on damaged disk, recovery and local reuse",
+    "M19": "quiescent slots and bounded descriptors after repeated changes",
+    "M20": "invalid chain aborts both candidates",
+    "M21": "key path redirected to a static file aborts both candidates"
+  },
+  "estimated_s": {
+    "checks_and_tls": 5,
+    "cleanup": 2,
+    "orders_and_reload": 6,
+    "prepare": 1
+  },
+  "inputs": {
+    "demo.py": "50037e16d10020b45644c7732acd24e435f2834fc9b7730368b3dd037d7490c1",
+    "manual.toml.in": "f05e8e4620c4270fc58fd8a9422a375125ccd42b5da44c9def83d1506356a876",
+    "manual_audit.py": "986e7d5446a442ec8fce7aa18c2b96bdf08c02ed0eb0d04cb2318cccc7761a5a",
+    "orders.py": "29ac8e61820cafc37e120af6aa1f08dbda10e50e72e3a0d474f5506cdbf58eeb"
+  },
+  "kubio": "/home/andrew/.codex/tmp/storage/kubio.iHFUR436/new/release/kubio",
+  "kubio_sha256": "734168cc55cfdc45a3fa721dcc9ab0c4f3db11c16fbe5f9aa7aedc93222f9f1d",
+  "limits": "idle active, probes, upstream, auth and retired counts zero. FD rise <=2 and tasks rise <=3 over six rotations.",
+  "orders": [
+    [
+      "A",
+      200
+    ],
+    [
+      "A",
+      503
+    ],
+    [
+      "A",
+      503
+    ],
+    [
+      "B",
+      200
+    ],
+    [
+      "B",
+      200
+    ],
+    [
+      null,
+      403
+    ],
+    [
+      "B",
+      200
+    ],
+    [
+      "B",
+      503
+    ],
+    [
+      "B",
+      503
+    ],
+    [
+      "A",
+      200
+    ],
+    [
+      "A",
+      200
+    ],
+    [
+      "A",
+      200
+    ]
+  ],
+  "p17": "15s. First expiry bounded by the origin header write and client header receipt with 20ms tolerance. Stop on early recovery or deadline shift."
+}

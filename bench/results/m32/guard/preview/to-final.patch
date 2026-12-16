@@ -1,0 +1,243 @@
+--- a/bench/m32_build.py
++++ b/bench/m32_build.py
+@@ -60,0 +61 @@
++        "scripts/kubio-migrate",
+--- a/bench/m32_run.py
++++ b/bench/m32_run.py
+@@ -69,3 +69 @@
+-    spent = sum(
+-        json.loads(f.read_text())["elapsed_s"] for f in root.glob("*/time.json")
+-    )
++    spent = sum(json.loads(f.read_text())["elapsed_s"] for f in root.rglob("time.json"))
+--- a/bench/m32_verify.py
++++ b/bench/m32_verify.py
+@@ -3,0 +4 @@
++import shutil
+@@ -63,3 +64,2 @@
+-    for prefix in ["orders", "orders-2", "auto"]:
+-        name = prefix.split("-")[0]
+-        spec = read(f"{prefix}/{name}.plan.json")
++    for name in ["orders", "auto"]:
++        spec = read(f"{name}/{name}.plan.json")
+@@ -70 +70 @@
+-                prefix + " " + k,
++                name + " " + k,
+@@ -74,12 +73,0 @@
+-            if prefix == "orders":
+-                # Reconstruct the first verdict code only in scratch space.
+-                with tempfile.TemporaryDirectory() as d:
+-                    f = Path(d) / "audit.py"
+-                    rel = "tests/m32_order_audit.py"
+-                    f.write_bytes((ROOT / rel).read_bytes())
+-                    subprocess.run(
+-                        ["patch", "--batch", "-R", f, DATA / "orders/chronology.patch"],
+-                        check=True,
+-                        stdout=subprocess.DEVNULL,
+-                    )
+-                    require(digest(f) == files.pop(rel), "first chronology judge")
+@@ -99 +87,27 @@
+-def timing(x):
++def preview():
++    # Recreate the exact earlier verifier and its measured inputs in isolation.
++    previous = read("preview/build.json")["inputs"]
++    with tempfile.TemporaryDirectory() as d:
++        replay = Path(d)
++        for f in [*previous, "scripts/kubio-migrate", "bench/results/m31/build.json"]:
++            (replay / f).parent.mkdir(parents=True, exist_ok=True)
++            shutil.copyfile(ROOT / f, replay / f)
++        shutil.copytree(DATA / "preview", replay / "bench/results/m32")
++        subprocess.run(
++            ["patch", "--batch", "-R", "-p1", "-i", DATA / "preview/to-final.patch"],
++            cwd=replay,
++            check=True,
++            stdout=subprocess.DEVNULL,
++        )
++        for f, v in previous.items():
++            require(digest(replay / f) == v, "preview " + f)
++        verdict = subprocess.check_output(
++            [sys.executable, "-B", "bench/m32_verify.py"], cwd=replay
++        )
++        require(
++            verdict == (DATA / "preview/decision.json").read_bytes(), "preview decision"
++        )
++        return json.loads(verdict)
++
++
++def timing(x, previous):
+@@ -110,8 +124 @@
+-        if name == "orders":
+-            require(
+-                not t["ok"]
+-                and "m32_order_audit.py" in t["error"]
+-                and t["completed"] == ["dry-run"],
+-                "retained first attempt",
+-            )
+-        elif name == "regression":
++        if name == "regression":
+@@ -138 +145 @@
+-        set(phases) == {"manual", "orders", "orders-2", "auto", "admin", "regression"},
++        set(phases) == {"manual", "orders", "auto", "admin", "regression"},
+@@ -141 +148,10 @@
+-    spent = round(sum(phases.values()), 3)
++    plan = read("final-plan.json")
++    earlier = previous["time"]["sum_s"]
++    require(
++        earlier == plan["already_measured_s"]
++        and plan["cap_s"] == 330
++        and plan["outer_reserve_s"] == 5
++        and set(phases) == set(plan["run"]),
++        "final budget",
++    )
++    spent = round(sum(phases.values()) + earlier, 3)
+@@ -144,0 +161 @@
++        "preview_s": earlier,
+@@ -159,2 +176,2 @@
+-    before = m32_order_audit.audit(DATA / "orders/orders.json")
+-    orders = m32_order_audit.audit(DATA / "orders-2/orders.json")
++    previous = preview()
++    orders = m32_order_audit.audit(DATA / "orders/orders.json")
+@@ -163,5 +179,0 @@
+-    require(
+-        before["contracts"] == orders["contracts"]
+-        and before["targets"] == orders["targets"],
+-        "first run",
+-    )
+@@ -170 +182 @@
+-        len(cases) == len(set(cases)) == 45 and manual["contracts"] == 20,
++        len(cases) == len(set(cases)) == 46 and manual["contracts"] == 21,
+@@ -182,3 +194,2 @@
+-        "orders_first_attempt": {
+-            "original_audit": "failed chronology",
+-            "replayed": before["targets"],
++        "preview": {
++            "sha256": previous["sha256"],
+@@ -185,0 +197 @@
++            "initial_run": previous["orders_first_attempt"],
+@@ -189 +201 @@
+-        "time": timing(x),
++        "time": timing(x, previous),
+--- a/examples/m32/demo.py
++++ b/examples/m32/demo.py
+@@ -525,0 +526,2 @@
++        (self.root / "public").mkdir()
++        (self.root / "public/sentinel").write_text("not a key")
+@@ -558,0 +561,6 @@
++                install(self.root, pairs[1])
++                key = self.root / "two.key"
++                key.unlink()
++                key.symlink_to("public/sentinel")
++                self.change("static", False)
++                self.snapshot("static")
+--- a/examples/m32/manual.toml.in
++++ b/examples/m32/manual.toml.in
+@@ -48,0 +49,3 @@
++path_prefix = "/assets"
++files = { root = "./public" }
++[[site.route]]
+--- a/examples/m32/manual_audit.py
++++ b/examples/m32/manual_audit.py
+@@ -32,0 +33 @@
++    "static": "key_in_static_root",
+@@ -54,0 +56 @@
++    "M21": "key path redirected to a static file aborts both candidates",
+--- a/src/config.rs
++++ b/src/config.rs
+@@ -391,0 +392 @@
++    let mut static_roots = Vec::new();
+@@ -409,0 +411 @@
++        static_roots.push(root);
+@@ -425,2 +427,2 @@
+-    let plan =
+-        tls::Plan::new(policies, s.acme, base).map_err(|e| err(start, &format!("TLS: {e}")))?;
++    let plan = tls::Plan::new(policies, s.acme, base, static_roots.into())
++        .map_err(|e| err(start, &format!("TLS: {e}")))?;
+--- a/src/tls.rs
++++ b/src/tls.rs
+@@ -118,0 +119 @@
++        static_roots: Arc<[PathBuf]>,
+@@ -135,2 +136,10 @@
+-                    let files = Files::new(site, host.clone(), base.join(cert), base.join(key));
+-                    let leaf=files.read().map_err(|code| format!("site[{site}].tls: {code}. Provide matching PEM certificate/key, DNS SAN and valid dates"))?;
++                    let files = Files::new(
++                        site,
++                        host.clone(),
++                        base.join(cert),
++                        base.join(key),
++                        static_roots.clone(),
++                    );
++                    let leaf = files.read().map_err(|code| {
++                        format!("site[{site}].tls: {code}. Provide matching PEM certificate/key, DNS SAN and valid dates")
++                    })?;
+--- a/src/tls/inventory.rs
++++ b/src/tls/inventory.rs
+@@ -9 +9 @@
+-    os::unix::fs::OpenOptionsExt,
++    os::{fd::AsRawFd, unix::fs::OpenOptionsExt},
+@@ -21,0 +22 @@
++    static_roots: Arc<[PathBuf]>,
+@@ -25 +26,7 @@
+-    pub(super) fn new(site: usize, host: String, cert: PathBuf, key: PathBuf) -> Self {
++    pub(super) fn new(
++        site: usize,
++        host: String,
++        cert: PathBuf,
++        key: PathBuf,
++        static_roots: Arc<[PathBuf]>,
++    ) -> Self {
+@@ -30,0 +38 @@
++            static_roots,
+@@ -34,2 +42,2 @@
+-        let cert = read_pem(&self.cert).ok_or("read_cert")?;
+-        let key = read_pem(&self.key).ok_or("read_key")?;
++        let cert = read_pem(&self.cert, &[], "read_cert")?;
++        let key = read_pem(&self.key, &self.static_roots, "read_key")?;
+@@ -44 +52,5 @@
+-fn read_pem(path: &Path) -> Option<Vec<u8>> {
++fn read_pem(
++    path: &Path,
++    static_roots: &[PathBuf],
++    error: &'static str,
++) -> Result<Vec<u8>, &'static str> {
+@@ -50,3 +62,12 @@
+-        .ok()?;
+-    if !file.metadata().ok()?.is_file() {
+-        return None;
++        .map_err(|_| error)?;
++    if !file.metadata().map_err(|_| error)?.is_file() {
++        return Err(error);
++    }
++    // A symlink may have changed since activation. Check the open file on
++    // Linux, without resolving a path a second time before reading the key.
++    if !static_roots.is_empty() {
++        let target =
++            std::fs::read_link(format!("/proc/self/fd/{}", file.as_raw_fd())).map_err(|_| error)?;
++        if !target.is_absolute() || static_roots.iter().any(|root| target.starts_with(root)) {
++            return Err("key_in_static_root");
++        }
+@@ -57,2 +78,4 @@
+-        .ok()?;
+-    (value.len() <= 4 * 1024 * 1024).then_some(value)
++        .map_err(|_| error)?;
++    (value.len() <= 4 * 1024 * 1024)
++        .then_some(value)
++        .ok_or(error)
+--- a/src/tls/storage.rs
++++ b/src/tls/storage.rs
+@@ -140 +140 @@
+-type LocalJobs = HashMap<(PathBuf, String, String), Weak<Slot>>;
++type LocalJobs = HashMap<(PathBuf, String), Weak<Slot>>;
+@@ -145 +145 @@
+-    let id = (dir.to_owned(), host.to_owned(), leaf.fingerprint.clone());
++    let id = (dir.to_owned(), host.to_owned());
+@@ -148 +148,10 @@
+-    if let Some(slot) = jobs.get(&id).and_then(Weak::upgrade) {
++    // A long-lived slot may already have rotated its original leaf.
++    if let Some(slot) = jobs.get(&id).and_then(Weak::upgrade)
++        && slot
++            .material
++            .read()
++            .unwrap()
++            .leaf
++            .as_ref()
++            .is_some_and(|live| live.fingerprint == leaf.fingerprint)
++    {

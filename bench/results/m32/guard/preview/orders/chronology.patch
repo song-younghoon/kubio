@@ -1,0 +1,14 @@
+--- a/tests/m32_order_audit.py
++++ b/tests/m32_order_audit.py
+@@ -69,0 +70,4 @@
++        # The client returns at the first data frame only for an open SSE.
++        # A normal POST returns after the H2 StreamEnded event.
++        stream = i == 6 and sequence == ORDERS
++        first, last = ("received", "ended") if stream else ("ended", "received")
+@@ -78,2 +82,2 @@
+-            <= client["received"]
+-            <= client["ended"]
++            <= client[first]
++            <= client[last]
+@@ -105 +108,0 @@
+-        stream = i == 6 and sequence == ORDERS

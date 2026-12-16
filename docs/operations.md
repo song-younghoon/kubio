@@ -1,5 +1,23 @@
 # Kubio 장애 대응과 설정 복구
 
+## 인증서 장애 대응
+
+먼저 `kubio status -c site.toml`의 `generation`과 [사이트별 인증서](tls.md#사이트별-인증서-상태)를 대조한다. `ready`나 가장 이른 만료 값만으로 특정 이름의 HTTPS 가용성을 판단하지 않는다.
+
+| 증상 | 먼저 할 일 | 복구 확인 |
+|---|---|---|
+| `available=true`, `state=retry` | 서비스는 유지한다. `retry_at`과 `not_after` 사이 여유를 계산하고 장애 원인을 해결한다. 반복 reload로 재시도 대기를 줄일 수 없다. | 다음 성공 후 연속 실패 0, 새 지문, 새 전체 연결의 체인과 응답 |
+| 최초 발급 대기 | 이름과 포트, 주문 상한, 챌린지 도달 여부를 확인한다. 인증 경로를 공개하거나 검증을 생략하지 않는다. | `available=true`, 올바른 SNI의 새 TLS 연결 |
+| 만료 후 거절 | 해당 이름으로 새 연결을 받지 않는 장애다. 다른 사이트의 상태를 별도로 확인한다. CA·디스크를 복구하고 프로세스를 유지한다. | 자동 재시도에 성공하면 새 리프로 연결된다. 실제 만료 구간의 연결 실패는 별도 집계한다. |
+| 수동 교체 거절 | 실패한 사이트 번호와 코드에 맞춰 파일을 복구한다. 이전 묶음이 메모리에 남아 있어도 손상된 파일로는 재시작이 실패할 수 있다. | 이전 체인과 키를 함께 복원한 뒤 `check` → `cert reload` → 새 연결 검증 → 필요할 때만 재시작 |
+| 전체 설정 원복 | 검증된 TOML과 그 세대의 파일을 함께 복구한다. `check` 후 `reload`로 리스너·인증·원점까지 되돌린다. | 세대와 원점 순서·신원, 새 핸드셰이크, 잔여 실패 시간 확인 |
+
+`account`·`order`는 API 도달과 계정 상태, `authorization`은 검증 요청 도달, `finalization`·`candidate`는 발급 결과·기간·이름·체인, `storage`는 디스크 여유·소유자·0700 디렉터리·0600 파일을 확인한다. `local`은 루트와 리프, `manual`은 `read_cert`·`read_key`·`key_in_static_root`·`invalid_chain`·`invalid_san`·`invalid_usage`·`invalid_validity`·`invalid_key`·`key_mismatch`를 확인한다. 오류 코드만으로 CA의 상세 원인을 단정하지 않는다. 계정 파일이나 챌린지, 원문 키와 인증 헤더를 공유하지 않는다.
+
+`kubio metrics -c site.toml`에서 `kubio_certificate_available`·`expired`·`pending`·`retry`·`working`은 모두 `kubio_certificate_` 접두사와 숫자 `site` 라벨을 쓴다. `pending`은 ACME에서 아직 리프가 없는 상태, `working`은 작업 진행 중이다. 프로세스 전체 `kubio_acme_issue_success_total`·`kubio_acme_issue_failure_total`·`kubio_acme_renew_success_total`·`kubio_acme_renew_failure_total`은 저장 및 검증을 마친 성공과 단계별 실패를 구분한다. 취소는 성공으로 집계하지 않는다. 번호는 설정 순서에 따라 달라질 수 있다.
+
+인증서만 바꾸면 진행 중인 주문과 원점별 실패 시각을 보존한다. 전체 설정 원복은 직전 세대의 동일 풀에서만 기록을 인계한다. 장기 연결은 예전 TLS 세션을 사용할 수 있다. 즉시 철회가 필요한 키 유출에는 발급 기관의 폐기 절차와 연결 종료 계획을 별도로 적용한다.
+
 ## 업무 실패에 따른 제외 확인
 
 [두 원점 주문 실습](../examples/m31/README.md) · [상태·지연 조건](proxy.md#업무-실패-기간과-재선택)

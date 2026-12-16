@@ -1,0 +1,54 @@
+M32 2026-12-16 Linux x86_64
+Start main tracking origin/main. HEAD and remote 9fb03b34b50f37a59fa9df6ae655dc1e4da36c2c. 0 ahead / 0 behind, clean index and worktree.
+M31 sha256sum and decision cmp with pipefail passed before edits. Repeated in isolated git archive of M31 after edits.
+Cargo.toml, Cargo.lock and project toolchain unchanged. No new product dependencies. No new advisory scan or PGO.
+M31 baseline binary retained in dist/m31. New targets under KUBIO_WORK/new and KUBIO_WORK/lean. Executed release paths and hashes in build.json. Test-only integration binaries in debug.
+Cargo fmt --all --check passed. Clippy offline locked workspace all-targets -D warnings both modes passed.
+Rust unit tests passed in both feature sets. Cargo reported durations follow, separate from the live clock.
+----- before (preview, intermediate, final respectively)
+new
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.57s
+    Finished `release` profile [optimized] target(s) in 6.48s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.66s
+test result: ok. 65 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.66s
+lean
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.91s
+    Finished `release` profile [optimized] target(s) in 5.57s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.41s
+test result: ok. 65 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.05s
+----- guard-src (preview, intermediate, final respectively)
+new
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.84s
+    Finished `release` profile [optimized] target(s) in 6.45s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.82s
+test result: ok. 65 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.45s
+lean
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.79s
+    Finished `release` profile [optimized] target(s) in 5.75s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.13s
+test result: ok. 65 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.88s
+----- . (preview, intermediate, final respectively)
+new
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.59s
+    Finished `release` profile [optimized] target(s) in 6.15s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.04s
+test result: ok. 66 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.54s
+lean
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.58s
+    Finished `release` profile [optimized] target(s) in 5.66s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.75s
+test result: ok. 66 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.72s
+Final release CLI --help includes cert reload. Both Rust integration modes passed (tests/core.py). Release suites tls.py --h2, http3.py, reload.py, proxy.py, proxy_grpc.py passed. M31 admin 10 invalid pairs, status 502/503. Go vet and two Go test binaries passed. See regression/time.json and regression/regression.plan.json.
+11 new Python files pass ruff check and format. 169 features and 51 scoped rules verified. Zipapp rebuilt identically to M31.
+111 CLI unit checks in 6.697s, documented 11 TOML checks and 5 Caddyfile adapt checks with Caddy 2.11.9. Fresh examples/m23/Caddyfile inspect, convert and Kubio check OK. No Caddy server trial.
+Final offline batch (including two M32 replays, M31 copy, formatting, zipapp and docs) 10.561s. No build or unit durations included in live budget.
+All live attempts with dry runs and teardown 306.679s, total charged including 5s margin 311.679s / 330s.
+Initial failed HTTP/2 client chronology assertion preserved under guard/preview/orders. Judge correction and repeat under guard/preview/orders-2. Guard includes static path redirection. Final adds account lock and delayed storage safeguards. Final cases 21 manual + 9 orders + 16 authority, 22 negative mutations detected. No duplicate credit.
+Sensitive data check of candidate files and staged changes. Zero binary payloads or credential detections after checking two literals (PEM parser delimiter and Pebble configuration key filename). Test-only session markers checked by the fixtures before recording results.
+No public or staging CA, host trust or DNS changes, remote traffic, deployment, full product comparison, L3/L4 or PGO. No long duration or performance inference.

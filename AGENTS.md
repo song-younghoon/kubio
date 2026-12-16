@@ -18,6 +18,9 @@
 
 ## 성능 검증과 재개
 
+- [M32 인증서 교체와 자동 복구](bench/M32.md) · [재현 환경](bench/results/m32/reproduce.md). Kubio의 운영 문제를 기준으로 네이티브 TOML과 명령을 설계하고 실제 클라이언트·원점·발급 기관의 관측으로 판정한다. 이식 정확성에 필요한 경우에만 참조판을 대조한다. 이후 과업도 구현·검증·문서화 뒤 위 규칙대로 커밋하고 정상 푸시한다.
+- 독립 환경에서 `source scripts/env.sh`와 시험 의존성 준비 후 `set -o pipefail`, `sha256sum --quiet -c bench/results/m32/SHA256SUMS`, `python3 -B bench/m32_verify.py | cmp - bench/results/m32/decision.json`으로 시작한다. M31 검산은 `9fb03b34b50f37a59fa9df6ae655dc1e4da36c2c`의 독립 복사본을 사용한다. 다음 후보는 사이트별 인증서 만료 위험 경보다. 운영 전환은 독립 호스트 검증까지 보류한다. 부하·L3·L4·PGO와 외부 CA 주문은 자동 실행하지 않는다. 아래는 과거 기록이다.
+
 - [M31 주문 실패와 원점 복귀](bench/M31.md) · [재현 환경](bench/results/m31/reproduce.md). 시험 환경 준비 후 `set -o pipefail`, `sha256sum --quiet -c bench/results/m31/SHA256SUMS`, `python3 -B bench/m31_verify.py | cmp - bench/results/m31/decision.json`으로 시작한다. M30은 `205202f60c035a0764fbac1a37a07a33e83e6ae7`의 독립 복사본에서 검산한다. P17은 전용 세션 풀만 이식하며 같은 설정은 실패별 만료 시각을 유지한다. 다음 후보는 인증서 갱신 중 이 상태를 보존하는 자동 HTTPS 이식이다. 독립 호스트 대조 전까지 운영 전환은 보류한다. 부하·L3·L4·PGO는 자동 재개하지 않는다. 아래는 이전 기록이다.
 
 - [M30 인증된 다중 원점](bench/M30.md) · [검산과 복구](bench/results/m30/reproduce.md) · [실습](examples/m30/README.md). 시험 환경을 준비한 뒤 `set -o pipefail`, `sha256sum --quiet -c bench/results/m30/SHA256SUMS`, `python3 -B bench/m30_verify.py | cmp - bench/results/m30/decision.json`으로 먼저 검산한다. M29 검산기는 `6d9c81fcf1dea68d1e39fd4575d2ce693c0c01cc`의 독립 복사본에서만 쓴다. 세션 풀은 `--auth-input session`으로 선택한다. 다음 후보는 P17 수동 장애 창과 상태 코드별 제외다. 주문 POST 재전송은 계속 금지한다. 독립 호스트 검증 전 운영 전환은 보류하고 부하·L3·L4·PGO는 자동 재개하지 않는다. 아래는 과거 기록이다.

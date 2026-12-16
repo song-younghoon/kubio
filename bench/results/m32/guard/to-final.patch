@@ -1,0 +1,109 @@
+--- a/bench/m32_verify.py
++++ b/bench/m32_verify.py
+@@ -87 +87 @@
+-def preview():
++def guard():
+@@ -89 +89 @@
+-    previous = read("preview/build.json")["inputs"]
++    previous = read("guard/build.json")["inputs"]
+@@ -95 +95 @@
+-        shutil.copytree(DATA / "preview", replay / "bench/results/m32")
++        shutil.copytree(DATA / "guard", replay / "bench/results/m32")
+@@ -97 +97 @@
+-            ["patch", "--batch", "-R", "-p1", "-i", DATA / "preview/to-final.patch"],
++            ["patch", "--batch", "-R", "-p1", "-i", DATA / "guard/to-final.patch"],
+@@ -103 +103 @@
+-            require(digest(replay / f) == v, "preview " + f)
++            require(digest(replay / f) == v, "guard " + f)
+@@ -108 +108 @@
+-            verdict == (DATA / "preview/decision.json").read_bytes(), "preview decision"
++            verdict == (DATA / "guard/decision.json").read_bytes(), "guard decision"
+@@ -161 +161 @@
+-        "preview_s": earlier,
++        "guard_s": earlier,
+@@ -176 +176 @@
+-    previous = preview()
++    previous = guard()
+@@ -194 +194 @@
+-        "preview": {
++        "guard": {
+@@ -197 +197 @@
+-            "initial_run": previous["orders_first_attempt"],
++            "initial_run": previous["preview"],
+--- a/src/tls/acme.rs
++++ b/src/tls/acme.rs
+@@ -83 +83 @@
+-        let _file = storage::lock(&dir.join("account.lock"))?;
++        let file_lock = storage::lock(&dir.join("account.lock"))?;
+@@ -106 +106,6 @@
+-        spawn_blocking(move || storage::save(&path, &data)).await??;
++        spawn_blocking(move || {
++            // The write outlives its waiter when the order is cancelled.
++            let _lock = file_lock;
++            storage::save(&path, &data)
++        })
++        .await??;
+@@ -206,0 +212 @@
++                let timed_out = result.is_err();
+@@ -208,4 +214,8 @@
+-                    m.publish(leaf);
+-                    super::inventory::acme_result(renewing, true);
+-                    backoff = 5;
+-                    continue;
++                    // Recheck after persistence and scheduler delays.
++                    if leaf.valid() {
++                        m.publish(leaf);
++                        super::inventory::acme_result(renewing, true);
++                        backoff = 5;
++                        continue;
++                    }
++                    phase = "candidate";
+@@ -213 +223 @@
+-                let reason = if result.is_err() {
++                let reason = if timed_out {
+@@ -327,0 +338 @@
++        let validity = leaf.start..leaf.end;
+@@ -331 +342,3 @@
+-            storage::save(&path, format!("{chain}\n{key}").as_bytes())
++            storage::save_if(&path, format!("{chain}\n{key}").as_bytes(), || {
++                validity.contains(&now())
++            })
+--- a/src/tls/storage.rs
++++ b/src/tls/storage.rs
+@@ -56,0 +57,8 @@
++    save_if(path, bytes, || true)
++}
++
++pub(super) fn save_if(
++    path: &Path,
++    bytes: &[u8],
++    acceptable: impl FnOnce() -> bool,
++) -> Result<(), BoxError> {
+@@ -71,0 +80,4 @@
++        // Sync can block past the end of a short certificate's lifetime.
++        if !acceptable() {
++            return Err(std::io::Error::other("stale candidate"));
++        }
+@@ -195 +207 @@
+-    save(&path, pem.as_bytes())?;
++    save_if(&path, pem.as_bytes(), || leaf.valid())?;
+@@ -212 +224 @@
+-            Ok(Ok(leaf)) => {
++            Ok(Ok(leaf)) if leaf.valid() => {
+@@ -224,0 +237,16 @@
++}
++
++#[test]
++fn invalidated_during_sync_preserves_the_previous_file() {
++    let base = std::env::temp_dir().join(format!(
++        "kubio-save-{}-{}",
++        std::process::id(),
++        fastrand::u64(..)
++    ));
++    private_dir(&base).unwrap();
++    let path = base.join("state");
++    save(&path, b"previous").unwrap();
++    assert!(save_if(&path, b"expired", || false).is_err());
++    assert_eq!(fs::read(&path).unwrap(), b"previous");
++    assert_eq!(base.read_dir().unwrap().count(), 1);
++    fs::remove_dir_all(base).unwrap();

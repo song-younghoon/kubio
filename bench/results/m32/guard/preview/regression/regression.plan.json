@@ -1,0 +1,66 @@
+{
+  "cap_s": 60,
+  "commands": {
+    "go": [
+      "/home/andrew/.codex/tmp/storage/kubio.iHFUR436/load.test"
+    ],
+    "go10": [
+      "/home/andrew/.codex/tmp/storage/kubio.iHFUR436/m10.test"
+    ],
+    "grpc": [
+      "/home/andrew/.codex/tmp/storage/kubio.iHFUR436/py/bin/python3",
+      "-B",
+      "tests/proxy_grpc.py"
+    ],
+    "integration": [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "--workspace",
+      "--test",
+      "integration",
+      "--target-dir",
+      "/home/andrew/.codex/tmp/storage/kubio.iHFUR436/new"
+    ],
+    "lean-integration": [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "--workspace",
+      "--no-default-features",
+      "--test",
+      "integration",
+      "--target-dir",
+      "/home/andrew/.codex/tmp/storage/kubio.iHFUR436/lean"
+    ],
+    "proxy": [
+      "/home/andrew/.codex/tmp/storage/kubio.iHFUR436/py/bin/python3",
+      "-B",
+      "tests/proxy.py"
+    ],
+    "quic": [
+      "/home/andrew/.codex/tmp/storage/kubio.iHFUR436/py/bin/python3",
+      "-B",
+      "tests/http3.py"
+    ],
+    "reload": [
+      "/home/andrew/.codex/tmp/storage/kubio.iHFUR436/py/bin/python3",
+      "-B",
+      "tests/reload.py"
+    ],
+    "tls": [
+      "/home/andrew/.codex/tmp/storage/kubio.iHFUR436/py/bin/python3",
+      "-B",
+      "tests/tls.py",
+      "--h2"
+    ]
+  },
+  "estimated_s": {
+    "cases": 43,
+    "cleanup": 3,
+    "prepare": 2
+  },
+  "expect": "zero exit with native assertions enabled"
+}

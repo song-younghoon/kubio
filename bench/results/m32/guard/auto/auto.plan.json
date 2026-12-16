@@ -1,0 +1,54 @@
+{
+  "schema": "m32-recovery-plan-1",
+  "tools": {
+    "kubio": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.iHFUR436/new/release/kubio",
+      "sha256": "eca70e3ef683b65e176688591d354b8f06af6e6bcd00950823f31bd28a8a97d8"
+    },
+    "pebble": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.iHFUR436/pebble-linux-amd64/linux/amd64/pebble",
+      "sha256": "8578a9b335afb8ead81b2b536116010b65f27fee2fb32dbf5288aa7e91e2d203"
+    },
+    "dns": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.iHFUR436/pebble-challtestsrv-linux-amd64/linux/amd64/pebble-challtestsrv",
+      "sha256": "bac0b03fc250c3277e49e280ce516e8f19a454a6ee4dcfe0d8f9d339698a8581"
+    }
+  },
+  "sources": {
+    "tls.py": "d4eef8b89bda38abd6adf4b395c7532b28ce25468ee53ca15d43cbf8d960baeb",
+    "m32_pebble.py": "bd579585102bee4b60ad5610604fc10743a91903658d3dd3dc079858a4046ecb",
+    "m32_auto.py": "a5ca90442f323d2b8f944a5e9e6fa158a9c8898bbaf680a6ffab652099653f63",
+    "m32_auto_audit.py": "94248de15d33471cbc87e5939656d823868f9dab453d41cae1e3f375d8b49004"
+  },
+  "cap_s": 76,
+  "estimate_s": {
+    "setup": 5,
+    "concurrent_lanes": 45,
+    "cleanup": 3
+  },
+  "lifetime_profile_s": 25,
+  "invariants": {
+    "A01": "First delivery requires a valid chain and SAN. Pending names refuse regular TLS.",
+    "A02": "Four simultaneous orders maximum with five pending names.",
+    "A03": "Three reloads preserve challenge ownership. Exactly one valid order per name.",
+    "A04": "Restart keeps F1 without issuing again and reuses the same ACME account.",
+    "A05": "An unreachable API leaves F1 available, with a five-second backoff.",
+    "A06": "Two reloads preserve the attempt count and retry deadline.",
+    "A07": "Reconnection replaces F1 by a verified F2 before expiry.",
+    "A08": "Continued outage backs off ten seconds and then refuses expired F1.",
+    "A09": "Independent local SNI remains available at expiry.",
+    "A10": "Recovery after expiry uses the same CA and account without a restart.",
+    "A11": "An authorized renewal that cannot persist leaves the old bundle intact.",
+    "A12": "Storage repair publishes a different verified leaf and resets failures.",
+    "A13": "A late validation cannot reactivate a removed host.",
+    "A14": "Shutdown with a renewal in progress releases the control socket.",
+    "A15": "TLS-ALPN-01 validations are observed. Ordinary TLS never receives a challenge leaf.",
+    "A16": "Metrics distinguish issuance, renewal, service availability and retry."
+  },
+  "observations": [
+    "Three independent authorities in parallel. No CA validation bypass or clock changes. Counters parsed in RAM from Pebble. Dedicated TLS-ALPN relay only counts acme-tls/1 in ClientHello.",
+    "API gate cuts network while preserving CA, issuance root, challenge validator and on-disk account. Compare account in RAM only.",
+    "Fresh verified TLS per sample, no reuse. Pending/expired must fail in server handshake, not merely client validation. UTC seconds for validity. Backoff 5/10s with 1s timestamp granularity. Fail on missing events.",
+    "During challenge hold at most four orders for five names. Identical reload three times. Stop or retire while renewing. A write failure after a real validation must leave old file and leaf in service."
+  ]
+}
