@@ -1,0 +1,675 @@
+{
+  "M28": {
+    "faults": {
+      "auth_disconnect_ms": {
+        "slow-body": 901.405,
+        "timeout": 901.797
+      },
+      "auth_get": 20,
+      "business": 12,
+      "credentials_or_identity_leaks": 0,
+      "elapsed_s": 3.1409,
+      "fd": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "invalid_pairs": 15,
+      "requests": 23,
+      "secret_hits": 0,
+      "status": {
+        "101": 2,
+        "200": 10,
+        "502": 6,
+        "503": 1,
+        "504": 2,
+        "reset": 1,
+        "stop": 1
+      }
+    },
+    "legacy": true,
+    "scope": 6,
+    "sessions": {
+      "equal": 38,
+      "expected_differences": [
+        "direct-empty",
+        "other-host",
+        "client-extra",
+        "client-identities",
+        "missing",
+        "empty",
+        "hop-by-hop",
+        "response-headers",
+        "user-over",
+        "groups-over",
+        "combined-over",
+        "duplicate-user",
+        "duplicate-groups"
+      ],
+      "extra_probe": "client-aliases",
+      "same_input": 51
+    },
+    "unchanged_faults": {
+      "1": 502,
+      "2": 200,
+      "3": 502,
+      "4": 502,
+      "5": 502,
+      "6": 502,
+      "7": 502,
+      "8": 200,
+      "9": 200,
+      "10": 504,
+      "11": 504,
+      "12": "reset",
+      "13": 200,
+      "14": 200,
+      "15": 503,
+      "16": 200,
+      "17": 101,
+      "18": 101,
+      "19": 200,
+      "20": 200,
+      "21": 200,
+      "22": 200,
+      "23": "stop"
+    },
+    "unchanged_invalid": [
+      "alias",
+      "case",
+      "clock-high",
+      "clock-low",
+      "credential",
+      "destination",
+      "extra",
+      "many-to-one",
+      "no-strip",
+      "permit-high",
+      "permit-low",
+      "query",
+      "restore-cookie",
+      "rewrite-id",
+      "strip-field"
+    ],
+    "unchanged_scope": [
+      "challenge-page",
+      "failure",
+      "other-session",
+      "nominated-cookie",
+      "duplicate-authorization",
+      "other-site"
+    ],
+    "unchanged_session_cases": [
+      "aggregate-limit",
+      "alternate-denied",
+      "alternate-one",
+      "alternate-return",
+      "alternate-two",
+      "bearer-only",
+      "canonical",
+      "client-aliases",
+      "client-extra",
+      "client-identities",
+      "combined-over",
+      "cookie-post",
+      "direct-block",
+      "direct-empty",
+      "duplicate-groups",
+      "duplicate-user",
+      "empty",
+      "encoded-uri",
+      "events",
+      "exact-case-deny",
+      "exact-ok",
+      "exact-slash-public",
+      "forbidden-post",
+      "groups-limit",
+      "groups-missing",
+      "groups-over",
+      "head",
+      "hop-by-hop",
+      "large-post",
+      "login",
+      "missing",
+      "no-copy",
+      "other-host",
+      "parallel-deny",
+      "parallel-one",
+      "parallel-two",
+      "prefix-case-post",
+      "prefix-public-base",
+      "prefix-sibling",
+      "prefix-slash-deny",
+      "rejected-v3",
+      "response-headers",
+      "reverse",
+      "revoked-on-h1",
+      "server-error",
+      "unauthorized",
+      "user-limit",
+      "user-missing",
+      "user-only",
+      "user-over",
+      "v2-denied",
+      "v2-new-target"
+    ]
+  },
+  "decision": {
+    "migration": "explicit --auth-input session, verified subset",
+    "server": "adopt",
+    "traffic": "hold independent host"
+  },
+  "features": {
+    "A01": {
+      "M22": "실측 일치",
+      "cases": {
+        "M22/streams": "existing"
+      }
+    },
+    "A02": {
+      "M22": "미지원",
+      "cases": {
+        "basic-id": "paired",
+        "basic-wrong": "paired",
+        "session-wrong": "paired"
+      }
+    },
+    "A03": {
+      "M22": "부분 지원",
+      "cases": {
+        "after-changed": "paired",
+        "before-changed": "paired",
+        "deny-403": "paired",
+        "session-id": "paired"
+      }
+    },
+    "H01": {
+      "M22": "실측 일치",
+      "cases": {
+        "basic-id": "paired",
+        "session-id": "paired",
+        "vertical": "paired"
+      }
+    },
+    "H02": {
+      "M22": "실측 일치",
+      "cases": {
+        "alias-admin": "kubio_only",
+        "basic-id": "paired",
+        "public-shared": "paired"
+      }
+    },
+    "M02": {
+      "M22": "실측 일치",
+      "cases": {
+        "api-root": "paired",
+        "slash": "paired",
+        "suffix": "paired"
+      }
+    },
+    "M03": {
+      "M22": "실측 일치",
+      "cases": {
+        "api-admin": "paired",
+        "api-admin-slash": "paired",
+        "api-slash": "paired"
+      }
+    },
+    "M04": {
+      "M22": "실측 일치",
+      "cases": {
+        "api-case": "paired",
+        "case": "paired",
+        "encoded": "paired"
+      }
+    },
+    "M05": {
+      "M22": "의도된 차이",
+      "cases": {
+        "no-unicode-fallback": "kubio_only",
+        "no-unsafe-fallback": "kubio_only"
+      }
+    },
+    "M06": {
+      "M22": "실측 일치",
+      "cases": {
+        "and-all": "paired",
+        "and-head": "paired",
+        "and-method": "paired"
+      }
+    },
+    "M07": {
+      "M22": "실측 일치",
+      "cases": {
+        "and-all": "paired",
+        "and-field": "paired",
+        "and-missing-field": "paired"
+      }
+    },
+    "M08": {
+      "M22": "실측 일치",
+      "cases": {
+        "and-repeated": "paired",
+        "and-semicolon-context": "paired",
+        "and-value": "paired"
+      }
+    },
+    "M09": {
+      "M22": "실측 일치",
+      "cases": {
+        "and-all": "paired",
+        "and-path": "paired"
+      }
+    },
+    "M22": {
+      "M22": "실측 일치",
+      "cases": {
+        "api-other": "paired",
+        "strip-before-base": "paired"
+      }
+    },
+    "R01": {
+      "M22": "실측 일치",
+      "cases": {
+        "sorted-narrow": "paired",
+        "sorted-wide": "paired"
+      }
+    },
+    "R02": {
+      "M22": "실측 일치",
+      "cases": {
+        "literal-narrow": "paired",
+        "literal-wide": "paired"
+      }
+    },
+    "R03": {
+      "M22": "실측 일치",
+      "cases": {
+        "h1-admin": "paired",
+        "h1-deny": "paired",
+        "h1-orders": "paired",
+        "h1-public": "paired"
+      }
+    },
+    "R04": {
+      "M22": "실측 일치",
+      "cases": {
+        "strip-before-once": "paired",
+        "strip-before-root": "paired"
+      }
+    },
+    "R05": {
+      "M22": "부분 지원",
+      "cases": {
+        "after-original": "paired",
+        "before-original": "paired",
+        "literal-wide": "paired"
+      }
+    },
+    "U03": {
+      "M22": "실측 일치",
+      "cases": {
+        "before-replace": "paired",
+        "delete": "paired",
+        "m28-rewrite": "paired",
+        "replace": "paired",
+        "vertical": "paired"
+      }
+    },
+    "U04": {
+      "M22": "실측 일치",
+      "cases": {
+        "strip-after-encoded": "paired",
+        "strip-after-once": "paired",
+        "strip-after-root": "paired"
+      }
+    }
+  },
+  "lifecycle": {
+    "auth_get": 17,
+    "auth_timeout_ms": 5000.8,
+    "business": 10,
+    "cases": 19,
+    "elapsed_s": 8.849448,
+    "fd": [
+      13,
+      13,
+      13
+    ],
+    "generation_after_reject": 2,
+    "generation_mutation_rejected": true,
+    "retired_after": 0,
+    "retired_at_reload": 1,
+    "rollback_generation": 3,
+    "secret_hits": 0
+  },
+  "manual": {
+    "generation": [
+      1,
+      2,
+      2,
+      3
+    ],
+    "repeated": true,
+    "samples": 12
+  },
+  "native_limit": {
+    "auth_get": 2,
+    "business": 0,
+    "elapsed_s": 0.117887,
+    "overflow": 3,
+    "public_control": 1,
+    "secret_hits": 0
+  },
+  "older": {
+    "basic": 47,
+    "basic_differences": [
+      "ascii-73-prefix-limit",
+      "unknown-host",
+      "utf8-73-prefix-limit",
+      "reuse-h1-deleted",
+      "reuse-h2-rotated"
+    ],
+    "go": 29,
+    "guards": {
+      "denied_with_probe_selection": 15,
+      "publication": [
+        "mode",
+        "unchanged",
+        "symlink",
+        "interruption",
+        "old-checker"
+      ],
+      "secret_hits": 0,
+      "unsafe_publications": 0
+    },
+    "http": 33,
+    "native": {
+      "active_after_disconnect": 2,
+      "idle_fds": [
+        14,
+        14,
+        14,
+        14,
+        14
+      ],
+      "invalid_pairs": 26,
+      "release_after_disconnect_ms": 670.17,
+      "requests": {
+        "cancelled": 503,
+        "duplicate": 401,
+        "file": 200,
+        "file-no-auth": 401,
+        "legacy": 200,
+        "legacy-no-auth": 401,
+        "overload": 503,
+        "recovered": 200
+      },
+      "secret_hits": 0
+    },
+    "negative": {
+      "blocked": 67,
+      "io_failures": 9,
+      "migrated": 5,
+      "new_blocked": 35,
+      "old_checker_rejected": 1,
+      "policy": 10,
+      "positive_runs": 2,
+      "prior_blocked": 32
+    },
+    "rust_per_build": [
+      51,
+      1
+    ],
+    "selection": {
+      "M25_rejected": true,
+      "blocked": 61,
+      "selected": 6,
+      "unsafe_publications": 0
+    },
+    "serial": 11,
+    "services": {
+      "multi": {
+        "automatic": 14,
+        "blocked": 0,
+        "failed": 0,
+        "mapping": 0,
+        "not_run": 0,
+        "policy": 0
+      },
+      "spa": {
+        "automatic": 20,
+        "blocked": 0,
+        "failed": 0,
+        "mapping": 0,
+        "not_run": 0,
+        "policy": 0
+      },
+      "streams": {
+        "automatic": 0,
+        "blocked": 0,
+        "failed": 0,
+        "mapping": 12,
+        "not_run": 0,
+        "policy": 0
+      }
+    },
+    "shared": {
+      "alias_forwarded": 0,
+      "cases": 5,
+      "per_arm_ids": 2,
+      "per_arm_receipts": 4,
+      "public_id": 0,
+      "response_markers": {
+        "C": 4,
+        "X": 0
+      },
+      "secret_hits": 0,
+      "unauthorized_dispatch": 0
+    },
+    "steps": 63,
+    "variants": 14
+  },
+  "probe": {
+    "rewrite": {
+      "auth": "session",
+      "group": 1,
+      "header": false,
+      "matcher_line": null,
+      "method": null,
+      "order": "route",
+      "origin": "http://127.0.0.1:9101",
+      "path": "/public",
+      "query": false,
+      "query_action": "preserve",
+      "rank": 1,
+      "shadowed_by": null,
+      "status": null,
+      "transform": "after_auth",
+      "verify": "/verify"
+    },
+    "round-robin": "session_proxy",
+    "two-upstreams": "session_proxy",
+    "wrong-order": "session_scope"
+  },
+  "publication": {
+    "accepted": [
+      "rewrite"
+    ],
+    "cases": {
+      "alias": {
+        "before": "session_copy",
+        "now": "session_copy"
+      },
+      "bad-block": {
+        "before": "session_copy",
+        "now": "session_copy"
+      },
+      "credentials": {
+        "before": "session_copy",
+        "now": "session_copy"
+      },
+      "duplicate": {
+        "before": "session_copy",
+        "now": "session_copy"
+      },
+      "dynamic-target": {
+        "before": "session_target",
+        "now": "session_target"
+      },
+      "dynamic-uri": {
+        "before": "session_uri",
+        "now": "session_uri"
+      },
+      "extra-input": {
+        "before": "session_option",
+        "now": "session_option"
+      },
+      "framing": {
+        "before": "session_copy",
+        "now": "session_copy"
+      },
+      "groups-only": {
+        "before": "session_copy",
+        "now": "session_copy"
+      },
+      "many-to-one": {
+        "before": "session_copy",
+        "now": "session_copy"
+      },
+      "multiple-targets": {
+        "before": "session_target",
+        "now": "session_target"
+      },
+      "no-uri": {
+        "before": "session_uri",
+        "now": "session_uri"
+      },
+      "query": {
+        "before": "session_uri",
+        "now": "session_uri"
+      },
+      "raw-cookie": {
+        "before": "session_strip",
+        "now": "session_strip"
+      },
+      "raw-token": {
+        "before": "session_strip",
+        "now": "session_strip"
+      },
+      "redirect": {
+        "before": "session_strip",
+        "now": "session_strip"
+      },
+      "replace-cookie": {
+        "before": "session_proxy",
+        "now": "session_proxy"
+      },
+      "replace-identity": {
+        "before": "session_proxy",
+        "now": "session_proxy"
+      },
+      "rewrite": {
+        "before": "session_strip",
+        "now": "published"
+      },
+      "routing": {
+        "before": "session_copy",
+        "now": "session_copy"
+      },
+      "second-site": {
+        "before": "session_scope",
+        "now": "session_scope"
+      },
+      "transport": {
+        "before": "session_target",
+        "now": "session_target"
+      },
+      "two-uris": {
+        "before": "session_option",
+        "now": "session_option"
+      },
+      "wrong-order": {
+        "before": "session_scope",
+        "now": "session_scope"
+      }
+    },
+    "new_denials": 18,
+    "prior": 24,
+    "secret_hits": 0,
+    "still_blocked": 23,
+    "unsafe_publications": 0
+  },
+  "routes": {
+    "credential_leak": 0,
+    "differences": [
+      "other-host"
+    ],
+    "duplicate_post": 0,
+    "failed": 0,
+    "kubio_only": 4,
+    "matched": 78,
+    "mutations": [
+      "branch",
+      "auth_uri",
+      "forwarded",
+      "final_uri",
+      "origin",
+      "denied_dispatch",
+      "missing",
+      "duplicate",
+      "generation"
+    ],
+    "profiles": 14,
+    "receipts": {
+      "C": {
+        "app": 58,
+        "auth": 67,
+        "post": 21
+      },
+      "X": {
+        "app": 60,
+        "auth": 68,
+        "post": 21
+      }
+    },
+    "secret_hits": 0,
+    "shared": 79,
+    "unauthorized": 0,
+    "wrong_origin": 0,
+    "wrong_user": 0
+  },
+  "time": {
+    "charged_s": 171.08,
+    "phase_s": {
+      "boundary": 0.23,
+      "contracts": 3.12,
+      "faults": 3.35,
+      "go": 7.53,
+      "guards": 3.76,
+      "http": 2.07,
+      "https": 10.81,
+      "manual": 0.67,
+      "native": 2.64,
+      "negative": 18.2,
+      "publication": 4.57,
+      "reference": 0.63,
+      "regression": 16.45,
+      "routes": 11.2,
+      "scope": 0.26,
+      "selection": 5.24,
+      "serial": 31.08,
+      "sessions": 7.86,
+      "shared": 1.17,
+      "smoke": 7.91,
+      "try-boundary1": 0.13,
+      "try-demo1": 8.97,
+      "try-manual1": 0.74,
+      "try-routes1": 0.89,
+      "variants": 7.64,
+      "walkthrough": 8.96
+    },
+    "reserve_s": 5
+  }
+}

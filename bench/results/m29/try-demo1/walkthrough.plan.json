@@ -1,0 +1,208 @@
+{
+  "schema": "m29-life-1",
+  "tools": {
+    "cli": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.lyB5fbJ2/kubio-migrate",
+      "sha256": "a5ba3a56fdb756f5088051cd3f85f11387614a3a62297e950637cfb640f7ee64"
+    },
+    "kubio": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.lyB5fbJ2/new/release/kubio",
+      "sha256": "14993bb45289b7a43c00e79224a66b9524ac2922594ae1e79282d2ec5fd2c29e"
+    }
+  },
+  "sources": {
+    "m29_life.py": "4cadfbdf05c91c84348e977a6b03c8a431299e13d2b078a19d315899d38b1e29",
+    "Caddyfile.in": "91c0f94c175c8c81269aff1243b6d56f8b47359301d3715fc6e050d754914156",
+    "demo.py": "e5865c5772e72768d7636fc3eeee3abb5b85de7a236763f577851bc63ab47c04",
+    "m27_reference.py": "b48665c55c6b7dc722542ee4cc31338395f7c92f3570ce7d0a4c0f10ea20d8d5",
+    "tls.py": "d4eef8b89bda38abd6adf4b395c7532b28ce25468ee53ca15d43cbf8d960baeb"
+  },
+  "cap_s": 30,
+  "estimates_s": {
+    "setup": 5,
+    "generation": 3,
+    "faults": 7,
+    "shutdown_cleanup": 5
+  },
+  "conditions": [
+    "Kubio only. Generate twice, check, preserve hashes and mode 0600.",
+    "One H1 connection for cases 1-4, 7-10 and 12-13. Public health becomes protected.",
+    "v1 SSE 5 and waiting POST 6 finish on old policy after v2 reload.",
+    "v3 check succeeds. Different grace requires restart. Reject reload. Serve v2.",
+    "H2 reset 14 during auth. Default deadline 5000 ms case 15. No app.",
+    "Rollback v1 at generation 3. Stop with auth pending. No app. Idle FD growth <= 1."
+  ],
+  "cases": {
+    "1": {
+      "generation": 1,
+      "method": "GET",
+      "path": "/api/health",
+      "gateway": null,
+      "origin": 0,
+      "uri": null,
+      "status": 200
+    },
+    "2": {
+      "generation": 1,
+      "method": "POST",
+      "path": "/api/orders",
+      "gateway": "/verify-v1",
+      "origin": 1,
+      "uri": "/internal/orders",
+      "status": 200
+    },
+    "3": {
+      "generation": 1,
+      "method": "GET",
+      "path": "/api/admin/job",
+      "gateway": "/verify-v1",
+      "origin": 2,
+      "uri": "/internal/admin",
+      "status": 200
+    },
+    "4": {
+      "generation": 1,
+      "method": "POST",
+      "path": "/api/orders",
+      "gateway": "/verify-v1",
+      "origin": 0,
+      "uri": null,
+      "status": 403
+    },
+    "5": {
+      "generation": 1,
+      "method": "GET",
+      "path": "/api/events",
+      "gateway": "/verify-v1",
+      "origin": 1,
+      "uri": "/api/events",
+      "status": 200
+    },
+    "6": {
+      "generation": 1,
+      "method": "POST",
+      "path": "/api/orders",
+      "gateway": "/verify-v1",
+      "origin": 1,
+      "uri": "/internal/orders",
+      "status": 200
+    },
+    "7": {
+      "generation": 2,
+      "method": "GET",
+      "path": "/api/health",
+      "gateway": "/verify-v2",
+      "origin": 0,
+      "uri": null,
+      "status": 403
+    },
+    "8": {
+      "generation": 2,
+      "method": "GET",
+      "path": "/api/health",
+      "gateway": "/verify-v2",
+      "origin": 2,
+      "uri": "/internal/health",
+      "status": 200
+    },
+    "9": {
+      "generation": 2,
+      "method": "POST",
+      "path": "/api/orders",
+      "gateway": "/verify-v2",
+      "origin": 2,
+      "uri": "/api/orders",
+      "status": 200
+    },
+    "10": {
+      "generation": 2,
+      "method": "POST",
+      "path": "/api/orders-new",
+      "gateway": "/verify-v2",
+      "origin": 2,
+      "uri": "/v2/orders",
+      "status": 200
+    },
+    "11": {
+      "generation": 2,
+      "method": "GET",
+      "path": "/api/health",
+      "gateway": "/verify-v2",
+      "origin": 0,
+      "uri": null,
+      "status": 403
+    },
+    "12": {
+      "generation": 2,
+      "method": "GET",
+      "path": "/api/health",
+      "gateway": "/verify-v2",
+      "origin": 0,
+      "uri": null,
+      "status": 403
+    },
+    "13": {
+      "generation": 2,
+      "method": "POST",
+      "path": "/api/orders-new",
+      "gateway": "/verify-v2",
+      "origin": 2,
+      "uri": "/v2/orders",
+      "status": 200
+    },
+    "14": {
+      "generation": 2,
+      "method": "GET",
+      "path": "/api/health",
+      "gateway": "/verify-v2",
+      "origin": 0,
+      "uri": null,
+      "status": "cancel"
+    },
+    "15": {
+      "generation": 2,
+      "method": "GET",
+      "path": "/api/health",
+      "gateway": "/verify-v2",
+      "origin": 0,
+      "uri": null,
+      "status": 504
+    },
+    "16": {
+      "generation": 2,
+      "method": "GET",
+      "path": "/api/health",
+      "gateway": "/verify-v2",
+      "origin": 2,
+      "uri": "/internal/health",
+      "status": 200
+    },
+    "17": {
+      "generation": 3,
+      "method": "GET",
+      "path": "/api/health",
+      "gateway": null,
+      "origin": 0,
+      "uri": null,
+      "status": 200
+    },
+    "18": {
+      "generation": 3,
+      "method": "POST",
+      "path": "/api/orders",
+      "gateway": "/verify-v1",
+      "origin": 1,
+      "uri": "/internal/orders",
+      "status": 200
+    },
+    "19": {
+      "generation": 3,
+      "method": "GET",
+      "path": "/api/orders",
+      "gateway": "/verify-v1",
+      "origin": 0,
+      "uri": null,
+      "status": "stop"
+    }
+  }
+}

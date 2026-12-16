@@ -22,7 +22,7 @@ cli="$KUBIO_WORK/kubio-migrate"
 "$KUBIO" check -c "$KUBIO_WORK/site.toml"
 ```
 
-`kubio-migrate` 한 파일을 실행 권한과 함께 복사할 수 있다. 소스 트리에서는 `./scripts/kubio-migrate`도 같은 동작을 한다. `--kubio`를 생략하면 PATH에서 `kubio`를 찾는다. 신뢰하는 바이너리의 절대 경로를 권장한다. 입력 파일이나 다운로드한 실행문을 검사기로 지정하지 않는다. 검사기나 일반판의 버전이 달라지면 [계약 재검증](../bench/results/m28/reproduce.md)이 필요하다.
+`kubio-migrate` 한 파일을 실행 권한과 함께 복사할 수 있다. 소스 트리에서는 `./scripts/kubio-migrate`도 같은 동작을 한다. `--kubio`를 생략하면 PATH에서 `kubio`를 찾는다. 신뢰하는 바이너리의 절대 경로를 권장한다. 입력 파일이나 다운로드한 실행문을 검사기로 지정하지 않는다. 검사기나 일반판의 버전이 달라지면 [계약 재검증](../bench/results/m29/reproduce.md)이 필요하다.
 
 [성공 예제](../examples/m23/Caddyfile)는 `demo.test`의 `/api/*`에서 접두사를 제거하고 예제 원점에 보낸다. `/api`와 `/apix`에서는 고정 응답을 선택한다. 파일 생성과 검사에는 원점이나 사용 가능한 포트가 필요하지 않다. [JSON 예시](../bench/results/m23/Caddyfile.json)의 첫 두 경로는 `/api/*`, `*` 순이다.
 
@@ -65,9 +65,32 @@ M26부터 `inspect`와 `convert` 보고서는 파일마다 `selection.mode` 한 
 
 `selection.mappings`에는 지정한 매핑의 **이름**만, `selection.probe_counting`에는 선택 인자 또는 `null`을 남긴다. `selection.pools`에는 선택한 집계 정책을 적용할 풀 이름이 들어간다. `selection.limits`에서 보장되지 않는 동작을 확인한다. `probe_pools[]`에는 점검 구문을 읽을 수 있는 풀의 이름, `reverse_proxy`의 행·열, 사이트와 경로, 원점 수, 복귀·제외 임계값을 담는다.
 
+## 인증 경로와 재작성
+
+[로컬 HTTPS 실습](../examples/m29/README.md)에서는 고객·관리 원점과 세션 검증 서버를 직접 띄운다. 사용자 파일은 아래 순서로 **오프라인** 검사한다. 수동 TLS, 루프백용 HTTP 리스너와 [세션 입력 계약](#외부-인증-이식)을 먼저 확인한다. 인증 서비스가 정해진 입력 밖의 필드에 의존하면 이 옵션을 선택하지 않는다.
+
+```bash
+opts=(--http-listen 127.0.0.1:18080 --auth-input session)
+"$cli" inspect ./Caddyfile "${opts[@]}"
+"$cli" inspect ./Caddyfile "${opts[@]}" --format json
+out=$(mktemp -d "$KUBIO_WORK/converted.XXXXXXXX")
+"$cli" convert ./Caddyfile "${opts[@]}" --kubio "$KUBIO" \
+  --out "$out/site.toml" --report "$out/migration.json"
+"$KUBIO" check -c "$out/site.toml"
+```
+
+`items[]`의 `location`, `site`, `path`, `feature_ids`와 `targets`를 대조한다. `branch`는 배타 그룹과 실행 순위(1부터), `route` 작성 순서 또는 기본 정렬, 가린 분기 번호, 매처 행, 메서드, 헤더·쿼리 조건 유무, 인증 방식, 검증 경로, URI 변환 시점과 최종 원점 또는 상태를 연결한다. 헤더와 쿼리 값은 원본 행에서만 확인한다. `expansion`은 이름 있는 매처 수, 분기와 생성 경로 수, 원본과 확장 후 계정 수를 보여 준다. 보고서에 경로와 내부 주소가 포함되므로 보호한다.
+
+- 바깥 `route`의 `handle`들은 작성 순서를 따른다. 일반 `handle` 그룹은 경로 하나가 있는 조건끼리만 비교한다. 끝의 별표를 제외한 긴 경로가 먼저이고 같은 경로라면 정확 매칭이 우선한다. 조건 없는 `handle`을 마지막에 둔다. 동일 정책에서 앞선 넓은 분기가 더 좁은 분기를 가리면 `covered_branch`를 확인한다. 중복, 서로 다른 인증 방식의 가림, 기본 처리 누락은 해소한 뒤 재검사한다.
+- 보호 분기에는 **내부 `route`**를 둔다. 기본 정렬을 그대로 두면 작성한 위치와 달리 `rewrite`가 `forward_auth`보다 먼저 실행될 수 있다. `rewrite * /fixed`는 인증 블록 맨 앞 또는 자격 제거 후 프록시 바로 앞에서 한 번만 허용한다. `/fixed?key=value`는 전체 교체, `/fixed?`는 삭제다. 정적 쿼리의 마지막 `=`처럼 참조판이 원문을 바꾸는 형태는 차단한다.
+- `handle_path /api/*`는 매칭 후 **인증 전** 접두사를 제거한다. `handle /api/*` 안에서 두 자격을 제거한 다음 `uri strip_prefix /api`를 두면 **승인 후** 제거한다. 둘을 겹치거나 `/api`까지 자동으로 보호한다고 가정하지 않는다. 매칭·인증·전달의 [실측 차이](../bench/M29.md)를 참고한다.
+- 이름 있는 매처는 단일 경로와 선택적인 단일 메서드·허용된 고정 `X-` 헤더·단일 `key=value` 쿼리의 교집합만 지원한다. 예약 신원과 전달 헤더는 제외한다. 쿼리 조건에는 `strict_query=true`가 적용된다. 각 조건을 하나씩 바꿔 기본 분기를 확인한다.
+- 공개 `respond` 또는 같은 업무 원점의 [자격과 신원을 모두 제거하는 공개 프록시](#외부-인증-이식)를 사용할 수 있다. 같은 사이트의 별도 Basic 분기는 내부 `route`에 `basic_auth`, 두 자격 제거와 `header_up X-Authenticated-User {http.auth.user.id}`가 있는 별도 HTTP 원점이 필요하다. 인증 방식 두 개를 한 분기에 연결하지 않는다. 주소가 달라도 실제로 같은 원점으로 해석되는지는 운영자가 확인한다.
+- `session_scope`는 인증 전에 자격이 지워지거나 사이트 범위를 증명할 수 없는 경우에도 표시된다. 원래 의도와 검증 서버의 필요 입력을 확인하고 명시 순서로 다시 검사한다. `--probe-counting`은 세션 제약을 해제하지 않는다. 여러 사이트 중 한 곳이라도 미해결이면 파일 전체가 차단된다.
+
 ## 외부 인증 이식
 
-인증 서버가 쿠키 또는 Authorization, 사이트 Host와 원래 요청 정보만으로 승인 여부를 정하는지 먼저 확인한다. [전체 설정](config.md#외부-인증과-요청별-신원)과 [실제 비교 결과](../bench/M28.md)를 참고한다. 인증 서버가 User-Agent, 사용자 정의 헤더, 클라이언트가 제공한 신원 또는 전송 본문을 검사하면 아래 선택을 사용하지 않는다.
+인증 서버가 쿠키 또는 Authorization, 사이트 Host와 인증 시점의 URI·메서드만으로 승인 여부를 정하는지 먼저 확인한다. [전체 설정](config.md#외부-인증과-요청별-신원)과 [실제 비교 결과](../bench/M28.md)를 참고한다. 인증 서버가 User-Agent, 사용자 정의 헤더, 클라이언트가 제공한 신원 또는 전송 본문을 검사하면 아래 선택을 사용하지 않는다.
 
 위 설치 명령의 `cli`와 `KUBIO`를 사용한다. 저장소 루트에서 OpenSSL과 Python으로 진행한다. 첫 명령은 예산과 기대값만 보여 준다. 둘째 명령은 루프백 서버 세 개를 띄우고 폐기용 TLS와 메모리 안의 세션으로 실제 POST를 보낸다. 종료 시 모두 정리한다.
 
@@ -99,10 +122,10 @@ if "$cli" inspect "$demo/input/Caddyfile.blocked" "${opts[@]}"; then exit 1; els
 
 첫 차단 `session_input`은 원본 파일만으로 인증 서버 의존성을 확인할 수 없기 때문이다. `--auth-input session`은 이 입력 계약을 명시적으로 선택한다. `selection.mode=policy`, `selection.auth_input`과 `items[].forward_auth`에서 입력 필드·방향별 복사·승인 후 제거·한계를 확인한다. 두 번째 차단 `session_strip`은 Cookie 제거 누락이다. 인증 서버와 업무 원점의 자격 요구를 먼저 대조하고 원본의 명시적 `route`에서 인증 직후 두 자격을 제거한 후 새 경로로 다시 검사한다. 원본이 자격을 유지해야 한다면 이식을 중지한다.
 
-- 단일 수동 TLS 사이트의 명시적 `route`에서 `forward_auth`, `request_header -Authorization`과 `request_header -Cookie`, 고정 HTTP 업무 원점 하나를 순서대로 사용한다. 두 삭제의 순서는 서로 바꿀 수 있다. 기본 정렬에 맡기거나 중첩 인증, 동적 대상, 추가 전달 옵션, 인증 앞뒤 재작성을 쓰면 차단한다.
-- 인증 대상은 명시적 포트를 가진 루프백 IPv4 HTTP 하나다. 443과 URL 쿼리는 지원하지 않는다. `uri /verify`처럼 고정 경로를 쓴다. 검증 GET에도 원래 쿼리가 전달된다. 경로·쿼리·Location에 세션 비밀을 넣지 않는다.
+- 단일 수동 TLS 사이트의 명시적 `route`에서 `forward_auth`, `request_header -Authorization`과 `request_header -Cookie`, 분기별 고정 HTTP 업무 원점 하나를 순서대로 사용한다. 두 삭제의 순서는 서로 바꿀 수 있다. 인증 지시어 자체를 기본 정렬에 맡기거나 중첩 인증, 동적 대상, 추가 전달 옵션, 여러 번의 재작성을 쓰면 차단한다.
+- 인증 대상은 명시적 포트를 가진 루프백 IPv4 HTTP 하나다. 443과 URL 쿼리는 지원하지 않는다. `uri /verify`처럼 고정 경로를 쓴다. 검증 GET에도 인증 시점의 쿼리가 전달된다. 경로·쿼리·Location에 세션 비밀을 넣지 않는다.
 - `copy_headers`는 생략, 사용자 하나, 사용자와 그룹 둘을 지원한다. `Remote-User>X-Authenticated-User`처럼 이름을 바꾸거나 같은 이름을 그대로 쓴다. 한 줄에 나열하거나 블록 안에서 한 줄에 한 항목을 지정한다.
-- 공개 경로를 같이 쓰려면 `handle /private/*` 또는 정확 경로 `handle /private` 안에 보호용 `route` 하나를 두고 다음 `handle`에서 같은 업무 원점에 연결한다. 공개 `reverse_proxy`에는 `header_up -Authorization`, `-Cookie`, `-Remote-User`, `-Remote-Groups`, `-X-Authenticated-User`, `-X-Authenticated-Groups`를 각각 별도의 `header_up` 줄로 쓴다. `/private/*`는 `/private`를 포함하지 않는다. 두 경계가 모두 보호돼야 하면 이 한 분기로 바꾸지 않는다.
+- 공개 기본 프록시를 같이 쓰는 예로 `handle /private/*` 또는 정확 경로 `handle /private` 안에 보호용 `route` 하나를 두고 다음 `handle`에서 같은 업무 원점에 연결한다. 공개 `reverse_proxy`에는 `header_up -Authorization`, `-Cookie`, `-Remote-User`, `-Remote-Groups`, `-X-Authenticated-User`, `-X-Authenticated-Groups`를 각각 별도의 `header_up` 줄로 쓴다. `/private/*`는 `/private`를 포함하지 않는다. 두 경계가 모두 보호돼야 하면 이 한 분기로 바꾸지 않는다.
 - 인증 게이트웨이의 신뢰와 세션이 누락된 경우의 정책을 별도로 검사한다. 발급한 쿠키가 승인 응답에만 있으면 클라이언트로 전달되지 않는다. 인증이 시급한 서비스에서 경고를 피하려고 새 키를 제거하거나 옛 검사기로 바꾸지 않는다.
 
 ## Basic 인증과 원점 사용자 ID 이식

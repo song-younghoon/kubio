@@ -1,5 +1,7 @@
 # Kubio
 
+**공개 경로와 보호된 API를 함께 옮기기** · [설치](docs/migrate-cli.md#설치와-첫-실행) 후 [로컬 실습](examples/m29/README.md)에서 `python3 -B examples/m29/demo.py --cli "$cli" --kubio "$KUBIO"`를 실행한다. 두 업무 원점이 같은 200을 보내도 인증 서버가 확인한 URI와 실제 전달 경로를 구별한다. [M29 판정과 한계](bench/M29.md) · [경로별 이식 절차](docs/migrate-cli.md#인증-경로와-재작성).
+
 **외부 인증 이식** · [M28 실습과 CLI](docs/migrate-cli.md#외부-인증-이식)에서 쿠키를 인증 GET으로 확인하고, 승인된 POST만 사용자·그룹과 함께 업무 원점으로 보낸다. `--auth-input session`은 제한된 입력 계약을 선택한다. [비교 결과](bench/M28.md) · [장애 및 세션 철회](docs/operations.md#외부-인증-장애와-복구).
 
 **다중 사용자 Basic 인증** · [M27 예제와 변환 명령](docs/migrate-cli.md#두-계정으로-변환과-차단-확인하기)으로 기존 bcrypt·Argon2id 계정의 이식 가능 여부를 확인한다. `python3 -B examples/m27/generate.py "$KUBIO_WORK/demo"`는 `source scripts/env.sh`로 준비한 새 디렉터리에 합성 입력을 만든다. [실제 HTTPS 검증](bench/M27.md) · [계정 교체와 롤백](docs/operations.md#basic-계정-교체와-복구).

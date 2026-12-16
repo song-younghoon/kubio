@@ -1,5 +1,11 @@
 # 진행 상황 · 2026-12-16
 
+## M29 인증 경로와 재작성 채택 · 운영 전환 보류
+
+- [결과](bench/M29.md) · [오프라인 검산](bench/results/m29/reproduce.md) · [실습](examples/m29/README.md). 세션 인증 시점 URI와 업무 URI를 구분하고 `--auth-input session`으로 수동 TLS 단일 사이트의 복수 배타 분기와 명시적 변환 한 번을 이식한다. M28 `rewrite`는 통과, `wrong-order` 등 23건은 계속 차단한다.
+- 새 HTTPS 79건 중 78건 일치, 다른 Host의 사전 차이 1건. 별도 Kubio 4건, 세대 19건, URI 과대·대조 4건 통과. 기존 M28·M27, 원본 46건과 점검 회귀를 재실행했다. 전체 171.08/330초. 기존 M22.5 지연과 처리량 문제는 독립 호스트 검증까지 보류한다.
+- 다음 후보는 인증된 분기 하나에 여러 원점을 두는 구성이다. 현재 CLI는 `session_proxy`로 차단한다. 과거 부하, L3·L4·PGO, 배포는 재개하지 않는다.
+
 ## M28 외부 인증 표와 명시적 이식 채택 · 운영 전환 보류
 
 - [HTTPS 판정](bench/M28.md) · [검산](bench/results/m28/reproduce.md) · [로컬 실습](docs/migrate-cli.md#외부-인증-이식). 기존 문자열과 Basic을 보존했다. 수동 TLS 단일 사이트의 외부 인증은 `--auth-input session`을 선택하고 자격 제거·신원 필드·분기 검증을 통과한 경우만 변환한다.

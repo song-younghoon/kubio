@@ -1,0 +1,288 @@
+{
+  "plan": {
+    "schema": "m25-negative-1",
+    "cap_s": 26,
+    "estimate_s": {
+      "setup": 1,
+      "warmup": 0,
+      "checks": 19,
+      "cleanup": 1
+    },
+    "sha256": {
+      "cli": "a46fcc0b436f123dbf97b7443dda8dc0f00dfc159d3c6d0dc97184aabd3ef8c7",
+      "X": "14993bb45289b7a43c00e79224a66b9524ac2922594ae1e79282d2ec5fd2c29e",
+      "old": "de6f17e58abd1d1c027d105f1806938f8854fe061290972ace05cc68037b18fb"
+    },
+    "executables": {
+      "cli": "/home/andrew/.codex/tmp/storage/kubio.lyB5fbJ2/kubio-migrate",
+      "X": "/home/andrew/.codex/tmp/storage/kubio.lyB5fbJ2/new/release/kubio",
+      "old": "/home/andrew/.codex/tmp/storage/kubio.lyB5fbJ2/ancient/release/kubio"
+    },
+    "source_sha256": {
+      "bench/m24_negative.py": "9b71de6812e1cd77c4952c1e1caec45dc7154f2901eb53936fd35c76118c37bd",
+      "bench/m23_negative.py": "54a3eb303192a1b57dbcf2f64b5f64df50ee23ac7801c06257fc6f8b825b1060",
+      "bench/results/m23/negative.json": "88a7546a5240996c0d1b53ed8db292dd4d9ba912602ca0577a42945eb1443f2e",
+      "examples/m23/Caddyfile.blocked": "d2b76e0c9e6110aca85111b5a3b10cd678b9618e1c9afed1ac152939fe5bcb64",
+      "scripts/kubio-migrate": "c08627dd10ecb5f49965dbca41ef1cd95b659b8f1783230a8470af9748819854",
+      "scripts/migrate/__init__.py": "f21ecab1328df86fbd91852a395d4b718fc0b083ba2d1f419728493740c1564f",
+      "scripts/migrate/actions.py": "c753371f4fec6e6030461959cea870b3141a65134f37924a39d06f383ec9ff19",
+      "scripts/migrate/auth.py": "eb89386ac64ee6e2e1c83b4637c004952f68fbe820d94b76d07773e17f863525",
+      "scripts/migrate/branches.py": "1c2f8feee2fb5a66901174b443c9a375d01c1031a66a12a60950b3a0cae0f89a",
+      "scripts/migrate/cli.py": "3e402863857bd1585f9ef568b9be3d493b70d59b8d639146f0d375038027b60d",
+      "scripts/migrate/core.py": "4b7c5a2ccce4114b26685f160d950fe956f036cbaa539d4175ab005d22bc8455",
+      "scripts/migrate/counting.py": "e254f612604fcb093b7ce12995f7f326ea0047023038cffe9fe1eee5e504f61e",
+      "scripts/migrate/parser.py": "2c1f768380688356e0a80291a614b876bb5471f4f8bad317d48aafd37d5832e4",
+      "scripts/migrate/report.py": "aaee853e2d4ad946f401bc3a1b8fa8c79413190cc9a5ec656ed2b7dc92a98bf9",
+      "scripts/migrate/routes.py": "2333bc4d8df6b7c9fa5b99f1b4d6d3a95e221fb659d2f164eed8ac6ffff2e89d",
+      "scripts/migrate/session.py": "b2ae2be9a17a575189ad16e2ab9a743c2369beffdc190e43539e27b550f72752",
+      "scripts/migrate/rules.json": "fd696d121056390d9fffdd1f6429405b9cbf1b8bc27af36175ab54ed48a8e650",
+      "scripts/migrate/schema.json": "ef8c99589df3f52fdfb8a39bc62aa7922a6439c8e216072c9b3b8e2f9878ba4e",
+      "bench/m25_negative.py": "d53df7bb889319f62583f7ce1b72bd48632555d596b8d1a5dd1ecbc2ee836b11",
+      "bench/results/m24/negative/negative.json": "d4ac9f1cbbda0a02bb4dd731bf037fdb87efca34d56584714ce0f1cc327deaf9"
+    },
+    "prior_blocked": [
+      "added-directive",
+      "another-site",
+      "import",
+      "snippet",
+      "environment",
+      "placeholder",
+      "regex",
+      "cel",
+      "dynamic-origin",
+      "tls-trust",
+      "child-option",
+      "ambiguous-prefix",
+      "conflicting-handles",
+      "bcrypt",
+      "multi-user",
+      "origin-credentials",
+      "unbalanced",
+      "bad-quote",
+      "bad-encoding",
+      "incompatible-ports",
+      "unknown-global",
+      "zero",
+      "negative",
+      "range",
+      "overflow",
+      "precision",
+      "unit",
+      "duplicate",
+      "misplaced",
+      "body",
+      "host-port",
+      "no-uri"
+    ],
+    "new_blocked": {
+      "passes2": [
+        "probe_passes_semantics"
+      ],
+      "fails2": [
+        "probe_fails_semantics"
+      ],
+      "both": [
+        "probe_fails_semantics",
+        "probe_passes_semantics"
+      ],
+      "mixed-fails": [
+        "probe_fails_semantics"
+      ],
+      "mixed-passes": [
+        "probe_passes_semantics"
+      ],
+      "max-count": [
+        "probe_passes_semantics"
+      ],
+      "no-passes": [
+        "probe_threshold"
+      ],
+      "negative-fails": [
+        "probe_threshold"
+      ],
+      "decimal": [
+        "probe_threshold"
+      ],
+      "above-count": [
+        "probe_threshold"
+      ],
+      "counter-overflow": [
+        "probe_threshold"
+      ],
+      "twice": [
+        "duplicate_probe_option"
+      ],
+      "unsafe-method": [
+        "probe_method"
+      ],
+      "informational": [
+        "probe_status"
+      ],
+      "low-status": [
+        "probe_status"
+      ],
+      "high-status": [
+        "probe_status"
+      ],
+      "unclear-status": [
+        "probe_status"
+      ],
+      "follow": [
+        "probe_policy"
+      ],
+      "other-port": [
+        "probe_policy"
+      ],
+      "request-body": [
+        "probe_policy"
+      ],
+      "no-path-head": [
+        "probe_path_required"
+      ],
+      "header-Host": [
+        "probe_header_name"
+      ],
+      "header-Forwarded": [
+        "probe_header_name"
+      ],
+      "header-Authorization": [
+        "probe_header_name"
+      ],
+      "header-Cookie": [
+        "probe_header_name"
+      ],
+      "header-Connection": [
+        "probe_header_name"
+      ],
+      "header-Transfer-Encoding": [
+        "probe_header_name"
+      ],
+      "header-Content-Length": [
+        "probe_header_name"
+      ],
+      "header-X-Api-Key": [
+        "probe_header_name"
+      ],
+      "header-Bad:Name": [
+        "probe_header_name"
+      ],
+      "header-duplicate": [
+        "duplicate_probe_header"
+      ],
+      "header-multiple": [
+        "probe_header_shape"
+      ],
+      "header-dynamic": [
+        "probe_header_value"
+      ],
+      "header-comma": [
+        "probe_header_value"
+      ],
+      "header-overlong": [
+        "probe_header_value"
+      ]
+    },
+    "expected": {
+      "health-timeout": {
+        "*": [
+          30000,
+          500,
+          "caddy_default",
+          "explicit"
+        ]
+      },
+      "reordered": {
+        "*": [
+          30000,
+          500,
+          "caddy_default",
+          "explicit"
+        ]
+      },
+      "defaults": {
+        "*": [
+          30000,
+          5000,
+          "caddy_default",
+          "caddy_default"
+        ]
+      },
+      "two-pools": {
+        "/first": [
+          50,
+          1,
+          "explicit",
+          "explicit"
+        ],
+        "*": [
+          60000,
+          3600000,
+          "explicit",
+          "explicit"
+        ]
+      },
+      "inactive": {}
+    },
+    "io_failures": [
+      "existing-output",
+      "existing-report",
+      "source-output",
+      "output-report",
+      "link-input",
+      "link-output",
+      "link-parent",
+      "bad-parent",
+      "missing-checker"
+    ],
+    "positive_runs": 2,
+    "old_checker": {
+      "check_exit": 1,
+      "convert_exit": 2,
+      "status": "invalid",
+      "validation": "failed",
+      "validation_error": "check_rejected",
+      "published": false
+    },
+    "policy_success": {
+      "get": {
+        "health_method": "GET"
+      },
+      "head": {
+        "health_method": "HEAD"
+      },
+      "passes1": {
+        "health_passes": 1
+      },
+      "fails1": {
+        "health_fails": 1
+      },
+      "ones": {
+        "health_fails": 1,
+        "health_passes": 1
+      },
+      "exact": {
+        "health_status": "200"
+      },
+      "family": {
+        "health_status": "2xx"
+      },
+      "redirect": {
+        "health_status": "3xx"
+      },
+      "headers": {},
+      "combined": {
+        "health_status": "204",
+        "health_method": "HEAD",
+        "health_passes": 1,
+        "health_fails": 1
+      }
+    },
+    "minimal_inputs": {
+      "passes2": "http://example.test:18080 {\n    bind 127.0.0.1\n    reverse_proxy 127.0.0.1:9050 {\n        health_passes 2\n        health_uri /status\n    }\n}\n",
+      "fails2": "http://example.test:18080 {\n    bind 127.0.0.1\n    reverse_proxy 127.0.0.1:9050 {\n        health_fails 2\n        health_uri /status\n    }\n}\n",
+      "both": "http://example.test:18080 {\n    bind 127.0.0.1\n    reverse_proxy 127.0.0.1:9050 {\n        health_fails 2\n        health_passes 3\n        health_uri /status\n    }\n}\n"
+    },
+    "old_key": "health_method"
+  },
+  "dry_s": 0.02206721098627895
+}

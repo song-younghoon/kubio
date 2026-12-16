@@ -1,0 +1,173 @@
+{
+  "schema": "m25-http-1",
+  "sha256": {
+    "C": "a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf",
+    "X": "14993bb45289b7a43c00e79224a66b9524ac2922594ae1e79282d2ec5fd2c29e",
+    "cli": "a46fcc0b436f123dbf97b7443dda8dc0f00dfc159d3c6d0dc97184aabd3ef8c7"
+  },
+  "sources": {
+    "m25_http.py": "d4004912fe50b8e4a43f7b98ddfc9cfbf446a5a1a2111df243543f6c05608c0c",
+    "m23_contracts.py": "b12d5790dda85352399332952f1b6d44a61cc592b5c191583b59c2cacf2032a2"
+  },
+  "cap_s": 35,
+  "estimate_s": {
+    "setup_and_conversion": 6,
+    "warmup": 1,
+    "interaction": 12,
+    "cleanup": 4
+  },
+  "expected": {
+    "1/default-200": [
+      null,
+      200,
+      true
+    ],
+    "1/default-201": [
+      null,
+      201,
+      true
+    ],
+    "1/default-204": [
+      null,
+      204,
+      true
+    ],
+    "1/default-301": [
+      null,
+      301,
+      false
+    ],
+    "1/default-503": [
+      null,
+      503,
+      false
+    ],
+    "1/exact-200": [
+      "200",
+      200,
+      true
+    ],
+    "1/exact-201": [
+      "200",
+      201,
+      false
+    ],
+    "1/exact-204": [
+      "200",
+      204,
+      false
+    ],
+    "1/exact-301": [
+      "200",
+      301,
+      false
+    ],
+    "1/exact-503": [
+      "200",
+      503,
+      false
+    ],
+    "1/family-200": [
+      "2xx",
+      200,
+      true
+    ],
+    "1/family-201": [
+      "2xx",
+      201,
+      true
+    ],
+    "1/family-204": [
+      "2xx",
+      204,
+      true
+    ],
+    "1/family-301": [
+      "2xx",
+      301,
+      false
+    ],
+    "1/family-503": [
+      "2xx",
+      503,
+      false
+    ],
+    "1/redirect": [
+      "3xx",
+      301,
+      true
+    ],
+    "1/redirect-miss": [
+      "3xx",
+      200,
+      false
+    ],
+    "1/moved": [
+      "301",
+      301,
+      true
+    ],
+    "1/missing": [
+      "4xx",
+      404,
+      true
+    ],
+    "1/server": [
+      "5xx",
+      503,
+      true
+    ],
+    "1/unavailable": [
+      "503",
+      503,
+      true
+    ],
+    "1/empty": [
+      "204",
+      200,
+      false
+    ],
+    "1/head": [
+      null,
+      204,
+      true
+    ],
+    "1/headers": [
+      null,
+      200,
+      true
+    ],
+    "1/interim": [
+      "204",
+      503,
+      false
+    ],
+    "1/combo": [
+      "204",
+      204,
+      true
+    ],
+    "1/plain": [
+      null,
+      200,
+      true
+    ],
+    "2/combo": [
+      "204",
+      204,
+      true
+    ],
+    "2/plain": [
+      null,
+      200,
+      true
+    ]
+  },
+  "criteria": [
+    "No hand-written TOML. Fresh zipapp conversions agree byte-for-byte before check, run and reload.",
+    "First sample after at least two completed origin responses per target. 200 with exactly one matching origin receipt or 503 with zero receipts.",
+    "A 103 alone cannot restore an excluded target. Restore only after final 204. Redirect trap must receive nothing.",
+    "While the combined A probe is held, GET and POST on both paths succeed. Empty probes, single static header values, no cross-pool or downstream disclosure.",
+    "After reload, probe method switches HEAD to GET, headers change, plain pool remains unmodified. Both round-robin targets receive traffic."
+  ]
+}

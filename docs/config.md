@@ -62,6 +62,8 @@
 | `headers`, `query` | 제한 없음 | 문자열 표. 각 키에 대해 값 하나 이상이 정확히 일치. 쿼리는 form URL 방식으로 디코딩 |
 | `basic_auth` | 인증 없음 | 기존 단일 Argon2id 또는 [고정 계정 목록](#basic-인증과-사용자-식별). 올바른 자격만 승인하고 원점 요청에서 Authorization 제거 |
 | `forward_auth` | 인증 없음 | 기존 문자열 URL 또는 [외부 인증 표](#외부-인증과-요청별-신원). GET 위임, 2xx 승인. Basic과 함께 사용 금지 |
+| `strict_query` | false | true면 `query` 조건이 필요하다. 원시 쿼리에 이스케이프하지 않은 세미콜론이나 잘못된 % 인코딩이 하나라도 있으면 해당 조건은 불일치한다. 다른 경로가 선택될 수 있으므로 기본 분기의 보호 정책을 확인한다. |
+| `rewrite_before_auth` | false | true면 표 형식 `forward_auth`와 `rewrite` 또는 유효한 `strip_prefix`가 필요하다. URI만 먼저 바꾼다. |
 | `rewrite` | 원래 경로 | 고정 절대 경로로 교체하고 원래 쿼리 유지 |
 | `rewrite_query` | 기존 쿼리 유지 | `rewrite`와 `proxy` 또는 `upstream`이 필요. `"v=2&k=%2B"`로 전체 교체, `""`로 삭제. 앞의 물음표, 공백, 제어문자, 역슬래시, #, 잘못된 % 인코딩, 비ASCII 원문 불가 |
 | `redirect_status` | 308 | `redirect`가 있을 때 301·302·303·307·308 중 하나 |
@@ -86,12 +88,35 @@
 
 M22에서 추가한 선택지는 모두 재로드 가능하다. 유효한 이전 TOML의 우선순위와 기본값은 같다. 새 키를 읽을 수 없는 구버전으로 복원할 때는 설정 파일도 함께 되돌린다. [파일과 API](../examples/m22/sites/kubio.toml.in)와 [인증 스트리밍](../examples/m22/streams/kubio.toml.in) 예제의 자리표시는 시험기가 실제 포트로 교체한다.
 
+## 인증과 URI 변경
+
+요청을 받을 때 원래 경로·메서드·헤더·쿼리로 첫 일치 라우트 하나를 선택한다. URI를 바꿔도 다시 선택하지 않는다. 정확 경로 `/api`는 `/api/`와 다르다. `path_prefix = "/api"`에 `descendants_only = true`를 함께 쓰면 `/api/`와 하위 경로만 선택한다. [실행 예제](../examples/m29/README.md)는 원래 경로를 확인한 뒤 아래처럼 전달한다. 다음은 해당 라우트만 발췌한 예다.
+
+```text
+[[site.route]]
+path = "/api/orders"
+path_ascii_case_insensitive = true
+proxy = "http://127.0.0.1:9101"
+preserve_host = true
+rewrite = "/internal/orders"
+forward_auth = { url = "http://127.0.0.1:9191/verify", strip_credentials = true }
+```
+
+| 설정 | `POST /api/orders?view=full`의 검증 GET | X-Forwarded-Uri | 승인 후 POST |
+|---|---|---|---|
+| 기본 순서 | `/verify?view=full` | `/api/orders?view=full` | `/internal/orders?view=full` |
+| `rewrite_before_auth = true`와 `rewrite_query = "view=compact"` | `/verify?view=compact` | `/internal/orders?view=compact` | `/internal/orders?view=compact` |
+
+쿼리 설정을 생략하면 키의 반복·순서·빈 값과 원래 인코딩이 유지된다. `rewrite_query = ""`는 쿼리 전체를 없앤다. 접두사를 제거할 때는 매칭한 세그먼트 수만큼 원본 바이트를 건너뛴다. 빈 나머지는 `/`다. 고정 재작성과 접두사 제거를 동시에 지정할 수 없다. 신원 필터는 사이트 전체에 적용한다. 자격 제거와 요청 헤더 편집은 승인 후에만 한다. 인증 거절과 장애는 그대로 해당 라우트에서 끝나며 변환 결과가 URI 길이 한계를 초과하면 414로 끝난다.
+
+두 옵션은 재로드로 변경할 수 있다. 이전 요청은 시작할 때 선택한 정책으로 마친다. **인증 서버가 어떤 경로를 허용하는지 확인한 뒤 순서를 정한다.** 공개 예외는 명시한 정확 경로로 한정하고 마지막 분기에는 필요에 따라 고정 404를 둔다. [운영 점검](operations.md#인증-경로-교체와-롤백)을 따른다.
+
 ## 외부 인증과 요청별 신원
 
 `forward_auth`는 한 라우트에서 `basic_auth`와 함께 쓸 수 없다. 두 형식 모두 원래 요청의 본문을 읽기 전에 인증 서버로 별도 GET을 보낸다. 인증 결과는 저장하지 않는다.
 
 - **기존 문자열** `forward_auth = "http://127.0.0.1:9191/verify"`는 인증 대상의 Host와 설정한 URL을 쓴다. 원래 URI는 `X-Forwarded-Uri`로 전한다. 승인 시 신원을 복사하지 않고 별도 편집이 없으면 자격도 원점으로 간다.
-- **표 형식**은 TLS 사이트에서 `http_exceptions` 없이, 재작성하지 않는 프록시 경로에 지정한다. 아래는 수동 인증서를 준비한 사이트에 넣는 예다. 전체 파일은 [로컬 예제](migrate-cli.md#외부-인증-이식)로 생성한다.
+- **표 형식**은 TLS 사이트에서 `http_exceptions` 없이, 업무용 프록시 경로에 지정한다. 변환 순서는 [인증과 URI 변경](#인증과-uri-변경)을 따른다. 아래는 수동 인증서를 준비한 사이트에 넣는 예다. 전체 파일은 [로컬 예제](migrate-cli.md#외부-인증-이식)로 생성한다.
 
 ```text
 [[site.route]]
@@ -114,7 +139,7 @@ max_in_flight = 128
 | `timeout_ms` | 기본 5,000 ms, 1~60,000. 풀 진입·연결·최종 헤더·인증 응답 본문까지 한 번의 시한이다. 연결에는 별도로 3초 제한이 먼저 적용될 수 있다. 일반 업로드·헤더·본문 시한과 독립이다. |
 | `max_in_flight` | 기본 128, 1~128. 라우트와 세대별 인증 풀의 동시 요청 상한이다. 큐와 재시도는 없다. 업무 원점 허가는 승인 후 얻는다. |
 
-검증 GET에는 원래 사이트 Host와 쿼리를 사용한다. 원래 메서드·경로와 쿼리·호스트·스킴·연결 IP는 `X-Forwarded-Method`, `X-Forwarded-Uri`, `X-Forwarded-Host`, `X-Forwarded-Proto`, `X-Forwarded-For`에 넣는다. 입력 자격은 Authorization과 Cookie만 복사한다. 추가 헤더나 클라이언트의 전달 주소를 인증 정책에서 요구하면 이 구성을 적용하지 않는다. Authorization 중복 또는 Connection으로 자격 필드를 지목한 요청은 400으로 거절한다.
+검증 GET에는 원래 사이트 Host와 인증 시점의 쿼리를 사용한다. 원래 메서드·인증 시점의 경로와 쿼리·호스트·스킴·연결 IP는 `X-Forwarded-Method`, `X-Forwarded-Uri`, `X-Forwarded-Host`, `X-Forwarded-Proto`, `X-Forwarded-For`에 넣는다. 입력 자격은 Authorization과 Cookie만 복사한다. 추가 헤더나 클라이언트의 전달 주소를 인증 정책에서 요구하면 이 구성을 적용하지 않는다. Authorization 중복 또는 Connection으로 자격 필드를 지목한 요청은 400으로 거절한다.
 
 유효한 **2xx 자체가 승인 조건**이다. 사용자나 그룹이 없거나 비어 있으면 해당 필드를 빼고 전달한다. 사용자가 반드시 필요한 서비스는 인증 서버에서 누락 시 401 또는 403을 반환해야 한다. 한 역할에 값 하나만 허용한다. 앞뒤 공백 없는 출력 가능 ASCII로 사용자 256바이트, 그룹 1,024바이트, 합계 1,152바이트까지다. 사용자는 쉼표를 금지한다. 그룹은 한 줄 그대로 전달하며 목록으로 재해석하지 않는다. 같은 이름의 여러 행, 잘못된 값이나 크기 초과는 502로 거절하고 일부만 복사하지 않는다. Connection이 지목한 필드는 복사 대상에서 제외한다.
 
