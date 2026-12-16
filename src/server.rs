@@ -2,7 +2,7 @@ mod admin;
 mod data;
 mod observe;
 use observe::{Drain, Generations};
-pub(crate) use observe::{Session, TunnelGuard, TunnelTracker, health_log};
+pub(crate) use observe::{Session, TunnelGuard, TunnelTracker, certificate_event, health_log};
 tokio::task_local! { pub(crate) static TRACE: std::cell::Cell<crate::proxy::Trace>; }
 
 use crate::{
@@ -10,7 +10,7 @@ use crate::{
     config::{Config, Limits},
     tls,
 };
-pub use admin::{command, run};
+pub use admin::{command, request, run};
 use arc_swap::ArcSwap;
 use http::Request;
 use http_body_util::BodyExt;
@@ -111,6 +111,7 @@ struct Metrics {
 
 pub(crate) struct State {
     live: ArcSwap<Generation>,
+    certificates: Arc<tls::Monitor>,
     pub limits: Limits,
     pub connections: Arc<Semaphore>,
     requests: Arc<crate::lifetime::Slots>,

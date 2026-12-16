@@ -28,6 +28,12 @@ pub(super) enum Log {
         outcome: &'static str,
     },
     Event(serde_json::Value),
+    Certificate {
+        #[serde(flatten)]
+        value: serde_json::Value,
+        #[serde(skip)]
+        queued: Instant,
+    },
     #[serde(skip)]
     Flush(tokio::sync::oneshot::Sender<()>),
 }

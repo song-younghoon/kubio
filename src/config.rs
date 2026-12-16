@@ -30,6 +30,7 @@ struct Settings {
     http3: bool,
     access_log: bool,
     acme: tls::Options,
+    certificate_alerts: tls::AlertPolicy,
     limits: Limits,
 }
 
@@ -41,6 +42,7 @@ impl Default for Settings {
             http3: false,
             access_log: false,
             acme: Default::default(),
+            certificate_alerts: Default::default(),
             limits: Default::default(),
         }
     }
@@ -128,6 +130,7 @@ pub struct Config {
     pub pools: Vec<Arc<proxy::Pool>>,
     pub plan: Option<tls::Plan>,
     pub site_names: Vec<String>,
+    pub certificate_alerts: tls::AlertPolicy,
 }
 
 pub fn domain(host: &str) -> bool {
@@ -213,6 +216,10 @@ pub fn load(file: &Path) -> Result<Config, String> {
                         | "health_fails"
                         | "health_passes"
                         | "health_method"
+                        | "certificate_alerts"
+                        | "warning_seconds"
+                        | "critical_seconds"
+                        | "initial_grace_seconds"
                 )
             })
             .unwrap_or("config");
@@ -236,6 +243,12 @@ pub fn load(file: &Path) -> Result<Config, String> {
     })?;
     let start = source.find("[server").unwrap_or(0);
     let s = raw.server;
+    s.certificate_alerts.validate().map_err(|e| {
+        err(
+            source.find("[server.certificate_alerts]").unwrap_or(start),
+            e,
+        )
+    })?;
     if !s.limits.validate() {
         return Err(err(
             start,
@@ -436,6 +449,7 @@ pub fn load(file: &Path) -> Result<Config, String> {
         pool_names,
         pools,
         site_names,
+        certificate_alerts: s.certificate_alerts,
         plan: https.map(|_| plan),
     })
 }

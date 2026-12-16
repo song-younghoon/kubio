@@ -1,8 +1,13 @@
 //! SNI and certificate policy. Handshakes only read already prepared keys.
 mod acme;
 mod inventory;
+mod monitor;
+mod risk;
 use inventory::{Files, Progress};
-pub use inventory::{earliest, inventory, metrics};
+pub use inventory::{assignments, earliest, inventory, metrics};
+pub use monitor::Monitor;
+pub(crate) use monitor::{write_finished, write_started};
+pub use risk::Policy as AlertPolicy;
 mod storage;
 
 use crate::BoxError;
@@ -364,6 +369,8 @@ fn now() -> i64 {
 
 #[derive(Clone)]
 struct Material {
+    subscription: Option<monitor::Subscription>,
+    born: std::time::Instant,
     progress: Progress,
     leaf: Option<Leaf>,
     proof: Option<Proof>,

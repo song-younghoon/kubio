@@ -5,6 +5,16 @@ use std::sync::{OnceLock, Weak, atomic::Ordering::Relaxed};
 
 pub(super) static EVENTS: OnceLock<mpsc::WeakSender<data::Log>> = OnceLock::new();
 
+pub(crate) fn certificate_event(value: serde_json::Value) -> bool {
+    EVENTS.get().and_then(|tx| tx.upgrade()).is_some_and(|tx| {
+        tx.try_send(data::Log::Certificate {
+            value,
+            queued: std::time::Instant::now(),
+        })
+        .is_ok()
+    })
+}
+
 pub(crate) fn health_log(
     generation: u64,
     pool: usize,

@@ -1,5 +1,6 @@
 //! Publication is scoped to the current service. Automatic managers never write
 //! the manual bundle. Secret material is deliberately absent from Report.
+use super::risk::{Assessment, Clock, Facts, Policy};
 use super::{Entry, Leaf, Material, Service, now};
 use serde::Serialize;
 use std::{
@@ -95,6 +96,8 @@ pub(super) struct Progress {
     retry_at: Option<i64>,
     #[serde(skip)]
     working: bool,
+    #[serde(skip)]
+    missed: bool,
 }
 
 impl Material {
@@ -105,9 +108,29 @@ impl Material {
             ..Progress::default()
         };
         Self {
+            subscription: None,
+            born: std::time::Instant::now(),
             leaf,
             progress,
             proof: None,
+        }
+    }
+    pub(super) fn facts(&self, source: &'static str) -> Facts {
+        Facts {
+            source,
+            validity: self.leaf.as_ref().map(|l| (l.start, l.end)),
+            renewal: self.leaf.as_ref().map(Leaf::renewal),
+            retry: self.progress.retry_at,
+            failures: self.progress.consecutive_failures,
+            missed: self.progress.missed,
+            born: self.born,
+            version: self.progress.version,
+            stage: self.progress.failure_stage,
+        }
+    }
+    fn changed(&self, phase: &str) {
+        if let Some(subscription) = &self.subscription {
+            subscription.changed(self, phase);
         }
     }
     pub(super) fn begin(&mut self) {
@@ -115,6 +138,7 @@ impl Material {
         p.working = true;
         p.attempts += 1;
         p.retry_at = None;
+        self.changed("begin");
     }
     pub(super) fn failure(&mut self, stage: &'static str, reason: &'static str, wait: Option<i64>) {
         let p = &mut self.progress;
@@ -125,7 +149,12 @@ impl Material {
         p.failure_stage = Some(stage);
         p.failure_reason = Some(reason);
         p.consecutive_failures = p.consecutive_failures.saturating_add(1);
-        p.retry_at = wait.map(|delay| at + delay);
+        p.retry_at = wait.map(|delay| at.saturating_add(delay));
+        p.missed |= p
+            .retry_at
+            .zip(self.leaf.as_ref())
+            .is_some_and(|(t, l)| t >= l.end);
+        self.changed("failure");
     }
     pub(super) fn publish(&mut self, leaf: Leaf) -> bool {
         let updated = self
@@ -142,6 +171,8 @@ impl Material {
         p.retry_at = None;
         p.working = false;
         p.consecutive_failures = 0;
+        p.missed = false;
+        self.changed("publish");
         updated
     }
 }
@@ -192,6 +223,8 @@ impl Service {
 
 #[derive(Serialize)]
 pub struct Report<'a> {
+    #[serde(flatten)]
+    assessment: Assessment,
     site: usize,
     host: &'a str,
     source: &'static str,
@@ -211,8 +244,10 @@ fn report<'a>(
     host: &'a str,
     source: &'static str,
     material: &Material,
-    at: i64,
+    clock: Clock,
+    policy: Policy,
 ) -> Report<'a> {
+    let at = clock.utc;
     let progress = material.progress.clone();
     let leaf = material.leaf.as_ref();
     let state = if matches!(source, "manual" | "off") {
@@ -231,6 +266,7 @@ fn report<'a>(
         "scheduled"
     };
     Report {
+        assessment: material.facts(source).assess(clock, policy),
         site,
         host,
         source,
@@ -245,19 +281,30 @@ fn report<'a>(
     }
 }
 
-pub fn inventory<'a>(service: Option<&Service>, names: &'a [String]) -> Vec<Report<'a>> {
+pub fn inventory<'a>(
+    service: Option<&Service>,
+    names: &'a [String],
+    policy: Policy,
+) -> Vec<Report<'a>> {
     let bundle = service.map(|s| s.resolver.bundle.load());
-    let at = now();
+    let at = Clock::read();
     names
         .iter()
         .enumerate()
         .map(
             |(i, host)| match service.and_then(|s| s.resolver.names.get(host)) {
-                Some(Entry::Managed(source, m)) => report(i, host, source, &m.read().unwrap(), at),
-                Some(Entry::Manual(idx)) => {
-                    report(i, host, "manual", &bundle.as_ref().unwrap()[*idx], at)
+                Some(Entry::Managed(source, m)) => {
+                    report(i, host, source, &m.read().unwrap(), at, policy)
                 }
-                _ => report(i, host, "off", &Material::new(None), at),
+                Some(Entry::Manual(idx)) => report(
+                    i,
+                    host,
+                    "manual",
+                    &bundle.as_ref().unwrap()[*idx],
+                    at,
+                    policy,
+                ),
+                _ => report(i, host, "off", &Material::new(None), at, policy),
             },
         )
         .collect()
@@ -317,6 +364,41 @@ pub fn metrics(out: &mut String, rows: &[Report<'_>]) {
             );
         }
     }
+
+    for field in [
+        "risk",
+        "not_after_seconds",
+        "retry_at_seconds",
+        "retry_margin_seconds",
+    ] {
+        let _ = writeln!(out, "# TYPE kubio_certificate_{field} gauge");
+        for r in rows.iter().filter(|r| r.source != "off") {
+            let value = match field {
+                "risk" => Some(r.assessment.risk as i64),
+                "not_after_seconds" => r.not_after,
+                "retry_at_seconds" => r.progress.retry_at,
+                _ => r.assessment.retry_margin_seconds,
+            };
+            if let Some(value) = value {
+                let _ = writeln!(
+                    out,
+                    "kubio_certificate_{field}{{site=\"{}\",source=\"{}\"}} {value}",
+                    r.site, r.source
+                );
+            }
+        }
+    }
+}
+
+pub fn assignments(out: &mut String, rows: &[Report<'_>], ids: &[u64]) {
+    out.push_str("# TYPE kubio_certificate_identity gauge\n");
+    for (r, id) in rows.iter().zip(ids).filter(|(r, _)| r.source != "off") {
+        let _ = writeln!(
+            out,
+            "kubio_certificate_identity{{site=\"{}\",source=\"{}\"}} {id}",
+            r.site, r.source
+        );
+    }
 }
 
 #[cfg(test)]
@@ -337,7 +419,20 @@ mod tests {
     fn first_issue_retry_expiry_and_replacement_are_distinct() {
         let mut m = Material::new(None);
         let at = now();
-        let snap = |m: &Material, t| report(0, "service.test", "acme", m, t);
+        let snap = |m: &Material, t| {
+            report(
+                0,
+                "service.test",
+                "acme",
+                m,
+                Clock {
+                    utc: t,
+                    ms: t * 1000,
+                    tick: std::time::Instant::now(),
+                },
+                Policy::default(),
+            )
+        };
         assert_eq!(snap(&m, at).state, "pending");
         m.begin();
         assert_eq!(snap(&m, at).state, "issuing");
@@ -370,15 +465,22 @@ mod tests {
         let m = Material::new(Some(make()));
         let off = Material::new(None);
         let mut rows = vec![
-            report(0, "off", "off", &off, now()),
-            report(1, "on", "manual", &m, now()),
+            report(0, "off", "off", &off, Clock::read(), Policy::default()),
+            report(1, "on", "manual", &m, Clock::read(), Policy::default()),
         ];
         assert_eq!(earliest(&rows), m.leaf.as_ref().unwrap().end as u64);
         assert!(
             rows.iter()
                 .all(|r| r.renew_at.is_none() && r.state == "unmanaged")
         );
-        rows.push(report(2, "other", "acme", &off, now()));
+        rows.push(report(
+            2,
+            "other",
+            "acme",
+            &off,
+            Clock::read(),
+            Policy::default(),
+        ));
         assert_eq!(earliest(&rows), 0);
         let mut out = String::new();
         metrics(&mut out, &rows);

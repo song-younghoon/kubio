@@ -229,7 +229,9 @@ pub(super) async fn renew_local(dir: PathBuf, host: String, state: Arc<RwLock<Ma
                     .write()
                     .unwrap()
                     .failure("local", "renewal_failed", Some(300));
-                eprintln!(r#"{{"event":"local_renewal_error","retry_seconds":300}}"#);
+                super::monitor::error(
+                    serde_json::json!({"event":"local_renewal_error","retry_seconds":300}),
+                );
                 sleep(Duration::from_secs(300)).await;
             }
         }

@@ -103,6 +103,11 @@ async fn read_reply(
 }
 
 pub async fn command(file: &Path, command: &str) -> Result<(), String> {
+    print!("{}", request(file, command).await?);
+    Ok(())
+}
+
+pub async fn request(file: &Path, command: &str) -> Result<String, String> {
     let reply = timeout(Duration::from_secs(30), async {
         let (alias, _directory) = socket_alias(&socket(file))?;
         let mut conn = UnixStream::connect(alias).await?;
@@ -113,8 +118,7 @@ pub async fn command(file: &Path, command: &str) -> Result<(), String> {
     .map_err(|_| "control timed out")?
     .map_err(|e| format!("control socket: {e}"))?;
     if let Some(text) = reply.strip_prefix("OK\n") {
-        print!("{text}");
-        Ok(())
+        Ok(text.to_owned())
     } else {
         Err(reply.trim().to_owned())
     }
@@ -175,8 +179,16 @@ impl Listeners {
                 next.config.pools[idx].inherit_exclusions(&old.config.pools[prev]);
             }
         }
-        next.start(&state.counters);
-        state.live.store(next.clone());
+        state.certificates.install(
+            next.id,
+            next.tls.as_deref(),
+            &next.config.site_names,
+            next.config.certificate_alerts,
+            || {
+                next.start(&state.counters);
+                state.live.store(next.clone());
+            },
+        );
         state.stats.reloaded.fetch_add(1, Relaxed);
         state.stats.last_reload.store(unix_seconds(), Relaxed);
         old.retire();
@@ -234,8 +246,13 @@ impl State {
         let draining = self.deadline.get().is_some();
         let reloaded = stats.reloaded.load(Relaxed);
         let last = stats.last_reload.load(Relaxed);
+        let ids = metrics.then(|| self.certificates.identities(&g.config.site_names));
         drop(history);
-        let certificates = tls::inventory(g.tls.as_deref(), &g.config.site_names);
+        let certificates = tls::inventory(
+            g.tls.as_deref(),
+            &g.config.site_names,
+            g.config.certificate_alerts,
+        );
         let active = self.limits.requests - self.requests.available_permits();
         let busy = stats.busy.load(Relaxed);
         let connections = (self.limits.connections - self.connections.available_permits()) as u64;
@@ -368,6 +385,8 @@ impl State {
                 })
                 .collect();
             tls::metrics(&mut out, &certificates);
+            tls::assignments(&mut out, &certificates, ids.as_deref().unwrap());
+            self.certificates.metrics(&mut out);
             let h = "kubio_request_duration_microseconds";
             let _ = writeln!(out, "# TYPE {h} histogram");
             let mut n = 0;
@@ -464,6 +483,11 @@ impl State {
                     }
                 }
             }
+            let _ = writeln!(
+                out,
+                "# TYPE kubio_certificate_snapshot_complete gauge\nkubio_certificate_snapshot_complete {}",
+                u8::from(!draining)
+            );
             out
         } else {
             let mut map: std::collections::BTreeMap<_, _> = fields
@@ -628,7 +652,9 @@ async fn manage(
                     {
                         return Err("inactive generation".to_owned());
                     }
-                    changed = service.publish_manual(candidate)?;
+                    changed = state
+                        .certificates
+                        .manual(service, || service.publish_manual(candidate))?;
                 }
                 Ok(serde_json::json!({"generation": current.id,"changed":changed}))
             };
@@ -710,22 +736,37 @@ pub async fn run(file: PathBuf) -> Result<(), String> {
                     }
                     continue;
                 }
-                data::Log::Event(value) => {
+                data::Log::Event(value) | data::Log::Certificate { value, .. } => {
                     value["uptime_us"] = (epoch.elapsed().as_micros() as u64).into()
                 }
                 _ => {}
             }
-            let _ = writeln!(
+            if let data::Log::Certificate { queued, .. } = &record {
+                tls::write_started(*queued);
+            }
+            let written = writeln!(
                 std::io::stderr(),
                 "{}",
                 serde_json::to_string(&record).unwrap()
             );
+            if let data::Log::Certificate { queued, .. } = record {
+                tls::write_finished(queued.elapsed(), written.is_ok());
+            }
         }
     });
     let counters = Arc::default();
+    let certificates = Arc::new(tls::Monitor::default());
+    certificates.install(
+        g.id,
+        g.tls.as_deref(),
+        &g.config.site_names,
+        g.config.certificate_alerts,
+        || {},
+    );
     g.start(&counters);
     let state = Arc::new(State {
         live: ArcSwap::from_pointee(g),
+        certificates,
         limits,
         connections: Arc::new(Semaphore::new(limits.connections)),
         requests: crate::lifetime::Slots::new(limits.requests),
@@ -738,6 +779,9 @@ pub async fn run(file: PathBuf) -> Result<(), String> {
         stats: Metrics::default(),
         log,
     });
+    state
+        .tasks
+        .spawn(state.certificates.clone().run(state.shutdown.clone()));
     let listeners = Listeners {
         http: serve_tcp(http, false, state.clone()),
         https: https.map(|l| serve_tcp(l, true, state.clone())),

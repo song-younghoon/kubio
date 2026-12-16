@@ -235,9 +235,8 @@ impl Job {
                 m.failure(phase, reason, Some(backoff));
                 super::inventory::acme_result(renewing, false);
             }
-            eprintln!(
-                r#"{{"event":"acme_error","host":"{}","phase":"{phase}","retry_seconds":{backoff}}}"#,
-                self.host
+            super::monitor::error(
+                serde_json::json!({"event":"acme_error","host":self.host,"phase":phase,"retry_seconds":backoff}),
             );
             sleep(Duration::from_secs(backoff as u64)).await;
             backoff = (backoff * 2).min(3600);
