@@ -18,6 +18,8 @@
 
 ## 성능 검증과 재개
 
+- [M33 인증서 경보](bench/M33.md) · [재현 환경](bench/results/m33/reproduce.md). 시험 환경에서 `set -o pipefail`, `sha256sum --quiet -c bench/results/m33/SHA256SUMS`, `python3 -B bench/m33_verify.py | cmp - bench/results/m33/decision.json`으로 시작한다. M32 검산은 `8017e6ad83f390942edabdb153e258e7c7683c9f`의 별도 복사본에서 한다. 등급 해제와 실제 새 연결, 로컬 사건과 외부 수집은 각각 검증한다. 다음 후보는 수집 사이에 끝난 사건을 위한 사이트별 최근 전환 조회다. 독립 호스트 검증 전 운영 전환은 보류한다. 기존 부하·L3·L4·PGO·공인 발급·외부 전송은 자동 재개하지 않는다. 아래는 이전 기록이다.
+
 - [M32 인증서 교체와 자동 복구](bench/M32.md) · [재현 환경](bench/results/m32/reproduce.md). Kubio의 운영 문제를 기준으로 네이티브 TOML과 명령을 설계하고 실제 클라이언트·원점·발급 기관의 관측으로 판정한다. 이식 정확성에 필요한 경우에만 참조판을 대조한다. 이후 과업도 구현·검증·문서화 뒤 위 규칙대로 커밋하고 정상 푸시한다.
 - 독립 환경에서 `source scripts/env.sh`와 시험 의존성 준비 후 `set -o pipefail`, `sha256sum --quiet -c bench/results/m32/SHA256SUMS`, `python3 -B bench/m32_verify.py | cmp - bench/results/m32/decision.json`으로 시작한다. M31 검산은 `9fb03b34b50f37a59fa9df6ae655dc1e4da36c2c`의 독립 복사본을 사용한다. 다음 후보는 사이트별 인증서 만료 위험 경보다. 운영 전환은 독립 호스트 검증까지 보류한다. 부하·L3·L4·PGO와 외부 CA 주문은 자동 실행하지 않는다. 아래는 과거 기록이다.
 

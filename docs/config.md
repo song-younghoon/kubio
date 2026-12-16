@@ -36,6 +36,30 @@
 
 알려진 길이가 없는 요청은 백엔드에 일부 바이트가 전달된 후 상한을 만날 수 있다. 이미 응답이 시작됐으면 연결 또는 스트림을 끝낸다. 응답 데이터는 전체 크기를 메모리에 모으지 않는다. HTTP/2의 부분 헤더 수신과 흐름 제어로 중단된 스트림에는 별도 절대 시한이 없다. 하위 라이브러리와 소켓의 제한도 적용된다. 운영 시 FD 한도에 관리·업스트림 연결과 열린 파일을 포함한다.
 
+## 인증서 경보 설정
+
+아래 로컬 예제의 `[server.certificate_alerts]`는 모든 사이트에 적용되는 기본값을 보여 준다. 생략한 항목에는 같은 기본값이 적용된다. 단위는 정수 초다.
+
+```toml
+[server]
+http_listen = "127.0.0.1:8080"
+https_listen = "127.0.0.1:8443"
+
+[server.certificate_alerts]
+warning_seconds = 1209600
+critical_seconds = 259200
+initial_grace_seconds = 120
+
+[[site]]
+host = "localhost"
+[[site.route]]
+respond = { status = 200, body = "ok" }
+```
+
+- `1 ≤ critical_seconds < warning_seconds ≤ 31536000`. 수동 인증서는 만료 14일 전부터 주의, 3일 전부터 긴급이다. 자동 인증서에는 짧은 수명을 고려한 [유효 기간 상한](tls.md#경보-판정)이 있다.
+- `1 ≤ initial_grace_seconds ≤ 86400`. 리프가 없는 관리 객체의 첫 발급 유예 시간이다. 최초 발급 실패는 유예 중에도 즉시 표시한다. 기존 리프의 만료를 유예하지 않는다.
+- `check`와 `reload`에서 범위·타입·알 수 없는 키를 검사한다. 잘못된 교체는 기존 세대를 유지한다. 정책 변경은 `reload` 성공 직후 재평가한다. 같은 자동 관리 객체를 재사용하면 최초 대기 시간도 이어진다. `cert reload`는 이 표를 적용하지 않는다. 경보 설정은 발급·갱신 일정과 무관하다.
+
 ## 사이트
 
 `[[site]]`를 한 개 이상 적는다. 각 사이트에는 `host`가 필요하다. DNS 이름은 ASCII로 적고 국제화 이름은 A-label로 바꾼다. 대소문자와 마지막 점은 무시한다. 포트는 포함하지 않는다. 정확한 이름이 우선하고 `*.example.com`은 한 레이블에만 일치한다. 중복 이름은 거절한다. 미등록 이름은 404, 유효하지 않은 호스트는 400, TLS의 SNI와 다른 등록 호스트는 421이다.
@@ -203,6 +227,8 @@ users = [
 ## 운영과 관측
 
 `run`, `reload`, `cert reload`, `status`, `metrics`, `stop`에는 같은 `-c <파일>`을 지정한다. 관리 프로토콜은 `.kubio/<파일명>.sock`에서 한 줄 요청으로만 제공한다. 소유자 전용 디렉터리 0700과 소켓 0600을 사용한다. 같은 계정의 프로세스는 관리 권한을 가지므로 서비스별 전용 계정을 권장한다. 공개 HTTP 포트에 관리 경로는 없다.
+
+`kubio cert status -c site.toml [--json] [--only-problems] [--check]`는 같은 소켓의 `status`를 읽는 전용 클라이언트다. [종료 코드와 운영 절차](operations.md#인증서-경보를-받았을-때)를 참고한다. `cert reload`와 달리 읽기 명령은 인증서 파일을 열지 않는다.
 
 `cert reload`는 이미 승인된 `site.tls.cert`·`site.tls.key` 파일만 다시 읽는다. 새 경로를 받지 않는다. 파일 내용만 바꿨을 때 [교체 절차](tls.md#수동-파일-교체)를 사용한다. `status.certificates`에 해당하는 [사이트별 상태](tls.md#사이트별-인증서-상태)와 최상위 `generation`을 함께 확인한다. `reload`와 `cert reload`는 같은 쓰기 순서를 사용한다.
 

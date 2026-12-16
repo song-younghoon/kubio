@@ -1,5 +1,46 @@
 # Kubio 장애 대응과 설정 복구
 
+## 인증서 경보를 받았을 때
+
+1. 서비스 소유자 계정으로 실행 중인 설정 경로를 지정한다. 첫 행의 이름·세대와 실제 장애 사이트를 대조한다. `first_site`는 현재 설정의 0부터 시작하는 번호다. 문제가 없으면 `null`이다. 로그나 호스트가 포함된 관리 응답은 비공개로 보관한다.
+
+```bash
+cfg=site.toml
+rc=0
+kubio cert status -c "$cfg" --only-problems --check || rc=$?
+printf 'cert status exit=%s\n' "$rc"
+kubio cert status -c "$cfg" --json
+kubio metrics -c "$cfg" | grep '^kubio_certificate_'
+```
+
+| 종료 | 셸에서의 해석 |
+|---|---|
+| 0 | `--check`에서는 감시 대상이 모두 정상이다. `monitored=0`이면 TLS 대상이 없다. 옵션 생략 시 조회 자체가 성공했다는 뜻이다. |
+| 1 | 주의 또는 최초 발급 준비. 유예 중 준비만 있는지 `risk`를 본다. |
+| 2 | 긴급 또는 제공 불가. 잔여 시간과 새 연결부터 확인한다. |
+| 3 | 제어 소켓 오류·시간 초과, 준비 전·종료 중, 구형 응답·잘린 응답·4 MiB 초과 등으로 확인할 수 없다. 서비스와 소켓 권한을 확인한다. |
+| 64 | 인자 오류. `kubio --help`를 확인한다. |
+
+2. `--only-problems`는 불가 → 긴급 → 주의 → 준비 순으로 표시한다. 같은 등급에서는 만료 정보가 없는 대상을 먼저, 이후 만료가 빠른 대상부터 보여 준다. 전체 수 `total`, 대상 수 `monitored`, 준비 포함 문제 수 `problems`는 필터와 무관하다. `--json`의 `certificates` 배열에서 `risk_reasons`, `action`, `consecutive_failures`, `failure_stage`를 확인한다.
+3. `expiring`·`imminent`가 수동 인증서에 뜨면 교체 쌍과 되돌릴 쌍을 준비한다. `replacement_failed`면 일괄 교체에서 거절된 모든 쌍을 고친다. 자동 관리의 `first_issue`만 있으면 기다린다. `issuance_overdue`·`renewal_delayed`·`retry_overdue`는 허가 대기, CA와 저장소를 확인한다. `retry_at_or_after_expiry`면 다음 시도 전에 서비스가 끊길 수 있다. 아래 원인별 조치를 즉시 시작한다. `not_yet_valid`이면 운영 시각과 발급 시각을 대조한다. `expired`면 같은 프로세스의 다른 이름도 따로 확인한다. 경보 기능은 주문·백오프·라우팅·재로드를 조작하지 않는다.
+4. 수동 파일을 복구한 경우에만 `kubio check -c "$cfg"` 후 `kubio cert reload -c "$cfg"`를 실행한다. 자동 관리라면 작업 원인을 고친 뒤 다음 시도와 게시를 확인한다. 연속 실패가 0이고 다음 갱신이 예약됐는지 확인한다. 경보 해제 뒤 새 프로세스로 전체 핸드셰이크를 수행해 신뢰 루트·SNI·호스트와 실제 지문을 대조한다. 예를 들어 실습 이름과 포트, 신뢰 파일을 실제 값으로 채운다.
+
+```bash
+set -o pipefail
+openssl s_client -connect "127.0.0.1:$port" -servername "$host" \
+  -verify_hostname "$host" -verify_return_error -CAfile "$root" -no_ticket </dev/null |
+  openssl x509 -noout -dates -fingerprint -sha256
+kubio cert status -c "$cfg" --json --check
+```
+
+### 지표와 누락 판단
+
+`kubio_certificate_` 뒤에 붙는 `risk`·`not_after_seconds`·`retry_at_seconds`·`retry_margin_seconds`는 숫자 `site`와 제한된 `source`를 쓴다. TLS 비활성은 제외하고 값이 없으면 해당 시계열을 생략한다. 여유 0은 실제 표본이다. 등급은 [판정표](tls.md#경보-판정)에 따른다. `identity`는 프로세스 내 관측을 구분하는 불투명한 숫자 값이다. [수집기](../examples/m33/monitor/README.md)는 이를 이용해 같은 번호에 새 사이트가 들어왔을 때 라벨을 교체한다. 기존 전체 `kubio_certificate_expires_seconds`의 0은 발급 대기 또는 인증서 없음도 뜻하므로 만료 경보에는 쓰지 않는다.
+
+`transitions_total{risk}`는 목적 등급별 사건 수, `recoveries_total`은 정상 복귀 수다. `event_drops_total`은 인증서 로그의 큐 포화·출력 실패 수이며 `observer_lag_seconds`는 타이머 지연과 인증서 로그의 큐 진입부터 쓰기까지 관측한 최대 지연이다. 쓰기 중인 인증서 사건도 조회 시 반영한다. 앞선 일반 로그가 막힌 동안에는 인증서 쓰기를 시작하기 전까지 지연이 드러나지 않을 수 있다. 누계와 최대치는 재시작 때 초기화된다. 누락이 늘면 출력 소비자와 `server.limits.log_buffer`를 확인하고 관리 상태를 다시 읽는다. 누계만으로 과거 사이트를 복원할 수 없다.
+
+수집 장애 경보가 먼저라면 마지막 성공 시각과 소켓, 파일 권한, exporter 상태부터 확인한다. 서버의 전환 기록, 수집기 관측, 실제 알림 수신은 각기 다르다. 짧은 위험이 수집 사이에 끝나면 누계와 로컬 사건을 확인한다.
+
 ## 인증서 장애 대응
 
 먼저 `kubio status -c site.toml`의 `generation`과 [사이트별 인증서](tls.md#사이트별-인증서-상태)를 대조한다. `ready`나 가장 이른 만료 값만으로 특정 이름의 HTTPS 가용성을 판단하지 않는다.

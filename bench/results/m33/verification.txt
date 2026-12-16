@@ -1,0 +1,70 @@
+M33 · 2026-12-16 · Linux x86_64 · 실행 환경과 명령은 build.json 및 reproduce.md 참조
+
+시작과 선행 검산
+main, upstream origin/main, HEAD 및 원격 8017e6ad83f390942edabdb153e258e7c7683c9f
+인덱스·작업 트리·미추적 파일 비어 있음. 양쪽 고유 커밋 0개.
+수정 전 sha256sum --quiet -c bench/results/m32/SHA256SUMS 통과
+수정 전 set -o pipefail 아래 python3 -B bench/m32_verify.py | cmp - bench/results/m32/decision.json 통과
+수정 후 git archive 8017e6a의 별도 경로에서도 동일한 두 검산 통과
+고정 auto.json에서 early·late·disk의 리프 관측 20건 선행 재생. 결과 replay.json
+
+빌드와 정적 검사
+Rust 1.100.1, LLVM 23.1.5, cargo 1.100.1, Cargo.toml·Cargo.lock·rust-toolchain.toml 불변
+신규 제품 의존성 없음. RustSec 새 감사는 실행하지 않음. Prometheus, node_exporter 및 Pebble은 별도 프로세스와 고정한 공식 배포본 사용.
+cargo fmt --all --check 통과. 두 구성별 cargo clippy --offline --locked --workspace --all-targets -- -D warnings 통과
+각각 별도 출력 경로의 cargo build --release --locked --offline 통과. 기본 http3와 --no-default-features. PGO 미사용.
+최종 증분 빌드에서 Cargo가 보고한 구간별 시간. 도구 설치·이전 입력 캐시 준비·편집 시간은 포함하지 않음.
+new
+Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.82s
+Finished `release` profile [optimized] target(s) in 6.58s
+Finished `test` profile [unoptimized + debuginfo] target(s) in 3.47s
+test result: ok. 74 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+Finished `test` profile [unoptimized + debuginfo] target(s) in 3.19s
+lean
+Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.80s
+Finished `release` profile [optimized] target(s) in 6.09s
+Finished `test` profile [unoptimized + debuginfo] target(s) in 3.17s
+test result: ok. 74 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+Finished `test` profile [unoptimized + debuginfo] target(s) in 2.73s
+기능 구성마다 74개 단위 검사에 위험 판정 5개, CLI 3개 포함. 실서버 시간에는 사전 컴파일한 통합 검사와 Cargo 호출 포함.
+일반판과 CLI를 dist/m33에서 SHA-256 대조. 과거 dist/m32 불변. CLI는 생성한 kubio-migrate와 기존 zipapp의 바이트 일치.
+ruff check 및 ruff format --check 통과. Python 소스 11개. scripts/migrate_rules.py 169 기능·51개 한정 규칙 참조 통과.
+test_migrate*.py 111개 통과 (6.736초). 실제 배포 및 Caddy 대조 없음.
+tests/docs.py에서 추가한 경보 설정 단편에 사이트가 없어 최초 확인 실패. localhost를 포함한 완전한 예제로 수정 후 기본·기능 제외 release에서 TOML 각 12개 통과. Caddyfile은 검사하지 않음.
+일반판 --help 및 cert status --help 확인. 소켓 없음·기동·종료·구형·잘못된 응답·크기 초과 3, 잘못된 인자 64, 조회 성공 시 --check 0·1·2.
+운영 절차·실습·재현 문서의 Bash 블록 구문 검사 통과.
+
+Prometheus/promtool 3.13.7, node_exporter 1.13.1. 구성·규칙·규칙 시험과 수집기 단위 검사 출력
+Checking examples/m33/monitor/prometheus.yml
+  SUCCESS: 1 rule files found
+ SUCCESS: examples/m33/monitor/prometheus.yml is valid prometheus config file syntax
+
+Checking examples/m33/monitor/alerts.yml
+  SUCCESS: 7 rules found
+
+Checking examples/m33/monitor/alerts.yml
+  SUCCESS: 7 rules found
+
+  SUCCESS
+
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.029s
+
+OK
+
+실서버 시간. 초 단위이며 각 시도의 사전 계획 생성·시작·대기·측정·정리를 포함한다.
+초기 실행은 manual, auto, monitor, orders, admin, regression 순서. 합산 상한 283초에 외부 5초를 따로 남겼다.
+최초 수집 4초 기다림 실패를 보관했다. 100.301초 사용 후 수집 보강, 111.681초 사용 후 로그 정체 주문 시험 추가. 매번 남은 누적 예산과 단계 상한 중 작은 값을 사용했다.
+manual 10.271 pass
+auto 40.953 pass
+monitor 4.772 exit 1 [('trial.py', 470), ('trial.py', 462), ('trial.py', 386), ('trial.py', 315), ('tls.py', 37)]
+orders 29.636 pass
+admin 0.218 pass
+regression 14.451 pass
+monitor-2 11.38 pass
+pressure 21.17 pass
+원장 합계 132.851초. 외부 5초 포함 137.851/330초. 이전 실패 및 추가 대조 포함. 각 실행의 명령·허용 오차·결과는 해당 디렉터리의 *.plan.json과 원장 참조.
+전체 실서버 49개 독립 계약 통과. 별도로 기존 P17 업무 9개와 stderr 정체 중 같은 핵심 업무, 관리 오류 조합 10개, 양쪽 통합 및 관련 회귀 7단계 통과.
+신규 변조 17개와 업무 변조 9개 거절. 주문 송수신 및 제어·로그의 합성 비밀 표식 검출 0건. 스테이징 파일과 추가 diff에서 PEM 본문·인증 해시·자격·세션 표식·URL 자격 패턴 검출 0건.
+확인하지 않은 범위는 bench/M33.md 및 docs/deferred-validation.md 참조.
