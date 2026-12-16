@@ -1,5 +1,6 @@
 """Terminal actions and fixed HTTP transformations supported by the migration profile."""
 
+import hashlib
 import ipaddress
 import json
 import re
@@ -44,6 +45,8 @@ PROBE_FIELDS = {
 PROBE_VERIFY = (
     "대상별 점검 결과와 일반 요청 수신을 대조하고 장애·복귀 시점을 확인하세요."
 )
+BALANCES = {"round_robin": "P06", "least_conn": "P07", "random": "P08", "first": "P11"}
+SINGLE_VERIFY = "단일 원점에 능동 점검·재시도가 없습니다. Kubio 기본 수동 제외를 유지하므로 통신 장애 직후의 동작이 다를 수 있습니다."
 
 
 BLOCKED = {
@@ -60,6 +63,15 @@ BLOCKED = {
     "client_ip": ("match", "M11"),
     "remote_ip": ("match", "M12"),
     "dynamic": ("upstream", "P20"),
+    **{
+        k: ("passive", "P17")
+        for k in ("fail_duration", "max_fails", "unhealthy_status", "unhealthy_latency")
+    },
+    "unhealthy_request_count": ("capacity", "P18"),
+    **{
+        k: ("retry", "P19")
+        for k in ("lb_retries", "lb_try_duration", "lb_try_interval", "lb_retry_match")
+    },
     "php_fastcgi": ("upstream", "P23"),
     "tls_insecure_skip_verify": ("tls", "T02"),
     "tls_server_name": ("tls", "T03"),
@@ -164,6 +176,21 @@ def origin(raw):
     if match[1] and match[3] == "443":
         return None
     return (match[1] or "http") + "://" + match[2] + ":" + match[3]
+
+
+def business_origin(raw):
+    """Static HTTP only. Avoid legacy numeric host spellings and ambiguous ports."""
+    value = origin(raw)
+    if not value or not value.startswith("http://"):
+        return None
+    host, port = value[7:].split(":")
+    if port == "443" or host == "0.0.0.0":
+        return None
+    if re.fullmatch(
+        r"(?:0[xX][a-fA-F0-9]+|[0-9]+)(?:\.(?:0[xX][a-fA-F0-9]+|[0-9]+))*", host
+    ) and not address(value[7:]):
+        return None
+    return value
 
 
 def milliseconds(value):
@@ -466,34 +493,68 @@ def redirect(args):
     }
 
 
-def proxy(site, node, args, route, table):
+def protected_pool_name(site, match, route):
+    # A reload inherits exclusions by name AND equal pool configuration. Bind
+    # the name to a service, not its incidental position in the branch list.
+    # No account names, hashes or credentials go into the service identifier.
+    context = {k: v for k, v in route.items() if k != "basic_auth"}
+    key = [site.fields["host"], site.port, match, "basic_auth" in route, context]
+    digest = hashlib.sha256(json.dumps(key, sort_keys=True).encode()).digest()
+    return "pool_" + str(1 + int.from_bytes(digest[:16], "big"))
+
+
+def proxy_targets(site, node, args, protected):
+    """Reject malformed or ambiguous protected endpoints at the offending token."""
     trace = site.trace
-    targets = [origin(x) for x in args]
+    parse = business_origin if protected else origin
+    targets = [parse(x) for x in args]
+    if protected:
+        unique = set()
+        for i, target in enumerate(targets):
+            if not target or target.lower() in unique or i >= 256:
+                token = node.tokens[i + 1]
+                fid = "P21" if "{" in token.value else "P01"
+                trace.fail(node, "session_proxy", [fid], at=token)
+                return None
+            unique.add(target.lower())
     if (
-        not 1 <= len(args) <= 256
-        or None in targets
-        or len(set(targets)) != len(targets)
+        1 <= len(args) <= 256
+        and None not in targets
+        and len(set(targets)) == len(targets)
     ):
-        fid = (
-            "P21"
-            if any("{" in a or a.startswith("unix/") for a in args)
-            else "T01"
-            if any(a.startswith("https:") for a in args)
-            else "P01"
-        )
-        for opt in node.children or []:
-            reject(trace, opt)
-        trace.fail(
-            node,
-            "upstream",
-            ["P20"]
-            if any(words(n)[0] == "dynamic" for n in node.children or [])
-            else [fid],
-        )
+        return targets
+    fid = (
+        "P21"
+        if any("{" in a or a.startswith("unix/") for a in args)
+        else "T01"
+        if any(a.startswith("https:") for a in args)
+        else "P01"
+    )
+    for opt in node.children or []:
+        reject(trace, opt)
+    trace.fail(
+        node,
+        "upstream",
+        ["P20"]
+        if any(words(n)[0] == "dynamic" for n in node.children or [])
+        else [fid],
+    )
+    return None
+
+
+def proxy(site, node, args, route, table, *, protected_match=None):
+    trace = site.trace
+    protected = protected_match is not None
+    targets = proxy_targets(site, node, args, protected)
+    if not targets:
         return
     h2c = any(t.startswith("h2c:") for t in targets)
     pool = {"targets": targets}
-    pool_name = "pool_" + str(len(site.compiler.pools) + 1)
+    pool_name = (
+        protected_pool_name(site, protected_match, route)
+        if protected
+        else "pool_" + str(len(site.compiler.pools) + 1)
+    )
     pool_key = "upstream." + pool_name + "."
     set_host = False
     seen = set()
@@ -507,6 +568,31 @@ def proxy(site, node, args, route, table):
                 reject_probe(trace, opt, "duplicate_probe_option")
             else:
                 checks[op] = opt
+            continue
+        if protected and op != "lb_policy":
+            # This is a closed profile. Never pass protected requests through
+            # the general Host, header_up/down or transport handlers below.
+            if op in ("header_up", "header_down"):
+                if (
+                    "basic_auth" in route
+                    and op == "header_up"
+                    and opt.children is None
+                    and a
+                    and a[0].lower() == USER_HEADER.lower()
+                ):
+                    identity(site, opt, a, route, table)
+                else:
+                    trace.fail(
+                        opt,
+                        "session_proxy",
+                        [
+                            "A03" if "forward_auth" in route else "A02",
+                            "H02" if op == "header_up" else "H03",
+                            "P01",
+                        ],
+                    )
+            else:
+                reject(trace, opt)
             continue
         if opt.children is not None:
             reject(trace, opt)
@@ -547,9 +633,20 @@ def proxy(site, node, args, route, table):
                 trace.note(opt, ["H02" if up else "H03"], targets=[table + "." + key])
             else:
                 trace.fail(opt, "header", ["H02" if up else "H03"])
-        elif op == "lb_policy" and a == ["round_robin"]:
-            pool["balance"] = "round_robin"
-            trace.note(opt, ["P06"], targets=[pool_key + "balance"])
+        elif (
+            op == "lb_policy"
+            and len(a) == 1
+            and (
+                a[0] == "round_robin"
+                or (protected and "forward_auth" in route and a[0] in BALANCES)
+            )
+        ):
+            pool["balance"] = a[0]
+            keys = [pool_key + "balance"]
+            if a[0] == "least_conn":
+                pool["random_ties"] = True
+                keys.append(pool_key + "random_ties")
+            trace.note(opt, [BALANCES[a[0]]], targets=keys)
         elif op == "stream_close_delay":
             delay = milliseconds(a[0]) if len(a) == 1 else None
             if not delay or delay != site.compiler.grace or h2c:
@@ -564,14 +661,16 @@ def proxy(site, node, args, route, table):
                 )
         elif op == "lb_policy":
             ids = {
-                "least_conn": "P07",
-                "random": "P08",
+                **BALANCES,
                 "random_choose": "P09",
-                "first": "P11",
                 "ip_hash": "P12",
                 "cookie": "P14",
             }
-            trace.fail(opt, "upstream", [ids[a[0]]] if a and a[0] in ids else [])
+            trace.fail(
+                opt,
+                "balance" if protected else "upstream",
+                [ids[a[0]]] if a and a[0] in ids else [],
+            )
         else:
             reject(trace, opt)
     defaults = (
@@ -579,6 +678,22 @@ def proxy(site, node, args, route, table):
         if checks
         else {}
     )
+    if protected and any(
+        n.start not in trace.entries or incompatible(trace.entries[n.start])
+        for n in walk(node.children or [])
+    ):
+        # Don't advertise an invented fallback policy for a rejected block.
+        trace.fail(node, "session_proxy", ["P01"], code="blocked_pool")
+        return
+    if protected and (len(targets) > 1 or len(pool) > 1):
+        if "basic_auth" in route and (pool.get("balance") != "round_robin" or checks):
+            trace.fail(node, "session_basic", ["A02", "P06"])
+            return
+        if "balance" not in pool:
+            pool["balance"] = "random"
+            defaults["balance"] = "lb_policy"
+        pool.update(passive_health=False, retries=0)
+        defaults.update(passive_health="fail_duration", retries="lb_retries")
     if (
         h2c
         and (not set_host or len(targets) != 1 or len(pool) > 1)
@@ -589,9 +704,23 @@ def proxy(site, node, args, route, table):
     route["preserve_host"] = not set_host
     ids = ["T11" if h2c else "P01", "P02" if set_host else "P03"]
     if len(pool) > 1 or len(targets) > 1:
+        if pool_name in site.compiler.pools:
+            trace.fail(node, "scope", ["R03"], code="duplicate_branch")
+            return
         route["upstream"] = pool_name
         site.compiler.pools[pool_name] = pool, defaults
-        trace.note(node, ids, targets=[table + ".upstream", pool_key + "targets"])
+        keys = [table + ".upstream", pool_key + "targets"]
+        if protected:
+            ids.extend([BALANCES[pool["balance"]], "P17", "P19"])
+            keys.extend(
+                [
+                    table + ".preserve_host",
+                    pool_key + "balance",
+                    pool_key + "passive_health",
+                    pool_key + "retries",
+                ]
+            )
+        trace.note(node, ids, targets=keys)
         # Never advertise inferred 1/1 defaults from a malformed block.
         if "health_path" in pool and not any(
             n.start not in trace.entries or incompatible(trace.entries[n.start])
@@ -612,7 +741,14 @@ def proxy(site, node, args, route, table):
             )
     else:
         route["proxy"] = targets[0]
-        trace.note(node, ids, targets=[table + ".proxy"])
+        trace.note(
+            node,
+            ids,
+            verify=SINGLE_VERIFY if protected else None,
+            targets=[table + ".proxy", table + ".preserve_host"]
+            if protected
+            else [table + ".proxy"],
+        )
 
 
 def literal(value):

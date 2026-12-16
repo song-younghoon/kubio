@@ -40,7 +40,7 @@ class Once(argparse.Action):
 def arguments(argv):
     parser = Arguments(prog="kubio-migrate", allow_abbrev=False, description=__doc__)
     parser.add_argument(
-        "--version", action="version", version="%(prog)s M29 (kubio.migrate.v1)"
+        "--version", action="version", version="%(prog)s M30 (kubio.migrate.v1)"
     )
     commands = parser.add_subparsers(dest="command", required=True)
     for name, help_text in (
@@ -78,19 +78,18 @@ def arguments(argv):
                 required=True,
                 help="1..1024 completed active probes, S=success F=failure",
             )
-        else:
-            p.add_argument(
-                "--probe-counting",
-                action=Once,
-                choices=(CHOICE,),
-                help="opt into Caddy 2.11.9 active probe counts only for thresholds above 1, without overlapping checks",
-            )
-            p.add_argument(
-                "--auth-input",
-                action=Once,
-                choices=("session",),
-                help="confirm forward_auth only depends on Cookie, Authorization, Host, query and server-generated X-Forwarded fields; no arbitrary request headers",
-            )
+        p.add_argument(
+            "--probe-counting",
+            action=Once,
+            choices=(CHOICE,),
+            help="opt into Caddy 2.11.9 active probe counts only for thresholds above 1, without overlapping checks",
+        )
+        p.add_argument(
+            "--auth-input",
+            action=Once,
+            choices=("session",),
+            help="confirm forward_auth only depends on Cookie, Authorization, Host, query and server-generated X-Forwarded fields; no arbitrary request headers",
+        )
         if name == "convert":
             p.add_argument("--kubio", default="kubio", help="trusted Kubio executable")
             p.add_argument("--out", type=Path, required=True, help="new TOML file")

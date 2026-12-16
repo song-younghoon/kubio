@@ -113,7 +113,7 @@ PROBLEMS = {
     ),
     "session_basic": (
         "Basic과 외부 인증의 보호 범위나 업무 원점에서 사용하는 신원이 섞일 수 있습니다.",
-        "별도 handle의 route에서 Basic 인증, 두 자격 제거, 전용 원점과 검증된 ID의 header_up 한 개를 확인하세요.",
+        "별도 handle의 route에서 Basic 인증, 두 자격 제거, 전용 단일 원점 또는 점검 없는 명시적 round_robin 풀과 검증된 ID의 header_up 한 개를 확인하세요.",
     ),
     "session_shadow": (
         "우선순위가 높은 분기가 다른 인증 정책 전체를 가려 해당 경로의 보호 여부를 확인할 수 없습니다.",
@@ -141,7 +141,27 @@ PROBLEMS = {
     ),
     "session_proxy": (
         "업무 원점이나 신원 필드의 최종 전달 상태를 확정할 수 없습니다.",
-        "인증 서버와 다른 고정 HTTP 원점 하나를 지정하고 별도 헤더 편집·재작성이 없는지 확인하세요.",
+        "인증 서버와 겹치지 않는 고정 HTTP 원점 1~256개를 지정하고 주소 중복·DNS 별칭·헤더 편집을 확인하세요.",
+    ),
+    "balance": (
+        "가용 원점 집합과 요청 분포를 보존할 수 없습니다.",
+        "세션 분기에서 round_robin, random, first, least_conn 중 한 정책만 검증했습니다. 기존 분산 정책을 유지하고 선택 범위를 확인하세요.",
+    ),
+    "shared_least_conn": (
+        "다른 풀과 주소를 공유하면 진행 중 요청 수를 세는 범위가 달라질 수 있습니다.",
+        "least_conn의 모든 원점이 이 분기 전용인지 확인하세요. 공유가 필요하면 기존 구성을 유지하세요.",
+    ),
+    "passive": (
+        "명시적으로 설정한 일반 요청 장애 판정 기준과 제외 기간을 보존할 수 없습니다.",
+        "세션 풀은 수동 점검이 꺼진 기본 상태만 지원합니다. 기존 장애 정책을 유지하고 개별 검증 후 다시 분석하세요.",
+    ),
+    "capacity": (
+        "과부하 시 대상 선택과 요청 거절 기준이 달라질 수 있습니다.",
+        "기존 운영 정책을 보존하세요. Kubio의 대상별 허가와 대기열은 별도로 확인해야 합니다.",
+    ),
+    "retry": (
+        "재시도 횟수와 본문 재전송 조건을 보존할 수 없습니다.",
+        "명시적인 재시도 정책은 변환하지 않습니다. 기존 서비스를 유지하고 업무 중복 처리 위험을 확인하세요.",
     ),
     "session_public": (
         "공개 경로를 통한 인증 정보 전달이나 신원 위조 가능성을 배제할 수 없습니다.",
@@ -472,8 +492,30 @@ def render_text(report):
             query = {"preserve": "유지", "replace": "교체", "clear": "삭제"}[
                 b["query_action"]
             ]
-            dest = b["origin"] or f"고정 응답 {b['status']}"
+            pool = b.get("pool")
+            dest = pool["name"] if pool else b["origin"] or f"고정 응답 {b['status']}"
             lines.append(f"  {b['auth']}  {when} {b['path']}  쿼리 {query} → {dest}")
+            if pool:
+                source = (
+                    "Caddy 2.11.9 기본값"
+                    if pool["balance_source"] == "caddy_default"
+                    else "명시값"
+                )
+                ties = "  동률 무작위" if pool["random_ties"] else ""
+                health = (
+                    f"{pool['health_path']} ({pool['health_counting']})"
+                    if pool["health_path"]
+                    else "없음"
+                )
+                lines.extend(
+                    [
+                        f"  {pool['line']}행  upstream.{dest}.targets = "
+                        + ", ".join(pool["targets"]),
+                        f"  balance = {pool['balance']} ({source}){ties}  능동 점검 {health}",
+                        "  수동 제외 끔 (passive_health = false)  업무 재시도 없음 (retries = 0)",
+                        "  원점당 128건, 대기열 없음. 주소 간 DNS 별칭과 원점별 실제 수신을 확인하세요.",
+                    ]
+                )
             if b["verify"]:
                 source = "변환된" if b["transform"] == "before_auth" else "원래"
                 lines.append(

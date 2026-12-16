@@ -139,6 +139,18 @@ class Session(unittest.TestCase):
             self.assertIn("X-Forwarded-Uri", entry["forward_auth"]["inputs"])
             self.assertTrue(entry["forward_auth"]["limits"])
 
+    def test_session_second_origin_uses_caddy_default(self):
+        # Same input that M29 blocked with session_proxy.
+        source = site(ROUTE.replace(PROXY, PROXY + " 127.0.0.1:9222"))
+        report, (route,) = self.inspect(source)
+        (pool,) = [i["branch"]["pool"] for i in report["items"] if "branch" in i]
+        self.assertEqual(route["upstream"], pool["name"])
+        self.assertEqual(
+            pool["targets"], ["http://127.0.0.1:9101", "http://127.0.0.1:9222"]
+        )
+        self.assertEqual(pool["balance"], "random")
+        self.assertEqual(pool["balance_source"], "caddy_default")
+
     def test_roles_canonicalized_and_copied_only_when_configured(self):
         for values, expected in (
             ("", {}),
@@ -276,7 +288,6 @@ class Session(unittest.TestCase):
         ):
             self.inspect(site(ROUTE.replace(REMOVE, variant)), expected="session_strip")
         for variant in (
-            PROXY + " 127.0.0.1:9222",
             PROXY + " {\nheader_up Remote-User " + self.secret + "\n}",
             PROXY.replace("9101", "9191"),
         ):
@@ -617,11 +628,15 @@ sys.exit(1)
             site(prefix + accounts + "extra " + bcrypt() + "\n" + suffix + SHARED),
             expected="auth_count",
         )
-        self.inspect(source.replace("9102", "9101"), expected="session_basic")
+        self.inspect(
+            source.replace("127.0.0.1:9102", "127.0.0.1:9101"), expected="session_basic"
+        )
         self.inspect(
             source.replace("request_header -Cookie", "", 1), expected="session_basic"
         )
-        self.inspect(source.replace("9102", "9191"), expected="session_proxy")
+        self.inspect(
+            source.replace("127.0.0.1:9102", "127.0.0.1:9191"), expected="session_proxy"
+        )
 
     def test_session_not_expanded_past_route_limit(self):
         extra = "".join(f"handle /p{i} {{\nrespond ok 200\n}}\n" for i in range(254))

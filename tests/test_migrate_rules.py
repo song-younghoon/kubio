@@ -364,7 +364,7 @@ reverse_proxy 127.0.0.1:9031 {
             set(RULES["P16"]["options"]), fields.keys() | {"health_timeout"}
         )
         self.assertEqual(len(RULES), 169)
-        self.assertEqual(sum(bool(r["scope"]) for r in RULES.values()), 46)
+        self.assertEqual(sum(bool(r["scope"]) for r in RULES.values()), 51)
 
     def test_threshold_rules_block_mixed_sequence_differences(self):
         for name in ("health_passes", "health_fails"):

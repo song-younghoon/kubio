@@ -5,6 +5,7 @@ branch independently. Route sorting never crosses the authentication step.
 """
 
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 
 from .actions import words
@@ -32,6 +33,20 @@ class Branch:
             return "basic"
         return "public"
 
+    @property
+    def proxy_node(self):
+        # Protected chains always end in a proxy. Do not search for a directive
+        # by name in arbitrary child rows such as Basic account definitions.
+        if self.auth == "public":
+            return self.node.children[0]
+        chain = self.node if words(self.node)[0] == "route" else self.node.children[0]
+        return chain.children[-1]
+
+    def targets(self, pools):
+        if name := self.action.get("upstream"):
+            return pools[name][0]["targets"]
+        return [self.action["proxy"]] if "proxy" in self.action else []
+
     def covers(self, other):
         """True when every request to the other branch is claimed here."""
         match = self.condition
@@ -53,7 +68,7 @@ class Branch:
 
         return "headers" not in match or headers(match) == headers(other.condition)
 
-    def describe(self):
+    def describe(self, pools):
         """Report predicate kinds and destinations, never header or query values."""
         a = self.action
         has_edit = "rewrite" in a or "strip_prefix" in a
@@ -63,7 +78,7 @@ class Branch:
         query = "preserve"
         if "rewrite_query" in a:
             query = "replace" if a["rewrite_query"] else "clear"
-        return {
+        summary = {
             "rank": self.rank,
             "order": self.order,
             "group": 1,
@@ -86,6 +101,25 @@ class Branch:
             "origin": a.get("proxy"),
             "status": a.get("respond", {}).get("status"),
         }
+        if name := a.get("upstream"):
+            p, defaults = pools[name]
+            summary["pool"] = {
+                "name": name,
+                "line": self.proxy_node.tokens[0].line,
+                "targets": p["targets"],
+                "balance": p["balance"],
+                "balance_source": "caddy_default"
+                if "balance" in defaults
+                else "explicit",
+                "random_ties": p.get("random_ties", False),
+                "health_path": label(p["health_path"]) if "health_path" in p else None,
+                "health_counting": p.get("health_counting", "consecutive")
+                if "health_path" in p
+                else None,
+                "passive_health": p["passive_health"],
+                "retries": p["retries"],
+            }
+        return summary
 
 
 def valid_match(t, node, condition, named):
@@ -203,22 +237,45 @@ def lower(site, branch):
 
 def check_group(site, group):
     t = site.trace
-    sessions = {b.action["proxy"].lower() for b in group if b.auth == "session"}
+    pools = site.compiler.pools
+    origins = [[v.lower() for v in b.targets(pools)] for b in group]
+    uses = Counter(x for targets in origins for x in targets)
+    sessions = {
+        x
+        for b, targets in zip(group, origins, strict=True)
+        if b.auth == "session"
+        for x in targets
+    }
     checks = {
         b.action["forward_auth"]["url"].split("/", 3)[2]
         for b in group
         if b.auth == "session"
     }
+    total = 0
     for index, b in enumerate(group):
-        proxy = b.action.get("proxy")
         if not b.action:
             continue
-        if proxy and proxy.split("/", 3)[2] in checks:
-            t.fail(b.node, "session_proxy", ["A03", "P01"])
-        elif b.auth == "basic" and proxy.lower() in sessions:
-            t.fail(b.node, "session_basic", ["A02", "A03"])
-        elif b.auth == "public" and proxy and proxy.lower() not in sessions:
-            t.fail(b.node, "session_public", ["A03", "H02"])
+        name = b.action.get("upstream")
+        least = name and pools[name][0]["balance"] == "least_conn"
+        for slot, target in enumerate(origins[index], 1):
+            proxy = b.proxy_node
+            token = proxy.tokens[slot]
+            authority = target.split("/", 3)[2]
+            port = authority.split(":")[1]
+            total += 1
+            if total > 1024:
+                t.fail(proxy, "limit", ["P01"], code="limit_targets", at=token)
+            elif authority in checks or (
+                authority.startswith("localhost:")
+                and any(c.endswith(":" + port) for c in checks)
+            ):
+                t.fail(proxy, "session_proxy", ["A03", "P01"], at=token)
+            elif b.auth == "basic" and target in sessions:
+                t.fail(proxy, "session_basic", ["A02", "A03"], at=token)
+            elif b.auth == "public" and target not in sessions:
+                t.fail(proxy, "session_public", ["A03", "H02"], at=token)
+            elif least and uses[target] > 1:
+                t.fail(proxy, "shared_least_conn", ["P07"], at=token)
         for first in group[:index]:
             if not first.action or not first.covers(b):
                 continue
@@ -231,7 +288,7 @@ def check_group(site, group):
                 break
 
         row = t.entries[b.node.start]
-        row["branch"] = b.describe()
+        row["branch"] = b.describe(pools)
         if b.shadowed_by and row["decision"] not in BLOCK:
             row.update(
                 decision="shadowed",

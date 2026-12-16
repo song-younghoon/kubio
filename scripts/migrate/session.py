@@ -8,7 +8,15 @@ check and gone before the sole business proxy.
 import re
 
 from . import auth
-from .actions import address, origin, respond, safe_path, words
+from .actions import (
+    SINGLE_VERIFY,
+    address,
+    business_origin,
+    proxy,
+    respond,
+    safe_path,
+    words,
+)
 from .routes import link_sources
 
 FIELDS = {
@@ -161,8 +169,7 @@ def public(site, wrapper, table):
         len(rows) != 1
         or words(rows[0])[0] != "reverse_proxy"
         or len(rows[0].tokens) != 2
-        or not (target := origin(rows[0].tokens[1].value))
-        or not target.startswith("http://")
+        or not (target := business_origin(rows[0].tokens[1].value))
     ):
         t.fail(wrapper, "session_public", ["A03", "R03"])
         return None
@@ -191,7 +198,12 @@ def public(site, wrapper, table):
     if pending:
         t.fail(proxy, "session_public", ["A03", "H02"])
         return None
-    t.note(proxy, ["P01", "P03"], targets=[table + ".proxy", table + ".preserve_host"])
+    t.note(
+        proxy,
+        ["P01", "P03"],
+        targets=[table + ".proxy", table + ".preserve_host"],
+        verify=SINGLE_VERIFY,
+    )
     return {
         "proxy": target,
         "preserve_host": True,
@@ -215,14 +227,14 @@ def credentials(t, edits, targets, ids):
     return not pending
 
 
-def basic(site, wrapper, table):
+def basic(site, wrapper, table, match):
     """One separate, terminal Basic policy. Never chain it with forward_auth."""
     t = site.trace
     rows = wrapper.children
     if len(rows) != 4 or words(rows[-1])[0] != "reverse_proxy":
         t.fail(wrapper, "session_basic", ["R02", "A02"])
         return None
-    node, *edits, proxy = rows
+    node, *edits, dest = rows
     route = {}
     auth.policy(site, node, route)
     if not (policy := route.get("basic_auth")):
@@ -234,31 +246,14 @@ def basic(site, wrapper, table):
     }
     if not credentials(t, edits, targets, ids):
         return None
-    dest = origin(proxy.tokens[1].value) if len(proxy.tokens) == 2 else None
-    if not dest or not dest.startswith("http://") or len(proxy.children or []) != 1:
-        t.fail(proxy, "session_basic", ["A02", "H02"])
-        return None
-    edit = proxy.children[0]
-    if (
-        edit.children is not None
-        or words(edit)[0] != "header_up"
-        or len(edit.tokens) != 3
-        or edit.tokens[1].value.lower() != auth.USER_HEADER.lower()
-    ):
-        t.fail(edit, "session_basic", ["H02", "A02"])
-        return None
-    auth.identity(site, edit, words(edit)[1:], route, table)
-    if "user_header" not in policy:
+    proxy(site, dest, words(dest)[1:], route, table, protected_match=match)
+    if "user_header" not in policy or not ("proxy" in route or "upstream" in route):
+        t.fail(dest, "session_basic", ["A02", "H02"])
         return None
     site.compiler.expanded_users += len(policy["users"])
     link_sources(t, [node], table)
-    t.note(proxy, ["P01", "P03"], targets=[table + ".proxy", table + ".preserve_host"])
-    auth.describe(site, proxy, route, True)
-    return route | {
-        "proxy": dest,
-        "preserve_host": True,
-        "remove_request_headers": ["Cookie"],
-    }
+    auth.describe(site, dest, route, True)
+    return route | {"remove_request_headers": ["Cookie"]}
 
 
 def fixed_query(query):
@@ -319,7 +314,7 @@ def protected(site, wrapper, table, match, strip):
         return None
     t.note(wrapper, ["R02"], targets=[table])
     if not strip and words(rows[0])[0] == "basic_auth":
-        return basic(site, wrapper, table)
+        return basic(site, wrapper, table, match)
     transforms = [n for n in rows if words(n)[0] in ("rewrite", "uri")]
     if len(transforms) + strip > 1:
         t.fail(transforms[-1], "session_rewrite", ["R05", "U03"])
@@ -349,7 +344,7 @@ def protected(site, wrapper, table, match, strip):
         )
         t.fail(unexpected, "session_strip", ["A03", "H01"])
         return None
-    policy, *edits, proxy = rows
+    policy, *edits, dest = rows
     key = table + ".forward_auth"
     if not credentials(
         t,
@@ -361,14 +356,6 @@ def protected(site, wrapper, table, match, strip):
     config = verify_policy(site, policy, key)
     if not config:
         return None
-    target = origin(proxy.tokens[1].value) if len(proxy.tokens) == 2 else None
-    if (
-        not target
-        or not target.startswith("http://")
-        or proxy.children is not None
-        or config["url"].startswith(target + "/")
-    ):
-        t.fail((proxy.children or [proxy])[0], "session_proxy", ["A03", "H02", "P01"])
-        return None
-    t.note(proxy, ["P01", "P03"], targets=[table + ".proxy", table + ".preserve_host"])
-    return result | {"proxy": target, "preserve_host": True, "forward_auth": config}
+    result["forward_auth"] = config
+    proxy(site, dest, words(dest)[1:], result, table, protected_match=match)
+    return result if "proxy" in result or "upstream" in result else None

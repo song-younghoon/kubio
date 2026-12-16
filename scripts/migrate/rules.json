@@ -1030,7 +1030,7 @@
         "pool.healthy"
       ],
       "difference": "Kubio 기본, Caddy에서 명시, 같은 원점 순서를 계약하지 않음",
-      "scope": "고정 다중 HTTP 원점에 round_robin, 순서가 아닌 활성 집합 확인"
+      "scope": "가용 원점을 round_robin으로 순환. 시작 위치에 차이가 있을 수 있음"
     },
     "P07": {
       "after": "부분 지원",
@@ -1041,7 +1041,7 @@
       ],
       "case_ids": [],
       "difference": "진행 중 요청 수와 순환 동률 처리",
-      "scope": null
+      "scope": "세션의 전용 풀에서 진행 중 요청이 가장 적은 가용 원점. 동률일 때 무작위 선택"
     },
     "P08": {
       "after": "미지원",
@@ -1052,7 +1052,7 @@
       ],
       "case_ids": [],
       "difference": "Caddy 기본과 다른 순환 기본값",
-      "scope": null
+      "scope": "세션 풀의 가용 원점 간 균등 무작위 선택. lb_policy 생략 시 Caddy 기본값 random 명시"
     },
     "P09": {
       "after": "미지원",
@@ -1085,7 +1085,7 @@
       ],
       "case_ids": [],
       "difference": "고정 주 원점 없음",
-      "scope": null
+      "scope": "세션 풀의 목록 순서상 첫 가용 원점 선택"
     },
     "P12": {
       "after": "미지원",
@@ -1163,7 +1163,7 @@
       ],
       "case_ids": [],
       "difference": "연결 오류·일부 시한·5xx 제외, 능동 검사 시 성공 검사로만 복귀",
-      "scope": null
+      "scope": "세션 사이트의 명명된 업무 풀에서 Caddy 기본 수동 제외 끔"
     },
     "P18": {
       "after": "부분 지원",
@@ -1183,7 +1183,7 @@
       ],
       "case_ids": [],
       "difference": "기본 0, 본문 없는 GET·HEAD·OPTIONS만 제한적 허용",
-      "scope": null
+      "scope": "세션 사이트의 명명된 업무 풀에서 추가 업무 재시도 0회"
     },
     "P20": {
       "after": "미지원",

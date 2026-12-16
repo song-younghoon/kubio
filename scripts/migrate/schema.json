@@ -872,6 +872,79 @@
                 ],
                 "minimum": 200,
                 "maximum": 599
+              },
+              "pool": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "line",
+                  "targets",
+                  "balance",
+                  "balance_source",
+                  "random_ties",
+                  "health_path",
+                  "health_counting",
+                  "passive_health",
+                  "retries"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "pattern": "^pool_[1-9][0-9]*$"
+                  },
+                  "line": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "targets": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 256,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^http://[A-Za-z0-9.-]+:[0-9]+$"
+                    }
+                  },
+                  "balance": {
+                    "enum": [
+                      "round_robin",
+                      "random",
+                      "first",
+                      "least_conn"
+                    ]
+                  },
+                  "balance_source": {
+                    "enum": [
+                      "caddy_default",
+                      "explicit"
+                    ]
+                  },
+                  "random_ties": {
+                    "type": "boolean"
+                  },
+                  "health_path": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^[^?]*$"
+                  },
+                  "health_counting": {
+                    "enum": [
+                      null,
+                      "consecutive",
+                      "caddy_2_11_9"
+                    ]
+                  },
+                  "passive_health": {
+                    "const": false
+                  },
+                  "retries": {
+                    "const": 0
+                  }
+                }
               }
             }
           }
