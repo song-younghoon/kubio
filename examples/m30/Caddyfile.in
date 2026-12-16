@@ -1,0 +1,39 @@
+{
+    admin off
+    persist_config off
+    auto_https off
+    grace_period 3s
+    servers {
+        protocols h1 h2
+    }
+}
+
+https://manual.test:@TLS@ {
+    bind 127.0.0.1
+    tls leaf.pem leaf.key
+    route {
+        handle /api/orders {
+            route {
+                forward_auth 127.0.0.1:@AUTH@ {
+                    uri /verify
+                    copy_headers Remote-User>X-Authenticated-User Remote-Groups>X-Authenticated-Groups
+                }
+                request_header -Authorization
+                request_header -Cookie
+                rewrite * /internal/orders
+                reverse_proxy @TARGETS@ {
+                    lb_policy round_robin
+                    health_uri /ready
+                    health_interval 250ms
+                    health_timeout 100ms
+                    health_headers {
+                        X-Probe kubio
+                    }
+                }
+            }
+        }
+        handle {
+            respond "not found" 404
+        }
+    }
+}
