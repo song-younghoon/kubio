@@ -40,6 +40,8 @@ enum Balance {
     #[default]
     RoundRobin,
     LeastConn,
+    Random,
+    First,
 }
 
 #[derive(Deserialize, PartialEq)]
@@ -47,6 +49,8 @@ enum Balance {
 pub struct Config {
     targets: Vec<String>,
     balance: Balance,
+    random_ties: bool,
+    passive_health: bool,
     health_path: Option<String>,
     health_interval_ms: u64,
     health_timeout_ms: Option<u64>,
@@ -74,6 +78,8 @@ impl Default for Config {
         Self {
             targets: vec![],
             balance: Balance::RoundRobin,
+            random_ties: false,
+            passive_health: true,
             health_path: None,
             health_interval_ms: 5_000,
             health_timeout_ms: None,
@@ -98,6 +104,8 @@ impl Default for Config {
     }
 }
 
+const MAX_TARGETS: usize = u8::MAX as usize + 1;
+
 impl Config {
     pub fn session(url: String, timeout_ms: u64, max_in_flight: usize) -> Self {
         Self {
@@ -114,10 +122,13 @@ impl Config {
     }
 
     pub fn prepare(self, base: &Path) -> Result<Pool, String> {
-        if !(1..=256).contains(&self.targets.len()) {
+        if !(1..=MAX_TARGETS).contains(&self.targets.len()) {
             return Err(
                 "targets: expected 1..=256 origins, e.g. [\"http://127.0.0.1:9001\"]".into(),
             );
+        }
+        if self.random_ties && self.balance != Balance::LeastConn {
+            return Err("random_ties requires balance = \"least_conn\"".into());
         }
         let health = probe::Policy::prepare(&self)?;
         for (value, name) in [
@@ -273,6 +284,11 @@ impl Target {
     }
 
     fn failed(&self, pool: &Pool, reason: &'static str) {
+        // Still record the transport error or 5xx at the call site. When
+        // disabled, even a probe already in flight keeps its original epoch.
+        if !pool.config.passive_health {
+            return;
+        }
         // A passive failure during a probe supersedes its response, even
         // when this target was already excluded at the start of the probe.
         let previous = self
@@ -501,39 +517,102 @@ impl Pool {
         self.targets.iter().filter(|t| t.healthy(self)).count()
     }
 
+    fn lease(&self, target: &Target) -> Option<Lease> {
+        Some(Lease {
+            slot: Some(target.slots.try_acquire()?),
+            available: (self.config.max_queue != 0).then(|| self.available.clone()),
+        })
+    }
+
     fn select(&self) -> Option<(&Target, Lease)> {
-        let acquire = |target: &Arc<Target>| {
-            let slot = target.slots.try_acquire()?;
-            Some(Lease {
-                slot: Some(slot),
-                available: (self.config.max_queue != 0).then(|| self.available.clone()),
-            })
-        };
-        // Singleton pools have no balancing state to update. Health and
-        // the actual transfer permit still have to be checked on every try.
+        // Singleton pools have no balancing state to update.
         if let [target] = self.targets.as_slice() {
             if !target.healthy(self) {
                 return None;
             }
-            return acquire(target).map(|lease| (target.as_ref(), lease));
+            return Some((target, self.lease(target)?));
+        }
+
+        let balance = &self.config.balance;
+        if *balance == Balance::Random || self.config.random_ties {
+            return self.sample(|n| fastrand::usize(..n));
         }
         let count = self.targets.len();
-        let first = self.cursor.fetch_add(1, Relaxed) % count;
-        let targets = self.targets[first..]
-            .iter()
-            .chain(&self.targets[..first])
-            .filter(|t| t.healthy(self));
-        if matches!(self.config.balance, Balance::LeastConn) {
+        let first = if *balance == Balance::First {
+            0
+        } else {
+            self.cursor.fetch_add(1, Relaxed) % count
+        };
+        let targets = self.targets[first..].iter().chain(&self.targets[..first]);
+        if *balance == Balance::LeastConn {
             let best = targets
                 .clone()
+                .filter(|t| t.healthy(self))
                 .min_by_key(|t| self.config.max_in_flight - t.slots.available_permits())?;
-            if let Some(lease) = acquire(best) {
+            if let Some(lease) = self.lease(best) {
                 return Some((best, lease));
             }
         }
-        targets
-            .into_iter()
-            .find_map(|t| acquire(t).map(|lease| (t.as_ref(), lease)))
+        for (skipped, t) in targets.enumerate() {
+            if t.healthy(self)
+                && let Some(lease) = self.lease(t)
+            {
+                // A contiguous local scan cannot miss an available target
+                // when another request advances the shared cursor. Charge
+                // skipped positions too, avoiding a bias towards successors.
+                if skipped > 0 && *balance == Balance::RoundRobin {
+                    self.cursor.fetch_add(skipped, Relaxed);
+                }
+                return Some((t, lease));
+            }
+        }
+        None
+    }
+
+    // Sample just the eligible set, never a start offset in the full
+    // ring. Every target has the same slot limit, so most free = least busy.
+    fn sample(&self, mut draw: impl FnMut(usize) -> usize) -> Option<(&Target, Lease)> {
+        let mut choices = [0u8; MAX_TARGETS];
+        let mut n = 0;
+        let mut best = 0;
+        for target in &self.targets {
+            if !target.healthy(self) {
+                continue;
+            }
+            let free = target.slots.available_permits();
+            if free == 0 || free < best {
+                continue;
+            }
+            if self.config.random_ties && free > best {
+                best = free;
+                n = 0;
+            }
+            choices[n] = target.index as u8;
+            n += 1;
+        }
+        while n > 0 {
+            let slot = if n == 1 { 0 } else { draw(n) };
+            let t = &self.targets[choices[slot] as usize];
+            if t.healthy(self)
+                && let Some(lease) = self.lease(t)
+            {
+                return Some((t, lease));
+            }
+            // Lost a race to another request or a health transition.
+            n -= 1;
+            choices[slot] = choices[n];
+        }
+        // All tied minima raced. A busier target may still have capacity.
+        if best != 0 {
+            for t in &self.targets {
+                if t.healthy(self)
+                    && let Some(lease) = self.lease(t)
+                {
+                    return Some((t, lease));
+                }
+            }
+        }
+        None
     }
 
     async fn acquire(&self) -> Result<(&Target, Lease), Failure> {
@@ -1139,6 +1218,150 @@ mod tests {
         drop(permit1);
         assert_eq!(pending.await.unwrap().0.origin, first.origin);
         drop((permit2, permit3, permit4));
+    }
+
+    fn three(balance: Balance, random_ties: bool) -> Pool {
+        Config {
+            targets: ["a", "b", "c"].map(|h| format!("http://{h}")).into(),
+            balance,
+            random_ties,
+            max_in_flight: 2,
+            ..Default::default()
+        }
+        .prepare(Path::new("."))
+        .unwrap()
+    }
+
+    #[test]
+    fn round_robin_charges_skips_and_first_returns_to_primary() {
+        for excluded in 0..3 {
+            let pool = three(Balance::RoundRobin, false);
+            let choose = || pool.select().unwrap().0.index;
+            assert_eq!([(); 3].map(|_| choose()), [0, 1, 2]);
+            let t = &pool.targets[excluded];
+            t.failed(&pool, "test");
+            let live: Vec<_> = (0..3).filter(|&i| i != excluded).collect();
+            assert_eq!([(); 12].map(|_| choose()).as_slice(), live.repeat(6));
+            t.retry_at.store(0, Relaxed);
+            let mut recovered = [(); 3].map(|_| choose());
+            recovered.sort();
+            assert_eq!(recovered, [0, 1, 2]);
+
+            let first = three(Balance::First, false);
+            first.targets[excluded].failed(&first, "test");
+            for _ in 0..4 {
+                assert_eq!(first.select().unwrap().0.index, live[0]);
+            }
+            first.targets[excluded].retry_at.store(0, Relaxed);
+            assert_eq!(first.select().unwrap().0.index, 0);
+        }
+    }
+
+    #[test]
+    fn sample_is_uniform_over_eligible_indices_and_random_ties_only() {
+        for ties in [false, true] {
+            let pool = three(
+                if ties {
+                    Balance::LeastConn
+                } else {
+                    Balance::Random
+                },
+                ties,
+            );
+            // For all eligibility masks, exercise every possible random
+            // index. No run of unavailable targets increases another's odds.
+            for mask in 0..8 {
+                let mut live = Vec::new();
+                for t in &pool.targets {
+                    let down = mask & (1 << t.index) != 0;
+                    t.retry_at
+                        .store(if down { ACTIVE_DOWN } else { 0 }, Relaxed);
+                    if !down {
+                        live.push(t.index);
+                    }
+                }
+                if live.is_empty() {
+                    assert!(pool.select().is_none());
+                }
+                for (i, &expected) in live.iter().enumerate() {
+                    let (got, _hold) = pool
+                        .sample(|n| {
+                            assert_eq!(n, live.len());
+                            i
+                        })
+                        .unwrap();
+                    assert_eq!(got.index, expected);
+                }
+            }
+            for t in &pool.targets {
+                t.retry_at.store(0, Relaxed);
+            }
+            let _a = pool.lease(&pool.targets[0]).unwrap();
+            let _b1 = pool.lease(&pool.targets[1]).unwrap();
+            let _b2 = pool.lease(&pool.targets[1]).unwrap();
+            assert_eq!(
+                pool.sample(|_| 0).unwrap().0.index,
+                if ties { 2 } else { 0 }
+            );
+            assert_eq!(pool.sample(|n| n - 1).unwrap().0.index, 2);
+            assert_eq!(pool.healthy(), 3);
+        }
+        let legacy = three(Balance::LeastConn, false);
+        assert_eq!([(); 3].map(|_| legacy.select().unwrap().0.index), [0, 1, 2]);
+        assert!(
+            Config {
+                random_ties: true,
+                ..Config::single("http://a".into())
+            }
+            .prepare(Path::new("."))
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn passive_opt_out_does_not_mutate_probe_state_or_inherit_other_policy() {
+        let pool = monitored(Some(500)).prepare(Path::new(".")).unwrap();
+        pool.targets[0].failed(&pool, "test");
+        assert_eq!(pool.healthy(), 0);
+        let new = Config {
+            passive_health: false,
+            ..monitored(Some(500))
+        }
+        .prepare(Path::new("."))
+        .unwrap();
+        new.inherit_exclusions(&pool);
+        let t = &new.targets[0];
+        t.failed(&new, "test");
+        assert_eq!(new.healthy(), 1);
+        assert!(t.checked(&new, 0, false));
+        t.failed(&new, "test");
+        assert_eq!(new.healthy(), 0);
+        assert!(t.checked(&new, ACTIVE_DOWN, true));
+        assert_eq!(new.healthy(), 1);
+    }
+
+    #[test]
+    fn largest_random_pool_and_lost_lease() {
+        let pool = Config {
+            targets: (1..=256).map(|n| format!("http://localhost:{n}")).collect(),
+            balance: Balance::Random,
+            max_in_flight: 1,
+            ..Default::default()
+        }
+        .prepare(Path::new("."))
+        .unwrap();
+        assert_eq!(pool.sample(|n| n - 1).unwrap().0.index, 255);
+        let mut hold = None;
+        let (other, _permit) = pool
+            .sample(|_| {
+                if hold.is_none() {
+                    hold = pool.lease(&pool.targets[0]);
+                }
+                0
+            })
+            .unwrap();
+        assert_ne!(other.index, 0);
+        assert_eq!(pool.in_use(), 2);
     }
 
     fn monitored(timeout: Option<u64>) -> Config {
