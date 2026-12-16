@@ -1,0 +1,9 @@
+{
+  "base":"455582fa977da5d92e7d1d367dab71e103352e8a",
+  "branch":"main", "upstream":"origin/main", "initial_ahead_behind":[0,0], "dirty":false,
+  "budget_s":{"baseline":30,"differential":90,"faults":75,"regression":110,"retry":25},
+  "stop":["unauthorized dispatch","credential leak after removal","identity crossover","duplicate POST","unsafe publication","secret in evidence"],
+  "reference":{"client":"POST with query, authorization, cookie and extra header","gateway":"GET no body, compare Host and query","cases":["204 approval to business once","403 denial no business","auth connection refused no business"],"legacy":"same on M27 and M28, credentials retained only in legacy","caddy":"copy two fields and remove both credentials","differences":["forwarded metadata","legacy credential preservation","gateway failure status"]},
+  "regressions":{"sites":34,"streams":12,"http":33,"variants":14,"serial":11,"basic":47,"shared":5,"negative":67,"files":9,"selection":[6,61]},
+  "schedule":"Each invocation records its own plan before traffic. Sum elapsed including retries and cleanup with 5 s reserve, hard cap 330 s. Static, offline and compilation separate."
+}
