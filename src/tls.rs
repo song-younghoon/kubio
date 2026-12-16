@@ -1,5 +1,8 @@
 //! SNI and certificate policy. Handshakes only read already prepared keys.
 mod acme;
+mod inventory;
+use inventory::{Files, Progress};
+pub use inventory::{earliest, inventory, metrics};
 mod storage;
 
 use crate::BoxError;
@@ -13,10 +16,9 @@ use rustls::{
 use serde::Deserialize;
 use std::{
     collections::HashMap,
-    fs,
     net::IpAddr,
     path::{Path, PathBuf},
-    sync::{Arc, RwLock},
+    sync::{Arc, Mutex, RwLock},
 };
 use time::OffsetDateTime;
 use tokio::task::JoinHandle;
@@ -27,6 +29,8 @@ pub struct Options {
     challenge: Challenge,
     directory: Option<String>,
     ca_cert: Option<PathBuf>,
+    #[serde(skip)]
+    anchor: Option<Arc<Vec<u8>>>,
 }
 
 #[derive(Clone, Copy, Default, Deserialize, Eq, Hash, PartialEq)]
@@ -81,7 +85,8 @@ pub struct Plan {
 enum Source {
     Local,
     Acme,
-    Manual(Leaf),
+    Manual(Files, Leaf),
+    Off,
 }
 
 fn local(host: &str) -> bool {
@@ -111,10 +116,15 @@ impl Plan {
         sites: Vec<(String, Policy)>,
         mut options: Options,
         base: &Path,
+        static_roots: Arc<[PathBuf]>,
     ) -> Result<Self, String> {
         options.validate(base)?;
         let mut hosts = Vec::new();
-        for (host, policy) in sites {
+        for (site, (host, policy)) in sites.into_iter().enumerate() {
+            if !policy.enabled() {
+                hosts.push((host, Source::Off));
+                continue;
+            }
             if host.parse::<IpAddr>().is_ok()
                 || ServerName::try_from(host.trim_start_matches("*.")).is_err()
             {
@@ -123,17 +133,17 @@ impl Plan {
             let source = match policy {
                 Policy::Mode(Mode::Off) => continue,
                 Policy::Manual { cert, key } => {
-                    let cert = fs::read(base.join(cert))
-                        .map_err(|_| "site.tls.cert: provide readable chain.pem")?;
-                    let key = fs::read(base.join(key))
-                        .map_err(|_| "site.tls.key: provide readable key.pem")?;
-                    let leaf = Leaf::parse(&host, &cert, &key).map_err(
-                        |_| "site.tls: provide matching PEM certificate/key and DNS SAN",
-                    )?;
-                    if !leaf.valid() {
-                        return Err("site.tls.cert: provide a currently valid certificate".into());
-                    }
-                    Source::Manual(leaf)
+                    let files = Files::new(
+                        site,
+                        host.clone(),
+                        base.join(cert),
+                        base.join(key),
+                        static_roots.clone(),
+                    );
+                    let leaf = files.read().map_err(|code| {
+                        format!("site[{site}].tls: {code}. Provide matching PEM certificate/key, DNS SAN and valid dates")
+                    })?;
+                    Source::Manual(files, leaf)
                 }
                 Policy::Mode(Mode::Local) => Source::Local,
                 _ if local(&host) && !(options.directory.is_some() && host.ends_with(".test")) => {
@@ -167,28 +177,39 @@ impl Plan {
 
     fn build(self) -> Result<Arc<Service>, BoxError> {
         let mut names = HashMap::new();
+        let mut manual = Vec::new();
+        let mut bundle = Vec::new();
         let mut jobs = Vec::new();
         for (host, source) in self.hosts {
-            let slot = match source {
-                Source::Manual(leaf) => Slot::fixed(leaf),
-                Source::Local => {
-                    storage::private_dir(&self.storage)?;
-                    let leaf = storage::local_cert(&self.storage, &host)?;
-                    let base = self.storage.clone();
-                    let name = host.clone();
-                    Slot::managed(Some(leaf), |state| storage::renew_local(base, name, state))
+            let entry = match source {
+                Source::Off => Entry::Off,
+                Source::Manual(files, leaf) => {
+                    let idx = manual.len();
+                    manual.push(files);
+                    bundle.push(Material::new(Some(leaf)));
+                    Entry::Manual(idx)
                 }
-                Source::Acme => {
+                Source::Acme | Source::Local => {
                     storage::private_dir(&self.storage)?;
-                    acme::subscribe(&self.storage, &host, self.options.clone())?
+                    let (kind, slot) = if matches!(source, Source::Local) {
+                        ("local", storage::subscribe(&self.storage, &host)?)
+                    } else {
+                        (
+                            "acme",
+                            acme::subscribe(&self.storage, &host, self.options.clone())?,
+                        )
+                    };
+                    let entry = Entry::Managed(kind, slot.material.clone());
+                    jobs.push(slot);
+                    entry
                 }
             };
-            names.insert(host, slot.material.clone());
-            if slot.job.is_some() {
-                jobs.push(slot);
-            }
+            names.insert(host, entry);
         }
-        let resolver = Arc::new(Resolver(names));
+        let resolver = Arc::new(Resolver {
+            names,
+            bundle: arc_swap::ArcSwap::from_pointee(bundle),
+        });
         let mut config = ServerConfig::builder_with_provider(Arc::new(server_provider()))
             .with_safe_default_protocol_versions()?
             .with_no_client_auth()
@@ -196,7 +217,8 @@ impl Plan {
         config.alpn_protocols = vec![b"h2".to_vec(), b"http/1.1".to_vec(), b"acme-tls/1".to_vec()];
         Ok(Arc::new(Service {
             config: Arc::new(config),
-            jobs,
+            jobs: Mutex::new(jobs),
+            manual,
             resolver,
         }))
     }
@@ -228,48 +250,91 @@ fn provider() -> rustls::crypto::CryptoProvider {
     rustls::crypto::ring::default_provider()
 }
 
+fn fingerprint(der: &[u8]) -> String {
+    use rustls::crypto::aws_lc_rs::cipher_suite::TLS13_AES_128_GCM_SHA256;
+    use std::fmt::Write;
+    let digest = TLS13_AES_128_GCM_SHA256
+        .tls13()
+        .unwrap()
+        .common
+        .hash_provider
+        .hash(der);
+    let mut out = String::with_capacity(64);
+    for byte in digest.as_ref() {
+        write!(out, "{byte:02x}").unwrap();
+    }
+    out
+}
+
+#[derive(Clone)]
 struct Leaf {
+    fingerprint: String,
     key: Arc<CertifiedKey>,
     start: i64,
     end: i64,
 }
 
 impl Leaf {
-    fn parse(host: &str, cert: &[u8], key: &[u8]) -> Result<Self, BoxError> {
-        let chain = CertificateDer::pem_slice_iter(cert).collect::<Result<Vec<_>, _>>()?;
-        let key = CertifiedKey::from_der(chain, PrivateKeyDer::from_pem_slice(key)?, &provider())?;
-        key.keys_match()?;
-        let cert = key.end_entity_cert()?;
-        let (_, x509) = x509_parser::parse_x509_certificate(cert).map_err(|_| "bad X.509")?;
+    fn parse(host: &str, cert: &[u8], key: &[u8]) -> Result<Self, &'static str> {
+        let chain = CertificateDer::pem_slice_iter(cert)
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(|_| "invalid_chain")?;
+        let first = chain.first().ok_or("invalid_chain")?;
+        let (tail, x509) =
+            x509_parser::parse_x509_certificate(first).map_err(|_| "invalid_chain")?;
+        if !tail.is_empty() {
+            return Err("invalid_chain");
+        }
+        // Structural validation only. Public trust requires an explicit root set.
+        let mut issuer = x509.issuer().as_raw().to_vec();
+        for der in &chain[1..] {
+            let (tail, ca) =
+                x509_parser::parse_x509_certificate(der).map_err(|_| "invalid_chain")?;
+            if !tail.is_empty() || !ca.is_ca() || ca.subject().as_raw() != issuer {
+                return Err("invalid_chain");
+            }
+            issuer = ca.issuer().as_raw().to_vec();
+        }
         if x509.is_ca()
             || x509
-                .extended_key_usage()?
+                .extended_key_usage()
+                .map_err(|_| "invalid_usage")?
                 .is_some_and(|eku| !eku.value.any && !eku.value.server_auth)
             || x509
-                .key_usage()?
+                .key_usage()
+                .map_err(|_| "invalid_usage")?
                 .is_some_and(|usage| !usage.value.digital_signature())
         {
-            return Err("certificate is not valid for server authentication".into());
+            return Err("invalid_usage");
         }
-        let validity = x509.validity();
         let name = host.replacen("*.", "kubio-verify.", 1);
         verify_server_name(
-            &ParsedCertificate::try_from(cert)?,
-            &ServerName::try_from(name)?,
-        )?;
-        if host.starts_with("*.")
-            && !x509.subject_alternative_name()?.is_some_and(|san| {
-                san.value.general_names.iter().any(|name| matches!(name,
-                x509_parser::extensions::GeneralName::DNSName(san) if san.eq_ignore_ascii_case(host)
-            ))
-            })
-        {
-            return Err("missing wildcard SAN".into());
+            &ParsedCertificate::try_from(first).map_err(|_| "invalid_chain")?,
+            &ServerName::try_from(name).map_err(|_| "invalid_san")?,
+        )
+        .map_err(|_| "invalid_san")?;
+        if host.starts_with("*.") {
+            let san = x509
+                .subject_alternative_name()
+                .map_err(|_| "invalid_san")?
+                .ok_or("invalid_san")?;
+            if !san.value.general_names.iter().any(|name| {
+                matches!(name, x509_parser::extensions::GeneralName::DNSName(dns) if dns.eq_ignore_ascii_case(host))
+            }) {
+                return Err("invalid_san");
+            }
         }
+        let start = x509.validity().not_before.timestamp();
+        let end = x509.validity().not_after.timestamp();
+        let fingerprint = fingerprint(first);
+        let key = PrivateKeyDer::from_pem_slice(key).map_err(|_| "invalid_key")?;
+        let key = CertifiedKey::from_der(chain, key, &provider()).map_err(|_| "key_mismatch")?;
+        key.keys_match().map_err(|_| "key_mismatch")?;
         Ok(Self {
-            start: validity.not_before.timestamp(),
-            end: validity.not_after.timestamp(),
             key: Arc::new(key),
+            start,
+            end,
+            fingerprint,
         })
     }
 
@@ -297,12 +362,14 @@ fn now() -> i64 {
     OffsetDateTime::now_utc().unix_timestamp()
 }
 
-#[derive(Default)]
+#[derive(Clone)]
 struct Material {
+    progress: Progress,
     leaf: Option<Leaf>,
     proof: Option<Proof>,
 }
 
+#[derive(Clone)]
 enum Proof {
     Http { token: String, value: String },
     Alpn(Arc<CertifiedKey>),
@@ -319,7 +386,7 @@ impl Slot {
         leaf: Option<Leaf>,
         worker: impl FnOnce(Arc<RwLock<Material>>) -> F,
     ) -> Arc<Self> {
-        let material = Arc::new(RwLock::new(Material { leaf, proof: None }));
+        let material = Arc::new(RwLock::new(Material::new(leaf)));
         let ready = Arc::new(tokio::sync::Notify::new());
         let signal = ready.clone();
         let task = worker(material.clone());
@@ -333,17 +400,6 @@ impl Slot {
             ready,
         })
     }
-
-    fn fixed(leaf: Leaf) -> Arc<Self> {
-        Arc::new(Self {
-            material: Arc::new(RwLock::new(Material {
-                leaf: Some(leaf),
-                proof: None,
-            })),
-            job: None,
-            ready: Arc::default(),
-        })
-    }
 }
 
 impl Drop for Slot {
@@ -354,7 +410,16 @@ impl Drop for Slot {
     }
 }
 
-struct Resolver(HashMap<String, Arc<RwLock<Material>>>);
+enum Entry {
+    Off,
+    Manual(usize),
+    Managed(&'static str, Arc<RwLock<Material>>),
+}
+
+struct Resolver {
+    names: HashMap<String, Entry>,
+    bundle: arc_swap::ArcSwap<Vec<Material>>,
+}
 
 impl std::fmt::Debug for Resolver {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -368,42 +433,54 @@ impl ResolvesServerCert for Resolver {
             .server_name()?
             .trim_end_matches('.')
             .to_ascii_lowercase();
-        let slot = self.0.get(&host).or_else(|| {
+        let entry = self.names.get(&host).or_else(|| {
             let (_, suffix) = host.split_once('.')?;
-            self.0.get(&format!("*.{suffix}"))
+            self.names.get(&format!("*.{suffix}"))
         })?;
-        let state = slot.read().ok()?;
-        if hello
+        let challenge = hello
             .alpn()
-            .is_some_and(|mut protocols| protocols.any(|p| p == b"acme-tls/1"))
-        {
-            if hello.alpn()?.count() == 1
-                && let Some(Proof::Alpn(cert)) = &state.proof
-            {
-                return Some(cert.clone());
+            .is_some_and(|mut p| p.any(|s| s == b"acme-tls/1"));
+        let resolve = |state: &Material| {
+            if challenge {
+                if hello.alpn()?.count() == 1
+                    && let Some(Proof::Alpn(key)) = &state.proof
+                {
+                    return Some(key.clone());
+                }
+                return None;
             }
-            return None;
+            state
+                .leaf
+                .as_ref()
+                .filter(|l| l.valid())
+                .map(|l| l.key.clone())
+        };
+        match entry {
+            Entry::Off => None,
+            Entry::Manual(i) => resolve(&self.bundle.load()[*i]),
+            Entry::Managed(_, state) => resolve(&*state.read().ok()?),
         }
-        state
-            .leaf
-            .as_ref()
-            .filter(|leaf| leaf.valid())
-            .map(|leaf| leaf.key.clone())
     }
 }
 
 pub struct Service {
     config: Arc<ServerConfig>,
     resolver: Arc<Resolver>,
-    jobs: Vec<Arc<Slot>>,
+    manual: Vec<Files>,
+    jobs: Mutex<Vec<Arc<Slot>>>,
 }
 
 impl Service {
-    /// Called only after listener preparation has succeeded for the entire candidate.
     pub fn start(&self) {
-        for slot in &self.jobs {
+        for slot in self.jobs.lock().unwrap().iter() {
             slot.ready.notify_one();
         }
+    }
+
+    // Streaming requests may retain retired generations for a long time.
+    // Release their workers now. The next generation owns any shared slots.
+    pub fn retire(&self) {
+        self.jobs.lock().unwrap().clear();
     }
 
     pub fn config(&self) -> Arc<ServerConfig> {
@@ -412,7 +489,10 @@ impl Service {
 
     pub fn challenge(&self, host: &str, path: &str) -> Option<String> {
         let token = path.strip_prefix("/.well-known/acme-challenge/")?;
-        let state = self.resolver.0.get(host)?.read().ok()?;
+        let Entry::Managed(_, state) = self.resolver.names.get(host)? else {
+            return None;
+        };
+        let state = state.read().ok()?;
         match &state.proof {
             Some(Proof::Http {
                 token: expected,
@@ -420,21 +500,6 @@ impl Service {
             }) if token == expected => Some(value.clone()),
             _ => None,
         }
-    }
-
-    pub fn expires(&self) -> u64 {
-        self.resolver
-            .0
-            .values()
-            .map(|slot| {
-                slot.read()
-                    .unwrap()
-                    .leaf
-                    .as_ref()
-                    .map_or(0, |l| l.end.max(0) as u64)
-            })
-            .min()
-            .unwrap_or(0)
     }
 }
 

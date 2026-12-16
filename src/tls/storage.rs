@@ -1,5 +1,5 @@
 //! All key material stays in owner-only state files, outside the document roots.
-use super::{Leaf, Material, now};
+use super::{Leaf, Material, Slot, now};
 use crate::BoxError;
 use rcgen::{
     BasicConstraints, CertificateParams, DnType, ExtendedKeyUsagePurpose, IsCa, Issuer, KeyPair,
@@ -7,12 +7,13 @@ use rcgen::{
 };
 use rustls::pki_types::{CertificateDer, pem::PemObject};
 use std::{
+    collections::HashMap,
     fs::{self, DirBuilder, File, OpenOptions},
     io::Write,
     os::unix::fs::{DirBuilderExt, MetadataExt, OpenOptionsExt},
     path::{Path, PathBuf},
     sync::atomic::{AtomicUsize, Ordering},
-    sync::{Arc, RwLock},
+    sync::{Arc, LazyLock, Mutex, RwLock, Weak},
 };
 use time::{Duration, OffsetDateTime};
 
@@ -28,6 +29,17 @@ pub(super) fn private_dir(path: &Path) -> Result<(), BoxError> {
     Ok(())
 }
 
+pub(super) fn private_file(path: &Path) -> Result<(), BoxError> {
+    let meta = path.symlink_metadata()?;
+    if !meta.is_file()
+        || meta.uid() != rustix::process::getuid().as_raw()
+        || meta.mode() & 0o077 != 0
+    {
+        return Err("invalid private state".into());
+    }
+    Ok(())
+}
+
 pub(super) fn lock(path: &Path) -> Result<File, BoxError> {
     let file = OpenOptions::new()
         .read(true)
@@ -36,12 +48,22 @@ pub(super) fn lock(path: &Path) -> Result<File, BoxError> {
         .truncate(false)
         .mode(0o600)
         .open(path)?;
+    private_file(path)?;
     file.try_lock()?;
     Ok(file)
 }
 
 pub(super) fn save(path: &Path, bytes: &[u8]) -> Result<(), BoxError> {
+    save_if(path, bytes, || true)
+}
+
+pub(super) fn save_if(
+    path: &Path,
+    bytes: &[u8],
+    acceptable: impl FnOnce() -> bool,
+) -> Result<(), BoxError> {
     static COUNTER: AtomicUsize = AtomicUsize::new(0);
+    private_dir(path.parent().ok_or("missing directory")?)?;
     let tmp = path.with_file_name(format!(
         ".temp-{}-{}",
         std::process::id(),
@@ -55,6 +77,10 @@ pub(super) fn save(path: &Path, bytes: &[u8]) -> Result<(), BoxError> {
     let result = (|| {
         file.write_all(bytes)?;
         file.sync_all()?;
+        // Sync can block past the end of a short certificate's lifetime.
+        if !acceptable() {
+            return Err(std::io::Error::other("stale candidate"));
+        }
         fs::rename(&tmp, path)?;
         File::open(path.parent().unwrap())?.sync_all()
     })();
@@ -68,6 +94,7 @@ pub(super) fn load(path: &Path, host: &str) -> Result<Option<Leaf>, BoxError> {
     if !path.try_exists()? {
         return Ok(None);
     }
+    private_file(path)?;
     let bytes = fs::read(path)?;
     Ok(Some(Leaf::parse(host, &bytes, &bytes)?).filter(Leaf::valid))
 }
@@ -76,6 +103,7 @@ fn root(dir: &Path) -> Result<Issuer<'static, KeyPair>, BoxError> {
     let private = dir.join("root-key.pem");
     let public = dir.join("root.pem");
     if private.try_exists()? {
+        private_file(&private)?;
         let bundle = fs::read_to_string(private)?;
         let (cert, key) = bundle.split_at(
             bundle
@@ -121,7 +149,34 @@ fn root(dir: &Path) -> Result<Issuer<'static, KeyPair>, BoxError> {
     Ok(Issuer::new(params, key))
 }
 
-pub(super) fn local_cert(dir: &Path, host: &str) -> Result<Leaf, BoxError> {
+type LocalJobs = HashMap<(PathBuf, String), Weak<Slot>>;
+
+pub(super) fn subscribe(dir: &Path, host: &str) -> Result<Arc<Slot>, BoxError> {
+    static JOBS: LazyLock<Mutex<LocalJobs>> = LazyLock::new(Mutex::default);
+    let leaf = local_cert(dir, host)?;
+    let id = (dir.to_owned(), host.to_owned());
+    let mut jobs = JOBS.lock().unwrap();
+    jobs.retain(|_, j| j.strong_count() > 0);
+    // A long-lived slot may already have rotated its original leaf.
+    if let Some(slot) = jobs.get(&id).and_then(Weak::upgrade)
+        && slot
+            .material
+            .read()
+            .unwrap()
+            .leaf
+            .as_ref()
+            .is_some_and(|live| live.fingerprint == leaf.fingerprint)
+    {
+        return Ok(slot);
+    }
+    let slot = Slot::managed(Some(leaf), |state| {
+        renew_local(dir.to_owned(), host.to_owned(), state)
+    });
+    jobs.insert(id, Arc::downgrade(&slot));
+    Ok(slot)
+}
+
+fn local_cert(dir: &Path, host: &str) -> Result<Leaf, BoxError> {
     let _guard = lock(&dir.join("local.lock"))?;
     let names = dir.join("local");
     private_dir(&names)?;
@@ -149,7 +204,7 @@ pub(super) fn local_cert(dir: &Path, host: &str) -> Result<Leaf, BoxError> {
     let pem = params.signed_by(&key, &issuer)?.pem() + &key.serialize_pem();
     let leaf = Leaf::parse(host, pem.as_bytes(), pem.as_bytes())?;
     leaf.verify_chain(&roots)?;
-    save(&path, pem.as_bytes())?;
+    save_if(&path, pem.as_bytes(), || leaf.valid())?;
     Ok(leaf)
 }
 
@@ -164,12 +219,35 @@ pub(super) async fn renew_local(dir: PathBuf, host: String, state: Arc<RwLock<Ma
         }
         let path = dir.clone();
         let name = host.clone();
+        state.write().unwrap().begin();
         match spawn_blocking(move || local_cert(&path, &name)).await {
-            Ok(Ok(leaf)) => state.write().unwrap().leaf = Some(leaf),
+            Ok(Ok(leaf)) if leaf.valid() => {
+                state.write().unwrap().publish(leaf);
+            }
             _ => {
+                state
+                    .write()
+                    .unwrap()
+                    .failure("local", "renewal_failed", Some(300));
                 eprintln!(r#"{{"event":"local_renewal_error","retry_seconds":300}}"#);
                 sleep(Duration::from_secs(300)).await;
             }
         }
     }
+}
+
+#[test]
+fn invalidated_during_sync_preserves_the_previous_file() {
+    let base = std::env::temp_dir().join(format!(
+        "kubio-save-{}-{}",
+        std::process::id(),
+        fastrand::u64(..)
+    ));
+    private_dir(&base).unwrap();
+    let path = base.join("state");
+    save(&path, b"previous").unwrap();
+    assert!(save_if(&path, b"expired", || false).is_err());
+    assert_eq!(fs::read(&path).unwrap(), b"previous");
+    assert_eq!(base.read_dir().unwrap().count(), 1);
+    fs::remove_dir_all(base).unwrap();
 }

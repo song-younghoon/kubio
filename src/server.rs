@@ -73,6 +73,9 @@ impl Generation {
 
     fn retire(&self) {
         self.retired.cancel();
+        if let Some(t) = &self.tls {
+            t.retire()
+        }
         for pool in &self.config.pools {
             pool.stop()
         }

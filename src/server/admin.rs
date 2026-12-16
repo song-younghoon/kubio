@@ -235,6 +235,7 @@ impl State {
         let reloaded = stats.reloaded.load(Relaxed);
         let last = stats.last_reload.load(Relaxed);
         drop(history);
+        let certificates = tls::inventory(g.tls.as_deref(), &g.config.site_names);
         let active = self.limits.requests - self.requests.available_permits();
         let busy = stats.busy.load(Relaxed);
         let connections = (self.limits.connections - self.connections.available_permits()) as u64;
@@ -331,10 +332,7 @@ impl State {
             ("reload_success_total", reloaded),
             ("reload_failure_total", stats.failed.load(Relaxed)),
             ("healthy_targets", healthy as u64),
-            (
-                "certificate_expires_seconds",
-                g.tls.as_ref().map_or(0, |t| t.expires()),
-            ),
+            ("certificate_expires_seconds", tls::earliest(&certificates)),
         ];
         let mut completed = 0;
         for (key, count) in ["aborted", "1xx", "2xx", "3xx", "4xx", "5xx"]
@@ -369,6 +367,7 @@ impl State {
                     format!("# TYPE kubio_{k} {ty}\nkubio_{k} {v}\n")
                 })
                 .collect();
+            tls::metrics(&mut out, &certificates);
             let h = "kubio_request_duration_microseconds";
             let _ = writeln!(out, "# TYPE {h} histogram");
             let mut n = 0;
@@ -471,6 +470,7 @@ impl State {
                 .into_iter()
                 .map(|(k, v)| (k, serde_json::json!(v)))
                 .collect();
+            map.insert("certificates".into(), serde_json::json!(certificates));
             map.insert("state".into(), serde_json::json!(state));
             map.insert("targets".into(), serde_json::json!(targets));
             map.insert("passive_policies".into(), serde_json::json!(passive));
@@ -613,6 +613,34 @@ async fn manage(
             match result {
                 Ok(()) => "OK\nreloaded\n".into(),
                 Err(e) => format!("{e}\n"),
+            }
+        }
+        "cert reload" => {
+            let apply = async {
+                // No other writer may replace the routing generation while we stage keys.
+                let _writer = listeners.lock().await;
+                let current = state.live.load_full();
+                let mut changed = 0;
+                if let Some(service) = &current.tls {
+                    let candidate = service.prepare_manual().await?;
+                    let _guard = state.generations.lock().unwrap();
+                    if state.deadline.get().is_some() || !Arc::ptr_eq(&current, &state.live.load())
+                    {
+                        return Err("inactive generation".to_owned());
+                    }
+                    changed = service.publish_manual(candidate)?;
+                }
+                Ok(serde_json::json!({"generation": current.id,"changed":changed}))
+            };
+            let result = tokio::select! {
+                biased;
+                _=state.shutdown.cancelled()=>Err("draining".to_owned()),
+                result=apply=>result,
+            };
+            state.event(serde_json::json!({"event":"certificate_reload","success":result.is_ok()}));
+            match result {
+                Ok(report) => format!("OK\n{report}\n"),
+                Err(error) => format!("{error}\n"),
             }
         }
         "status" | "metrics" => format!("OK\n{}", state.report(cmd.trim() == "metrics")),

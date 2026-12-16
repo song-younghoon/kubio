@@ -127,6 +127,7 @@ pub struct Config {
     pub pool_names: Vec<String>,
     pub pools: Vec<Arc<proxy::Pool>>,
     pub plan: Option<tls::Plan>,
+    pub site_names: Vec<String>,
 }
 
 pub fn domain(host: &str) -> bool {
@@ -287,9 +288,7 @@ pub fn load(file: &Path) -> Result<Config, String> {
             ));
         }
         let tls = site.tls.enabled();
-        if tls {
-            policies.push((host.clone(), site.tls));
-        }
+        policies.push((host.clone(), site.tls));
         if !site.http_exceptions.is_empty()
             && (!tls
                 || site.http_exceptions.iter().any(|s| {
@@ -390,6 +389,7 @@ pub fn load(file: &Path) -> Result<Config, String> {
         .canonicalize()
         .map_err(|e| err(0, &e.to_string()))?
         .join(".kubio");
+    let mut static_roots = Vec::new();
     for (pos, root) in roots {
         if file.canonicalize().is_ok_and(|p| p.starts_with(&root))
             || state_dir.starts_with(&root)
@@ -408,8 +408,12 @@ pub fn load(file: &Path) -> Result<Config, String> {
                 "files.root contains private configuration or keys, use a separate ./public",
             ));
         }
+        static_roots.push(root);
     }
-    let https = (!policies.is_empty()).then_some(s.https_listen);
+    let https = policies
+        .iter()
+        .any(|(_, p)| p.enabled())
+        .then_some(s.https_listen);
     if s.http_listen.port() == 0
         || https.is_some_and(|p| p.port() == 0 || p == s.http_listen)
         || (s.http3 && https.is_none())
@@ -419,8 +423,9 @@ pub fn load(file: &Path) -> Result<Config, String> {
             "server listeners must use distinct nonzero addresses, http3 requires a TLS site (try 127.0.0.1:8443)",
         ));
     }
-    let plan =
-        tls::Plan::new(policies, s.acme, base).map_err(|e| err(start, &format!("TLS: {e}")))?;
+    let site_names = policies.iter().map(|(host, _)| host.clone()).collect();
+    let plan = tls::Plan::new(policies, s.acme, base, static_roots.into())
+        .map_err(|e| err(start, &format!("TLS: {e}")))?;
     Ok(Config {
         http: s.http_listen,
         https,
@@ -430,6 +435,7 @@ pub fn load(file: &Path) -> Result<Config, String> {
         sites,
         pool_names,
         pools,
+        site_names,
         plan: https.map(|_| plan),
     })
 }

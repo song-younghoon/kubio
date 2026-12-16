@@ -34,7 +34,7 @@ fn reply(code: u16, body: impl Into<Bytes>) -> Response<Body> {
 
 fn main() -> ExitCode {
     let args: Vec<_> = env::args().skip(1).collect();
-    let usage = "kubio {check|run|reload|status|metrics|stop} -c kubio.toml";
+    let usage = "kubio {check|run|reload|cert reload|status|metrics|stop} -c kubio.toml";
     let (command, file) = match args.as_slice() {
         [version] if version == "--version" => {
             println!("kubio {}", env!("CARGO_PKG_VERSION"));
@@ -43,6 +43,9 @@ fn main() -> ExitCode {
         [help] if help == "--help" => {
             println!("{usage}");
             return ExitCode::SUCCESS;
+        }
+        [a, b, flag, path] if a == "cert" && b == "reload" && flag == "-c" => {
+            ("cert reload", PathBuf::from(path))
         }
         [command, flag, path] if flag == "-c" => (command.as_str(), PathBuf::from(path)),
         _ => {
@@ -69,7 +72,9 @@ fn main() -> ExitCode {
                     Ok(())
                 }
                 "run" => server::run(file).await,
-                "reload" | "status" | "metrics" | "stop" => server::command(&file, command).await,
+                "reload" | "cert reload" | "status" | "metrics" | "stop" => {
+                    server::command(&file, command).await
+                }
                 _ => Err(usage.to_string()),
             }
         });
