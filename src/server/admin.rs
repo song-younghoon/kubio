@@ -310,6 +310,7 @@ impl State {
             ),
             ("connections", connections),
             ("active_requests", active as u64),
+            ("auth_jobs_active", crate::route::auth_jobs_active()),
             ("requests_total", stats.sequence.load(Relaxed)),
             ("bytes_total", stats.bytes.load(Relaxed)),
             ("rejected_total", stats.rejected.load(Relaxed)),

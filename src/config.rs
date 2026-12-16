@@ -113,6 +113,7 @@ pub struct Site {
     pub compress: bool,
     pub errors: HashMap<u16, bytes::Bytes>,
     pub routes: Vec<Route>,
+    pub ascii_paths_only: bool,
 }
 
 pub struct Config {
@@ -171,7 +172,7 @@ pub fn load(file: &Path) -> Result<Config, String> {
     };
     let raw: Raw = toml::from_str(&source).map_err(|e| {
         let at = e.span().map_or(0, |r| r.start);
-        // Only name the key to the left of "=". A TOML error can contain the entire secret.
+        // Never echo parser input. An invalid key itself can be a credential.
         let before = source.get(..at).unwrap_or("");
         let start = before.rfind('\n').map_or(0, |i| i + 1);
         let line = source[start..].lines().next().unwrap_or("");
@@ -179,11 +180,32 @@ pub fn load(file: &Path) -> Result<Config, String> {
             .split_once('=')
             .map(|(key, _)| key.trim())
             .filter(|key| {
-                !key.is_empty()
-                    && key.len() <= 64
-                    && key
-                        .bytes()
-                        .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
+                matches!(
+                    *key,
+                    "tls"
+                        | "http_listen"
+                        | "https_listen"
+                        | "http3"
+                        | "access_log"
+                        | "compress"
+                        | "strip_prefix"
+                        | "basic_auth"
+                        | "algorithm"
+                        | "user_header"
+                        | "realm"
+                        | "users"
+                        | "user"
+                        | "hash"
+                        | "health_path"
+                        | "health_timeout_ms"
+                        | "health_interval_ms"
+                        | "health_headers"
+                        | "health_counting"
+                        | "health_status"
+                        | "health_fails"
+                        | "health_passes"
+                        | "health_method"
+                )
             })
             .unwrap_or("config");
         let msg = e.message();
@@ -242,6 +264,7 @@ pub fn load(file: &Path) -> Result<Config, String> {
     let mut sites = HashMap::new();
     let mut policies = Vec::new();
     let mut roots = Vec::new();
+    let mut listed_accounts = 0usize;
     for site in raw.site {
         let pos = site.span().start;
         let site = site.into_inner();
@@ -305,12 +328,29 @@ pub fn load(file: &Path) -> Result<Config, String> {
         }
         let last = specs.len() - 1;
         let mut routes = Vec::new();
+        let mut ascii_paths_only = false;
         for (i, spec) in specs.into_iter().enumerate() {
             let at = spec.span().start;
+            let spec = spec.into_inner();
+            if let Some(count) = spec.listed_accounts() {
+                if !tls || !site.http_exceptions.is_empty() {
+                    return Err(err(
+                        at,
+                        "basic_auth.users requires TLS without http_exceptions",
+                    ));
+                }
+                listed_accounts = listed_accounts.saturating_add(count);
+                if listed_accounts > 4096 {
+                    return Err(err(
+                        at,
+                        "basic_auth.users exceeds 4096 accounts across routes",
+                    ));
+                }
+                ascii_paths_only = last > 0;
+            }
             let route = spec
-                .into_inner()
                 .compile(base, &named, &mut pools, i == last)
-                .map_err(|e| err(at, &format!("site.route: {e}")))?;
+                .map_err(|(pos, e)| err(pos.unwrap_or(at), &format!("site.route: {e}")))?;
             if let Some(root) = route.root() {
                 roots.push((at, root.to_owned()))
             }
@@ -324,6 +364,7 @@ pub fn load(file: &Path) -> Result<Config, String> {
                 exceptions: site.http_exceptions,
                 errors,
                 routes,
+                ascii_paths_only,
             },
         );
     }

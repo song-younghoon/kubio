@@ -602,8 +602,16 @@ impl Pool {
         } else {
             None
         };
+        let identity = req.extensions_mut().remove::<crate::route::Identity>();
         req.extensions_mut().clear();
         forward_headers(&mut req, peer, tls, ws, auth);
+        // The reserved name is always stripped from untrusted headers and
+        // trailers. Only a verified request can restore it, even if nominated
+        // by Connection. Never store the identity on a connection or pool.
+        if let Some(identity) = identity {
+            req.headers_mut()
+                .insert(crate::route::USER_HEADER, identity.0);
+        }
         if preserve_host && !req.headers().contains_key("x-forwarded-host") {
             return reply(400, "missing authority");
         }
@@ -746,19 +754,21 @@ enum Fields {
 
 impl Fields {
     fn discard(self, name: &str) -> bool {
-        if matches!(
-            name,
-            "connection"
-                | "keep-alive"
-                | "proxy-connection"
-                | "proxy-authentication-info"
-                | "proxy-authenticate"
-                | "proxy-authorization"
-                | "te"
-                | "transfer-encoding"
-                | "upgrade"
-                | "http2-settings"
-        ) {
+        if crate::route::identity_field(name)
+            || matches!(
+                name,
+                "connection"
+                    | "keep-alive"
+                    | "proxy-connection"
+                    | "proxy-authentication-info"
+                    | "proxy-authenticate"
+                    | "proxy-authorization"
+                    | "te"
+                    | "transfer-encoding"
+                    | "upgrade"
+                    | "http2-settings"
+            )
+        {
             return true;
         }
         if matches!(self, Self::Response) {
@@ -908,6 +918,30 @@ mod tests {
         target.route(&mut req);
         assert_eq!(req.uri(), "http://[::1]:9000/real?q=123");
         assert_eq!(req.version(), Version::HTTP_2);
+    }
+
+    #[test]
+    fn strips_repeated_identity_from_client_and_origin_including_trailers() {
+        for fields in [
+            Fields::Request { auth: false },
+            Fields::Request { auth: true },
+            Fields::Response,
+            Fields::Trailers,
+        ] {
+            let mut fields_map = HeaderMap::new();
+            for value in ["untrusted", "duplicate"] {
+                for name in [
+                    crate::route::USER_HEADER,
+                    "x_authenticated_user",
+                    "x-authenticated_user",
+                    "x_authenticated-user",
+                ] {
+                    fields_map.append(name, HeaderValue::from_static(value));
+                }
+            }
+            fields.filter(&mut fields_map);
+            assert!(fields_map.is_empty());
+        }
     }
 
     #[test]

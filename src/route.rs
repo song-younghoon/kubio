@@ -1,6 +1,6 @@
 use crate::{Body, config::Site, files, full, proxy, reply};
-use argon2::{Argon2, Params, PasswordHash, PasswordVerifier};
-use base64::{Engine, engine::general_purpose::STANDARD};
+mod basic;
+pub(crate) use basic::{Identity, USER_HEADER, auth_jobs_active};
 use bytes::Bytes;
 use http::{
     HeaderMap, HeaderName, HeaderValue, Method, Request, Response, Uri, header::*, request::Parts,
@@ -8,9 +8,18 @@ use http::{
 use percent_encoding::percent_decode_str;
 use serde::Deserialize;
 use std::{borrow::Cow, collections::HashMap, net::SocketAddr, path::Path, sync::Arc};
-use tokio::sync::Semaphore;
+use toml::Spanned;
 
 type Pairs = HashMap<String, String>;
+// Some HTTP-to-application gateways canonicalize both '-' and '_' to '_'.
+// All callers pass an ASCII-lowercased field name.
+pub(crate) fn identity_field(name: &str) -> bool {
+    matches!(
+        name,
+        USER_HEADER | "x_authenticated_user" | "x-authenticated_user" | "x_authenticated-user"
+    )
+}
+
 type Headers = Vec<(HeaderName, HeaderValue)>;
 
 #[derive(Deserialize)]
@@ -19,13 +28,6 @@ struct Fixed {
     status: u16,
     #[serde(default)]
     body: String,
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Basic {
-    user: String,
-    hash: String,
 }
 
 #[derive(Deserialize, Default)]
@@ -44,7 +46,7 @@ pub struct RawRoute {
     method: Option<String>,
     headers: Pairs,
     query: Pairs,
-    basic_auth: Option<Basic>,
+    basic_auth: Option<Spanned<basic::Config>>,
     forward_auth: Option<String>,
     rewrite: Option<String>,
     strip_prefix: bool,
@@ -72,7 +74,7 @@ enum Action {
 }
 
 enum Auth {
-    Basic(Basic),
+    Basic(Box<basic::Policy>),
     Forward(Arc<proxy::Pool>, Uri),
 }
 
@@ -102,6 +104,9 @@ fn parse_headers(values: Pairs) -> Result<Headers, String> {
 impl Edits {
     fn new(set: Pairs, remove: Vec<String>) -> Result<Self, String> {
         let set = parse_headers(set)?;
+        if set.iter().any(|(k, _)| identity_field(k.as_str())) {
+            return Err("X-Authenticated-User is reserved for basic_auth.user_header".into());
+        }
         let remove = remove
             .into_iter()
             .map(HeaderName::try_from)
@@ -233,12 +238,34 @@ impl RawRoute {
             ..Default::default()
         }
     }
+    pub fn listed_accounts(&self) -> Option<usize> {
+        self.basic_auth.as_ref()?.get_ref().list_len()
+    }
+
     pub fn compile(
+        mut self,
+        base: &Path,
+        named: &HashMap<String, Arc<proxy::Pool>>,
+        pools: &mut Vec<Arc<proxy::Pool>>,
+        last: bool,
+    ) -> Result<Route, (Option<usize>, String)> {
+        let policy = self
+            .basic_auth
+            .take()
+            .map(basic::Config::prepare)
+            .transpose()
+            .map_err(|(pos, message)| (Some(pos), message))?;
+        self.build(base, named, pools, last, policy)
+            .map_err(|e| (None, e))
+    }
+
+    fn build(
         self,
         base: &Path,
         named: &HashMap<String, Arc<proxy::Pool>>,
         pools: &mut Vec<Arc<proxy::Pool>>,
         last: bool,
+        policy: Option<basic::Policy>,
     ) -> Result<Route, String> {
         if self.descendants_only && self.path_prefix.as_deref().is_none_or(|p| p == "/") {
             return Err("descendants_only needs a non-root path_prefix, e.g. /api".into());
@@ -310,24 +337,8 @@ impl RawRoute {
             .map(Method::try_from)
             .transpose()
             .map_err(|_| "invalid method, use GET")?;
-        let auth = match (self.basic_auth, self.forward_auth) {
-            (Some(b), None) => {
-                let invalid = "basic_auth requires a user and Argon2id PHC hash (m=8192..65536, t=1..10, p=1..8)";
-                let hash = PasswordHash::new(&b.hash).map_err(|_| invalid)?;
-                let params = Params::try_from(&hash).map_err(|_| invalid)?;
-                if b.user.is_empty()
-                    || b.user.contains(':')
-                    || hash.algorithm.as_str() != "argon2id"
-                    || hash.hash.is_none()
-                    || hash.salt.is_none()
-                    || !(8192..=65536).contains(&params.m_cost())
-                    || params.t_cost() > 10
-                    || params.p_cost() > 8
-                {
-                    return Err(invalid.into());
-                }
-                Some(Auth::Basic(b))
-            }
+        let auth = match (policy, self.forward_auth) {
+            (Some(b), None) => Some(Auth::Basic(Box::new(b))),
             (None, Some(url)) => {
                 let invalid = "forward_auth expects a fixed URL, e.g. http://127.0.0.1:9000/auth";
                 let uri = url.parse::<Uri>().map_err(|_| invalid)?;
@@ -439,6 +450,27 @@ impl RawRoute {
         let before = Edits::new(self.request_headers, self.remove_request_headers)?;
         let after = Edits::new(self.response_headers, self.remove_response_headers)?
             .with_appends(self.append_response_headers)?;
+        if let Some(Auth::Basic(basic)) = &auth {
+            if before.set.iter().any(|(k, _)| k == AUTHORIZATION) {
+                return Err("request_headers cannot set Authorization after basic_auth".into());
+            }
+            if basic.send_id
+                && (!matches!(action, Action::Proxy(_))
+                    || before.remove.iter().any(|k| k == USER_HEADER))
+            {
+                return Err(
+                    "basic_auth.user_header needs a proxy without a conflicting header removal"
+                        .into(),
+                );
+            }
+        }
+        if self
+            .headers
+            .keys()
+            .any(|name| identity_field(&name.to_ascii_lowercase()))
+        {
+            return Err("cannot match on client-supplied X-Authenticated-User".into());
+        }
         let plain_proxy = !self.preserve_host
             && auth.is_none()
             && matches!(rewrite, Rewrite::Keep)
@@ -665,40 +697,7 @@ impl Auth {
         tls: bool,
     ) -> Result<(), Response<Body>> {
         match self {
-            Self::Basic(basic) => {
-                static AUTH_JOBS: Semaphore = Semaphore::const_new(2);
-                let credentials = req.headers.remove(AUTHORIZATION).and_then(|value| {
-                    let (scheme, data) = value.to_str().ok()?.split_once(' ')?;
-                    if !scheme.eq_ignore_ascii_case("basic") || data.len() > 4096 {
-                        return None;
-                    }
-                    STANDARD.decode(data).ok()
-                });
-                if let Some(bytes) = credentials
-                    && let Some(i) = bytes.iter().position(|b| *b == b':')
-                {
-                    let permit = AUTH_JOBS.try_acquire().map_err(|_| reply(503, ""))?;
-                    let same = &bytes[..i] == basic.user.as_bytes();
-                    let hash = basic.hash.clone();
-                    let valid = tokio::task::spawn_blocking(move || {
-                        let _permit = permit;
-                        Argon2::default()
-                            .verify_password(&bytes[i + 1..], hash.as_str())
-                            .is_ok()
-                    })
-                    .await
-                    .unwrap_or(false);
-                    if same && valid {
-                        return Ok(());
-                    }
-                }
-                let mut res = reply(401, "");
-                res.headers_mut().insert(
-                    WWW_AUTHENTICATE,
-                    HeaderValue::from_static("Basic realm=\"kubio\""),
-                );
-                Err(res)
-            }
+            Self::Basic(basic) => basic.verify(req).await,
             Self::Forward(pool, url) => {
                 let mut auth = Request::new(full(""));
                 // The configured pool supplies the destination, while X-Forwarded-Host
@@ -739,6 +738,9 @@ pub async fn dispatch(
     tls: bool,
 ) -> Response<Body> {
     let route = safe_path(req.uri().path())
+        // A Unicode case mapping in the source proxy must never turn a
+        // protected match into an unauthenticated ASCII fallback here.
+        .filter(|path| !site.ascii_paths_only || path.is_ascii())
         .and_then(|path| site.routes.iter().find(|r| r.matches(&req, &path)));
     let mut res = match route {
         None => reply(404, ""),
