@@ -1,0 +1,24 @@
+{
+    admin off
+    persist_config off
+    auto_https off
+    grace_period 4s
+    servers {
+        protocols h1 h2
+    }
+}
+
+https://manual.test:@TLS@ {
+    bind 127.0.0.1
+    tls leaf.pem leaf.key
+    route {
+        basic_auth bcrypt team {
+            @USER1@ @HASH1@
+            @USER2@ @HASH2@
+        }
+        request_header -Authorization
+        reverse_proxy 127.0.0.1:@ORIGIN@ {
+            header_up X-Authenticated-User {http.auth.user.id}
+        }
+    }
+}

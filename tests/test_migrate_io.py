@@ -388,7 +388,7 @@ sys.exit(1)""")
             self.call(0, sys.executable, SCRIPTS / "build_migrate.py", "--out", path)
         self.assertEqual(first.read_bytes(), second.read_bytes())
         self.assertTrue(os.access(first, os.X_OK))
-        self.assertIn(b"kubio-migrate M26", self.call(0, first, "--version").stdout)
+        self.assertIn(b"kubio-migrate M27", self.call(0, first, "--version").stdout)
         args = ("inspect", self.source, "--format", "json")
         expected = self.call(0, CLI, *args).stdout
         self.assertEqual(self.call(0, first, *args).stdout, expected)

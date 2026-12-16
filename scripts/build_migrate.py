@@ -10,6 +10,7 @@ HERE = Path(__file__).resolve().parent
 FILES = (
     "__init__.py",
     "actions.py",
+    "auth.py",
     "cli.py",
     "counting.py",
     "compare.schema.json",

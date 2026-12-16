@@ -14,6 +14,7 @@ from .actions import (
     valid_port,
     words,
 )
+from .auth import IDENTITY, boundaries
 from .counting import CHOICE, selection
 from .parser import ParseError, parse, walk
 from .report import Trace, diagnostic, new_report
@@ -42,6 +43,7 @@ class Site:
         self.routes = []
         self.fields = {}
         self.tls = False
+        self.auth_node = None
         self.table = f"site[{idx}]"
 
     def prepare(self, node):
@@ -185,13 +187,7 @@ class Site:
             cfg.roots.add(None)
         if not dispatch(self, rest):
             t.fail(n, "scope", code="missing_fallback")
-        # Only one authentication boundary per site. Path normalization must
-        # never decide whether a caller can bypass a challenge.
-        if any("basic_auth" in route for route in self.routes) and any(
-            route.get("basic_auth") != self.routes[0].get("basic_auth")
-            for route in self.routes
-        ):
-            t.fail(n, "auth", ["A01"], code="mixed_authentication")
+        boundaries(self, rest)
         for _, definition in self.named.values():
             if not t.entries[definition.start]["targets"]:
                 t.fail(definition, "match", ["M09"], code="unused_matcher")
@@ -215,6 +211,8 @@ class Compiler:
         self.manual = False
         self.protocols = False
         self.scheme = None
+        self.expanded_users = 0
+        self.public_proxies = []
         self.roots = set()
         self.identities = set()
 
@@ -319,6 +317,16 @@ class Compiler:
                     t.fail(node, "expansion", ["S06"])
                 else:
                     Site(self, node, index).compile()
+        # Another site may point to the same upstream through an alias. A
+        # public proxy must scrub untrusted identity and credential fields.
+        if self.expanded_users:
+            for proxy in self.public_proxies:
+                t.fail(
+                    proxy,
+                    "auth_boundary",
+                    ["A02", "H02"],
+                    code="untrusted_public_origin",
+                )
         if self.scheme == "https":
             first = nodes[0]
             addr = self.maps.get("http_listen")
@@ -359,6 +367,11 @@ class Compiler:
                         args[0] == "header_up"
                         and i == 2
                         and tok.value == "{upstream_hostport}"
+                    )
+                    or (
+                        i == 2
+                        and tok.value == IDENTITY
+                        and t.entries.get(node.start, {}).get("code") == "auth_identity"
                     )
                     or (args[0] == "try_files" and i == 1 and tok.value == "{path}")
                     or (

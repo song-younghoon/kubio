@@ -1,6 +1,5 @@
 """Lower a bounded set of terminal branches to Kubio's first-match routing."""
 
-import base64
 import json
 import re
 from copy import deepcopy
@@ -19,6 +18,7 @@ from .actions import (
     safe_path,
     words,
 )
+from .auth import MAX_EXPANDED, USER_HEADER, describe, policy, removed
 from .report import label
 
 # Only terminal dispatch can be flattened. A middleware after a conditional
@@ -104,7 +104,8 @@ def matcher(site, node):
             key == "header"
             and len(v) == 2
             and re.fullmatch("[A-Za-z0-9-]+", v[0])
-            and v[0].lower() not in ("host", "authorization", "cookie")
+            and v[0].lower()
+            not in ("host", "authorization", "cookie", USER_HEADER.lower())
             and v[1]
             and fixed(v[1])
             and "*" not in v[1]
@@ -140,34 +141,6 @@ def matcher(site, node):
     trace.note(node, ["M09"])
     for line in node.children:
         trace.entries[line.start]["path"] = label(path)
-
-
-def auth(node):
-    if (
-        words(node) != ["basic_auth", "argon2id", "kubio"]
-        or len(node.children or []) != 1
-    ):
-        return None
-    user = node.children[0]
-    if user.children is not None or len(user.tokens) != 2:
-        return None
-    name, phc = words(user)
-    if not re.fullmatch(r"[A-Za-z0-9_.@+-]{1,128}", name):
-        return None
-    m = re.fullmatch(
-        r"\$argon2id\$v=19\$m=([1-9][0-9]{0,4}),t=([1-9][0-9]?),p=([1-8])\$([a-zA-Z0-9+/]{11,64})\$([a-zA-Z0-9+/]{22,86})",
-        phc,
-    )
-    if not m or not (8192 <= int(m[1]) <= 65536 and int(m[2]) <= 10):
-        return None
-    for part in (m[4], m[5]):
-        try:
-            data = base64.b64decode(part + "=" * (-len(part) % 4), validate=True)
-        except ValueError:
-            return None
-        if base64.b64encode(data).decode().rstrip("=") != part:
-            return None
-    return {"user": name, "hash": phc}
 
 
 def rank(row):
@@ -225,14 +198,7 @@ def prefix(site, node, attrs):
     op, *a = words(node)
     t = site.trace
     if op == "basic_auth":
-        value = auth(node)
-        if not site.tls or not value or "basic_auth" in attrs:
-            multi = len(node.children or []) > 1
-            t.fail(node, "auth", ["A02" if multi or a[:1] != ["argon2id"] else "A01"])
-            return
-        attrs["basic_auth"] = value
-        t.note(node, ["A01"])
-        t.note(node.children[0], ["A01"])
+        policy(site, node, attrs)
     elif op == "header":
         if a or not node.children:
             t.fail(node, "header", ["H05"])
@@ -314,9 +280,19 @@ def terminal(site, node, args, attrs, table):
     # Kubio returns a failed challenge before response header edits. Caddy may
     # apply an outer header handler even to the challenge.
     if "basic_auth" in attrs and "append_response_headers" in attrs:
-        t.fail(node, "header", ["A01", "H05"], code="challenge_headers")
+        t.fail(
+            node,
+            "header",
+            [*t.entries[site.auth_node.start]["feature_ids"], "H05"],
+            code="challenge_headers",
+        )
     if "basic_auth" in attrs and (op != "reverse_proxy" or "_strip" not in attrs):
-        t.fail(node, "auth", ["A01"], code="authorization_scope")
+        t.fail(
+            node,
+            "auth_strip",
+            [*t.entries[site.auth_node.start]["feature_ids"], "H01"],
+            code="authorization_scope",
+        )
     if ("_fallback" in attrs and op != "file_server") or (
         op != "reverse_proxy"
         and any(
@@ -330,11 +306,15 @@ def terminal(site, node, args, attrs, table):
         )
     ):
         t.fail(node, "scope")
-    attrs.pop("_strip", None)
+    stripped = attrs.pop("_strip", False)
     if op == "reverse_proxy":
         if "strip_prefix" in attrs and "rewrite" in attrs:
             t.fail(node, "scope", ["R04", "U03"])
         proxy(site, node, args, attrs, table)
+        if "basic_auth" in attrs:
+            describe(site, node, attrs, stripped)
+        elif not (removed(attrs, USER_HEADER) and removed(attrs, "Authorization")):
+            site.compiler.public_proxies.append(node)
     elif op == "file_server":
         if args:
             t.fail(node, "unknown", ["F02"])
@@ -506,6 +486,17 @@ def dispatch(site, nodes, match=None, inherited=None, sources=(), explicit=False
             ):
                 t.fail(node, "scope", [fid], code="incomplete_branch")
         else:
+            if "basic_auth" in attrs:
+                # Bound per-route copies and per-account source links before expansion.
+                site.compiler.expanded_users += len(attrs["basic_auth"]["users"])
+                if site.compiler.expanded_users > MAX_EXPANDED:
+                    t.fail(
+                        node,
+                        "auth_count",
+                        t.entries[site.auth_node.start]["feature_ids"],
+                        code="auth_expansion",
+                    )
+                    return False
             table = f"site[{site.idx}].route[{len(site.routes)}]"
             route = deepcopy(attrs) | combined
             terminal(site, node, args, route, table)

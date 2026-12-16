@@ -565,6 +565,54 @@
               "health_status",
               "health_headers"
             ]
+          },
+          "account_index": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 256
+          },
+          "auth": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "algorithm",
+              "algorithm_source",
+              "account_count",
+              "realm_source",
+              "authorization_removed",
+              "user_header"
+            ],
+            "properties": {
+              "algorithm": {
+                "enum": [
+                  "bcrypt",
+                  "argon2id"
+                ]
+              },
+              "algorithm_source": {
+                "enum": [
+                  "explicit",
+                  "caddy_default"
+                ]
+              },
+              "account_count": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 256
+              },
+              "realm_source": {
+                "enum": [
+                  "explicit",
+                  "caddy_default"
+                ]
+              },
+              "authorization_removed": {
+                "type": "boolean"
+              },
+              "user_header": {
+                "type": "boolean"
+              }
+            }
           }
         }
       }

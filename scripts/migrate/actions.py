@@ -6,6 +6,7 @@ import re
 import tomllib
 from pathlib import Path
 
+from .auth import USER_HEADER, identity, removed
 from .counting import CHOICE, POLICY, incompatible
 from .parser import walk
 from .report import label
@@ -398,6 +399,7 @@ def edit(fields, args, side):
     if (
         not re.fullmatch(r"[A-Za-z][A-Za-z0-9-]*", name)
         or lower.startswith("x-forwarded-")
+        or (lower == USER_HEADER.lower() and not args[0].startswith("-"))
         or lower
         in {
             "authorization",
@@ -524,6 +526,23 @@ def proxy(site, node, args, route, table):
             ):
                 set_host = True
                 trace.note(opt, ["H02", "P02"], targets=[table + ".preserve_host"])
+            elif up and a and a[0].lower() == USER_HEADER.lower():
+                identity(site, opt, a, route, table)
+            elif (
+                up
+                and [word.lower() for word in a] == ["-authorization"]
+                and "basic_auth" not in route
+                and not removed(route, "Authorization")
+            ):
+                route.setdefault("remove_request_headers", []).append("Authorization")
+                trace.note(opt, ["H02"], targets=[table + ".remove_request_headers"])
+            elif (
+                up
+                and a
+                and a[0].lower() == "-" + USER_HEADER.lower()
+                and "user_header" in route.get("basic_auth", {})
+            ):
+                trace.fail(opt, "auth_identity", ["A02", "H02"])
             elif key := edit(route, a, "request" if up else "response"):
                 trace.note(opt, ["H02" if up else "H03"], targets=[table + "." + key])
             else:
@@ -603,6 +622,8 @@ def literal(value):
             + ", ".join(literal(k) + " = " + literal(v) for k, v in value.items())
             + " }"
         )
+    if isinstance(value, list) and any(isinstance(v, dict) for v in value):
+        return "[" + ", ".join(literal(v) for v in value) + "]"
     return json.dumps(value, ensure_ascii=False).replace("\x7f", "\\u007f")
 
 

@@ -40,7 +40,7 @@ class Once(argparse.Action):
 def arguments(argv):
     parser = Arguments(prog="kubio-migrate", allow_abbrev=False, description=__doc__)
     parser.add_argument(
-        "--version", action="version", version="%(prog)s M26 (kubio.migrate.v1)"
+        "--version", action="version", version="%(prog)s M27 (kubio.migrate.v1)"
     )
     commands = parser.add_subparsers(dest="command", required=True)
     for name, help_text in (

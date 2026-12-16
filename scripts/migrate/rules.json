@@ -521,7 +521,7 @@
         "rules.match"
       ],
       "difference": "연결·프레이밍 헤더 편집 제한",
-      "scope": "원점 요청 헤더 교체 또는 삭제"
+      "scope": "원점 요청 헤더 교체·삭제와 검증된 사용자 ID 전달"
     },
     "H03": {
       "after": "실측 일치",
@@ -936,7 +936,7 @@
         "stream-grpc-live"
       ],
       "difference": "한 계정, 해시 비용 제한, Kubio가 자격 헤더 제거",
-      "scope": "수동 TLS에서 Argon2id 단일 계정과 Kubio 고정 realm, 모든 원점의 자격 헤더 제거"
+      "scope": "수동 TLS에서 단일 Argon2id와 인증 후 Authorization 제거"
     },
     "A02": {
       "after": "미지원",
@@ -946,7 +946,7 @@
       ],
       "case_ids": [],
       "difference": "Argon2id 단일 계정만 허용",
-      "scope": null
+      "scope": "수동 TLS에서 bcrypt·복수 계정·고정 realm과 선택한 사용자 ID 치환"
     },
     "A03": {
       "after": "부분 지원",

@@ -101,7 +101,51 @@ PROBLEMS = {
     ),
     "auth": (
         "계정이나 인증 범위가 달라질 수 있어 모든 보호 경로를 차단합니다.",
-        "기존 인증을 유지하세요. 단일 Argon2id 계정과 고정 realm, 인증 후 Authorization 제거를 확인하세요.",
+        "사이트마다 basic_auth 한 블록만 사용하세요. 외부 위임과 중첩 인증은 별도로 검증하세요.",
+    ),
+    "auth_tls": (
+        "평문 경로는 Basic 자격을 보호할 수 없습니다. 고정 응답의 인증도 자동 이식하지 않습니다.",
+        "수동 HTTPS와 고정 reverse_proxy, 인증 후 Authorization 제거를 확인하세요.",
+    ),
+    "auth_algorithm": (
+        "알고리즘과 적용 경로가 확정되지 않아 로그인 정책을 보존할 수 없습니다.",
+        "basic_auth에 매처를 붙이지 말고 bcrypt 또는 argon2id와 선택적 고정 realm을 사용하세요.",
+    ),
+    "auth_realm": (
+        "인증 영역을 같은 401 챌린지에 안전하게 표시할 수 없습니다.",
+        "realm은 ASCII 영숫자와 _.@+- 및 내부 공백으로 된 1~128자 고정 문자열인지 확인하세요.",
+    ),
+    "auth_count": (
+        "계정 목록이 비었거나 검사 한도를 초과해 모든 계정을 보존할 수 없습니다.",
+        "인증 블록당 1~256개, 변환 후 설정 전체 4,096개 이내인지 확인하세요.",
+    ),
+    "auth_account": (
+        "계정 목록을 온전히 검증하지 못해 이 인증 정책 전체를 차단했습니다.",
+        "각 줄에 고정 사용자명과 기존 해시가 하나씩 있는지 확인하세요. 일부 계정만 이식하지 않습니다.",
+    ),
+    "auth_name": (
+        "사용자 이름을 Basic 인증과 전용 헤더에서 정확히 구별할 수 없습니다.",
+        "사용자명은 대소문자가 구별되는 ASCII 영숫자와 _.@+-로 된 1~128자여야 합니다.",
+    ),
+    "auth_duplicate": (
+        "같은 사용자명이 두 번 지정돼 사용할 자격이 불분명합니다.",
+        "해당 계정의 올바른 기록을 확인하고 중복 정의를 해결하세요.",
+    ),
+    "auth_hash": (
+        "선택한 알고리즘의 해시 형식이나 검증 비용을 지원하지 않습니다.",
+        "기존 해시와 알고리즘을 확인하세요. bcrypt 2a·2b·2y 비용 04~14 또는 Argon2id v19의 지원 범위를 확인하세요.",
+    ),
+    "auth_strip": (
+        "자격을 원점에 전달하거나 인증 전에 제거하면 보호된 요청의 동작이 달라집니다.",
+        "고정 프록시를 사용하고 basic_auth 직후 request_header -Authorization을 명시하세요.",
+    ),
+    "auth_identity": (
+        "검증한 ID를 보장할 수 없어 원점에서 요청자를 잘못 식별할 수 있습니다.",
+        "인증된 reverse_proxy 안에서 header_up X-Authenticated-User {http.auth.user.id} 한 번만 사용하세요.",
+    ),
+    "auth_boundary": (
+        "공개·보호 분기의 인증 경계나 원점의 사용자 ID 출처를 보장할 수 없습니다.",
+        "고정 경로 handle과 마지막 handle을 분리하고 공개 프록시에서 header_up -Authorization과 header_up -X-Authenticated-User를 확인하세요.",
     ),
     "scope": (
         "실행 순서 또는 적용 범위를 첫 일치 규칙 하나로 표현할 수 없습니다.",
@@ -347,6 +391,21 @@ def render_text(report):
         lines.append(
             f"{loc['line']}:{loc['column']}  {i['site']} {i['path']}  {ids}  {i['decision']} [{i['code']}] {i['reason']}"
         )
+        if "account_index" in i:
+            lines.append(f"  계정 {i['account_index']} (이름과 해시 비공개)")
+        if "auth" in i:
+            a = i["auth"]
+            source = "명시값" if a["algorithm_source"] == "explicit" else "Caddy 기본값"
+            realm = (
+                "명시값"
+                if a["realm_source"] == "explicit"
+                else "Caddy 기본값 restricted"
+            )
+            credential = "제거" if a["authorization_removed"] else "제거 미확인"
+            user = "X-Authenticated-User" if a["user_header"] else "사용 안 함"
+            lines.append(
+                f"  {a['algorithm']} ({source}), 계정 {a['account_count']}개, realm {realm}, Authorization {credential}, ID 전달 {user}"
+            )
         if "probe_option" in i:
             lines.append(f"  {i['probe_option']} (명시값)")
         if "settings" in i:
