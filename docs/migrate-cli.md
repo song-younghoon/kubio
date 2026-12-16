@@ -1,6 +1,6 @@
 # Caddyfile을 Kubio TOML로 이식하기
 
-`kubio-migrate`는 Linux에서 동작하는 선택형 오프라인 도구다. 로컬 파일에서 이식할 수 있는 범위를 먼저 확인하고, 지원 범위에 있는 구성만 새 TOML 파일로 만든다. [실제로 검증한 범위](../bench/M26.md)를 확인한다. 운영 트래픽을 전환하거나 원본 서버를 중지하는 단계는 포함하지 않는다.
+`kubio-migrate`는 Linux에서 동작하는 선택형 오프라인 도구다. 로컬 파일에서 이식할 수 있는 범위를 먼저 확인하고, 지원 범위에 있는 구성만 새 TOML 파일로 만든다. [인증 대조](../bench/M27.md)와 [점검 집계 대조](../bench/M26.md)를 확인한다. 운영 트래픽을 전환하거나 원본 서버를 중지하는 단계는 포함하지 않는다.
 
 ## 설치와 첫 실행
 
@@ -22,7 +22,7 @@ cli="$KUBIO_WORK/kubio-migrate"
 "$KUBIO" check -c "$KUBIO_WORK/site.toml"
 ```
 
-`kubio-migrate` 한 파일을 실행 권한과 함께 복사할 수 있다. 소스 트리에서는 `./scripts/kubio-migrate`도 같은 동작을 한다. `--kubio`를 생략하면 PATH에서 `kubio`를 찾는다. 신뢰하는 바이너리의 절대 경로를 권장한다. 입력 파일이나 다운로드한 실행문을 검사기로 지정하지 않는다. 검사기나 일반판의 버전이 달라지면 [계약 재검증](../bench/results/m26/reproduce.md)이 필요하다.
+`kubio-migrate` 한 파일을 실행 권한과 함께 복사할 수 있다. 소스 트리에서는 `./scripts/kubio-migrate`도 같은 동작을 한다. `--kubio`를 생략하면 PATH에서 `kubio`를 찾는다. 신뢰하는 바이너리의 절대 경로를 권장한다. 입력 파일이나 다운로드한 실행문을 검사기로 지정하지 않는다. 검사기나 일반판의 버전이 달라지면 [계약 재검증](../bench/results/m27/reproduce.md)이 필요하다.
 
 [성공 예제](../examples/m23/Caddyfile)는 `demo.test`의 `/api/*`에서 접두사를 제거하고 예제 원점에 보낸다. `/api`와 `/apix`에서는 고정 응답을 선택한다. 파일 생성과 검사에는 원점이나 사용 가능한 포트가 필요하지 않다. [JSON 예시](../bench/results/m23/Caddyfile.json)의 첫 두 경로는 `/api/*`, `*` 순이다.
 
@@ -54,7 +54,7 @@ destination=$(mktemp -d "$KUBIO_WORK/migration.XXXXXXXX")
 - `decision`에는 `automatic`, `mapped`, `policy`, `environment`, `shadowed` 및 차단 상태가 들어간다. `reason`은 영향, `targets`는 TOML 테이블과 키, `remedy`는 조치, `verify`는 확인할 요청이나 M22 계약 ID다. 차단된 문서의 키는 예정 위치다.
 - 최상위 `status`는 `ready`, `mapping_required`, `unsupported`, `invalid` 중 하나다. 분석만 하면 `validation=not_run`이다. 실제 로컬 파일이나 설정 검사 실패는 `validation=failed`와 `validation_error`로 구분한다. 구문이 깨져 트리를 만들지 못한 경우 첫 오류부터 수정한다.
 
-M26의 `inspect`와 `convert` 보고서는 파일마다 `selection.mode` 한 가지로 집계한다.
+M26부터 `inspect`와 `convert` 보고서는 파일마다 `selection.mode` 한 가지로 집계한다.
 
 | `mode` | 의미 |
 |---|---|
@@ -64,6 +64,78 @@ M26의 `inspect`와 `convert` 보고서는 파일마다 `selection.mode` 한 가
 | `automatic` | 매핑이나 집계 정책 변경 없이 준비됨 |
 
 `selection.mappings`에는 지정한 매핑의 **이름**만, `selection.probe_counting`에는 선택 인자 또는 `null`을 남긴다. `selection.pools`에는 선택한 집계 정책을 적용할 풀 이름이 들어간다. `selection.limits`에서 보장되지 않는 동작을 확인한다. `probe_pools[]`에는 점검 구문을 읽을 수 있는 풀의 이름, `reverse_proxy`의 행·열, 사이트와 경로, 원점 수, 복귀·제외 임계값을 담는다.
+
+## Basic 인증과 원점 사용자 ID 이식
+
+### 두 계정으로 변환과 차단 확인하기
+
+위 설치 단계에서 준비한 `cli`와 `KUBIO`를 사용한다. [예제 생성기](../examples/m27/generate.py)는 로컬 `openssl`과 `caddy`로 시험용 인증서와 일회용 bcrypt 계정 두 개를 만든다. 비밀번호는 저장하지 않는다. 두 Caddyfile 중 `Caddyfile.blocked`에는 인증 후 자격 제거 지시어가 빠져 있다. 두 파일 모두 운영 환경에 사용하지 않는다.
+
+```bash
+demo=$(mktemp -d "$KUBIO_WORK/demo.XXXXXXXX")
+python3 -B examples/m27/generate.py "$demo/input"
+input="$demo/input/Caddyfile"
+listener=(--http-listen 127.0.0.1:18081)
+"$cli" inspect "$input" "${listener[@]}" --format json
+"$cli" convert "$input" "${listener[@]}" --out "$demo/kubio.toml" \
+    --report "$demo/report.json" --kubio "$KUBIO"
+"$KUBIO" check -c "$demo/kubio.toml"
+status=0
+"$cli" inspect "$input.blocked" "${listener[@]}" || status=$?
+test "$status" = 2
+```
+
+차단본에서 `authorization_scope`가 나타나면 기존 원점이 자격 헤더를 요구하는지 먼저 확인한다. 요구한다면 원본 서비스를 유지한다. 자격을 전달하지 않는 정책을 확인한 경우에만 원본의 인증 직후에 `request_header -Authorization`을 두고 Caddy에서도 동작을 대조한다. 같은 환경 매핑으로 다시 검사하고 새 출력 경로에 변환한다. `--probe-counting`으로 인증 차단을 해제할 수 없다. 설정 교체 때도 같은 과정을 거친다. 구판 서버가 신규 계정 목록을 거부하면 `check_rejected`로 게시를 중단한다.
+
+실서비스에서는 위 `input`을 실제 Caddyfile 경로로, `--http-listen`을 추가할 수 있는 루프백 주소로 바꾼다. 원본의 수동 인증서 경로가 바뀌면 `--cert`와 `--key`도 함께 지정한다. 사용자 이름이나 비밀번호는 명령 인자로 넣지 않는다. 보호된 파일에서 계정과 해시를 읽고 변환한 TOML만 같은 원문을 보관한다. 이 파일과 원본은 정적 파일 루트 밖에서 접근을 제한한다.
+
+### 보고서 읽기
+
+- `items[]`에서 `basic_auth`의 A01 또는 A02, 각 계정의 `account_index`(1부터), `request_header`의 H01과 `header_up`의 H02를 행·열로 대조한다. 중복 사용자명·잘못된 해시는 해당 계정 위치를 가리키며 파일 전체가 차단된다.
+- 보호된 `reverse_proxy` 행의 `auth`에서 `algorithm`, `account_count`, `algorithm_source`와 `realm_source`를 확인한다. `explicit`은 원본 명시, `caddy_default`는 생략으로 인한 기본값이다. [2.11.9 어댑터](https://github.com/caddyserver/caddy/blob/v2.11.9/modules/caddyhttp/caddyauth/caddyfile.go#L45-L68)는 알고리즘 생략 시 bcrypt를 선택한다. realm을 생략하면 [인증 모듈](https://github.com/caddyserver/caddy/blob/v2.11.9/modules/caddyhttp/caddyauth/basicauth.go#L42-L43)의 `restricted`를 TOML에 명시한다. 기존 Kubio 단일 Argon2id 설정의 기본 realm은 `kubio`다.
+- 같은 행에서 `authorization_removed`는 자격 제거, `user_header`는 인증된 사용자 ID 전달을 뜻한다. 사용자명·해시·사용자 지정 realm의 원문을 보고서에 쓰지 않는다. 형식 검사가 성공해도 비밀번호가 일치하는지는 확인할 수 없다.
+
+### 보호 범위와 계정 조건
+
+한 사이트에 한 `basic_auth` 블록을 둔다. [Caddy 문법](https://caddyserver.com/docs/caddyfile/directives/basic_auth)에 따라 블록의 각 줄에 고정 사용자명과 해당 알고리즘의 해시를 한 개씩 둔다. 사용자명을 소문자로 바꾸거나 해시를 다시 생성하지 않는다. 인증 없는 사이트와 섞는 경우도 공개 프록시가 아래 두 헤더를 모두 명시적으로 지워야 한다.
+
+| 항목 | CLI가 허용하는 범위 |
+|---|---|
+| 계정 | 블록당 1~256개. 경로별로 복제한 뒤 전체 4,096개 이내. 사용자명은 대소문자를 구별하는 ASCII 영숫자와 `_.@+-`로 된 1~128자 |
+| realm | 같은 문자에 내부 공백도 허용. 공백이 있으면 인용하고 앞뒤 공백은 제외 |
+| bcrypt | 원래 60자 형식을 유지. 2a·2b·2y와 비용 04~14, 정규 base64 성분 검사 |
+| Argon2id | PHC v19, `m=8192..65536`, `t=1..10`, `p=1..8`. 단일 계정·realm `kubio`·사이트 전체 보호·ID 미전달은 기존 TOML 형태 유지 |
+| 자격과 ID | 인증 직후 `request_header -Authorization`을 명시. 보호된 프록시에서만 `header_up X-Authenticated-User {http.auth.user.id}` 한 개로 검증된 ID 전달. 부분 치환이나 다른 필드와의 결합은 차단 |
+
+**bcrypt는 72바이트 경계를 확인한다.** [실제 HTTPS 대조](../bench/M27.md)에서 Caddy 2.11.9가 처음 72바이트가 같은 더 긴 입력을 허용한 경우에도 Kubio는 72바이트를 초과하면 거절한다. 문자 수와 바이트 수는 다를 수 있다. 기존 해시만으로 원래 길이를 판단할 수 없으므로 실제 사용자가 전환 전에 확인한다. [RFC 7617](https://www.rfc-editor.org/rfc/rfc7617.html#section-2)의 사용자명 구분자와 제어 문자 제한도 확인한다.
+
+### 공개 분기와 보호 분기가 같은 원점으로 갈 때
+
+[예제](../examples/m27/Caddyfile.in)의 전체 보호 구성을 분리한다면 다음 형태를 쓴다. 아래는 범위를 설명하는 조각이다. 꺾쇠 부분은 기존 계정 목록을 가리킨다.
+
+```text
+route {
+    handle /private/* {
+        basic_auth bcrypt team {
+            <사용자명> <기존-해시>
+        }
+        request_header -Authorization
+        reverse_proxy 127.0.0.1:9101 {
+            header_up X-Authenticated-User {http.auth.user.id}
+        }
+    }
+    handle {
+        reverse_proxy 127.0.0.1:9101 {
+            header_up -Authorization
+            header_up -X-Authenticated-User
+        }
+    }
+}
+```
+
+고정 경로 하나와 기본 경로 하나를 각각 배타적인 `handle`로 두며 각 분기는 고정 프록시 한 곳으로 끝난다. `/private/*`는 `/private/`와 `/PRIVATE/item`에 일치한다. `/private`와 `/privatex`는 공개 분기로 간다. 이 구분이 의도와 다르면 전환을 중단한다. 혼합 사이트에서 비ASCII 경로와 재작성, 복잡한 매처, 정적 파일이나 상위 인증 중첩은 지원 범위에 넣지 않는다.
+
+Kubio는 클라이언트가 보낸 `X-Authenticated-User`를 제거한다. 하이픈을 밑줄로 해석하는 원점도 있으므로 `X_Authenticated_User`처럼 일부 또는 모든 하이픈을 밑줄로 바꾼 이름도 제거한다. 이식 도구에서는 이 별칭을 매처와 헤더 편집에 사용할 수 없다. 원본에서도 이 값을 받지 않으려면 ID를 전달하지 않는 원점에 `header_up -X-Authenticated-User`를 명시한다. 원점이 다른 경로나 직접 접속을 허용한다면 이 헤더만으로 사용자를 신뢰할 수 없다. 원점 접근을 제한하고 각 계정의 허용·거절과 원점의 실제 수신을 함께 대조한다. 계정 교체·롤백 시에는 [운영 안내](operations.md)에 따라 기존 연결과 진행 중인 스트림도 별도로 확인한다.
 
 ## 상태 점검 이식
 
@@ -142,7 +214,7 @@ out=$(mktemp -d "$KUBIO_WORK/policy.XXXXXXXX")
 
 `--probe-counting caddy-2.11.9`는 임계값이 하나라도 2 이상인 **모든 지원 풀**에 `health_counting = "caddy_2_11_9"`를 쓴다. 원본의 2와 3, 두 원점, HEAD, 204, 전용 헤더, 250ms 간격과 800ms 시한은 유지한다. 점검이 없거나 두 임계값이 생략 또는 1인 풀에는 새 키를 추가하지 않는다. 기존의 다른 차단 사유는 그대로 남는다.
 
-보고서의 `items[].probe_option`은 명시한 P16 옵션이다. `settings[]`에서 대상 키 `target`과 값 `value`, 출처 `source`를 확인한다. `explicit`은 원본에 쓴 값, `caddy_default`는 Caddy의 기본값, `policy`는 사용자가 고른 집계 정책이다. 기본값과 선택 정책은 `health_uri` 위치에서 확인한다. `emitted=false`인 기본 키는 TOML에 쓰지 않는다. 구버전 검사기가 새 키를 거절하면 최종 TOML은 생성되지 않는다. 실제로 실행할 M26 일반판을 검사기로 지정해 새 출력 경로로 재시도한다.
+보고서의 `items[].probe_option`은 명시한 P16 옵션이다. `settings[]`에서 대상 키 `target`과 값 `value`, 출처 `source`를 확인한다. `explicit`은 원본에 쓴 값, `caddy_default`는 Caddy의 기본값, `policy`는 사용자가 고른 집계 정책이다. 기본값과 선택 정책은 `health_uri` 위치에서 확인한다. `emitted=false`인 기본 키는 TOML에 쓰지 않는다. 구버전 검사기가 새 키를 거절하면 최종 TOML은 생성되지 않는다. 실제로 실행할 M27 일반판을 검사기로 지정해 새 출력 경로로 재시도한다.
 
 **같은 완료 순서에서의 횟수 집계만 지원한다.** Kubio는 대상별로 점검을 마친 뒤 간격을 기다린다. Caddy에서는 점검이 겹쳐 완료 순서와 재제외 시점이 달라질 수 있다. 일반 요청 장애는 기존 Kubio 정책으로 즉시 적용해 진행 횟수를 무효화한다. 재로드 시 동일한 평문 풀의 제외만 인계하며 진행은 새로 시작한다. 격리 환경에서 [관리 소켓](operations.md)의 상태와 원점 수신을 [실제 전환 검증](../bench/M26.md)처럼 대조한다. 연속 판정을 원할 경우 [별도 TOML 예제](../examples/m25/kubio.toml)로 새 정책을 검토한다. 임계값을 낮춰 자동 이식을 통과시키지 않는다.
 
@@ -187,8 +259,8 @@ Caddyfile.blocked  unsupported  check=not_run
 
 - `http://호스트:포트` 또는 `https://호스트:포트`와 단일 IPv4 `bind`를 명시한다. 여러 사이트는 스킴과 리스너가 같아야 한다. 경로는 안전한 ASCII 정확 일치나 `/prefix/*` 하위 경로를 사용한다. 지원하는 이름 있는 매처는 단일 경로·메서드·헤더·쿼리의 교집합이다. `handle`은 배타 분기, `handle_path`는 접두사를 제거한다. `route`는 작성 순서를 유지한다. 최종 기본 분기가 필요하다.
 - `respond`, 로컬 307·308, 고정 재작성, `file_server`, `try_files {path} /index.html` 형태, `encode zstd gzip`, 반복 Set-Cookie·Link, 제한된 원점 헤더 교체·삭제를 지원한다. 고정 HTTP 원점, 명시한 round_robin과 상태 점검, Host를 지정한 단일 h2c 원점을 다룬다. 압축 해제 본문, 반복 헤더, 원점 요청 대상과 개수를 대조한다.
-- HTTPS는 `auto_https off`, `protocols h1 h2`와 수동 인증서가 필요하다. 단일 Argon2id 계정은 realm `kubio`, 같은 사이트 전체의 동일 인증, 인증 후 `request_header -Authorization`이 필요하다. 인증 실패 응답에 상위 추가 헤더가 적용될 수 있는 조합은 차단한다. 관리 API·저장·종료 정책 차이는 [검증 기록](../bench/M23.md)에서 확인한다.
-- bcrypt, 여러 계정, 정규식, CEL, 동적 원점, TLS 신뢰 변경, 미확인 플러그인, 임의 자리표시자, import, snippet, 환경 치환은 차단한다. 외부 파일이나 변수는 펼치지 않는다. 기존 인증과 신뢰 정책을 유지하고 해당 기능을 지원할 때까지 이식을 보류한다. 파일은 UTF-8 1 MiB 이하, 블록 깊이 32 이하로 제한한다. 변환 상한은 1,024개 구문, 4,096개 단어, 단어당 4,096자, 사이트 128개, 사이트당 경로 256개다.
+- HTTPS는 `auto_https off`, `protocols h1 h2`와 수동 인증서가 필요하다. [Basic 인증](#basic-인증과-원점-사용자-id-이식) 뒤에는 `request_header -Authorization`이 필요하다. 인증 실패 응답에 상위 추가 헤더가 적용될 수 있는 조합은 차단한다. 관리 API·저장·종료 정책 차이는 [검증 기록](../bench/M23.md)에서 확인한다.
+- 외부 인증, 동적 계정 저장소, 정규식, CEL, 동적 원점, TLS 신뢰 변경, 미확인 플러그인, 임의 자리표시자, import, snippet, 환경 치환은 차단한다. 외부 파일이나 변수는 펼치지 않는다. 기존 인증과 신뢰 정책을 유지하고 해당 기능을 지원할 때까지 이식을 보류한다. 파일은 UTF-8 1 MiB 이하, 블록 깊이 32 이하로 제한한다. 변환 상한은 1,024개 구문, 4,096개 단어, 단어당 4,096자, 사이트 128개, 사이트당 경로 256개다.
 
 ## 파일 보호
 

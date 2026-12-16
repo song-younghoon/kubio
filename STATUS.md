@@ -1,5 +1,11 @@
 # 진행 상황 · 2026-12-16
 
+## M27 다중 사용자 Basic 인증과 이식 채택 · 운영 전환 보류
+
+- [실제 원점 수신과 세대별 결과](bench/M27.md) · [검산](bench/results/m27/reproduce.md) · [사용법](docs/migrate-cli.md#basic-인증과-원점-사용자-id-이식). 기존 단일 Argon2id를 유지하고 bcrypt, 고정 계정 목록, realm과 선택적 `X-Authenticated-User` 전달을 지원한다.
+- 새 HTTPS 계약 47개가 사전 기준을 충족했다. Caddy와 관측이 같은 것은 42개다. 73바이트 bcrypt 입력 두 개, 다른 Host와 유지 연결 두 개에서 차이가 있었다. 같은 원점의 공개·보호 분기 5개는 별도 통과했다. 새 요청에서 폐기한 자격을 거절하고 이미 열린 SSE는 유지했다. 기존 46개·HTTP 33개·변형 14개와 점검 직렬 11개도 통과했다.
+- 다음 후보는 A03 외부 인증 위임과 신원 헤더 전달이다. 독립 호스트의 고정 부하 p99·동시성 128 처리량 미검증으로 운영 전환은 보류한다. 아래는 이전 기록이다.
+
 ## M26 점검 횟수 호환 모드와 이식 전 비교 채택 · 운영 전환 보류
 
 - [판정과 실제 수신](bench/M26.md) · [검산](bench/results/m26/reproduce.md) · [사용법](docs/migrate-cli.md). 기존 연속 판정을 유지하고 풀별 `health_counting = "caddy_2_11_9"`를 추가했다. 횟수가 2 이상인 입력은 기본 차단 상태에서 `compare`로 미리 본 뒤 `--probe-counting caddy-2.11.9`를 명시해 이식할 수 있다.
