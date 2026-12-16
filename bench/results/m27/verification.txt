@@ -1,0 +1,18 @@
+2026-12-16 KST · x86_64 Linux · Rust 1.100.1 · Python 3.13.14 · Caddy 2.11.9
+main = origin/main = 160b7f834f735cf373f8e6b9dde88c04b8c0edc6. 작업 트리·인덱스 변경 없음. 앞섬 0 뒤처짐 0.
+변경 전 M26 SHA256SUMS와 m26_verify.py | cmp 성공. 변경 후 git archive 160b7f8에서만 재검산 성공. M26 일반판 재빌드 해시 일치.
+Cargo.lock 202→207. 새 패키지·기능·출처·라이선스, 입력 파일과 빌드 경로·버전·SHA는 build.json.
+cargo-audit 0.23.0, 같은 RustSec DB 권고 1,651개, 전후 탐지 0건, 경고 0건. audit-m26.json 및 audit-m27.json.
+cargo metadata --locked --offline 전체 플랫폼은 android_system_properties v0.1.7 미보유. 지원 호스트 --filter-platform x86_64-unknown-linux-gnu로 검토.
+cargo fmt --all -- --check 통과. 아래 3개는 기본 http3 및 --no-default-features 각각 통과.
+cargo clippy --locked --workspace --all-targets [기능 옵션] -- -D warnings
+cargo test --locked --offline --workspace [기능 옵션]
+cargo build --release --locked [기능 옵션]
+초기 의존성 준비 시 사용 전 bcrypt 경고가 있었고 최종판은 경고 없음. 빌드별 시간은 build.json timings. 성능 비교에 쓰지 않는다.
+초기 합성 예제의 자체 서명 인증서가 검사기에서 거절됨. 일회용 서버 인증서에 CA:FALSE, digitalSignature, serverAuth, DNS SAN을 명시한 뒤 예제 검사 성공. 운영 신뢰 저장소 변경 없음.
+ruff check, ruff format --check 25개 파일, bash -n bench/m27_run.sh, scripts/migrate_rules.py 169행 44규칙 통과.
+CLI unittest 82개 통과 (4.874초), 독립 zipapp 바이트 비교 일치. tests/docs.py TOML 10 / Caddyfile 5.
+실서버 전용 원장 검산과 이전 마일스톤의 요청·판정기를 분리했다. 일반판 후보 두 개에서 Rust 각각 45+1개씩 두 조합 통과.
+실행 경과는 decision.json time에 수록. 첫 후보 90.28초와 최종 후보 104.80초, 참조 사전 확인 0.61초. 대기·빌드·단위 검사·재검산 제외.
+첫 후보의 밑줄 별칭 보호 보강 후 같은 회귀 전체를 다시 실행했다. 실서버 중단·실패는 없었다. 이전 단계 기록 중 진입한 실행기 1회는 시간 계산에서 시작 전 중단. 완료 대기 후 실행했고 재진입 방지를 추가했다. 이 준비와 외부 실행기 여유 5초 포함 200.69/330초.
+일반 쿼리 부하, L3·L4, PGO, 운영 전환, 배포·발행과 외부 CA 주문 없음.

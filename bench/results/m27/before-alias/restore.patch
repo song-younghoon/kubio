@@ -1,0 +1,60 @@
+--- a/src/proxy.rs
++++ b/src/proxy.rs
+@@ -757,15 +757,14 @@
+-        if crate::route::identity_field(name)
+-            || matches!(
+-                name,
+-                "connection"
+-                    | "keep-alive"
+-                    | "proxy-connection"
+-                    | "proxy-authentication-info"
+-                    | "proxy-authenticate"
+-                    | "proxy-authorization"
+-                    | "te"
+-                    | "transfer-encoding"
+-                    | "upgrade"
+-                    | "http2-settings"
+-            )
+-        {
++        if matches!(
++            name,
++            crate::route::USER_HEADER
++                | "connection"
++                | "keep-alive"
++                | "proxy-connection"
++                | "proxy-authentication-info"
++                | "proxy-authenticate"
++                | "proxy-authorization"
++                | "te"
++                | "transfer-encoding"
++                | "upgrade"
++                | "http2-settings"
++        ) {
+@@ -933,8 +932 @@
+-                for name in [
+-                    crate::route::USER_HEADER,
+-                    "x_authenticated_user",
+-                    "x-authenticated_user",
+-                    "x_authenticated-user",
+-                ] {
+-                    fields_map.append(name, HeaderValue::from_static(value));
+-                }
++                fields_map.append(crate::route::USER_HEADER, HeaderValue::from_static(value));
+--- a/src/route.rs
++++ b/src/route.rs
+@@ -14,9 +13,0 @@
+-// Some HTTP-to-application gateways canonicalize both '-' and '_' to '_'.
+-// All callers pass an ASCII-lowercased field name.
+-pub(crate) fn identity_field(name: &str) -> bool {
+-    matches!(
+-        name,
+-        USER_HEADER | "x_authenticated_user" | "x-authenticated_user" | "x_authenticated-user"
+-    )
+-}
+-
+@@ -107 +98 @@
+-        if set.iter().any(|(k, _)| identity_field(k.as_str())) {
++        if set.iter().any(|(k, _)| k == USER_HEADER) {
+@@ -470 +461 @@
+-            .any(|name| identity_field(&name.to_ascii_lowercase()))
++            .any(|name| name.eq_ignore_ascii_case(USER_HEADER))

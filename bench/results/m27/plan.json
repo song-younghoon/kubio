@@ -1,0 +1,29 @@
+{
+  "schema": "m27-acceptance-1",
+  "base": "160b7f834f735cf373f8e6b9dde88c04b8c0edc6",
+  "base_branch": "main",
+  "upstream": "origin/main",
+  "starting_changes": [],
+  "ahead_behind": [0,0],
+  "reference": "Caddy v2.11.9",
+  "reference_preflight": "preflight/reference.plan.json",
+  "service": {
+    "minimum_independent_cases": 24,
+    "input": "identical Caddyfile using Caddy-generated disposable credentials, manual TLS, --http-listen loopback, no manual changes",
+    "login": "single/multiple bcrypt and Argon2id, missing, mismatch and unknown 401 challenge, successful credentials unchanged",
+    "identity": "no upstream credential, no cross-user receipts, exactly one verified ID when enabled, one receipt per allowed request including POST",
+    "streams": "H1 alternating users and parallel H2, SSE rollover. M22 authenticated SSE, WebSocket and gRPC cancellation counted separately",
+    "rollover": "v1 both users, v2 deleted and replaced credentials fail on new generation and replacement/new succeed, v3 invalid rejected, observe existing requests and connections separately",
+    "differences": ["unknown Host response code without origin", "over 72 bytes rejected by Kubio even if prefix matches", "existing streams may finish under old generation", "Caddy connection drain may require reconnect", "Kubio rejects ambiguous headers and paths"],
+    "not_claimed": ["timing indistinguishability", "immediate revocation of open streams", "arbitrary interpolation", "other Caddy versions"]
+  },
+  "native": {
+    "invalid": "invalid policy check and reload refused, active generation unchanged, secret hits zero",
+    "capacity": "observe two running jobs, cancel both downstream, third 503 while permits held even across reload, recover, stop with active work",
+    "resources": "no leaked permits or connections after quiescence, retired generations drain, socket removed",
+    "compatibility": "legacy Argon2id realm kubio, native fixed and files, byte-exact identity, extension fields protected"
+  },
+  "guards": "M26 checker refuses M27 users, keep all M26 defaults and policy selection. No unsafe publications or fixture secrets.",
+  "regression": {"automatic":34,"mapping":12,"http":33,"variants":14,"serial":11,"blocked":67,"io":9,"explicit_allowed":6,"explicit_blocked":61},
+  "budget_s": {"cap":330,"preflight":30,"https":100,"native":80,"regression":95,"margin":25,"rule":"Reallocate unused time, retain attempts, cumulative external deadline. Include preparation and cleanup."}
+}

@@ -1,0 +1,59 @@
+{
+  "schema": "m27-shared-1",
+  "sha256": {
+    "C": "a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf",
+    "X": "0e0237eaeefa17606c61020b39d60d35eefc6e44c526e483a19432eb51286e7a",
+    "cli": "f85ea3b0b5447c05f703fec0ef805164389f3f6f4e6e5bd11b5415134cfedd3f"
+  },
+  "sources": {
+    "m27_shared.py": "58d3c59d5e6ac94f8b1c642ab65b20e170f1170bc1499a34d85543eb6e12debf",
+    "m27_https.py": "eb99e70f99effe911a273f4992c38478aa1857c462f3c225ee0827135d21a7bc",
+    "m27_reference.py": "b48665c55c6b7dc722542ee4cc31338395f7c92f3570ce7d0a4c0f10ea20d8d5",
+    "tls.py": "d4eef8b89bda38abd6adf4b395c7532b28ce25468ee53ca15d43cbf8d960baeb"
+  },
+  "executables": {
+    "C": "/usr/bin/caddy",
+    "X": "/home/andrew/.codex/tmp/storage/kubio.AGh1ogdV/new/release/kubio",
+    "cli": "/home/andrew/.codex/tmp/storage/kubio.AGh1ogdV/kubio-migrate"
+  },
+  "cap_s": 10,
+  "estimate_s": {
+    "setup": 3,
+    "exercise": 3,
+    "cleanup": 1
+  },
+  "cases": {
+    "denied": [
+      "/private/",
+      "wrong",
+      401,
+      null
+    ],
+    "verified": [
+      "/private/item",
+      "1",
+      200,
+      1
+    ],
+    "public-exact": [
+      "/private",
+      "wrong",
+      200,
+      null
+    ],
+    "public-sibling": [
+      "/privately",
+      "1",
+      200,
+      null
+    ],
+    "verified-hop": [
+      "/PRIVATE/x",
+      "2",
+      200,
+      2
+    ]
+  },
+  "expected": "Single HTTPS site, both handles share a loopback destination. Protected 401 without dispatch or exactly one verified ID. Public origin receives neither credentials nor ID. Duplicate ID attempts. Connection nomination on last request. Kubio also receives all 3 underscore aliases.",
+  "difference": "Only a constant, non-identity test marker is returned by the origin. Caddy passes the field, Kubio removes the reserved header."
+}
