@@ -1,0 +1,276 @@
+{
+  "cap_s": 20,
+  "demo": "ed03fbddc48849e7a315a7b3c1996b5ba60cb29f58bb1830c31a5b93dc39b565",
+  "exec": [
+    "/home/andrew/.codex/tmp/storage/kubio.zBXWk4WH/py/bin/python3",
+    "-B",
+    "examples/m34/demo.py",
+    "--kubio",
+    "/home/andrew/.codex/tmp/storage/kubio.zBXWk4WH/lean/release/kubio"
+  ],
+  "expected": "healthy now, critical then manual clear, overflow 259 and restart",
+  "fixture": {
+    "cap_s": 46,
+    "capacity": 256,
+    "config": [
+      [
+        "base",
+        "AB",
+        6,
+        3
+      ],
+      [
+        "prepare",
+        "AB",
+        180,
+        120
+      ],
+      [
+        "tighten",
+        "AB",
+        1300,
+        120
+      ],
+      [
+        "repeat",
+        "AB",
+        1300,
+        120
+      ],
+      [
+        "move",
+        "CBA",
+        1300,
+        120
+      ],
+      [
+        "invalid",
+        "CBA",
+        10,
+        10
+      ],
+      [
+        "disable",
+        "cBA",
+        1300,
+        120
+      ],
+      [
+        "delete",
+        "B",
+        1300,
+        120
+      ],
+      [
+        "add",
+        "AB",
+        1300,
+        120
+      ],
+      [
+        "relax",
+        "AB",
+        180,
+        120
+      ]
+    ],
+    "contracts": {
+      "H01": "Two healthy SNI, initial empty cursor, no status/history during pressure.",
+      "H02": "Expiry thresholds reached without reads, followed by manual clear.",
+      "H03": "Current normal, dropped log count increases while history remains complete.",
+      "H04": "Fresh TLS peers on both names before, during and after critical.",
+      "H05": "Invalid batch keeps both old leaves; failure and repair recorded on B.",
+      "H06": "One publication, two events in same millisecond. Same leaf is a no-op.",
+      "H07": "Policy-only clear on unchanged leaf, identical and rejected reloads silent.",
+      "H08": "Reorder preserves identity, slot reuse and re-addition separate lifetimes.",
+      "H09": "TLS off and deletion are observation ends, neither counts as recovery.",
+      "H10": "Name query after removal uses historical assignments.",
+      "H11": "Small filtered pages, no-match advancement, idempotent retry.",
+      "H12": "255, 256, 257, 515 exact retention and continued delivery.",
+      "H13": "Old cursor and stale page detect global loss even with a host filter.",
+      "H14": "A different name alone can displace all records for the previous name.",
+      "H15": "Concurrent reads, slow and disconnected readers, publication and reload.",
+      "H16": "Idle resources, socket and process cleanup with pending clients.",
+      "H17": "Restart marks unknown gap, explicit fresh baseline and continued reads."
+    },
+    "estimated_s": {
+      "cleanup": 2,
+      "prepare": 1,
+      "reloads": 2,
+      "silent": 8,
+      "wrap": 10
+    },
+    "expect": "During blocked stderr stop queries until manual restore. Warning and critical no later than 1500ms after leaf expiry minus 6s and 3s. Other events inside command UTC ms windows. No backward wall steps in this fixture. Clock and TLS receipt times use the same host.",
+    "fresh_tls": {
+      "after": "A2",
+      "before": "A1",
+      "busy": "A2",
+      "during": "A1",
+      "full": "B",
+      "kept": "A2",
+      "long": "A2",
+      "other_after": "B",
+      "other_before": "B",
+      "other_during": "B",
+      "other_kept": "B",
+      "pair": "A3",
+      "policy": "A2",
+      "readded": "A2",
+      "relax": "A2",
+      "restart": "A2"
+    },
+    "kubio_sha256": "755227ac40fef951c42092e21f4c0b45f7ab10237f479753330d814886634947",
+    "limits": "No public CA. Fail on unexpected replies, sequence, cursor, name, TLS peer, missing log pressure or handler leak. 502 alternating B short/long swaps, latest 515. At most 4 slow + 3 parallel readers, all sockets timed. Final FD and tasks within 2 of idle, retired and active zero, PSS growth <64 MiB. Stop within 4s.",
+    "schema": "kubio.m34.manual.v1",
+    "sources": {
+      "examples/m33/demo.py": "95c6b81d16e922be9461c00a060ba1d1734369e0822a9fc22f5050f1665f766c",
+      "examples/m33/manual.toml.in": "249aac902918857955834b0fb4dfb2c8d62295bbc275edddd7be3e3bf84f92ba",
+      "examples/m33/manual_audit.py": "7dfda7bde7d14841ce8e56855c975a8b875ed98374f1526e91bf1ab5b9298348",
+      "examples/m34/demo.py": "ed03fbddc48849e7a315a7b3c1996b5ba60cb29f58bb1830c31a5b93dc39b565"
+    },
+    "transitions": {
+      "add": [
+        [
+          8,
+          0,
+          "A2",
+          1,
+          null,
+          "warning",
+          "install"
+        ]
+      ],
+      "deadline1": [
+        [
+          1,
+          0,
+          "A1",
+          1,
+          "normal",
+          "warning",
+          "clock"
+        ]
+      ],
+      "deadline2": [
+        [
+          1,
+          0,
+          "A1",
+          1,
+          "warning",
+          "critical",
+          "clock"
+        ]
+      ],
+      "delete": [
+        [
+          6,
+          2,
+          "A2",
+          1,
+          "warning",
+          "unmonitored",
+          "removed"
+        ]
+      ],
+      "disable": [
+        [
+          5,
+          0,
+          "C",
+          1,
+          "critical",
+          "unmonitored",
+          "tls_off"
+        ]
+      ],
+      "long": [
+        [
+          2,
+          0,
+          "A2",
+          3,
+          "critical",
+          "normal",
+          "manual_reload"
+        ]
+      ],
+      "move": [
+        [
+          5,
+          0,
+          "C",
+          1,
+          null,
+          "critical",
+          "install"
+        ]
+      ],
+      "pair": [
+        [
+          2,
+          1,
+          "B",
+          1,
+          "warning",
+          "normal",
+          "manual_reload"
+        ],
+        [
+          2,
+          0,
+          "A3",
+          2,
+          "normal",
+          "critical",
+          "manual_reload"
+        ]
+      ],
+      "reject": [
+        [
+          2,
+          1,
+          "B",
+          1,
+          "normal",
+          "warning",
+          "manual_reload"
+        ]
+      ],
+      "relax": [
+        [
+          9,
+          0,
+          "A2",
+          1,
+          "warning",
+          "normal",
+          "policy_change"
+        ]
+      ],
+      "restore": [
+        [
+          1,
+          0,
+          "A2",
+          2,
+          "critical",
+          "normal",
+          "manual_reload"
+        ]
+      ],
+      "tighten": [
+        [
+          3,
+          0,
+          "A2",
+          1,
+          "normal",
+          "warning",
+          "policy_change"
+        ]
+      ]
+    }
+  },
+  "kubio": "755227ac40fef951c42092e21f4c0b45f7ab10237f479753330d814886634947"
+}

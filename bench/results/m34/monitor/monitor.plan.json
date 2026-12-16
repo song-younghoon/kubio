@@ -1,0 +1,147 @@
+{
+  "basis": "24h PEM, critical 48h or 30s. Each policy reload must commit once. Trigger at +260 after seq 4, oldest 9 leaves 128 critical entries. 250ms scrape/evaluation, 3s observation window (production 300s); sample within 5s, first discovery 10s. No external notifications.",
+  "cap_s": 40,
+  "contracts": {
+    "H01": "Initial owner baseline at tail, healthy TLS, private state, aggregate only.",
+    "H02": "Collection while critical fires M33 current risk and recent-entry alerts.",
+    "H03": "Clearing current alert keeps recent entry until the observation window expires.",
+    "H04": "Uncollected policy tightening and easing, healthy endpoints, recent-entry alert.",
+    "H05": "Socket failure affects only history consumer; successful observation clears it.",
+    "H06": "260 more changes, count surviving entries, surface global overwrite and clear.",
+    "H07": "Fresh process, unchanged leaf, detect restart and clear, totals survive."
+  },
+  "estimated_s": {
+    "cleanup": 2,
+    "observe": 13,
+    "prepare": 7
+  },
+  "files": {
+    "examples/m33/monitor/alerts.yml": "4a2f5f8e736dd8454d69fafd0d390f80c25d2afc9346f75892c1a102d6ec8abc",
+    "examples/m33/monitor/collect.py": "ca34c1a238dc209271139cfcd7b46de4edb6fbd299cee64eb58739462678f6f1",
+    "examples/m33/monitor/trial.py": "567ad9a7f5d729c3d5604bcf1e7170f21a84481df6dac6542fe9f888c1846722",
+    "examples/m34/monitor/alerts.yml": "c8e6b5300c08aea3e64e909115b9d4bdd7f9c10d008181d0db476b0af3d38e94",
+    "examples/m34/monitor/collect.py": "fb17c9a879f44957a22d878aad777b8bbcabe55e463c7b41497276e0dcf38184",
+    "examples/m34/monitor/prometheus.yml": "d41d355bcf898d1e539e74f2bd0902cabf7c1969c06963b352a6e62e1092f796",
+    "examples/m34/monitor/rules.test.yml": "f9aa303e06170e1cbfcaa9402b4ea7dedc7b7e0cd7249cb78b95d34e622d7c5f",
+    "examples/m34/monitor/trial.py": "e145e891e01ac559da27e7786b055d4c33c91e222760494df93d7216d17745bd",
+    "tests/tls.py": "d4eef8b89bda38abd6adf4b395c7532b28ce25468ee53ca15d43cbf8d960baeb"
+  },
+  "frames": {
+    "clear": [
+      0,
+      1,
+      1,
+      0,
+      [
+        "KubioCertificateRecentEntry:critical"
+      ]
+    ],
+    "control": [
+      2,
+      1,
+      1,
+      0,
+      [
+        "KubioManualReplacement",
+        "KubioCertificateRecentEntry:critical"
+      ]
+    ],
+    "expired": [
+      0,
+      2,
+      2,
+      0,
+      []
+    ],
+    "failure": [
+      0,
+      2,
+      2,
+      0,
+      [
+        "KubioHistoryConsumerMissing"
+      ]
+    ],
+    "initial": [
+      0,
+      0,
+      0,
+      0,
+      []
+    ],
+    "missed": [
+      0,
+      2,
+      2,
+      0,
+      [
+        "KubioCertificateRecentEntry:critical"
+      ]
+    ],
+    "restart": [
+      0,
+      0,
+      130,
+      2,
+      [
+        "KubioCertificateHistoryGap:restart"
+      ]
+    ],
+    "restart_clear": [
+      0,
+      0,
+      130,
+      2,
+      []
+    ],
+    "resume": [
+      0,
+      2,
+      2,
+      0,
+      []
+    ],
+    "settled": [
+      0,
+      1,
+      1,
+      0,
+      []
+    ],
+    "wrap": [
+      0,
+      132,
+      130,
+      1,
+      [
+        "KubioCertificateHistoryGap:overwritten",
+        "KubioCertificateRecentEntry:critical"
+      ]
+    ],
+    "wrap_clear": [
+      0,
+      132,
+      130,
+      1,
+      []
+    ]
+  },
+  "tools": {
+    "kubio": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.zBXWk4WH/new/release/kubio",
+      "sha256": "dfb8bfc8af80c6a2a521b3c273b6daa892d0fd1ba59ccde81433e466378e467f"
+    },
+    "node_exporter": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.zBXWk4WH/prom/node_exporter",
+      "sha256": "5c7887543589ddea913d4fe0b29a2e32ca644646d9b0dcaf91e3d6cc767440e1"
+    },
+    "prometheus": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.zBXWk4WH/prom/prometheus",
+      "sha256": "cf800abb053d8f696407796ff3883c2adab83f1f99fb1c537021fa6e9c0736aa"
+    },
+    "promtool": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.zBXWk4WH/prom/promtool",
+      "sha256": "f81c85f793ecedc80796bdc06cfcecb3a6402e5194f7e3681f3a798e3a6d59ef"
+    }
+  }
+}

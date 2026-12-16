@@ -1,0 +1,103 @@
+{
+  "schema": "m34-auto-v1",
+  "tools": {
+    "kubio": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.zBXWk4WH/new/release/kubio",
+      "sha256": "dfb8bfc8af80c6a2a521b3c273b6daa892d0fd1ba59ccde81433e466378e467f"
+    },
+    "pebble": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.zBXWk4WH/pebble-linux-amd64/linux/amd64/pebble",
+      "sha256": "8578a9b335afb8ead81b2b536116010b65f27fee2fb32dbf5288aa7e91e2d203"
+    },
+    "dns": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.zBXWk4WH/pebble-challtestsrv-linux-amd64/linux/amd64/pebble-challtestsrv",
+      "sha256": "bac0b03fc250c3277e49e280ce516e8f19a454a6ee4dcfe0d8f9d339698a8581"
+    }
+  },
+  "sources": {
+    "tls.py": "d4eef8b89bda38abd6adf4b395c7532b28ce25468ee53ca15d43cbf8d960baeb",
+    "m32_pebble.py": "bd579585102bee4b60ad5610604fc10743a91903658d3dd3dc079858a4046ecb",
+    "m32_auto.py": "a5ca90442f323d2b8f944a5e9e6fa158a9c8898bbaf680a6ffab652099653f63",
+    "m32_auto_audit.py": "94248de15d33471cbc87e5939656d823868f9dab453d41cae1e3f375d8b49004",
+    "m33_auto.py": "a7fd35c96b170ab5b67487f547550b5af6efec5c8208a37e7ca736a7c5c378d2",
+    "m33_auto_audit.py": "8e05601434703aae1db44f7d3d18e763a1b8a52158cc6d4d44d6f8e4cb1ba746",
+    "m34_auto.py": "591866b762d118b62a1050c0b5135b6f35544017353588114e6b1684cd172722"
+  },
+  "cap_s": 58,
+  "estimate_s": {
+    "setup": 3,
+    "concurrent_lanes": 49,
+    "cleanup": 3
+  },
+  "lifetime_profile_s": {
+    "early": 30,
+    "late": 25,
+    "disk": 30
+  },
+  "observations": [
+    "Three independent authorities in parallel. No CA validation bypass or clock changes. Counters parsed in RAM from Pebble. Dedicated TLS-ALPN relay only counts acme-tls/1 in ClientHello.",
+    "API gate cuts network while preserving CA, issuance root, challenge validator and on-disk account. Compare account in RAM only.",
+    "Fresh verified TLS per sample, no reuse. Pending/expired must fail in server handshake, not merely client validation. UTC seconds for validity. Backoff 5/10s with 1s timestamp granularity. Fail on missing events.",
+    "During challenge hold at most four orders for five names. Identical reload three times. Stop or retire while renewing. A write failure after a real validation must leave old file and leaf in service.",
+    "Four active orders and one queue entry at first hold. Require an alert per initial name from grace minus 50ms through grace plus 1200ms after startup.",
+    "One recovery per incident and no drops. Require matching transition totals after recovery before the next ordinary renewal.",
+    "Freeze the validation gate for five new sites past the grace deadline before permitting first issuance.",
+    "Capture whitelisted local JSON transitions and monotonic arrival times independently of status. No queries while waiting for first failure, second failure or expiry.",
+    "Expect warning while one pre-expiry retry remains, critical if retry reaches expiry, unavailable after expiry. Never clear until a valid new leaf is active.",
+    "Hold the recovery challenge through a retry snapshot. For a pre-expiry retry, warning can escalate to critical at 1/12 lifetime. No false outage.",
+    "Origin absolute seconds with 1 second resolution. Compare stderr at_ms to local read timestamp separately. A missing critical event or >1s timer delay invalidates the sample.",
+    "Bracket verified full handshakes with local UTC and monotonic clocks. Recheck all M32 service, order and identity invariants.",
+    "Before-expiry profiles add 5s of validity over M33 for the failed write and second CA challenge. Long outage unchanged.",
+    "Capture cert events only after selected full TLS samples. Hold the challenge during the retry sample until after the page is read.",
+    "A clean job, reload or retry start cannot add a clear. One warning and one automatic clear per failed renewal, critical when <= 1/12 lifetime or the retry crosses expiry.",
+    "Expiry transition must occur within 1s of independently verified F1 notAfter. UTC and monotonic deltas within 50ms on this host. No clock adjustments.",
+    "An unexpected operation, missing transition, late handshake, duplicated order or lost log invalidates the affected lane."
+  ],
+  "m32_regression": {
+    "A01": "First delivery requires a valid chain and SAN. Pending names refuse regular TLS.",
+    "A02": "Four simultaneous orders maximum with five pending names.",
+    "A03": "Three reloads preserve challenge ownership. Exactly one valid order per name.",
+    "A04": "Restart keeps F1 without issuing again and reuses the same ACME account.",
+    "A05": "An unreachable API leaves F1 available, with a five-second backoff.",
+    "A06": "Two reloads preserve the attempt count and retry deadline.",
+    "A07": "Reconnection replaces F1 by a verified F2 before expiry.",
+    "A08": "Continued outage backs off ten seconds and then refuses expired F1.",
+    "A09": "Independent local SNI remains available at expiry.",
+    "A10": "Recovery after expiry uses the same CA and account without a restart.",
+    "A11": "An authorized renewal that cannot persist leaves the old bundle intact.",
+    "A12": "Storage repair publishes a different verified leaf and resets failures.",
+    "A13": "A late validation cannot reactivate a removed host.",
+    "A14": "Shutdown with a renewal in progress releases the control socket.",
+    "A15": "TLS-ALPN-01 validations are observed. Ordinary TLS never receives a challenge leaf.",
+    "A16": "Metrics distinguish issuance, renewal, service availability and retry."
+  },
+  "invariants": {
+    "CA01": "Pending and active first issuance have no expiry, no margin and no expired signal.",
+    "CA02": "Grace expires on all five names in one uninterrupted wait, despite three reloads and one queued permit.",
+    "CA03": "Verified first delivery resolves missing-leaf risk, no additional CA orders.",
+    "CA04": "Restart with the saved certificate is normal and does not emit a fabricated clear event.",
+    "CA05": "First API failure generates local warning without status polls and serves F1.",
+    "CA06": "Two reloads retain signed schedule margin and do not repeat warning.",
+    "CA07": "First API retry can succeed before expiry with no service loss.",
+    "CA08": "Second API failure immediately enters critical before expiry when the retry cannot fit.",
+    "CA09": "Expiry without polls changes critical to unavailable, never normal.",
+    "CA10": "The expired SNI rejects a new TLS handshake while the local SNI remains normal.",
+    "CA11": "Clearing the retry field when an order starts cannot clear the risk.",
+    "CA12": "Post-expiry publication recovers the same instance, followed by verified delivery.",
+    "CA13": "A validated order rejected during storage emits a warning and leaves F1 active.",
+    "CA14": "Storage repair resolves the incident on F2 and retains failure history.",
+    "CA15": "Normal short-lived certificates and normal subsequent renewals emit no unresolved-failure alert.",
+    "CA16": "Each snapshot agrees with a risk oracle and metrics including optional margin.",
+    "CA17": "No duplicate or misattributed transitions. Recovery counted once per renewal incident.",
+    "CA18": "No late transition from the removed site. Clean socket shutdown during in-flight renewal."
+  },
+  "grace_s": 2,
+  "history_contracts": {
+    "HA1": "Initial five-name grace expiry and issuance yield ten events. No replay on new process.",
+    "HA2": "One API failure, recovery before expiry, then explicit monitoring end during next renewal.",
+    "HA3": "Two API failures, critical before expiry, handshake refused at expiry, independent SNI service, recovery on F2.",
+    "HA4": "Post-validation storage failure keeps F1, no outage and one recovery on F2 after repair.",
+    "HA5": "Retry start is not recovery. Compare publication, history and verified handshake separately.",
+    "HA6": "Check assignment, sequence, generation, version, independent leaf eligibility and durations between paired transitions."
+  }
+}

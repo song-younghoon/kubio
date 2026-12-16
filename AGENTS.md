@@ -18,6 +18,8 @@
 
 ## 성능 검증과 재개
 
+- [M34 최근 인증서 이력](bench/M34.md) · [재현 환경](bench/results/m34/reproduce.md) · [한 명령 실습](examples/m34/README.md). 시험 환경을 준비해 `set -o pipefail`, `sha256sum --quiet -c bench/results/m34/SHA256SUMS`, `python3 -B bench/m34_verify.py | cmp - bench/results/m34/decision.json`으로 시작한다. M33 검산은 `b38f926938f913f8f9e8bdc06c64b85c6d3e1aa6`의 별도 복사본을 사용한다. 현재 상태와 최근 사건, 로그 누락과 전역 이력 공백, 내부 해제와 새 전체 연결을 구분한다. 독립 호스트의 지연·처리량 전환 리허설을 다음 후보로 둔다. 운영 전환은 보류한다. 명시적 요청 전 외부 부하·기존 부하·L3·L4·PGO·공인 발급·배포·외부 통지는 실행하지 않는다. 아래는 이전 기록이다.
+
 - [M33 인증서 경보](bench/M33.md) · [재현 환경](bench/results/m33/reproduce.md). 시험 환경에서 `set -o pipefail`, `sha256sum --quiet -c bench/results/m33/SHA256SUMS`, `python3 -B bench/m33_verify.py | cmp - bench/results/m33/decision.json`으로 시작한다. M32 검산은 `8017e6ad83f390942edabdb153e258e7c7683c9f`의 별도 복사본에서 한다. 등급 해제와 실제 새 연결, 로컬 사건과 외부 수집은 각각 검증한다. 다음 후보는 수집 사이에 끝난 사건을 위한 사이트별 최근 전환 조회다. 독립 호스트 검증 전 운영 전환은 보류한다. 기존 부하·L3·L4·PGO·공인 발급·외부 전송은 자동 재개하지 않는다. 아래는 이전 기록이다.
 
 - [M32 인증서 교체와 자동 복구](bench/M32.md) · [재현 환경](bench/results/m32/reproduce.md). Kubio의 운영 문제를 기준으로 네이티브 TOML과 명령을 설계하고 실제 클라이언트·원점·발급 기관의 관측으로 판정한다. 이식 정확성에 필요한 경우에만 참조판을 대조한다. 이후 과업도 구현·검증·문서화 뒤 위 규칙대로 커밋하고 정상 푸시한다.

@@ -1,0 +1,130 @@
+M34 · 2026-12-16 UTC · Linux x86_64 · 실행 명령과 버전은 reproduce.md와 build.json에 기록
+
+시작
+main = origin/main = ls-remote origin refs/heads/main = b38f926938f913f8f9e8bdc06c64b85c6d3e1aa6
+작업 트리·인덱스·미추적·미푸시 항목 없음.
+변경 전 sha256sum --quiet -c bench/results/m33/SHA256SUMS 통과.
+set -euo pipefail 아래 python3 -B bench/m33_verify.py | cmp - bench/results/m33/decision.json 통과.
+python3 -B tests/m33_auto.py --replay bench/results/m32/auto/auto.json 관측 20건. 변경 뒤 독립 M33 archive에서 세 검사 재통과.
+기존 dist/m33 체크섬 확인. M34 로컬 확인용 dist/m34에만 일반판과 기존 zipapp 및 체크섬 복사. Git 제외.
+
+빌드
+Rust 1.100.1 · Cargo.lock, Cargo.toml, rust-toolchain.toml 변경 없음. 의존성 갱신 및 새 RustSec 감사 미실행.
+초기 의존성 캐시 준비와 코드 작성이 겹쳐 lean dev에서 아직 정의하지 않은 Monitor::events 참조 오류가 한 번 발생했다. 구현 후 두 구성 모두 빌드했다.
+리뷰에서 정상과 준비 사이에 기록이 생략될 수 있어 직전 위험 진입이 남은 경우에만 지속 시간을 표시하도록 제한했다. 실제 측정은 변경 후 일반판과 제외판을 사용했다.
+cargo fmt --all --check, 양 구성별 Clippy -D warnings 및 release --locked --offline, 단위, 통합 사전 빌드 순. 최종 증분 실행 시간이다.
+new
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.61s
+real	0m0.657s
+    Finished `release` profile [optimized] target(s) in 7.18s
+real	0m7.212s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.69s
+history_bounds wire=276918 payload=223848 event_struct=224 capacity=256
+test result: ok. 78 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+real	0m1.786s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.59s
+real	0m1.626s
+lean
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.63s
+real	0m0.675s
+    Finished `release` profile [optimized] target(s) in 6.87s
+real	0m6.902s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.08s
+history_bounds wire=276918 payload=223848 event_struct=224 capacity=256
+test result: ok. 78 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+real	0m1.180s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.27s
+real	0m1.306s
+
+정적·오프라인
+CLI 제어 장치의 최초 Ruff import 순서 수정 후 재검사. 검산기의 dict 표기 및 import 순서 정리. M34 Python과 수집 규칙·문서 검사 통과.
+수집기 검토에서 공개 파일 교체 뒤 마지막 상태 저장만 계속 실패하면 이미 게시한 사건의 경보 창이 늘어날 가능성을 확인했다. 같은 공개 바이트를 대조하고 최종 저장만 재시도하게 고쳤다. 시각을 100→401→702초로 바꾼 시험을 포함해 7건 통과.
+169 features, 51 scoped rules, references checked
+
+real	0m0.024s
+user	0m0.022s
+sys	0m0.002s
+...............................................................................................................
+----------------------------------------------------------------------
+Ran 111 tests in 6.654s
+
+OK
+
+real	0m6.853s
+user	0m5.732s
+sys	0m0.852s
+Documented examples verified {'toml': 12, 'caddyfile': 0}
+kubio {check|run|reload|cert reload|status|metrics|stop} -c kubio.toml
+kubio cert status -c site.toml [--json] [--only-problems] [--check]
+--check exits 0 healthy, 1 warning/preparing, 2 critical/unavailable, 3 control error, 64 invalid arguments
+kubio cert events -c site.toml [--host NAME] [--limit 1..256] [--after RUN:SEQ] [--json]
+Without a cursor: latest matching events (default 20), next_cursor tracks from now.
+With --after: ascending, exclusive. Keep the same host filter. Save next_cursor only after processing.
+Exit 0 initial/continuous, 4 overwritten or new run (inspect gap before resuming),
+3 incomplete or unavailable control reply, 64 invalid arguments or future cursor.
+kubio cert events -c site.toml [--host NAME] [--limit 1..256] [--after RUN:SEQ] [--json]
+Without a cursor: latest matching events (default 20), next_cursor tracks from now.
+With --after: ascending, exclusive. Keep the same host filter. Save next_cursor only after processing.
+Exit 0 initial/continuous, 4 overwritten or new run (inspect gap before resuming),
+3 incomplete or unavailable control reply, 64 invalid arguments or future cursor.
+Documented examples verified {'toml': 12, 'caddyfile': 0}
+kubio {check|run|reload|cert reload|status|metrics|stop} -c kubio.toml
+kubio cert status -c site.toml [--json] [--only-problems] [--check]
+--check exits 0 healthy, 1 warning/preparing, 2 critical/unavailable, 3 control error, 64 invalid arguments
+kubio cert events -c site.toml [--host NAME] [--limit 1..256] [--after RUN:SEQ] [--json]
+Without a cursor: latest matching events (default 20), next_cursor tracks from now.
+With --after: ascending, exclusive. Keep the same host filter. Save next_cursor only after processing.
+Exit 0 initial/continuous, 4 overwritten or new run (inspect gap before resuming),
+3 incomplete or unavailable control reply, 64 invalid arguments or future cursor.
+kubio cert events -c site.toml [--host NAME] [--limit 1..256] [--after RUN:SEQ] [--json]
+Without a cursor: latest matching events (default 20), next_cursor tracks from now.
+With --after: ascending, exclusive. Keep the same host filter. Save next_cursor only after processing.
+Exit 0 initial/continuous, 4 overwritten or new run (inspect gap before resuming),
+3 incomplete or unavailable control reply, 64 invalid arguments or future cursor.
+All checks passed!
+12 files already formatted
+Checking examples/m33/monitor/prometheus.yml
+  SUCCESS: 1 rule files found
+ SUCCESS: examples/m33/monitor/prometheus.yml is valid prometheus config file syntax
+
+Checking examples/m33/monitor/alerts.yml
+  SUCCESS: 7 rules found
+
+Checking examples/m33/monitor/alerts.yml
+  SUCCESS: 7 rules found
+
+  SUCCESS
+
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.028s
+
+OK
+Checking examples/m34/monitor/prometheus.yml
+  SUCCESS: 2 rule files found
+ SUCCESS: examples/m34/monitor/prometheus.yml is valid prometheus config file syntax
+
+Checking examples/m33/monitor/alerts.yml
+  SUCCESS: 7 rules found
+
+Checking examples/m34/monitor/alerts.yml
+  SUCCESS: 4 rules found
+
+Checking examples/m34/monitor/alerts.yml
+  SUCCESS: 4 rules found
+
+  SUCCESS
+
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.069s
+
+OK
+
+실서버
+phase, 캡, 경과, 실제 실행 SHA-256과 성공한 명령 목록은 각 하위 경로의 time.json에 저장했다.
+자동 1차는 저장 시험에서 deadline challenge로 중단했다. 사전 계획과 실행 바이너리를 유지하고 재실행했다. 최초 실행의 두 완료 조건도 별도 검산했다.
+두 구성 cargo test --test integration, 일반판 TLS·HTTP/2·HTTP/3·프록시·재로드·gRPC 회귀 통과.
+직접 실행한 루프백 실험 누적 166.805초 + 외부 여유 5초. 설치·도구 다운로드·컴파일·정적·단위·오프라인 검산은 별도.
+독립 판정은 decision.json, 제한과 후속 검증은 bench/M34.md 및 docs/deferred-validation.md에 기록.
+추가로 HTTP/3 제외판 명령을 실행한 뒤 m34_lean.py 포함 Ruff 검사·포맷 13개 파일 통과.

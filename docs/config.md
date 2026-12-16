@@ -226,9 +226,11 @@ users = [
 
 ## 운영과 관측
 
-`run`, `reload`, `cert reload`, `status`, `metrics`, `stop`에는 같은 `-c <파일>`을 지정한다. 관리 프로토콜은 `.kubio/<파일명>.sock`에서 한 줄 요청으로만 제공한다. 소유자 전용 디렉터리 0700과 소켓 0600을 사용한다. 같은 계정의 프로세스는 관리 권한을 가지므로 서비스별 전용 계정을 권장한다. 공개 HTTP 포트에 관리 경로는 없다.
+`run`, `reload`, `cert reload`, `cert status`, `cert events`, `status`, `metrics`, `stop`에는 같은 `-c <파일>`을 지정한다. 관리 프로토콜은 `.kubio/<파일명>.sock`에서 한 줄 요청으로만 제공한다. 소유자 전용 디렉터리 0700과 소켓 0600을 사용한다. 같은 계정의 프로세스는 관리 권한을 가지므로 서비스별 전용 계정을 권장한다. 공개 HTTP 포트에 관리 경로는 없다.
 
 `kubio cert status -c site.toml [--json] [--only-problems] [--check]`는 같은 소켓의 `status`를 읽는 전용 클라이언트다. [종료 코드와 운영 절차](operations.md#인증서-경보를-받았을-때)를 참고한다. `cert reload`와 달리 읽기 명령은 인증서 파일을 열지 않는다.
+
+`kubio cert events -c site.toml [--host NAME] [--limit 1..256] [--after RUN:SEQ] [--json]`은 운영 중인 프로세스가 공유하는 최근 256건에서 조회한다. 기본 표시는 최근 20건이다. 새 TOML 항목이나 디스크 저장소는 필요 없다. [공백과 종료 코드](operations.md#지나간-인증서-경보-확인)를 확인한다.
 
 `cert reload`는 이미 승인된 `site.tls.cert`·`site.tls.key` 파일만 다시 읽는다. 새 경로를 받지 않는다. 파일 내용만 바꿨을 때 [교체 절차](tls.md#수동-파일-교체)를 사용한다. `status.certificates`에 해당하는 [사이트별 상태](tls.md#사이트별-인증서-상태)와 최상위 `generation`을 함께 확인한다. `reload`와 `cert reload`는 같은 쓰기 순서를 사용한다.
 

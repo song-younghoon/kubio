@@ -1,26 +1,17 @@
 # Kubio
 
-**새 TLS 연결이 끊기기 전에** · `kubio cert status -c site.toml --only-problems --check`로 지금 조치할 사이트와 이유를 확인한다. [첫 경보 대응](docs/operations.md#인증서-경보를-받았을-때) · [10초 수동 실습](examples/m33/README.md) · [Prometheus 수집과 경보](examples/m33/monitor/README.md) · [실제 만료·복구 시각](bench/M33.md)
-
-**인증서만 교체하기** · `kubio status -c site.toml`에서 사이트별 제공 상태와 만료·재시도 시각을 확인하고 `kubio cert reload -c site.toml`로 활성 설정의 수동 인증서 묶음을 교체한다. 라우팅 세대와 원점 제외 기록은 유지된다. [일회용 교체 실습](examples/m32/README.md) · [자동 HTTPS와 복구](docs/tls.md#사이트별-인증서-상태) · [M32 검증](bench/M32.md)
-
-**점검이 정상인데 주문이 실패할 때** · [설치](docs/migrate-cli.md#설치와-첫-실행) 후 `python3 -B examples/m31/demo.py --kubio "$KUBIO" --cli "$cli"`로 [로컬 실습](examples/m31/README.md)을 실행한다. 실패한 주문은 재전송하지 않고, 다음 주문이 대기 원점으로 가는 시점과 주 원점의 복귀를 확인한다. [M31 실측](bench/M31.md) · [장애 대응](docs/operations.md#업무-실패에-따른-제외-확인)
-
-**인증된 주문 API를 여러 원점에 분산하기** · [설치](docs/migrate-cli.md#설치와-첫-실행) 후 `python3 -B examples/m30/demo.py --cli "$cli" --kubio "$KUBIO"`로 [로컬 실습](examples/m30/README.md)을 실행한다. 세 원점 중 한 곳을 제외하고 전부 중단한 뒤 순서대로 복구한다. [M30 수신표와 채택 범위](bench/M30.md) · [장애 대응](docs/operations.md#인증된-주문의-장애-대응)
-
-**공개 경로와 보호된 API를 함께 옮기기** · [설치](docs/migrate-cli.md#설치와-첫-실행) 후 [로컬 실습](examples/m29/README.md)에서 `python3 -B examples/m29/demo.py --cli "$cli" --kubio "$KUBIO"`를 실행한다. 두 업무 원점이 같은 200을 보내도 인증 서버가 확인한 URI와 실제 전달 경로를 구별한다. [M29 판정과 한계](bench/M29.md) · [경로별 이식 절차](docs/migrate-cli.md#인증-경로와-재작성).
-
-**외부 인증 이식** · [M28 실습과 CLI](docs/migrate-cli.md#외부-인증-이식)에서 쿠키를 인증 GET으로 확인하고, 승인된 POST만 사용자·그룹과 함께 업무 원점으로 보낸다. `--auth-input session`은 제한된 입력 계약을 선택한다. [비교 결과](bench/M28.md) · [장애 및 세션 철회](docs/operations.md#외부-인증-장애와-복구).
-
-**다중 사용자 Basic 인증** · [M27 예제와 변환 명령](docs/migrate-cli.md#두-계정으로-변환과-차단-확인하기)으로 기존 bcrypt·Argon2id 계정의 이식 가능 여부를 확인한다. `python3 -B examples/m27/generate.py "$KUBIO_WORK/demo"`는 `source scripts/env.sh`로 준비한 새 디렉터리에 합성 입력을 만든다. [실제 HTTPS 검증](bench/M27.md) · [계정 교체와 롤백](docs/operations.md#basic-계정-교체와-복구).
-
-**Caddyfile 이식** · `./scripts/kubio-migrate inspect examples/m25/Caddyfile`로 시작한다. [설치와 차단 해소](docs/migrate-cli.md) · [M26 검증](bench/M26.md). 사이트 34건은 자동으로, 인증 스트림 12건은 리스너를 지정해 통과했다. 기본은 연속 판정이다. 원점 복귀·제외 횟수가 2 이상이면 이식을 기본 차단한다. `compare`로 전환 차이를 확인하고 Caddy 2.11.9의 집계 방식을 명시적으로 선택할 수 있다. 운영 전환은 보류한다.
-
-[M22.5 갱신 결과](bench/M22_5.md) · [Caddy 이식 판단표](docs/m22-matrix.md) · [설정 쌍](examples/m22/sites/) · [인증 스트리밍](examples/m22/streams/). 수동 TOML 일반판은 세 서비스 계약 46건을 통과했다. 고정 부하 지연을 독립 호스트에서 확인할 때까지 운영 전환은 보류한다. M22.5 커밋의 별도 복사본과 [검산 환경](bench/results/m22_5/reproduce.md)에서 `python3 -B bench/m22_5_verify.py | cmp - bench/results/m22_5/decision.json`으로 서버를 띄우지 않고 결과를 확인할 수 있다.
-
 Linux x86_64에서 동작하는 Rust 웹 서버와 리버스 프록시다. 기본 배포 단위는 `kubio` 실행 파일 하나다. TOML로 사이트를 구성하고 HTTP/1.1, HTTPS, HTTP/2, 선택적 HTTP/3으로 같은 경로 규칙을 사용한다. Caddy, NGINX OSS, Traefik Proxy는 비교할 때만 필요하다.
 
-[M21 로컬 복구 리허설](bench/M21.md) · [운영자 절차와 지표](docs/operations.md) · [예제](examples/operations.toml) · [장애 타임라인](bench/results/m21/rehearsal.svg). 복구와 재로드를 현재 일반판에 반영했다. 고정 부하 지연의 후속 대조는 M22에 기록했다.
+[설치와 첫 실행](#첫-실행) · [첫 HTTPS 사이트](docs/tls.md#로컬-시작) · [장애 확인](docs/operations.md#지나간-인증서-경보-확인) · [인증서 교체](docs/tls.md#수동-파일-교체) · [설정 참조](docs/config.md)
+
+| 필요한 작업 | 시작할 곳 |
+|---|---|
+| 내 컴퓨터에서 HTTPS 열기 | [루프백 설정](docs/tls.md#로컬-시작)으로 실행한 뒤 `curl --cacert`에 로컬 루트만 지정한다. |
+| 지금 조치할 사이트 찾기 | `kubio cert status -c site.toml --only-problems --check`로 현재 위험과 조치를 본다. |
+| 밤사이 끝난 장애 확인 | `kubio cert events -c site.toml --limit 256`으로 보관 범위와 당시 사이트·시각·원인을 본다. [한 명령 실습](examples/m34/README.md) · [실측](bench/M34.md) |
+| Caddyfile을 이식하기 | [오프라인 CLI](docs/migrate-cli.md)로 먼저 변환이 막히는 위치와 이유를 확인한다. |
+
+운영 트래픽 전환은 독립 호스트에서 고정 부하 지연과 동시성 128 처리량을 재검증할 때까지 보류한다.
 
 ## 첫 실행
 
@@ -54,13 +45,41 @@ wait "$server_pid"
 
 ## 배포 파일
 
-`dist/kubio`와 체크섬은 과거 로컬 빌드일 수 있다. 이번 검증에 사용한 Linux x86_64 일반판은 로컬 `dist/m22_5/kubio-X`다. 이 파일들은 Git에서 제외한다. 새로 복제한 저장소에서는 위 release 빌드 후 다음 명령으로 같은 구조를 만든다.
+`dist/kubio`와 체크섬은 과거 로컬 빌드일 수 있다. M34에 사용한 Linux x86_64 일반판은 로컬 `dist/m34/kubio`다. M22.5 기준선은 `dist/m22_5/kubio-X`에 분리해 두었다. 이 파일들은 Git에서 제외한다. 새로 복제한 저장소에서는 위 release 빌드 후 다음 명령으로 같은 구조를 만든다.
 
 ```bash
 install -Dm755 "$KUBIO" dist/kubio
 sha256sum dist/kubio > dist/SHA256SUMS
 sha256sum -c dist/SHA256SUMS
 ```
+
+## 인증서 운영과 장애 대응
+
+**새 TLS 연결이 끊기기 전에** · `kubio cert status -c site.toml --only-problems --check`로 지금 조치할 사이트와 이유를 확인한다. [첫 경보 대응](docs/operations.md#인증서-경보를-받았을-때) · [10초 수동 실습](examples/m33/README.md) · [Prometheus 수집과 경보](examples/m33/monitor/README.md) · [실제 만료·복구 시각](bench/M33.md)
+
+**인증서만 교체하기** · `kubio status -c site.toml`에서 사이트별 제공 상태와 만료·재시도 시각을 확인하고 `kubio cert reload -c site.toml`로 활성 설정의 수동 인증서 묶음을 교체한다. 라우팅 세대와 원점 제외 기록은 유지된다. [일회용 교체 실습](examples/m32/README.md) · [자동 HTTPS와 복구](docs/tls.md#사이트별-인증서-상태) · [M32 검증](bench/M32.md)
+
+[수집 공백 실습](examples/m34/monitor/README.md)에서는 현재 경보와 종료된 사건, 덮어쓰기와 재시작, 수집 실패를 따로 확인한다.
+
+[M21 로컬 복구 리허설](bench/M21.md) · [운영자 절차와 지표](docs/operations.md) · [예제](examples/operations.toml) · [장애 타임라인](bench/results/m21/rehearsal.svg). 복구와 재로드를 현재 일반판에 반영했다. 고정 부하 지연의 후속 대조는 M22에 기록했다.
+
+## 인증과 원점 라우팅
+
+**점검이 정상인데 주문이 실패할 때** · [설치](docs/migrate-cli.md#설치와-첫-실행) 후 `python3 -B examples/m31/demo.py --kubio "$KUBIO" --cli "$cli"`로 [로컬 실습](examples/m31/README.md)을 실행한다. 실패한 주문은 재전송하지 않고, 다음 주문이 대기 원점으로 가는 시점과 주 원점의 복귀를 확인한다. [M31 실측](bench/M31.md) · [장애 대응](docs/operations.md#업무-실패에-따른-제외-확인)
+
+**인증된 주문 API를 여러 원점에 분산하기** · [설치](docs/migrate-cli.md#설치와-첫-실행) 후 `python3 -B examples/m30/demo.py --cli "$cli" --kubio "$KUBIO"`로 [로컬 실습](examples/m30/README.md)을 실행한다. 세 원점 중 한 곳을 제외하고 전부 중단한 뒤 순서대로 복구한다. [M30 수신표와 채택 범위](bench/M30.md) · [장애 대응](docs/operations.md#인증된-주문의-장애-대응)
+
+**공개 경로와 보호된 API를 함께 옮기기** · [설치](docs/migrate-cli.md#설치와-첫-실행) 후 [로컬 실습](examples/m29/README.md)에서 `python3 -B examples/m29/demo.py --cli "$cli" --kubio "$KUBIO"`를 실행한다. 두 업무 원점이 같은 200을 보내도 인증 서버가 확인한 URI와 실제 전달 경로를 구별한다. [M29 판정과 한계](bench/M29.md) · [경로별 이식 절차](docs/migrate-cli.md#인증-경로와-재작성).
+
+**외부 인증 이식** · [M28 실습과 CLI](docs/migrate-cli.md#외부-인증-이식)에서 쿠키를 인증 GET으로 확인하고, 승인된 POST만 사용자·그룹과 함께 업무 원점으로 보낸다. `--auth-input session`은 제한된 입력 계약을 선택한다. [비교 결과](bench/M28.md) · [장애 및 세션 철회](docs/operations.md#외부-인증-장애와-복구).
+
+**다중 사용자 Basic 인증** · [M27 예제와 변환 명령](docs/migrate-cli.md#두-계정으로-변환과-차단-확인하기)으로 기존 bcrypt·Argon2id 계정의 이식 가능 여부를 확인한다. `python3 -B examples/m27/generate.py "$KUBIO_WORK/demo"`는 `source scripts/env.sh`로 준비한 새 디렉터리에 합성 입력을 만든다. [실제 HTTPS 검증](bench/M27.md) · [계정 교체와 롤백](docs/operations.md#basic-계정-교체와-복구).
+
+## 설정 이식과 서비스 검증
+
+**Caddyfile 이식** · `./scripts/kubio-migrate inspect examples/m25/Caddyfile`로 시작한다. [설치와 차단 해소](docs/migrate-cli.md) · [M26 검증](bench/M26.md). 사이트 34건은 자동으로, 인증 스트림 12건은 리스너를 지정해 통과했다. 기본은 연속 판정이다. 원점 복귀·제외 횟수가 2 이상이면 이식을 기본 차단한다. `compare`로 전환 차이를 확인하고 Caddy 2.11.9의 집계 방식을 명시적으로 선택할 수 있다. 운영 전환은 보류한다.
+
+[M22.5 갱신 결과](bench/M22_5.md) · [Caddy 이식 판단표](docs/m22-matrix.md) · [설정 쌍](examples/m22/sites/) · [인증 스트리밍](examples/m22/streams/). 수동 TOML 일반판은 세 서비스 계약 46건을 통과했다. 고정 부하 지연을 독립 호스트에서 확인할 때까지 운영 전환은 보류한다. M22.5 커밋의 별도 복사본과 [검산 환경](bench/results/m22_5/reproduce.md)에서 `python3 -B bench/m22_5_verify.py | cmp - bench/results/m22_5/decision.json`으로 서버를 띄우지 않고 결과를 확인할 수 있다.
 
 ## 전체 검증
 
@@ -75,6 +94,8 @@ source "$KUBIO_WORK/venv/bin/activate"
 ```
 
 기본 빌드와 `--no-default-features` 빌드를 모두 점검한다. [Pebble 준비 절차](docs/tls.md#자동-검증)에 따라 두 실행 파일의 환경 변수를 설정하면 `./scripts/check.sh --pebble`로 ACME 검증도 추가한다. 자체 로컬 CA를 시스템 신뢰 저장소에 등록할 필요가 없다. 예제 상태와 키가 생성되는 `.kubio/`는 공유하지 않는다.
+
+## 빌드와 성능 측정 자료
 
 [M19 배포 빌드](docs/release.md)는 기존 일반 release를 유지하며 선택형 PGO를 추가한다. 일반 빌드에는 학습이나 LLVM 프로파일이 필요 없다. M22.5에서 선택형 PGO를 쓰려면 새 컴파일러와 잠금 파일로 다시 학습해야 한다. [측정 결과](bench/M19.md)와 [M20 산출물 해시](bench/results/m19/m20.json)에서 성능, 빌드 비용과 재현 조건을 확인할 수 있다.
 

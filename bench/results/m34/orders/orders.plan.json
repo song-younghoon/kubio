@@ -1,0 +1,82 @@
+{
+  "schema": "m34-orders-v1",
+  "tools": {
+    "kubio": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.zBXWk4WH/new/release/kubio",
+      "sha256": "dfb8bfc8af80c6a2a521b3c273b6daa892d0fd1ba59ccde81433e466378e467f"
+    },
+    "pebble": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.zBXWk4WH/pebble-linux-amd64/linux/amd64/pebble",
+      "sha256": "8578a9b335afb8ead81b2b536116010b65f27fee2fb32dbf5288aa7e91e2d203"
+    },
+    "challtestsrv": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.zBXWk4WH/pebble-challtestsrv-linux-amd64/linux/amd64/pebble-challtestsrv",
+      "sha256": "bac0b03fc250c3277e49e280ce516e8f19a454a6ee4dcfe0d8f9d339698a8581"
+    }
+  },
+  "files": {
+    "examples/m32/orders.toml.in": "009edf5d674af1f4f93bcbb5b9cf120d4aff45aba6372d056b1f893523a26e4f",
+    "examples/m32/orders.py": "29ac8e61820cafc37e120af6aa1f08dbda10e50e72e3a0d474f5506cdbf58eeb",
+    "tests/m32_orders.py": "d97dc69987aaed79f5c197ceb9cd6e2dfdd8af2551546f86fbf6c1951607d51e",
+    "tests/m32_order_audit.py": "44904a284ed110028a138c53dd8041369c2633e5bea3da4a32dd869ba036bf92",
+    "tests/m32_pebble.py": "bd579585102bee4b60ad5610604fc10743a91903658d3dd3dc079858a4046ecb",
+    "tests/m33_pressure.py": "0e13793bd4b7000ba899d6e09ad43082ed60a2c6092fa03a28e42690ce85b9a5",
+    "examples/m33/demo.py": "95c6b81d16e922be9461c00a060ba1d1734369e0822a9fc22f5050f1665f766c",
+    "examples/m33/manual_audit.py": "7dfda7bde7d14841ce8e56855c975a8b875ed98374f1526e91bf1ab5b9298348",
+    "tests/m34_orders.py": "1511401ce909e4dcaf815a4b197346dfeb9f6d001ea68f590d1379c3e7d3d15c",
+    "tests/tls.py": "d4eef8b89bda38abd6adf4b395c7532b28ce25468ee53ca15d43cbf8d960baeb"
+  },
+  "expected": {
+    "auto": {
+      "window_ms": 9200,
+      "max_fails": 2,
+      "authority": "HTTP-01",
+      "target_by_id": "A-AABBBBAA",
+      "status_503": [
+        3,
+        4
+      ],
+      "status_403": [
+        2
+      ],
+      "stream": 6,
+      "new_h2": [
+        8,
+        9,
+        10
+      ],
+      "renew_before_first_expiry": true,
+      "controls": {
+        "off": "AAAAAA",
+        "main": "AAABAA",
+        "refail": "AAABAB"
+      }
+    },
+    "contracts": {
+      "O1": "HTTP-01 validation for issue and renewal, same account, matching client and status leaf, no resumption",
+      "O2": "No challenge is seen by either peer. Auth denial 2 has no delivery",
+      "O3": "No credential leakage. Verified identity, headers, original query and rewritten URI per operation",
+      "O4": "Two A failures survive successful probes, each POST received once",
+      "O5": "H2 SSE stays on B through verified fresh F2 and two further approved orders",
+      "O6": "Post-publication old and new TLS connections use B, unchanged generation",
+      "O7": "Remaining exclusion equals original first failure expiry bounds during renewal",
+      "O8": "A gets new orders during partial expiry with one surviving failure and then zero",
+      "O9": "Requests, permits and queue reach zero, no retired generations"
+    },
+    "basis": "UTC seconds for X.509. Elapsed monotonic us per run. Use origin header write and client header receipt to bracket each expiry. 60ms margin for the next choice, 1ms rounding for admin sample. Missing or ambiguous renewal overlap is inconclusive, never accepted."
+  },
+  "cap_s": 28,
+  "estimate_s": {
+    "setup": 2,
+    "test": 22,
+    "cleanup": 2
+  },
+  "history_contracts": {
+    "HO1": "No normal issuance or clean renewal creates a risk transition. The initial history stays empty across all reads.",
+    "HO2": "Exactly two CA orders despite concurrent history reads while the SSE on B intersects A's failure window.",
+    "HO3": "With one log slot and stderr blocked through quiescence, observe at least one log drop and >=10s latency. No origin, identity or exclusion change."
+  },
+  "stress": "One log slot, no pipe reads through both ACME orders and all ten requests. Require positive drops and >=10s writer lag, no third order, M32 client, SSE, authentication, POST and exclusion receipts unchanged.",
+  "controls": "Run only the automatic renewal lane of M32 with the M33 pressure fixture. Reuse its 60ms guard and 1ms admin rounding.",
+  "history": "Two readers poll every 250ms during the H2 stream. At least one read per reader must fit inside SSE delivery. Compare monotonic application observations on this host."
+}
