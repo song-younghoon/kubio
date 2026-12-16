@@ -249,14 +249,27 @@ impl State {
                     .map(|limits| (limits, pool.probe_snapshots().collect::<Vec<_>>()))
             })
             .collect();
+        let passive: Vec<_> = g
+            .config
+            .pools
+            .iter()
+            .zip(&probes)
+            .map(|(pool, rows)| pool.passive_report(rows.as_ref().map(|(_, r)| r.as_slice())))
+            .collect();
         let targets: Vec<Vec<bool>> = g
             .config
             .pools
             .iter()
             .zip(&probes)
-            .map(|(pool, records)| match records {
-                Some((_, rows)) => rows.iter().map(|r| r.healthy).collect(),
-                None => pool.health().collect(),
+            .zip(&passive)
+            .map(|((pool, records), window)| match (records, window) {
+                (Some((_, rows)), _) => rows.iter().map(|r| r.healthy).collect(),
+                (_, Some(w)) => w
+                    .targets
+                    .iter()
+                    .map(|r| r.active_up && !r.excluded)
+                    .collect(),
+                _ => pool.health().collect(),
             })
             .collect();
         let total = targets.iter().map(Vec::len).sum::<usize>();
@@ -381,6 +394,31 @@ impl State {
                     );
                 }
             }
+            for name in [
+                "passive_failures",
+                "passive_excluded",
+                "passive_remaining_ms",
+                "passive_max_fails",
+                "active_up",
+            ] {
+                let _ = writeln!(out, "# TYPE kubio_target_{name} gauge");
+                for (pool, window) in passive.iter().enumerate() {
+                    let Some(w) = window else { continue };
+                    for (target, r) in w.targets.iter().enumerate() {
+                        let value = match name {
+                            "passive_failures" => r.failures as u64,
+                            "passive_excluded" => u64::from(r.excluded),
+                            "passive_remaining_ms" => r.remaining_ms,
+                            "passive_max_fails" => w.max_fails as u64,
+                            _ => u64::from(r.active_up),
+                        };
+                        let _ = writeln!(
+                            out,
+                            r#"kubio_target_{name}{{pool="{pool}",target="{target}"}} {value}"#
+                        );
+                    }
+                }
+            }
             // Each Prometheus family must stay together, from TYPE to its last sample.
             for (name, successes) in [("pool_health_passes", true), ("pool_health_fails", false)] {
                 let _ = writeln!(out, "# TYPE kubio_{name} gauge");
@@ -435,6 +473,7 @@ impl State {
                 .collect();
             map.insert("state".into(), serde_json::json!(state));
             map.insert("targets".into(), serde_json::json!(targets));
+            map.insert("passive_policies".into(), serde_json::json!(passive));
             let policies = probes
                 .into_iter()
                 .map(|records| {

@@ -71,6 +71,8 @@ metrics! {
     upstream_invalid_upgrade_total, upstream_opened_total, upstream_closed_total,
     upstream_reused_total, upstream_first_headers_total, upstream_no_headers_total,
     upstream_dial_skipped_total,
+    passive_transport_total, passive_status_total, passive_latency_total,
+    passive_exclusions_total, passive_expirations_total,
 }
 
 pub(super) struct Observer {

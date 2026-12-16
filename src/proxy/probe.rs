@@ -184,6 +184,7 @@ impl Tracker {
 
 pub struct Snapshot {
     pub healthy: bool,
+    pub passive: Option<passive::Snapshot>,
     pub successes: u64,
     pub failures: u64,
     pub progress: u16,
@@ -226,7 +227,12 @@ impl Target {
         }
     }
 
+    #[cfg(test)]
     fn snapshot(&self) -> Snapshot {
+        self.snapshot_for(None)
+    }
+
+    fn snapshot_for(&self, pool: Option<&Pool>) -> Snapshot {
         let h = self.probes.0.lock().unwrap();
         let stamp = self.retry_at.load(Relaxed);
         let transition = match (stamp == 0, h.last) {
@@ -234,8 +240,10 @@ impl Target {
             (false, Some(reason @ ("probe_failure" | "inherited"))) => reason,
             _ => "passive_failure",
         };
+        let passive = pool.and_then(|p| p.passive.as_ref().map(|policy| policy.snapshot(p, self)));
         Snapshot {
-            healthy: stamp == 0,
+            healthy: stamp == 0 && passive.as_ref().is_none_or(|p| !p.excluded),
+            passive,
             successes: h.successes,
             failures: h.failures,
             progress: if stamp == h.stamp { h.progress } else { 0 },
@@ -246,7 +254,7 @@ impl Target {
 
 impl Pool {
     pub fn probe_snapshots(&self) -> impl Iterator<Item = Snapshot> + '_ {
-        self.targets.iter().map(|t| t.snapshot())
+        self.targets.iter().map(|t| t.snapshot_for(Some(self)))
     }
 
     pub fn probe_limits(&self) -> Option<Limits> {

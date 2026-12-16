@@ -1,5 +1,6 @@
 //! Immutable upstream configuration. No network activity until start() or send().
 mod observe;
+mod passive;
 mod probe;
 mod transport;
 mod wire;
@@ -60,7 +61,11 @@ pub struct Config {
     health_method: Option<String>,
     health_status: Option<String>,
     health_headers: Option<std::collections::BTreeMap<String, String>>,
-    fail_timeout_ms: u64,
+    fail_timeout_ms: Option<u64>,
+    fail_duration_ms: Option<u64>,
+    max_fails: Option<usize>,
+    unhealthy_status: Option<Vec<String>>,
+    unhealthy_latency_ms: Option<u64>,
     connect_timeout_ms: u64,
     header_timeout_ms: u64,
     idle_timeout_ms: u64,
@@ -89,7 +94,11 @@ impl Default for Config {
             health_method: None,
             health_status: None,
             health_headers: None,
-            fail_timeout_ms: 5_000,
+            fail_timeout_ms: None,
+            fail_duration_ms: None,
+            max_fails: None,
+            unhealthy_status: None,
+            unhealthy_latency_ms: None,
             connect_timeout_ms: 3_000,
             header_timeout_ms: 30_000,
             idle_timeout_ms: 60_000,
@@ -121,7 +130,7 @@ impl Config {
         }
     }
 
-    pub fn prepare(self, base: &Path) -> Result<Pool, String> {
+    pub fn prepare(mut self, base: &Path) -> Result<Pool, String> {
         if !(1..=MAX_TARGETS).contains(&self.targets.len()) {
             return Err(
                 "targets: expected 1..=256 origins, e.g. [\"http://127.0.0.1:9001\"]".into(),
@@ -131,9 +140,12 @@ impl Config {
             return Err("random_ties requires balance = \"least_conn\"".into());
         }
         let health = probe::Policy::prepare(&self)?;
+        let passive = passive::Policy::prepare(&self)?;
+        if passive.is_none() {
+            self.fail_timeout_ms.get_or_insert(5000);
+        }
         for (value, name) in [
             (self.health_interval_ms, "health_interval_ms"),
-            (self.fail_timeout_ms, "fail_timeout_ms"),
             (self.connect_timeout_ms, "connect_timeout_ms"),
             (self.header_timeout_ms, "header_timeout_ms"),
             (self.idle_timeout_ms, "idle_timeout_ms"),
@@ -141,6 +153,12 @@ impl Config {
             (self.retry_budget_ms, "retry_budget_ms"),
         ]
         .into_iter()
+        .chain(self.fail_timeout_ms.map(|ms| (ms, "fail_timeout_ms")))
+        .chain(self.fail_duration_ms.map(|ms| (ms, "fail_duration_ms")))
+        .chain(
+            self.unhealthy_latency_ms
+                .map(|ms| (ms, "unhealthy_latency_ms")),
+        )
         .chain(self.health_timeout_ms.map(|ms| (ms, "health_timeout_ms")))
         {
             if !(1..=3_600_000).contains(&value) {
@@ -186,6 +204,7 @@ impl Config {
             clients,
             targets,
             health,
+            passive,
             cursor: AtomicUsize::new(0),
             queue: Semaphore::new(self.max_queue),
             available: Arc::new(Notify::new()),
@@ -264,6 +283,9 @@ impl Target {
     }
 
     fn healthy(&self, pool: &Pool) -> bool {
+        if let Some(policy) = &pool.passive {
+            return policy.eligible(pool, self);
+        }
         loop {
             let stamp = self.retry_at.load(Relaxed);
             if stamp == 0 {
@@ -297,7 +319,9 @@ impl Target {
                 Some(if pool.health.is_some() {
                     ACTIVE_DOWN | stamp.wrapping_add(1)
                 } else {
-                    stamp.max(self.elapsed_ms() + pool.config.fail_timeout_ms)
+                    stamp.max(
+                        self.elapsed_ms() + pool.config.fail_timeout_ms.expect("legacy exclusion"),
+                    )
                 })
             })
             .unwrap();
@@ -307,6 +331,9 @@ impl Target {
     }
 
     fn checked(&self, pool: &Pool, before: u64, ok: bool) -> bool {
+        if let Some(policy) = &pool.passive {
+            return policy.checked(pool, self, before, ok);
+        }
         let next = if ok { 0 } else { ACTIVE_DOWN };
         if (before == 0) != ok
             && self
@@ -354,6 +381,7 @@ pub struct Pool {
     clients: Clients,
     targets: Vec<Arc<Target>>,
     health: Option<Arc<probe::Policy>>,
+    passive: Option<Box<passive::Policy>>,
     cursor: AtomicUsize,
     queue: Semaphore,
     available: Arc<Notify>,
@@ -395,6 +423,10 @@ impl Pool {
             return;
         }
         for (new, previous) in self.targets.iter().zip(&old.targets) {
+            if let Some(policy) = &self.passive {
+                policy.inherit(old, previous, new);
+                continue;
+            }
             let stamp = previous.retry_at.load(Relaxed);
             if stamp >= ACTIVE_DOWN {
                 new.retry_at.store(ACTIVE_DOWN, Relaxed);
@@ -420,10 +452,7 @@ impl Pool {
             return;
         }
         counters.health_inherited_total.fetch_add(
-            self.targets
-                .iter()
-                .filter(|t| t.retry_at.load(Relaxed) != 0)
-                .count() as u64,
+            self.targets.iter().filter(|t| !t.healthy(self)).count() as u64,
             Relaxed,
         );
         let Some(health) = &self.health else { return };
@@ -632,13 +661,20 @@ impl Pool {
                 let ready = self.available.notified();
                 tokio::pin!(ready);
                 ready.as_mut().enable();
+                // Register before selection so a newly freed target or an
+                // expiring window can wake us even if every other slot is held.
+                let wake = self.passive.as_ref().and_then(|p| p.next_expiry());
                 if self.healthy() == 0 {
                     return Err(Failure::NoHealthy);
                 }
                 if let Some(result) = self.select() {
                     return Ok(result);
                 }
-                ready.await;
+                if let Some(when) = wake {
+                    let _ = timeout_at(when, ready).await;
+                } else {
+                    ready.await;
+                }
             }
         })
         .await
@@ -770,7 +806,14 @@ impl Pool {
                     let host = request.headers()["x-forwarded-host"].clone();
                     request.headers_mut().insert(HOST, host);
                 }
+                // Exclude gateway and queue time. Successful RoundTrip ends
+                // at final headers even if the response body later fails.
+                let window = self.passive.as_deref().filter(|_| !auth);
+                let started = window.and_then(passive::Policy::begin);
                 let response = self.clients.request(request, target.h2c, ws, None).await?;
+                if let Some(policy) = window {
+                    policy.headers(self, target, response.status(), started);
+                }
                 if response.status().is_server_error() {
                     let reason = Failure::ServerError.record(counters);
                     // Every session check must ask the gateway again. Its 5xx
@@ -829,7 +872,13 @@ impl Pool {
                         && pass != Pass::Session
                         && error.retryable()
                     {
-                        target.failed(self, reason);
+                        if let Some(policy) = &self.passive
+                            && !auth
+                        {
+                            policy.transport(self, target);
+                        } else {
+                            target.failed(self, reason);
+                        }
                     }
                     if let Some(parts) = &replay
                         && attempt < self.config.retries
