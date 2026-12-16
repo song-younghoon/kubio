@@ -1,0 +1,30 @@
+# Rendered on loopback by tests/m32_orders.py with an isolated Pebble authority.
+[server]
+http_listen = "127.0.0.1:@HTTP@"
+https_listen = "127.0.0.1:@HTTPS@"
+
+@AUTHORITY@
+
+[upstream.orders]
+targets = ["http://127.0.0.1:@FIRST@", "http://127.0.0.1:@SECOND@"]
+balance = "first"
+health_path = "/ready"
+health_interval_ms = 250
+health_timeout_ms = 100
+passive_health = false
+fail_duration_ms = @DURATION@
+max_fails = 2
+unhealthy_status = ["503"]
+retries = 0
+
+[[site]]
+host = "orders.test"
+[[site.route]]
+path = "/api/orders"
+rewrite = "/internal/orders"
+upstream = "orders"
+preserve_host = true
+[site.route.forward_auth]
+url = "http://127.0.0.1:@AUTH@/verify"
+strip_credentials = true
+copy_headers = { Remote-User = "X-Authenticated-User", Remote-Groups = "X-Authenticated-Groups" }

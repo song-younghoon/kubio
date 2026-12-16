@@ -1,0 +1,52 @@
+[server]
+http_listen = "127.0.0.1:@HTTP@"
+https_listen = "127.0.0.1:@HTTPS@"
+http3 = true
+
+[upstream.orders]
+targets = ["http://127.0.0.1:@FIRST@", "http://127.0.0.1:@SECOND@"]
+balance = "first"
+health_path = "/ready"
+health_interval_ms = 250
+health_timeout_ms = 100
+passive_health = false
+fail_duration_ms = 15000
+max_fails = 2
+unhealthy_status = ["503"]
+retries = 0
+
+[[site]]
+host = "manual.test"
+tls = { cert = "one.pem", key = "one.key" }
+[[site.route]]
+path = "/api/orders"
+rewrite = "/internal/orders"
+upstream = "orders"
+preserve_host = true
+[site.route.forward_auth]
+url = "http://127.0.0.1:@AUTH@/verify"
+strip_credentials = true
+copy_headers = { Remote-User = "X-Authenticated-User", Remote-Groups = "X-Authenticated-Groups" }
+
+[[site]]
+host = "second.test"
+tls = { cert = "two.pem", key = "two.key" }
+[[site.route]]
+path = "/socket"
+proxy = "http://127.0.0.1:@SOCKET@"
+[[site.route]]
+respond = { status = 200, body = "second" }
+
+[[site]]
+host = "localhost"
+[[site.route]]
+respond = { status = 200, body = "local" }
+
+[[site]]
+host = "plain.test"
+tls = "off"
+[[site.route]]
+path_prefix = "/assets"
+files = { root = "./public" }
+[[site.route]]
+respond = { status = 200, body = "plain" }
