@@ -49,7 +49,7 @@ PROBE_VERIFY = (
 BLOCKED = {
     "import": ("expansion", "S06"),
     "invoke": ("expansion", "S07"),
-    "forward_auth": ("auth", "A03"),
+    "forward_auth": ("session_scope", "A03"),
     "map": ("scope", "R06"),
     "vars": ("scope", "R07"),
     "templates": ("unknown", "R08"),

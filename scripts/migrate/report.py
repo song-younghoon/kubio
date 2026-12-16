@@ -99,6 +99,42 @@ PROBLEMS = {
         "인증서 또는 신뢰 정책의 동일성을 보장할 수 없습니다.",
         "기존 TLS 정책을 유지하세요. 수동 체인·키 한 쌍과 h1 h2 정책만 변환합니다.",
     ),
+    "session_input": (
+        "인증 서버가 추가 요청 헤더나 원점이 기존 신원 필드에 의존하는지 Caddyfile만으로 판단할 수 없습니다.",
+        "표시한 입력만으로 동일하게 승인·거절하며 신원 필드 차이를 수용할 수 있는 경우에만 --auth-input session으로 재검사하세요.",
+    ),
+    "session_scope": (
+        "외부 인증 범위나 실행 순서가 달라져 보호된 요청이 인증을 건너뛸 수 있습니다.",
+        "수동 TLS 한 사이트에 명시적 route를 사용하세요. 공개 분기가 필요하면 정확 경로 또는 /prefix/*의 handle 안에 보호 route를 넣고 공개 handle을 마지막에 두세요.",
+    ),
+    "session_target": (
+        "외부 인증 대상을 확정할 수 없거나 자격을 안전하게 보낼 수 없습니다.",
+        "기존 신뢰 정책을 유지하세요. 검증한 HTTP 루프백 IPv4와 포트 하나만 지원합니다.",
+    ),
+    "session_uri": (
+        "쿼리 교체나 동적 검증 경로는 인증 판단을 바꿀 수 있습니다.",
+        "원래 쿼리를 유지하는 고정 절대 경로 하나를 uri로 지정할 수 있는지 확인하세요.",
+    ),
+    "session_copy": (
+        "신원 매핑의 역할·중복·출처가 불분명합니다.",
+        "copy_headers에는 Remote-User 또는 X-Authenticated-User 한 개와 선택적인 Remote-Groups 또는 X-Authenticated-Groups 한 개만 사용하세요. > 오른쪽은 같은 역할의 이름이어야 합니다.",
+    ),
+    "session_option": (
+        "추가된 외부 인증 옵션이나 중복 선언으로 검증 방식이 달라집니다.",
+        "uri 하나와 선택적인 copy_headers 한 줄 또는 블록만 지원합니다. 그 밖의 정책이 필요하면 기존 서비스를 유지하세요.",
+    ),
+    "session_strip": (
+        "인증이 불가능해지거나 업무 원점에 자격이 전달될 수 있습니다.",
+        "route에서 forward_auth 직후 request_header -Authorization과 request_header -Cookie를 각각 한 번 선언한 뒤 고정 reverse_proxy로 끝내세요.",
+    ),
+    "session_proxy": (
+        "업무 원점이나 신원 필드의 최종 전달 상태를 확정할 수 없습니다.",
+        "인증 서버와 다른 고정 HTTP 원점 하나를 지정하고 별도 헤더 편집·재작성이 없는지 확인하세요.",
+    ),
+    "session_public": (
+        "공개 경로를 통한 인증 정보 전달이나 신원 위조 가능성을 배제할 수 없습니다.",
+        "같은 원점의 공개 reverse_proxy에서 header_up으로 Authorization, Cookie, Remote-User, Remote-Groups, X-Authenticated-User, X-Authenticated-Groups를 각각 제거하세요.",
+    ),
     "auth": (
         "계정이나 인증 범위가 달라질 수 있어 모든 보호 경로를 차단합니다.",
         "사이트마다 basic_auth 한 블록만 사용하세요. 외부 위임과 중첩 인증은 별도로 검증하세요.",
@@ -393,6 +429,16 @@ def render_text(report):
         )
         if "account_index" in i:
             lines.append(f"  계정 {i['account_index']} (이름과 해시 비공개)")
+        if "forward_auth" in i:
+            policy = i["forward_auth"]
+            fields = ", ".join(policy["inputs"])
+            copies = ", ".join(f"{k} → {v}" for k, v in policy["copy_headers"].items())
+            choice = policy["auth_input"] or "미선택"
+            lines.append(f"  --auth-input {choice}  본문 없는 GET  {fields}")
+            lines.append(
+                f"  2xx 승인 후 Authorization·Cookie 제거  복사 {copies or '없음'}"
+            )
+            lines.extend("  " + limit for limit in policy["limits"])
         if "auth" in i:
             a = i["auth"]
             source = "명시값" if a["algorithm_source"] == "explicit" else "Caddy 기본값"

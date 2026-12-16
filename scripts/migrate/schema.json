@@ -613,6 +613,112 @@
                 "type": "boolean"
               }
             }
+          },
+          "forward_auth": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "auth_input",
+              "method",
+              "inputs",
+              "copy_headers",
+              "strip_after_approval",
+              "limits"
+            ],
+            "properties": {
+              "auth_input": {
+                "enum": [
+                  null,
+                  "session"
+                ]
+              },
+              "method": {
+                "const": "GET"
+              },
+              "inputs": {
+                "const": [
+                  "Host",
+                  "Authorization",
+                  "Cookie",
+                  "X-Forwarded-Method",
+                  "X-Forwarded-Uri",
+                  "X-Forwarded-Host",
+                  "X-Forwarded-Proto",
+                  "X-Forwarded-For"
+                ]
+              },
+              "copy_headers": {
+                "type": "object",
+                "additionalProperties": false,
+                "maxProperties": 2,
+                "properties": {
+                  "Remote-User": {
+                    "enum": [
+                      "Remote-User",
+                      "X-Authenticated-User"
+                    ]
+                  },
+                  "X-Authenticated-User": {
+                    "enum": [
+                      "Remote-User",
+                      "X-Authenticated-User"
+                    ]
+                  },
+                  "Remote-Groups": {
+                    "enum": [
+                      "Remote-Groups",
+                      "X-Authenticated-Groups"
+                    ]
+                  },
+                  "X-Authenticated-Groups": {
+                    "enum": [
+                      "Remote-Groups",
+                      "X-Authenticated-Groups"
+                    ]
+                  }
+                },
+                "oneOf": [
+                  {
+                    "maxProperties": 0
+                  },
+                  {
+                    "required": [
+                      "Remote-User"
+                    ],
+                    "not": {
+                      "required": [
+                        "X-Authenticated-User"
+                      ]
+                    }
+                  },
+                  {
+                    "required": [
+                      "X-Authenticated-User"
+                    ],
+                    "not": {
+                      "required": [
+                        "Remote-User"
+                      ]
+                    }
+                  }
+                ]
+              },
+              "strip_after_approval": {
+                "const": [
+                  "Authorization",
+                  "Cookie"
+                ]
+              },
+              "limits": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1,
+                "maxItems": 4
+              }
+            }
           }
         }
       }
@@ -723,6 +829,9 @@
             "minLength": 1
           },
           "maxItems": 4
+        },
+        "auth_input": {
+          "const": "session"
         }
       }
     }

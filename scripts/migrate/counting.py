@@ -18,7 +18,7 @@ def incompatible(item):
     )
 
 
-def selection(report, mappings, choice):
+def selection(report, mappings, choice, auth_input=None):
     """Give each file one outcome, preserving orthogonal inputs separately."""
     affected = [
         row["pool"]
@@ -28,7 +28,7 @@ def selection(report, mappings, choice):
     selected = affected if choice == CHOICE else []
     if report["status"] != "ready":
         mode = "blocked"
-    elif selected:
+    elif selected or any(row.get("forward_auth") for row in report["items"]):
         mode = "policy"
     else:
         mode = "mapping" if mappings else "automatic"
@@ -39,6 +39,9 @@ def selection(report, mappings, choice):
         "pools": selected,
         "limits": list(LIMITS) if choice or affected else [],
     }
+
+    if auth_input is not None:
+        report["selection"]["auth_input"] = auth_input
 
 
 def transition(up, progress, outcome, passes, fails, *, consecutive):

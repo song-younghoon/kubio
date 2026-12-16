@@ -40,7 +40,7 @@ class Once(argparse.Action):
 def arguments(argv):
     parser = Arguments(prog="kubio-migrate", allow_abbrev=False, description=__doc__)
     parser.add_argument(
-        "--version", action="version", version="%(prog)s M27 (kubio.migrate.v1)"
+        "--version", action="version", version="%(prog)s M28 (kubio.migrate.v1)"
     )
     commands = parser.add_subparsers(dest="command", required=True)
     for name, help_text in (
@@ -84,6 +84,12 @@ def arguments(argv):
                 action=Once,
                 choices=(CHOICE,),
                 help="opt into Caddy 2.11.9 active probe counts only for thresholds above 1, without overlapping checks",
+            )
+            p.add_argument(
+                "--auth-input",
+                action=Once,
+                choices=("session",),
+                help="confirm forward_auth only depends on Cookie, Authorization, Host, query and server-generated X-Forwarded fields; no arbitrary request headers",
             )
         if name == "convert":
             p.add_argument("--kubio", default="kubio", help="trusted Kubio executable")
@@ -129,11 +135,11 @@ def read_source(path):
             return source.read(MAX_BYTES + 1)
 
 
-def analyse_file(path, mappings, probe_counting):
+def analyse_file(path, mappings, probe_counting, auth_input=None):
     raw = read_source(path)
     if len(raw) > MAX_BYTES:
         report = input_error(path, "input_too_large", 1, 1)
-        selection(report, mappings, probe_counting)
+        selection(report, mappings, probe_counting, auth_input)
         return report, None
     try:
         source = raw.decode("utf-8")
@@ -142,9 +148,11 @@ def analyse_file(path, mappings, probe_counting):
         line = 1 + prefix.count("\n")
         col = 1 + len(prefix.rsplit("\n", 1)[-1])
         report = input_error(path, "invalid_utf8", line, col)
-        selection(report, mappings, probe_counting)
+        selection(report, mappings, probe_counting, auth_input)
         return report, None
-    return analyze(source, path, mappings, probe_counting=probe_counting)
+    return analyze(
+        source, path, mappings, probe_counting=probe_counting, auth_input=auth_input
+    )
 
 
 @dataclass(frozen=True)
@@ -381,6 +389,7 @@ def main(argv=None):
                 args.caddyfile.absolute(),
                 mappings,
                 getattr(args, "probe_counting", None),
+                getattr(args, "auth_input", None),
             )
             if args.command == "compare":
                 result = compare(report, args.pool, args.initial, args.sequence)

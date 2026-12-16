@@ -509,7 +509,7 @@
         "stream-grpc-reload"
       ],
       "difference": "인증 후 고정 값 편집",
-      "scope": "인증 직후 Authorization 제거, 원점에 고정 요청 헤더 설정"
+      "scope": "인증 직후 Authorization 제거, 외부 인증 시 Cookie도 제거. 원점에 고정 요청 헤더 설정"
     },
     "H02": {
       "after": "실측 일치",
@@ -521,7 +521,7 @@
         "rules.match"
       ],
       "difference": "연결·프레이밍 헤더 편집 제한",
-      "scope": "원점 요청 헤더 교체·삭제와 검증된 사용자 ID 전달"
+      "scope": "원점 요청 헤더 교체·삭제와 검증된 사용자·그룹 전달"
     },
     "H03": {
       "after": "실측 일치",
@@ -956,7 +956,7 @@
       ],
       "case_ids": [],
       "difference": "성공 시 응답 헤더 복사 없음",
-      "scope": null
+      "scope": "수동 TLS에서 명시한 세션 입력만 고정 검증 GET으로 전송. 2xx 승인 후 사용자·그룹 매핑과 자격 제거"
     },
     "P01": {
       "after": "실측 일치",

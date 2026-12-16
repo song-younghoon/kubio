@@ -20,6 +20,7 @@ FILES = (
     "routes.py",
     "rules.json",
     "schema.json",
+    "session.py",
 )
 
 

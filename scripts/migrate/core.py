@@ -19,6 +19,7 @@ from .counting import CHOICE, selection
 from .parser import ParseError, parse, walk
 from .report import Trace, diagnostic, new_report
 from .routes import dispatch, matcher
+from .session import compile_session, contains_session
 
 
 def resource(node, base, values, trace):
@@ -185,9 +186,12 @@ class Site:
         ):
             self.root = cfg.maps["root"]
             cfg.roots.add(None)
-        if not dispatch(self, rest):
-            t.fail(n, "scope", code="missing_fallback")
-        boundaries(self, rest)
+        if contains_session(rest):
+            compile_session(self, rest)
+        else:
+            if not dispatch(self, rest):
+                t.fail(n, "scope", code="missing_fallback")
+            boundaries(self, rest)
         for _, definition in self.named.values():
             if not t.entries[definition.start]["targets"]:
                 t.fail(definition, "match", ["M09"], code="unused_matcher")
@@ -199,7 +203,8 @@ class Site:
 
 
 class Compiler:
-    def __init__(self, path, maps, nodes, probe_counting):
+    def __init__(self, path, maps, nodes, probe_counting, auth_input):
+        self.auth_input = auth_input
         self.probe_counting = probe_counting
         self.trace = Trace(path, nodes)
         self.base = path.parent
@@ -308,6 +313,7 @@ class Compiler:
         if not anchor.tokens:
             self.options(anchor)
             nodes = nodes[1:]
+        self.site_count = len(nodes)
         if not nodes or len(nodes) > 128:
             t.fail(anchor, "syntax", code="site_count", decision="invalid")
         else:
@@ -393,15 +399,17 @@ class Compiler:
         return report, serialize(self.server, self.pools, self.sites)
 
 
-def analyze(source, path, mappings, *, probe_counting=None):
+def analyze(source, path, mappings, *, probe_counting=None, auth_input=None):
+    if auth_input not in (None, "session"):
+        raise ValueError("unknown authentication input profile")
     if probe_counting not in (None, CHOICE):
         raise ValueError("unknown probe counting policy")
-    report, text = _compile(source, path, mappings, probe_counting)
-    selection(report, mappings, probe_counting)
+    report, text = _compile(source, path, mappings, probe_counting, auth_input)
+    selection(report, mappings, probe_counting, auth_input)
     return report, text
 
 
-def _compile(source, path, mappings, probe_counting):
+def _compile(source, path, mappings, probe_counting, auth_input):
     """No expansion, implicit paths, Caddy subprocesses or environment reads."""
     path = Path(path)
     try:
@@ -430,7 +438,9 @@ def _compile(source, path, mappings, probe_counting):
             )
         )
         return report, None
-    report, text = Compiler(path, mappings, nodes, probe_counting).convert(nodes)
+    report, text = Compiler(path, mappings, nodes, probe_counting, auth_input).convert(
+        nodes
+    )
     # Substitution happens before tokenization in Caddy, even in comments.
     start = source.find("{$")
     if start >= 0:
