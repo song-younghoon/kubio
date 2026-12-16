@@ -15,11 +15,12 @@ from .actions import (
     words,
 )
 from .auth import IDENTITY, boundaries
+from .branches import compile_session
 from .counting import CHOICE, selection
 from .parser import ParseError, parse, walk
 from .report import Trace, diagnostic, new_report
 from .routes import dispatch, matcher
-from .session import compile_session, contains_session
+from .session import contains_session
 
 
 def resource(node, base, values, trace):

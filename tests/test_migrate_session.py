@@ -191,10 +191,10 @@ class Session(unittest.TestCase):
             ),
         ):
             self.inspect(site(bad), expected="session_public")
-        self.inspect(
-            site(SHARED.replace("handle /private/*", "handle_path /private/*")),
-            expected="session_scope",
+        _, (route, _) = self.inspect(
+            site(SHARED.replace("handle /private/*", "handle_path /private/*"))
         )
+        self.assertTrue(route["rewrite_before_auth"] and route["strip_prefix"])
         self.inspect(
             site(SHARED.replace("/private/*", "/private*")), expected="session_scope"
         )
@@ -271,7 +271,7 @@ class Session(unittest.TestCase):
             "",
             "request_header -Cookie",
             "request_header Authorization " + self.secret,
-            REMOVE + "\nrewrite * /other",
+            REMOVE + "\nrespond denied 403",
             REMOVE + "\n" + CHALLENGE,
         ):
             self.inspect(site(ROUTE.replace(REMOVE, variant)), expected="session_strip")
@@ -370,3 +370,265 @@ sys.exit(1)
                 "not_run",
             )
             self.assertEqual((base / "calls").read_text(), "called")
+
+    def test_session_fixed_rewrite_phases(self):
+        fixed = "x=1&x=%2b&empty=&x=plus+value&ticket=" + self.secret
+        for before in (True, False):
+            for suffix, action in [
+                ("", "preserve"),
+                ("?", "clear"),
+                ("?" + fixed, "replace"),
+            ]:
+                target = "/private/new" + suffix
+                change = "rewrite * " + target + "\n"
+                anchor = CHALLENGE if before else PROXY
+                original = site(ROUTE.replace(anchor, change + anchor))
+                report, (out,) = self.inspect(original)
+                self.assertEqual(out["rewrite"], "/private/new")
+                self.assertEqual(out.get("rewrite_before_auth", False), before)
+                self.assertTrue(
+                    out.get("rewrite_query") == (suffix[1:] if suffix else None)
+                )
+                (branch,) = [i["branch"] for i in report["items"] if "branch" in i]
+                self.assertEqual(
+                    branch["transform"], "before_auth" if before else "after_auth"
+                )
+                self.assertEqual(branch["query_action"], action)
+                self.assertEqual(branch["verify"], "/verify")
+                self.assertEqual(branch["origin"], "http://127.0.0.1:9101")
+                self.assertIn("X-Forwarded-Uri", render_text(report))
+                (edit,) = [i for i in report["items"] if "U03" in i["feature_ids"]]
+                self.assertEqual(
+                    edit["location"]["line"],
+                    original[: original.index("rewrite")].count("\n") + 1,
+                )
+                self.assertEqual(
+                    "site[0].route[0].rewrite_query" in edit["targets"], bool(suffix)
+                )
+                self.inspect(
+                    original,
+                    expected="session_input",
+                    choice=None,
+                    probe="caddy-2.11.9",
+                )
+
+    def test_session_rewrite_requires_one_static_change(self):
+        for op in (
+            "rewrite * /x?q=%A",
+            "rewrite * /x?q=a&&b=c",
+            "rewrite * /x?q=",
+            "rewrite * /x#fragment",
+            "rewrite * /x?=empty",
+            "rewrite * /x?q=one=two",
+            "rewrite * /x?a={query}",
+            "rewrite * /x?a=one\nrewrite * /y",
+            "rewrite /x /y",
+            "rewrite * /../x",
+            "rewrite * /f%2F",
+            "rewrite * /in {\n}",
+            "uri strip_prefix /private",
+        ):
+            self.inspect(
+                site(ROUTE.replace(PROXY, op + "\n" + PROXY)),
+                expected="session_rewrite",
+            )
+        for anchor, change in [
+            (REMOVE, "rewrite * /other\n" + REMOVE),
+            (PROXY, PROXY + "\nrewrite * /other"),
+        ]:
+            self.inspect(
+                site(ROUTE.replace(anchor, change)), expected="session_rewrite"
+            )
+        wrong = site(ROUTE.replace(CHALLENGE, "request_header -Cookie\n" + CHALLENGE))
+        result, _ = self.inspect(wrong, expected="session_scope")
+        row = next(i for i in result["items"] if i["code"] == "session_scope")
+        self.assertEqual(row["location"]["start"], wrong.index("request_header"))
+
+    def test_session_order_and_explicitly_shadowed_routes(self):
+        wide = "handle /api/* {\n" + ROUTE + "\n}\n"
+        specific = wide.replace("/api/*", "/api/admin/*").replace("9101", "9102")
+        fallback = 'handle {\nrespond "not found" 404\n}'
+        for outer in (True, False):
+            for broad_first in (True, False):
+                rows = (wide + specific if broad_first else specific + wide) + fallback
+                source = site("route {\n" + rows + "\n}" if outer else rows)
+                report, routes = self.inspect(source)
+                shadows = outer and broad_first
+                self.assertEqual(
+                    report["sites"][0]["order"],
+                    (
+                        ["/api/*", "/api/admin/*"]
+                        if shadows
+                        else ["/api/admin/*", "/api/*"]
+                    )
+                    + ["*"],
+                )
+                self.assertEqual(
+                    routes[0]["proxy"],
+                    "http://127.0.0.1:" + ("9101" if shadows else "9102"),
+                )
+                self.assertTrue(routes[1]["descendants_only"])
+                self.assertEqual(
+                    routes[2], {"respond": {"status": 404, "body": "not found"}}
+                )
+                branches = sorted(
+                    (i["branch"] for i in report["items"] if "branch" in i),
+                    key=lambda b: b["rank"],
+                )
+                self.assertEqual([b["rank"] for b in branches], [1, 2, 3])
+                self.assertEqual(branches[0]["order"], "route" if outer else "default")
+                self.assertEqual(branches[1]["shadowed_by"], 1 if shadows else None)
+                self.assertEqual(branches[2]["status"], 404)
+                self.assertEqual(branches[2]["auth"], "public")
+        for layout, code in [
+            (wide, "missing_fallback"),
+            (wide + fallback + "\n" + fallback, "duplicate_fallback"),
+            (fallback + "\n" + wide, "unreachable_conflict"),
+            (wide + wide.replace("/api", "/API") + fallback, "duplicate_branch"),
+            (
+                wide + "handle /api/item {\nrespond hidden 200\n}\n" + fallback,
+                "session_shadow",
+            ),
+            (wide.replace(ROUTE, CHAIN) + fallback, "incomplete_branch"),
+        ]:
+            self.inspect(site("route {\n" + layout + "\n}"), expected=code)
+
+    def test_session_caddy_adapter_nested_sort(self):
+        import shutil
+
+        caddy = shutil.which("caddy")
+        if not caddy or not subprocess.check_output(
+            [caddy, "version"], timeout=4
+        ).startswith(b"v2.11.9 "):
+            self.skipTest("offline Caddy adapter 2.11.9 unavailable")
+
+        def handlers(value):
+            if isinstance(value, list):
+                for item in value:
+                    yield from handlers(item)
+            elif isinstance(value, dict):
+                op = value.get("handler")
+                if op == "rewrite":
+                    yield "rewrite"
+                elif op == "reverse_proxy":
+                    yield "auth" if "rewrite" in value else "app"
+                    return
+                elif op == "headers":
+                    yield from value["request"]["delete"]
+                    return
+                for item in value.values():
+                    yield from handlers(item)
+
+        for chain, expected in (
+            (CHAIN, ["rewrite", "auth", "Authorization", "Cookie", "app"]),
+            (ROUTE, ["auth", "Authorization", "Cookie", "rewrite", "app"]),
+        ):
+            body = chain.replace(PROXY, "rewrite * /public\n" + PROXY)
+            src = site(
+                "route {\nhandle /p {\n" + body + "\n}\nhandle {\nrespond no 404\n}\n}"
+            )
+            raw = subprocess.run(
+                [caddy, "adapt", "--adapter", "caddyfile", "--config", "-"],
+                input=src.encode(),
+                capture_output=True,
+                timeout=5,
+                check=True,
+            )
+            self.assertEqual(list(handlers(json.loads(raw.stdout))), expected)
+            self.inspect(src, expected="incomplete_branch" if chain == CHAIN else None)
+
+    def test_session_prefix_removal_keeps_its_phase(self):
+        strip = "uri strip_prefix /private\n"
+        replaced = SHARED.replace(PROXY + "\n", strip + PROXY + "\n", 1)
+        first = SHARED.replace("handle /private/*", "handle_path /private/*")
+        for body, before in [(first, True), (replaced, False)]:
+            report, (protected, _) = self.inspect(site(body))
+            self.assertEqual(protected["path_prefix"], "/private")
+            self.assertTrue(protected["strip_prefix"] and protected["descendants_only"])
+            self.assertEqual(protected.get("rewrite_before_auth", False), before)
+            self.assertIn(
+                "R04" if before else "U04",
+                {fid for i in report["items"] for fid in i["feature_ids"]},
+            )
+        self.inspect(
+            site(replaced.replace("/private\n", "/other\n")), expected="session_rewrite"
+        )
+        self.inspect(
+            site(first.replace(PROXY + "\n", strip + PROXY + "\n", 1)),
+            expected="session_rewrite",
+        )
+
+    def test_session_named_intersection(self):
+        spec = (
+            "@allowed {\n path /private/*\n method POST\n header X-Plan "
+            + self.secret
+            + "\n query view="
+            + self.secret
+            + "\n}\n"
+        )
+        src = site(spec + SHARED.replace("/private/*", "@allowed"))
+        report, (route, _) = self.inspect(src)
+        self.assertTrue(
+            route["query"] == {"view": self.secret} and route["strict_query"]
+        )
+        self.assertTrue(route["headers"] == {"X-Plan": self.secret})
+        self.assertEqual(route["method"], "POST")
+        self.assertEqual(route["path_prefix"], "/private")
+        self.assertTrue(
+            {"M03", "M04", "M06", "M07", "M08", "M09"}
+            <= {fid for item in report["items"] for fid in item["feature_ids"]}
+        )
+        branch = next(i["branch"] for i in report["items"] if "branch" in i)
+        self.assertTrue(branch["query"] and branch["header"])
+        self.assertEqual(branch["matcher_line"], 10)
+        for header in ["X-Forwarded-Uri", "X-Authenticated-Groups", "Connection"]:
+            self.inspect(src.replace("X-Plan", header), expected="session_match_header")
+        self.inspect(src.replace(" path /private/*\n", ""), expected="match")
+
+    def test_session_mixed_basic_single_expansion(self):
+        from test_migrate_auth import bcrypt
+
+        prefix = "handle /staff/* {\nroute {\nbasic_auth bcrypt staff {\n"
+        accounts = "".join(f"{self.secret}{i} {bcrypt()}\n" for i in range(256))
+        suffix = (
+            "}\n"
+            + REMOVE
+            + "\nreverse_proxy 127.0.0.1:9102 {\n header_up X-Authenticated-User {http.auth.user.id}\n}\n}\n}\n"
+        )
+        source = site(prefix + accounts + suffix + SHARED)
+        report, routes = self.inspect(source)
+        (basic,) = [r for r in routes if "basic_auth" in r]
+        self.assertEqual(len(basic["basic_auth"]["users"]), 256)
+        self.assertNotIn("forward_auth", basic)
+        self.assertEqual(basic["remove_request_headers"], ["Cookie"])
+        self.assertEqual(basic["basic_auth"]["user_header"], "X-Authenticated-User")
+        (counts,) = [i["expansion"] for i in report["items"] if "expansion" in i]
+        self.assertEqual(
+            counts,
+            {
+                "accounts": 256,
+                "expanded_accounts": 256,
+                "routes": 3,
+                "branches": 3,
+                "matchers": 0,
+            },
+        )
+        self.inspect(
+            site(prefix + accounts + "extra " + bcrypt() + "\n" + suffix + SHARED),
+            expected="auth_count",
+        )
+        self.inspect(source.replace("9102", "9101"), expected="session_basic")
+        self.inspect(
+            source.replace("request_header -Cookie", "", 1), expected="session_basic"
+        )
+        self.inspect(source.replace("9102", "9191"), expected="session_proxy")
+
+    def test_session_not_expanded_past_route_limit(self):
+        extra = "".join(f"handle /p{i} {{\nrespond ok 200\n}}\n" for i in range(254))
+        source = site(extra + SHARED)
+        _, routes = self.inspect(source)
+        self.assertEqual(len(routes), 256)
+        self.inspect(
+            site("handle /overflow {\nrespond ok 200\n}\n" + extra + SHARED),
+            expected="limit_routes",
+        )

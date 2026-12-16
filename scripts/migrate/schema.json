@@ -719,6 +719,161 @@
                 "maxItems": 4
               }
             }
+          },
+          "expansion": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "matchers",
+              "branches",
+              "routes",
+              "accounts",
+              "expanded_accounts"
+            ],
+            "properties": {
+              "matchers": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1024
+              },
+              "branches": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 256
+              },
+              "routes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 256
+              },
+              "accounts": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 256
+              },
+              "expanded_accounts": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4096
+              }
+            }
+          },
+          "branch": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "rank",
+              "order",
+              "group",
+              "shadowed_by",
+              "matcher_line",
+              "method",
+              "header",
+              "query",
+              "auth",
+              "verify",
+              "transform",
+              "path",
+              "query_action",
+              "origin",
+              "status"
+            ],
+            "properties": {
+              "rank": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 256
+              },
+              "order": {
+                "enum": [
+                  "route",
+                  "default"
+                ]
+              },
+              "group": {
+                "const": 1
+              },
+              "shadowed_by": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 255
+              },
+              "matcher_line": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1
+              },
+              "method": {
+                "enum": [
+                  null,
+                  "GET",
+                  "POST",
+                  "HEAD",
+                  "PATCH",
+                  "DELETE",
+                  "PUT",
+                  "OPTIONS"
+                ]
+              },
+              "header": {
+                "type": "boolean"
+              },
+              "query": {
+                "type": "boolean"
+              },
+              "auth": {
+                "enum": [
+                  "basic",
+                  "session",
+                  "public"
+                ]
+              },
+              "verify": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[^?]*$"
+              },
+              "transform": {
+                "enum": [
+                  "before_auth",
+                  "after_auth",
+                  "none"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "pattern": "^[^?]*$"
+              },
+              "query_action": {
+                "enum": [
+                  "preserve",
+                  "replace",
+                  "clear"
+                ]
+              },
+              "origin": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^http://[A-Za-z0-9.-]+:[0-9]+$"
+              },
+              "status": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 200,
+                "maximum": 599
+              }
+            }
           }
         }
       }

@@ -107,6 +107,18 @@ PROBLEMS = {
         "외부 인증 범위나 실행 순서가 달라져 보호된 요청이 인증을 건너뛸 수 있습니다.",
         "수동 TLS 한 사이트에 명시적 route를 사용하세요. 공개 분기가 필요하면 정확 경로 또는 /prefix/*의 handle 안에 보호 route를 넣고 공개 handle을 마지막에 두세요.",
     ),
+    "session_rewrite": (
+        "검증 URI나 업무 경로가 바뀌거나 재작성이 여러 번 적용될 수 있습니다.",
+        "route에서 고정 rewrite * /경로를 인증 직전 또는 두 자격 제거 직후 한 번만 사용하세요. 접두사 제거는 handle_path 또는 승인 후 일치하는 uri strip_prefix 한 번만 지원합니다.",
+    ),
+    "session_basic": (
+        "Basic과 외부 인증의 보호 범위나 업무 원점에서 사용하는 신원이 섞일 수 있습니다.",
+        "별도 handle의 route에서 Basic 인증, 두 자격 제거, 전용 원점과 검증된 ID의 header_up 한 개를 확인하세요.",
+    ),
+    "session_shadow": (
+        "우선순위가 높은 분기가 다른 인증 정책 전체를 가려 해당 경로의 보호 여부를 확인할 수 없습니다.",
+        "겹치는 경로의 실제 보호 범위를 확인하고 서로 다른 정책을 명시적으로 분리하세요.",
+    ),
     "session_target": (
         "외부 인증 대상을 확정할 수 없거나 자격을 안전하게 보낼 수 없습니다.",
         "기존 신뢰 정책을 유지하세요. 검증한 HTTP 루프백 IPv4와 포트 하나만 지원합니다.",
@@ -133,7 +145,7 @@ PROBLEMS = {
     ),
     "session_public": (
         "공개 경로를 통한 인증 정보 전달이나 신원 위조 가능성을 배제할 수 없습니다.",
-        "같은 원점의 공개 reverse_proxy에서 header_up으로 Authorization, Cookie, Remote-User, Remote-Groups, X-Authenticated-User, X-Authenticated-Groups를 각각 제거하세요.",
+        "고정 respond를 사용하거나 보호 경로와 같은 원점의 공개 reverse_proxy에서 header_up으로 Authorization, Cookie, Remote-User, Remote-Groups, X-Authenticated-User, X-Authenticated-Groups를 각각 제거하세요.",
     ),
     "auth": (
         "계정이나 인증 범위가 달라질 수 있어 모든 보호 경로를 차단합니다.",
@@ -427,6 +439,46 @@ def render_text(report):
         lines.append(
             f"{loc['line']}:{loc['column']}  {i['site']} {i['path']}  {ids}  {i['decision']} [{i['code']}] {i['reason']}"
         )
+        if "expansion" in i:
+            counts = i["expansion"]
+            lines.append(
+                f"  이름 있는 매처 {counts['matchers']}개, 분기 {counts['branches']}개 → 변환 경로 {counts['routes']}개, 계정 {counts['accounts']}개 → {counts['expanded_accounts']}개"
+            )
+        if "branch" in i:
+            b = i["branch"]
+            order = (
+                "route 작성 순서"
+                if b["order"] == "route"
+                else "단일 경로 구체성, 동순위 작성 순서, 마지막 기본 처리"
+            )
+            tests = [i["path"]]
+            if b["matcher_line"]:
+                tests.append(f"매처 {b['matcher_line']}행")
+            if b["method"]:
+                tests.append(b["method"])
+            if b["header"]:
+                tests.append("고정 헤더 일치")
+            if b["query"]:
+                tests.append("고정 쿼리 일치")
+            lines.append(
+                f"  배타 그룹 {b['group']} 순위 {b['rank']} ({order})  "
+                + " AND ".join(tests)
+            )
+            when = {
+                "before_auth": "인증 전",
+                "after_auth": "승인 후",
+                "none": "변환 없음",
+            }[b["transform"]]
+            query = {"preserve": "유지", "replace": "교체", "clear": "삭제"}[
+                b["query_action"]
+            ]
+            dest = b["origin"] or f"고정 응답 {b['status']}"
+            lines.append(f"  {b['auth']}  {when} {b['path']}  쿼리 {query} → {dest}")
+            if b["verify"]:
+                source = "변환된" if b["transform"] == "before_auth" else "원래"
+                lines.append(
+                    f"  검증 GET {b['verify']}  X-Forwarded-Uri와 검증 쿼리는 {source} URI 기준"
+                )
         if "account_index" in i:
             lines.append(f"  계정 {i['account_index']} (이름과 해시 비공개)")
         if "forward_auth" in i:

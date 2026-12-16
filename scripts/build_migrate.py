@@ -11,6 +11,7 @@ FILES = (
     "__init__.py",
     "actions.py",
     "auth.py",
+    "branches.py",
     "cli.py",
     "counting.py",
     "compare.schema.json",
