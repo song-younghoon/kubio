@@ -1,0 +1,61 @@
+{
+  "source": "eb2ceddc6554a3d5741991a654f50060373b0b18649442f8538859cabd006189",
+  "caddy": "a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf",
+  "cap_s": 15,
+  "estimate_s": 8,
+  "steps": {
+    "first": [
+      "fail_duration 2s|max_fails 2|unhealthy_status 503",
+      "AAABAA",
+      [
+        0,
+        300,
+        800,
+        1200,
+        2400,
+        3200
+      ]
+    ],
+    "zero": [
+      "fail_duration 0|unhealthy_status 503",
+      "AA",
+      [
+        0,
+        20
+      ]
+    ],
+    "no_window": [
+      "unhealthy_status 503",
+      "AA",
+      [
+        0,
+        20
+      ]
+    ],
+    "overlap": [
+      "fail_duration 2s|max_fails 2|unhealthy_status 503 5xx",
+      "AB",
+      [
+        0,
+        20
+      ]
+    ],
+    "repeated": [
+      "fail_duration 2s|max_fails 2|unhealthy_status 503 503",
+      "AB",
+      [
+        0,
+        20
+      ]
+    ],
+    "third": [
+      "fail_duration 2s|max_fails 3|unhealthy_status 503 503",
+      "AA",
+      [
+        0,
+        20
+      ]
+    ]
+  },
+  "rule": "First and third A POST yield 503, other origin replies 200. Require all completions <125ms from plan else inconclusive. Every ID needs one empty auth GET, one authorized delivery and no credential marker."
+}

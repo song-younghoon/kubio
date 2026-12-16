@@ -1,5 +1,7 @@
 # Kubio
 
+**점검이 정상인데 주문이 실패할 때** · [설치](docs/migrate-cli.md#설치와-첫-실행) 후 `python3 -B examples/m31/demo.py --kubio "$KUBIO" --cli "$cli"`로 [로컬 실습](examples/m31/README.md)을 실행한다. 실패한 주문은 재전송하지 않고, 다음 주문이 대기 원점으로 가는 시점과 주 원점의 복귀를 확인한다. [M31 실측](bench/M31.md) · [장애 대응](docs/operations.md#업무-실패에-따른-제외-확인)
+
 **인증된 주문 API를 여러 원점에 분산하기** · [설치](docs/migrate-cli.md#설치와-첫-실행) 후 `python3 -B examples/m30/demo.py --cli "$cli" --kubio "$KUBIO"`로 [로컬 실습](examples/m30/README.md)을 실행한다. 세 원점 중 한 곳을 제외하고 전부 중단한 뒤 순서대로 복구한다. [M30 수신표와 채택 범위](bench/M30.md) · [장애 대응](docs/operations.md#인증된-주문의-장애-대응)
 
 **공개 경로와 보호된 API를 함께 옮기기** · [설치](docs/migrate-cli.md#설치와-첫-실행) 후 [로컬 실습](examples/m29/README.md)에서 `python3 -B examples/m29/demo.py --cli "$cli" --kubio "$KUBIO"`를 실행한다. 두 업무 원점이 같은 200을 보내도 인증 서버가 확인한 URI와 실제 전달 경로를 구별한다. [M29 판정과 한계](bench/M29.md) · [경로별 이식 절차](docs/migrate-cli.md#인증-경로와-재작성).

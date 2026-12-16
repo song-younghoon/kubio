@@ -18,6 +18,8 @@
 
 ## 성능 검증과 재개
 
+- [M31 주문 실패와 원점 복귀](bench/M31.md) · [재현 환경](bench/results/m31/reproduce.md). 시험 환경 준비 후 `set -o pipefail`, `sha256sum --quiet -c bench/results/m31/SHA256SUMS`, `python3 -B bench/m31_verify.py | cmp - bench/results/m31/decision.json`으로 시작한다. M30은 `205202f60c035a0764fbac1a37a07a33e83e6ae7`의 독립 복사본에서 검산한다. P17은 전용 세션 풀만 이식하며 같은 설정은 실패별 만료 시각을 유지한다. 다음 후보는 인증서 갱신 중 이 상태를 보존하는 자동 HTTPS 이식이다. 독립 호스트 대조 전까지 운영 전환은 보류한다. 부하·L3·L4·PGO는 자동 재개하지 않는다. 아래는 이전 기록이다.
+
 - [M30 인증된 다중 원점](bench/M30.md) · [검산과 복구](bench/results/m30/reproduce.md) · [실습](examples/m30/README.md). 시험 환경을 준비한 뒤 `set -o pipefail`, `sha256sum --quiet -c bench/results/m30/SHA256SUMS`, `python3 -B bench/m30_verify.py | cmp - bench/results/m30/decision.json`으로 먼저 검산한다. M29 검산기는 `6d9c81fcf1dea68d1e39fd4575d2ce693c0c01cc`의 독립 복사본에서만 쓴다. 세션 풀은 `--auth-input session`으로 선택한다. 다음 후보는 P17 수동 장애 창과 상태 코드별 제외다. 주문 POST 재전송은 계속 금지한다. 독립 호스트 검증 전 운영 전환은 보류하고 부하·L3·L4·PGO는 자동 재개하지 않는다. 아래는 과거 기록이다.
 
 - [M29 인증 경로와 재작성](bench/M29.md) · [재현 환경](bench/results/m29/reproduce.md). 독립 시험 환경에서 `set -o pipefail`, `sha256sum --quiet -c bench/results/m29/SHA256SUMS`, `python3 -B bench/m29_verify.py | cmp - bench/results/m29/decision.json`으로 먼저 검산한다. M28 검산은 `6822bfdb8670134be5627f84df077b6b3aad1bf9`의 독립 복사본을 쓴다. 인증 시점 URI와 업무 수신 URI를 분리하며, 단일 사이트의 배타 분기는 `--auth-input session` 선택이 필요하다. 다음 후보는 인증 분기 안에서 여러 업무 원점의 부하 분산·장애 대응 이식이다. 독립 호스트 검증 전 운영 전환을 보류한다. 부하·L3·L4·PGO를 자동 재개하지 않는다. 아래는 과거 기록이다.

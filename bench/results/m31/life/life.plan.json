@@ -1,0 +1,707 @@
+{
+  "schema": "kubio.m31.life.v1",
+  "tools": {
+    "kubio": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.jwrNIaNu/new/release/kubio",
+      "sha256": "2b3380913861f520ced184e31b9490122be96cda03be7413a6ad7247874a32e9"
+    },
+    "cli": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.jwrNIaNu/kubio-migrate",
+      "sha256": "a9dc43922ebba630a9e69e92b3b546dee2f0946c070f4bec99ee1d11b7617d8b"
+    },
+    "caddy": {
+      "path": "/usr/bin/caddy",
+      "sha256": "a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf"
+    }
+  },
+  "cap_s": 32,
+  "sources": {
+    "m31_life.py": "96c39e421cc573760b17d7a4a84c4a31516d6018208aab49efc442c97062d408",
+    "m31_life_verify.py": "d1aa1fd4c45749d71e887621ee05a9c120d97935543b83089f86fe8df2868ecf",
+    "m30_faults.py": "370c7d8ba91a105dcfdbee0342625c1965796f1b7cee387f95ccc287efefc104",
+    "m30_fault_verify.py": "6a462caf1768209b0e2fbc06b65e6fc47e713724cde77b2a13a3bbb5da03029b",
+    "tls.py": "d4eef8b89bda38abd6adf4b395c7532b28ce25468ee53ca15d43cbf8d960baeb",
+    "m27_reference.py": "b48665c55c6b7dc722542ee4cc31338395f7c92f3570ce7d0a4c0f10ea20d8d5",
+    "m28_fault_peers.py": "7aca1a1ea965407453a8409f6af09b96dd9556083816e271c84177243912db35"
+  },
+  "estimate_s": {
+    "prepare": 4,
+    "transport": 3,
+    "reversed_completions": 4,
+    "reload": 6,
+    "native": 2,
+    "cleanup": 2
+  },
+  "columns": [
+    "route",
+    "method",
+    "gateway_status",
+    "business_destination",
+    "client_status"
+  ],
+  "cases": {
+    "C": {
+      "auth-refused": [
+        "orders",
+        "POST",
+        null,
+        "",
+        502
+      ],
+      "auth-503": [
+        "orders",
+        "POST",
+        503,
+        "",
+        503
+      ],
+      "auth-403": [
+        "orders",
+        "POST",
+        403,
+        "",
+        403
+      ],
+      "h2-reset": [
+        "orders",
+        "GET",
+        0,
+        "",
+        "reset"
+      ],
+      "client-reset": [
+        "orders",
+        "GET",
+        204,
+        "A",
+        "reset"
+      ],
+      "busy": [
+        "orders",
+        "POST",
+        204,
+        "A",
+        503
+      ],
+      "after-busy": [
+        "orders",
+        "POST",
+        204,
+        "A",
+        200
+      ],
+      "partial": [
+        "orders",
+        "POST",
+        204,
+        "A",
+        "truncated"
+      ],
+      "after-partial": [
+        "orders",
+        "POST",
+        204,
+        "A",
+        200
+      ],
+      "lost": [
+        "orders",
+        "POST",
+        204,
+        "A",
+        502
+      ],
+      "after-lost": [
+        "orders",
+        "POST",
+        204,
+        "B",
+        200
+      ],
+      "refused": [
+        "dial",
+        "POST",
+        204,
+        "",
+        502
+      ],
+      "after-refused": [
+        "dial",
+        "POST",
+        204,
+        "B",
+        200
+      ],
+      "prefix": [
+        "cut",
+        "POST",
+        204,
+        "A",
+        502
+      ],
+      "after-prefix": [
+        "cut",
+        "POST",
+        204,
+        "B",
+        200
+      ],
+      "sse": [
+        "live",
+        "GET",
+        204,
+        "A",
+        200
+      ],
+      "h2-one": [
+        "live",
+        "GET",
+        204,
+        "B",
+        200
+      ],
+      "h2-two": [
+        "live",
+        "GET",
+        403,
+        "",
+        403
+      ],
+      "h2-three": [
+        "live",
+        "GET",
+        204,
+        "A",
+        503
+      ],
+      "after-h2": [
+        "live",
+        "POST",
+        204,
+        "B",
+        200
+      ],
+      "late1": [
+        "race",
+        "POST",
+        204,
+        "A",
+        503
+      ],
+      "late2": [
+        "race",
+        "POST",
+        204,
+        "A",
+        503
+      ],
+      "late3": [
+        "race",
+        "POST",
+        204,
+        "A",
+        503
+      ],
+      "at-limit": [
+        "race",
+        "POST",
+        204,
+        "B",
+        200
+      ],
+      "oldest-expired": [
+        "race",
+        "POST",
+        204,
+        "B",
+        200
+      ],
+      "two-expired": [
+        "race",
+        "POST",
+        204,
+        "A",
+        200
+      ],
+      "down": [
+        "gen",
+        "POST",
+        204,
+        "A",
+        503
+      ],
+      "before": [
+        "gen",
+        "POST",
+        204,
+        "B",
+        200
+      ],
+      "same": [
+        "gen",
+        "POST",
+        204,
+        "A",
+        200
+      ],
+      "expired": [
+        "gen",
+        "POST",
+        204,
+        "A",
+        200
+      ]
+    },
+    "K": {
+      "auth-refused": [
+        "orders",
+        "POST",
+        null,
+        "",
+        502
+      ],
+      "auth-503": [
+        "orders",
+        "POST",
+        503,
+        "",
+        503
+      ],
+      "auth-403": [
+        "orders",
+        "POST",
+        403,
+        "",
+        403
+      ],
+      "h2-reset": [
+        "orders",
+        "GET",
+        0,
+        "",
+        "reset"
+      ],
+      "client-reset": [
+        "orders",
+        "GET",
+        204,
+        "A",
+        "reset"
+      ],
+      "busy": [
+        "orders",
+        "POST",
+        204,
+        "A",
+        503
+      ],
+      "after-busy": [
+        "orders",
+        "POST",
+        204,
+        "A",
+        200
+      ],
+      "partial": [
+        "orders",
+        "POST",
+        204,
+        "A",
+        "truncated"
+      ],
+      "after-partial": [
+        "orders",
+        "POST",
+        204,
+        "A",
+        200
+      ],
+      "lost": [
+        "orders",
+        "POST",
+        204,
+        "A",
+        502
+      ],
+      "after-lost": [
+        "orders",
+        "POST",
+        204,
+        "B",
+        200
+      ],
+      "refused": [
+        "dial",
+        "POST",
+        204,
+        "",
+        502
+      ],
+      "after-refused": [
+        "dial",
+        "POST",
+        204,
+        "B",
+        200
+      ],
+      "prefix": [
+        "cut",
+        "POST",
+        204,
+        "A",
+        502
+      ],
+      "after-prefix": [
+        "cut",
+        "POST",
+        204,
+        "B",
+        200
+      ],
+      "sse": [
+        "live",
+        "GET",
+        204,
+        "A",
+        200
+      ],
+      "h2-one": [
+        "live",
+        "GET",
+        204,
+        "B",
+        200
+      ],
+      "h2-two": [
+        "live",
+        "GET",
+        403,
+        "",
+        403
+      ],
+      "h2-three": [
+        "live",
+        "GET",
+        204,
+        "A",
+        503
+      ],
+      "after-h2": [
+        "live",
+        "POST",
+        204,
+        "B",
+        200
+      ],
+      "late1": [
+        "race",
+        "POST",
+        204,
+        "A",
+        503
+      ],
+      "late2": [
+        "race",
+        "POST",
+        204,
+        "A",
+        503
+      ],
+      "late3": [
+        "race",
+        "POST",
+        204,
+        "A",
+        503
+      ],
+      "at-limit": [
+        "race",
+        "POST",
+        204,
+        "B",
+        200
+      ],
+      "oldest-expired": [
+        "race",
+        "POST",
+        204,
+        "B",
+        200
+      ],
+      "two-expired": [
+        "race",
+        "POST",
+        204,
+        "A",
+        200
+      ],
+      "down": [
+        "gen",
+        "POST",
+        204,
+        "A",
+        503
+      ],
+      "before": [
+        "gen",
+        "POST",
+        204,
+        "B",
+        200
+      ],
+      "same": [
+        "gen",
+        "POST",
+        204,
+        "B",
+        200
+      ],
+      "expired": [
+        "gen",
+        "POST",
+        204,
+        "A",
+        200
+      ],
+      "old": [
+        "gen",
+        "POST",
+        204,
+        "A",
+        503
+      ],
+      "changed": [
+        "gen",
+        "POST",
+        204,
+        "B",
+        200
+      ],
+      "changed-failure": [
+        "gen",
+        "POST",
+        204,
+        "B",
+        503
+      ],
+      "rejected": [
+        "gen",
+        "POST",
+        204,
+        "A",
+        200
+      ],
+      "rollback": [
+        "gen",
+        "POST",
+        204,
+        "A",
+        200
+      ]
+    },
+    "shared-C": {
+      "shared-fail": [
+        "one",
+        "POST",
+        204,
+        "A",
+        503
+      ],
+      "shared-own": [
+        "one",
+        "POST",
+        204,
+        "B",
+        200
+      ],
+      "shared-other": [
+        "two",
+        "POST",
+        204,
+        "B",
+        200
+      ]
+    },
+    "native": {
+      "shared-fail": [
+        "one",
+        "POST",
+        204,
+        "A",
+        503
+      ],
+      "shared-own": [
+        "one",
+        "POST",
+        204,
+        "B",
+        200
+      ],
+      "shared-other": [
+        "two",
+        "POST",
+        204,
+        "A",
+        200
+      ],
+      "held-a": [
+        "slot",
+        "GET",
+        204,
+        "A",
+        200
+      ],
+      "held-b": [
+        "slot",
+        "GET",
+        204,
+        "B",
+        200
+      ],
+      "full": [
+        "slot",
+        "POST",
+        204,
+        "",
+        503
+      ],
+      "released": [
+        "slot",
+        "POST",
+        204,
+        "A",
+        200
+      ],
+      "deadline": [
+        "slow",
+        "POST",
+        204,
+        "A",
+        504
+      ],
+      "after-deadline": [
+        "slow",
+        "POST",
+        204,
+        "B",
+        200
+      ]
+    }
+  },
+  "ids": {
+    "auth-refused": 1,
+    "auth-503": 2,
+    "auth-403": 3,
+    "h2-reset": 4,
+    "client-reset": 5,
+    "busy": 6,
+    "after-busy": 7,
+    "partial": 8,
+    "after-partial": 9,
+    "lost": 10,
+    "after-lost": 11,
+    "refused": 12,
+    "after-refused": 13,
+    "prefix": 14,
+    "after-prefix": 15,
+    "sse": 16,
+    "h2-one": 17,
+    "h2-two": 18,
+    "h2-three": 19,
+    "after-h2": 20,
+    "late1": 21,
+    "late2": 22,
+    "late3": 23,
+    "at-limit": 24,
+    "oldest-expired": 25,
+    "two-expired": 26,
+    "down": 27,
+    "before": 28,
+    "same": 29,
+    "expired": 30,
+    "old": 31,
+    "changed": 32,
+    "changed-failure": 33,
+    "rejected": 34,
+    "rollback": 35,
+    "shared-fail": 36,
+    "shared-own": 37,
+    "shared-other": 38,
+    "held-a": 39,
+    "held-b": 40,
+    "full": 41,
+    "released": 42,
+    "deadline": 43,
+    "after-deadline": 44
+  },
+  "differential": {
+    "auth-failure": [
+      "auth-refused",
+      "auth-503",
+      "auth-403",
+      "busy"
+    ],
+    "cancel-before-approval": [
+      "h2-reset",
+      "busy"
+    ],
+    "cancel-during-proxy": [
+      "client-reset",
+      "busy"
+    ],
+    "duration-only-503": [
+      "busy",
+      "after-busy"
+    ],
+    "cut-response": [
+      "partial",
+      "after-partial"
+    ],
+    "lost-headers": [
+      "lost",
+      "after-lost"
+    ],
+    "connection-refused": [
+      "refused",
+      "after-refused"
+    ],
+    "prefix-received": [
+      "prefix",
+      "after-prefix"
+    ],
+    "h2-unblock": [
+      "h2-three",
+      "h2-two",
+      "h2-one"
+    ],
+    "sse-excluded": [
+      "sse",
+      "after-h2"
+    ],
+    "over-cap": [
+      "late3",
+      "late2",
+      "at-limit",
+      "late1",
+      "oldest-expired",
+      "two-expired"
+    ],
+    "force-identical": [
+      "down",
+      "before",
+      "same",
+      "expired"
+    ]
+  },
+  "policy": [
+    "C and K compare identical protected input, 5s communication errors only on orders, dial and cut. Prefix reads 16/2048. Partial means truncated, disconnect or 502 after app headers. No retransmission.",
+    "H2 on one connection. Gate auth completions 5,3,1. Stream 5 receives A 503 which excludes A. Denied stream 3 has no receipt. Stream 1 reaches B. SSE on A remains live.",
+    "race max_fails 2, window 1200ms. Admit three before responding. Release third, second, then first at ~350ms spacing. Oldest expired must still route to B. Two expired must route to A. Use send/end bounds on header processing, margin 70ms. Preserve overlapping observations as uncertain.",
+    "gen window 2s. Force real identical reload ~450ms after failure. Caddy retires the old handler, expect A again. Kubio copies only remaining exclusion. Verify original expiry before a restarted window could expire. Caddy counts inferred from routing only.",
+    "K only. Retired generation completes old POST after changed order and window. Invalid generation 0ms must fail. Rollback must not revive old events. FD growth <=1 after quiescence.",
+    "shared-C vs independent native control only. Same pair, different 5s/3s windows and status controls. CLI must block. Native slot 1/target, header deadline 400ms. No local rejection contributes.",
+    "No output or persisted secret hits. Discard reference log bytes after in-memory classification, allow reference ID markers only. Withhold on wrong identity, routing, replay or auth failure."
+  ],
+  "body_bytes": 2048,
+  "margin_us": 70000
+}

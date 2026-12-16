@@ -1,0 +1,4239 @@
+{
+  "history": {
+    "input_sha256": "c9c1ea5492c8d0e866241dc1ec5b840bbaf8a445531a10cc3fa50003b3c8cd80",
+    "secret_hits": 0,
+    "unsafe_publications": 0,
+    "guards": {
+      "dynamic-target": [
+        {
+          "code": "session_target",
+          "line": 15,
+          "column": 22
+        }
+      ],
+      "multiple-targets": [
+        {
+          "code": "session_target",
+          "line": 15,
+          "column": 22
+        }
+      ],
+      "transport": [
+        {
+          "code": "session_target",
+          "line": 15,
+          "column": 22
+        }
+      ],
+      "no-uri": [
+        {
+          "code": "session_uri",
+          "line": 15,
+          "column": 9
+        }
+      ],
+      "dynamic-uri": [
+        {
+          "code": "session_uri",
+          "line": 16,
+          "column": 17
+        }
+      ],
+      "query": [
+        {
+          "code": "session_uri",
+          "line": 16,
+          "column": 17
+        }
+      ],
+      "two-uris": [
+        {
+          "code": "session_option",
+          "line": 17,
+          "column": 2
+        }
+      ],
+      "extra-input": [
+        {
+          "code": "session_option",
+          "line": 17,
+          "column": 2
+        }
+      ],
+      "duplicate": [
+        {
+          "code": "session_copy",
+          "line": 17,
+          "column": 38
+        }
+      ],
+      "alias": [
+        {
+          "code": "session_copy",
+          "line": 17,
+          "column": 26
+        }
+      ],
+      "many-to-one": [
+        {
+          "code": "session_copy",
+          "line": 17,
+          "column": 38
+        }
+      ],
+      "groups-only": [
+        {
+          "code": "session_copy",
+          "line": 17,
+          "column": 13
+        }
+      ],
+      "credentials": [
+        {
+          "code": "session_copy",
+          "line": 17,
+          "column": 26
+        }
+      ],
+      "routing": [
+        {
+          "code": "session_copy",
+          "line": 17,
+          "column": 26
+        }
+      ],
+      "framing": [
+        {
+          "code": "session_copy",
+          "line": 17,
+          "column": 26
+        }
+      ],
+      "bad-block": [
+        {
+          "code": "session_copy",
+          "line": 19,
+          "column": 2
+        }
+      ],
+      "raw-token": [
+        {
+          "code": "session_strip",
+          "line": 21,
+          "column": 9
+        }
+      ],
+      "raw-cookie": [
+        {
+          "code": "session_strip",
+          "line": 21,
+          "column": 9
+        }
+      ],
+      "replace-identity": [
+        {
+          "code": "session_proxy",
+          "line": 22,
+          "column": 2
+        }
+      ],
+      "replace-cookie": [
+        {
+          "code": "session_proxy",
+          "line": 22,
+          "column": 2
+        }
+      ],
+      "redirect": [
+        {
+          "code": "session_strip",
+          "line": 21,
+          "column": 9
+        }
+      ],
+      "wrong-order": [
+        {
+          "code": "session_scope",
+          "line": 15,
+          "column": 9
+        }
+      ],
+      "second-site": [
+        {
+          "code": "session_scope",
+          "line": 11,
+          "column": 1
+        }
+      ]
+    },
+    "version": "kubio-migrate M31 (kubio.migrate.v1)",
+    "default": [
+      "session_input"
+    ],
+    "active": "472b6c98e4502fc9fd00f8ae448d9dee814feaf4eddaa6db4eaa0357392e88bc",
+    "profile": {
+      "auth_input": "session",
+      "copy_headers": {
+        "Remote-Groups": "X-Authenticated-Groups",
+        "Remote-User": "X-Authenticated-User"
+      },
+      "inputs": [
+        "Host",
+        "Authorization",
+        "Cookie",
+        "X-Forwarded-Method",
+        "X-Forwarded-Uri",
+        "X-Forwarded-Host",
+        "X-Forwarded-Proto",
+        "X-Forwarded-For"
+      ],
+      "limits": [
+        "\uc778\uc99d \uc2dc\uc810\uc758 \ucffc\ub9ac\ub97c \uac80\uc99d GET\uc5d0\ub3c4 \ubcf4\ub0c5\ub2c8\ub2e4. \ub098\uc5f4\ub41c \ud544\ub4dc \ubc16\uc758 \ud5e4\ub354\uc5d0 \uc758\uc874\ud558\uba74 \uc804\ud658\ud558\uc9c0 \ub9c8\uc138\uc694.",
+        "2xx\ub294 \uc2e0\uc6d0 \ud544\ub4dc\uac00 \uc5c6\uc5b4\ub3c4 \uc2b9\uc778\uc785\ub2c8\ub2e4. \ube44\uc5b4 \uc788\uac70\ub098 \ub204\ub77d\ub41c \uac12\uc740 \uc804\ub2ec\ud558\uc9c0 \uc54a\uc2b5\ub2c8\ub2e4.",
+        "\ud074\ub77c\uc774\uc5b8\ud2b8\uc640 \uc751\ub2f5\uc758 \uc608\uc57d \uc2e0\uc6d0 \ud544\ub4dc \ubc0f \ubc11\uc904 \ubcc4\uce6d\uc744 \uc81c\uac70\ud569\ub2c8\ub2e4. \uc911\ubcf5\u00b7\uc798\ubabb\ub41c \uc2e0\uc6d0 \uac12\uc740 \uac70\uc808\ud569\ub2c8\ub2e4.",
+        "\uc778\uc99d \uc694\uccad \uae30\ubcf8 5\ucd08\u00b7\ub3d9\uc2dc 128\uac74, \uc751\ub2f5 \ubcf8\ubb38 64 KiB. \uc0ac\uc6a9\uc790 256\u00b7\uadf8\ub8f9 1,024\u00b7\ud569\uacc4 1,152\ubc14\uc774\ud2b8 \uc774\ub0b4 \ub2e8\uc77c \ucd9c\ub825 \uac00\ub2a5 ASCII \uac12\ub9cc \uc9c0\uc6d0\ud569\ub2c8\ub2e4."
+      ],
+      "method": "GET",
+      "strip_after_approval": [
+        "Authorization",
+        "Cookie"
+      ]
+    },
+    "repeat": "472b6c98e4502fc9fd00f8ae448d9dee814feaf4eddaa6db4eaa0357392e88bc",
+    "old": "check_rejected",
+    "compare": {
+      "auth": "blocked",
+      "probe": [
+        [
+          6,
+          7
+        ]
+      ]
+    },
+    "retry": "472b6c98e4502fc9fd00f8ae448d9dee814feaf4eddaa6db4eaa0357392e88bc",
+    "protections": [
+      "0600",
+      "unchanged",
+      "symlink",
+      "interruption",
+      "cleanup",
+      "retry",
+      "old-checker"
+    ],
+    "source_hashes": {
+      "rewrite": "4a5187ef769326f527cd7b694073941e6f62ab4c84a11f17fd9583de77143cff",
+      "wrong-order": "47515a86480b45e2fc4ab3c2a2cadb443fb283ecb9236e1b5d2e4b70c5062ef7"
+    },
+    "previous_server": "check_rejected",
+    "rewrite": {
+      "sha256": "314a8a4fc107446945e4b3b0fc5d843d039cf39cf62ad45bcd6ba405852019eb",
+      "validation": "passed",
+      "stage": "after_approval"
+    },
+    "added": {
+      "no-choice": [
+        {
+          "code": "session_input",
+          "line": 15,
+          "column": 9
+        }
+      ],
+      "two-rewrites": [
+        {
+          "code": "unsupported_child",
+          "line": 15,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 16,
+          "column": 13
+        },
+        {
+          "code": "unsupported_child",
+          "line": 17,
+          "column": 13
+        },
+        {
+          "code": "unsupported_child",
+          "line": 19,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 20,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 21,
+          "column": 9
+        },
+        {
+          "code": "session_rewrite",
+          "line": 22,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 23,
+          "column": 2
+        }
+      ],
+      "dynamic": [
+        {
+          "code": "unsupported_child",
+          "line": 15,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 16,
+          "column": 13
+        },
+        {
+          "code": "unsupported_child",
+          "line": 17,
+          "column": 13
+        },
+        {
+          "code": "unsupported_child",
+          "line": 19,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 20,
+          "column": 9
+        },
+        {
+          "code": "session_rewrite",
+          "line": 21,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 22,
+          "column": 2
+        }
+      ],
+      "matcher": [
+        {
+          "code": "unsupported_child",
+          "line": 15,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 16,
+          "column": 13
+        },
+        {
+          "code": "unsupported_child",
+          "line": 17,
+          "column": 13
+        },
+        {
+          "code": "unsupported_child",
+          "line": 19,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 20,
+          "column": 9
+        },
+        {
+          "code": "session_rewrite",
+          "line": 21,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 22,
+          "column": 2
+        }
+      ],
+      "uri-after": [
+        {
+          "code": "unsupported_child",
+          "line": 15,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 16,
+          "column": 13
+        },
+        {
+          "code": "unsupported_child",
+          "line": 17,
+          "column": 13
+        },
+        {
+          "code": "unsupported_child",
+          "line": 19,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 20,
+          "column": 9
+        },
+        {
+          "code": "session_rewrite",
+          "line": 21,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 22,
+          "column": 2
+        }
+      ],
+      "invalid-query": [
+        {
+          "code": "unsupported_child",
+          "line": 15,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 16,
+          "column": 13
+        },
+        {
+          "code": "unsupported_child",
+          "line": 17,
+          "column": 13
+        },
+        {
+          "code": "unsupported_child",
+          "line": 19,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 20,
+          "column": 9
+        },
+        {
+          "code": "session_rewrite",
+          "line": 21,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 22,
+          "column": 2
+        }
+      ],
+      "pre-remove": [
+        {
+          "code": "session_scope",
+          "line": 15,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 16,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 17,
+          "column": 13
+        },
+        {
+          "code": "unsupported_child",
+          "line": 18,
+          "column": 13
+        },
+        {
+          "code": "unsupported_child",
+          "line": 20,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 21,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 22,
+          "column": 9
+        }
+      ],
+      "post-proxy": [
+        {
+          "code": "unsupported_child",
+          "line": 15,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 16,
+          "column": 13
+        },
+        {
+          "code": "unsupported_child",
+          "line": 17,
+          "column": 13
+        },
+        {
+          "code": "unsupported_child",
+          "line": 19,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 20,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 21,
+          "column": 9
+        },
+        {
+          "code": "session_rewrite",
+          "line": 22,
+          "column": 2
+        }
+      ],
+      "missing-fallback": [
+        {
+          "code": "missing_fallback",
+          "line": 11,
+          "column": 1
+        }
+      ],
+      "unreachable": [
+        {
+          "code": "unreachable_conflict",
+          "line": 18,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 19,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 20,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 21,
+          "column": 13
+        },
+        {
+          "code": "unsupported_child",
+          "line": 22,
+          "column": 13
+        },
+        {
+          "code": "unsupported_child",
+          "line": 24,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 25,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 26,
+          "column": 9
+        }
+      ],
+      "collision": [
+        {
+          "code": "duplicate_branch",
+          "line": 26,
+          "column": 1
+        }
+      ],
+      "double-auth": [
+        {
+          "code": "unsupported_child",
+          "line": 15,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 16,
+          "column": 2
+        },
+        {
+          "code": "session_strip",
+          "line": 18,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 19,
+          "column": 13
+        },
+        {
+          "code": "unsupported_child",
+          "line": 20,
+          "column": 13
+        },
+        {
+          "code": "unsupported_child",
+          "line": 22,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 23,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 24,
+          "column": 9
+        }
+      ],
+      "ambiguous": [
+        {
+          "code": "session_scope",
+          "line": 11,
+          "column": 1
+        },
+        {
+          "code": "match",
+          "line": 15,
+          "column": 8
+        },
+        {
+          "code": "unsupported_child",
+          "line": 16,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 17,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 18,
+          "column": 13
+        },
+        {
+          "code": "unsupported_child",
+          "line": 19,
+          "column": 13
+        },
+        {
+          "code": "unsupported_child",
+          "line": 21,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 22,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 23,
+          "column": 9
+        }
+      ],
+      "regexp": [
+        {
+          "code": "session_scope",
+          "line": 11,
+          "column": 1
+        },
+        {
+          "code": "match",
+          "line": 14,
+          "column": 6
+        },
+        {
+          "code": "unsupported_child",
+          "line": 15,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 16,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 17,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 18,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 19,
+          "column": 13
+        },
+        {
+          "code": "unsupported_child",
+          "line": 20,
+          "column": 13
+        },
+        {
+          "code": "unsupported_child",
+          "line": 22,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 23,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 24,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 27,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 28,
+          "column": 2
+        }
+      ],
+      "cel": [
+        {
+          "code": "session_scope",
+          "line": 11,
+          "column": 1
+        },
+        {
+          "code": "match",
+          "line": 14,
+          "column": 6
+        },
+        {
+          "code": "unsupported_child",
+          "line": 15,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 16,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 17,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 18,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 19,
+          "column": 13
+        },
+        {
+          "code": "unsupported_child",
+          "line": 20,
+          "column": 13
+        },
+        {
+          "code": "unsupported_child",
+          "line": 22,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 23,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 24,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 27,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 28,
+          "column": 2
+        }
+      ],
+      "many": [
+        {
+          "code": "unsupported_child",
+          "line": 15,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 16,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 17,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 18,
+          "column": 13
+        },
+        {
+          "code": "unsupported_child",
+          "line": 19,
+          "column": 13
+        },
+        {
+          "code": "unsupported_child",
+          "line": 21,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 22,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 23,
+          "column": 9
+        },
+        {
+          "code": "unsupported_child",
+          "line": 26,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 27,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 29,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 30,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 32,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 33,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 35,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 36,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 38,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 39,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 41,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 42,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 44,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 45,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 47,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 48,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 50,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 51,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 53,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 54,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 56,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 57,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 59,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 60,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 62,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 63,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 65,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 66,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 68,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 69,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 71,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 72,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 74,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 75,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 77,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 78,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 80,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 81,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 83,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 84,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 86,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 87,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 89,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 90,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 92,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 93,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 95,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 96,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 98,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 99,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 101,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 102,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 104,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 105,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 107,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 108,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 110,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 111,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 113,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 114,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 116,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 117,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 119,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 120,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 122,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 123,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 125,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 126,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 128,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 129,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 131,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 132,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 134,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 135,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 137,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 138,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 140,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 141,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 143,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 144,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 146,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 147,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 149,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 150,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 152,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 153,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 155,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 156,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 158,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 159,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 161,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 162,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 164,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 165,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 167,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 168,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 170,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 171,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 173,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 174,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 176,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 177,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 179,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 180,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 182,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 183,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 185,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 186,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 188,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 189,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 191,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 192,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 194,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 195,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 197,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 198,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 200,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 201,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 203,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 204,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 206,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 207,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 209,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 210,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 212,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 213,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 215,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 216,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 218,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 219,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 221,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 222,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 224,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 225,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 227,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 228,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 230,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 231,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 233,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 234,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 236,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 237,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 239,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 240,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 242,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 243,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 245,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 246,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 248,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 249,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 251,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 252,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 254,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 255,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 257,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 258,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 260,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 261,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 263,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 264,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 266,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 267,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 269,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 270,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 272,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 273,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 275,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 276,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 278,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 279,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 281,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 282,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 284,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 285,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 287,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 288,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 290,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 291,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 293,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 294,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 296,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 297,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 299,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 300,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 302,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 303,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 305,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 306,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 308,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 309,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 311,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 312,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 314,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 315,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 317,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 318,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 320,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 321,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 323,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 324,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 326,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 327,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 329,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 330,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 332,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 333,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 335,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 336,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 338,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 339,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 341,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 342,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 344,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 345,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 347,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 348,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 350,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 351,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 353,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 354,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 356,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 357,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 359,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 360,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 362,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 363,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 365,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 366,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 368,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 369,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 371,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 372,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 374,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 375,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 377,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 378,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 380,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 381,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 383,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 384,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 386,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 387,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 389,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 390,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 392,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 393,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 395,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 396,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 398,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 399,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 401,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 402,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 404,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 405,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 407,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 408,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 410,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 411,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 413,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 414,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 416,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 417,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 419,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 420,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 422,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 423,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 425,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 426,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 428,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 429,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 431,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 432,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 434,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 435,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 437,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 438,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 440,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 441,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 443,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 444,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 446,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 447,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 449,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 450,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 452,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 453,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 455,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 456,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 458,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 459,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 461,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 462,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 464,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 465,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 467,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 468,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 470,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 471,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 473,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 474,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 476,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 477,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 479,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 480,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 482,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 483,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 485,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 486,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 488,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 489,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 491,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 492,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 494,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 495,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 497,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 498,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 500,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 501,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 503,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 504,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 506,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 507,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 509,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 510,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 512,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 513,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 515,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 516,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 518,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 519,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 521,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 522,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 524,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 525,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 527,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 528,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 530,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 531,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 533,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 534,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 536,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 537,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 539,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 540,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 542,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 543,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 545,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 546,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 548,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 549,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 551,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 552,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 554,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 555,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 557,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 558,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 560,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 561,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 563,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 564,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 566,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 567,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 569,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 570,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 572,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 573,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 575,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 576,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 578,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 579,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 581,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 582,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 584,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 585,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 587,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 588,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 590,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 591,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 593,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 594,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 596,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 597,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 599,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 600,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 602,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 603,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 605,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 606,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 608,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 609,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 611,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 612,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 614,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 615,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 617,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 618,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 620,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 621,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 623,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 624,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 626,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 627,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 629,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 630,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 632,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 633,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 635,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 636,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 638,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 639,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 641,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 642,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 644,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 645,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 647,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 648,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 650,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 651,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 653,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 654,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 656,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 657,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 659,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 660,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 662,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 663,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 665,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 666,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 668,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 669,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 671,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 672,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 674,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 675,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 677,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 678,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 680,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 681,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 683,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 684,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 686,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 687,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 689,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 690,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 692,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 693,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 695,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 696,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 698,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 699,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 701,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 702,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 704,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 705,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 707,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 708,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 710,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 711,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 713,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 714,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 716,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 717,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 719,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 720,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 722,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 723,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 725,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 726,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 728,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 729,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 731,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 732,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 734,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 735,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 737,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 738,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 740,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 741,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 743,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 744,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 746,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 747,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 749,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 750,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 752,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 753,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 755,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 756,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 758,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 759,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 761,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 762,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 764,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 765,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 767,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 768,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 770,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 771,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 773,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 774,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 776,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 777,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 779,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 780,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 782,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 783,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 785,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 786,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 788,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 789,
+          "column": 2
+        },
+        {
+          "code": "limit_routes",
+          "line": 791,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 792,
+          "column": 2
+        },
+        {
+          "code": "unsupported_child",
+          "line": 794,
+          "column": 1
+        },
+        {
+          "code": "unsupported_child",
+          "line": 795,
+          "column": 2
+        }
+      ],
+      "deep": [
+        {
+          "code": "limit_depth",
+          "line": 45,
+          "column": 7
+        }
+      ],
+      "size": [
+        {
+          "code": "input_too_large",
+          "line": 1,
+          "column": 1
+        }
+      ]
+    }
+  },
+  "cases": {
+    "unit-auth": {
+      "sha256": "6846f581e350360f5f48b2a5afd3bba9c98c51a127bb22d8213d6e18771e9e69",
+      "M30": [
+        {
+          "line": 17,
+          "column": 15,
+          "code": "session_proxy"
+        }
+      ],
+      "M31": [
+        {
+          "line": 17,
+          "column": 15,
+          "code": "session_proxy"
+        }
+      ]
+    },
+    "unit-identity": {
+      "sha256": "6372aafd6aeab3ddfe7f47aab95a011f6d8d0766893a5559bd5dd8ba6ae9cdc0",
+      "M30": [
+        {
+          "line": 17,
+          "column": 1,
+          "code": "blocked_pool"
+        },
+        {
+          "line": 18,
+          "column": 1,
+          "code": "session_proxy"
+        }
+      ],
+      "M31": [
+        {
+          "line": 17,
+          "column": 1,
+          "code": "blocked_pool"
+        },
+        {
+          "line": 18,
+          "column": 1,
+          "code": "session_proxy"
+        }
+      ]
+    },
+    "last-auth": {
+      "sha256": "7084e634e0af2775a1dab43fe71edc2c2cf6c267fbad2ba91abe3f8dd7b53ce2",
+      "M30": [
+        {
+          "line": 21,
+          "column": 53,
+          "code": "session_proxy"
+        }
+      ],
+      "M31": [
+        {
+          "line": 21,
+          "column": 53,
+          "code": "session_proxy"
+        }
+      ]
+    },
+    "host-case": {
+      "sha256": "485194f48a28be6f104b1a3dc963d5b03767bbe06b7a83cef57919c21553d02c",
+      "M30": [
+        {
+          "line": 21,
+          "column": 67,
+          "code": "session_proxy"
+        }
+      ],
+      "M31": [
+        {
+          "line": 21,
+          "column": 67,
+          "code": "session_proxy"
+        }
+      ]
+    },
+    "same": {
+      "sha256": "859666437e86a02b2493a7f46a4170d37846ca304ac6358b7a4cda372ff0110e",
+      "M30": [
+        {
+          "line": 21,
+          "column": 53,
+          "code": "session_proxy"
+        }
+      ],
+      "M31": [
+        {
+          "line": 21,
+          "column": 53,
+          "code": "session_proxy"
+        }
+      ]
+    },
+    "dynamic": {
+      "sha256": "f051a97be6f8cb0fc5a81b20d697d61f97d70a3738c3930fc000b101d2a01673",
+      "M30": [
+        {
+          "line": 21,
+          "column": 53,
+          "code": "session_proxy"
+        }
+      ],
+      "M31": [
+        {
+          "line": 21,
+          "column": 53,
+          "code": "session_proxy"
+        }
+      ]
+    },
+    "over": {
+      "sha256": "7f3ad89086226873018706230a8bb34e56e75a32b5d08feb3195b30a65322d66",
+      "M30": [
+        {
+          "line": 21,
+          "column": 4119,
+          "code": "session_proxy"
+        }
+      ],
+      "M31": [
+        {
+          "line": 21,
+          "column": 4119,
+          "code": "session_proxy"
+        }
+      ]
+    },
+    "identity": {
+      "sha256": "e3503589acfd78e25d0f1d066b8928d409ff265d498607e2b719fd902a6c666b",
+      "M30": [
+        {
+          "line": 21,
+          "column": 9,
+          "code": "blocked_pool"
+        },
+        {
+          "line": 22,
+          "column": 2,
+          "code": "session_proxy"
+        }
+      ],
+      "M31": [
+        {
+          "line": 21,
+          "column": 9,
+          "code": "blocked_pool"
+        },
+        {
+          "line": 22,
+          "column": 2,
+          "code": "session_proxy"
+        }
+      ]
+    },
+    "alias": {
+      "sha256": "4d9042ea54a9396d4d78f4ccc65b8defba7eb1936787ff7eec1511a1190d4ff0",
+      "M30": [
+        {
+          "line": 21,
+          "column": 9,
+          "code": "blocked_pool"
+        },
+        {
+          "line": 22,
+          "column": 2,
+          "code": "session_proxy"
+        }
+      ],
+      "M31": [
+        {
+          "line": 21,
+          "column": 9,
+          "code": "blocked_pool"
+        },
+        {
+          "line": 22,
+          "column": 2,
+          "code": "session_proxy"
+        }
+      ]
+    },
+    "credential": {
+      "sha256": "db78f019fdf63d0c96771736739acbc9f142865653f9341bed9aafb9f8f7e75a",
+      "M30": [
+        {
+          "line": 21,
+          "column": 9,
+          "code": "blocked_pool"
+        },
+        {
+          "line": 22,
+          "column": 2,
+          "code": "session_proxy"
+        }
+      ],
+      "M31": [
+        {
+          "line": 21,
+          "column": 9,
+          "code": "blocked_pool"
+        },
+        {
+          "line": 22,
+          "column": 2,
+          "code": "session_proxy"
+        }
+      ]
+    },
+    "down": {
+      "sha256": "d8bca6be147b19112ae9579c75cb288662a7244294ba215165c529c1e9be501e",
+      "M30": [
+        {
+          "line": 21,
+          "column": 9,
+          "code": "blocked_pool"
+        },
+        {
+          "line": 22,
+          "column": 2,
+          "code": "session_proxy"
+        }
+      ],
+      "M31": [
+        {
+          "line": 21,
+          "column": 9,
+          "code": "blocked_pool"
+        },
+        {
+          "line": 22,
+          "column": 2,
+          "code": "session_proxy"
+        }
+      ]
+    },
+    "retry": {
+      "sha256": "8b0c5d20c56ac8e915eeaafefa0ad8f202109dbbeac3bb0ec5d6b71147bcc862",
+      "M30": [
+        {
+          "line": 21,
+          "column": 9,
+          "code": "blocked_pool"
+        },
+        {
+          "line": 22,
+          "column": 2,
+          "code": "retry"
+        }
+      ],
+      "M31": [
+        {
+          "line": 21,
+          "column": 9,
+          "code": "blocked_pool"
+        },
+        {
+          "line": 22,
+          "column": 2,
+          "code": "retry"
+        }
+      ]
+    },
+    "retry-window": {
+      "sha256": "aade064a5f321d86c3fd452fe4c7ed6ec6a4a759d22697c2376de5a1d7141e77",
+      "M30": [
+        {
+          "line": 21,
+          "column": 9,
+          "code": "blocked_pool"
+        },
+        {
+          "line": 22,
+          "column": 2,
+          "code": "retry"
+        }
+      ],
+      "M31": [
+        {
+          "line": 21,
+          "column": 9,
+          "code": "blocked_pool"
+        },
+        {
+          "line": 22,
+          "column": 2,
+          "code": "retry"
+        }
+      ]
+    },
+    "passive": {
+      "sha256": "45a88cfff81282d4656b3e84fa24671a28cd968325d36f2b43538f682c01c856",
+      "M30": [
+        {
+          "line": 21,
+          "column": 9,
+          "code": "blocked_pool"
+        },
+        {
+          "line": 22,
+          "column": 2,
+          "code": "passive"
+        }
+      ],
+      "M31": {
+        "pool": {
+          "targets": [
+            "http://127.0.0.1:9101",
+            "http://127.0.0.1:9102"
+          ],
+          "fail_duration_ms": 5000,
+          "max_fails": 1,
+          "balance": "random",
+          "passive_health": false,
+          "retries": 0
+        },
+        "trace": {
+          "balance": "random",
+          "balance_source": "caddy_default",
+          "health_counting": null,
+          "health_path": null,
+          "line": 21,
+          "name": "pool_206793034187307334073618256346135881531",
+          "passive_health": false,
+          "random_ties": false,
+          "retries": 0,
+          "targets": [
+            "http://127.0.0.1:9101",
+            "http://127.0.0.1:9102"
+          ],
+          "window": {
+            "fail_duration_ms": 5000,
+            "max_fails": 1,
+            "max_fails_source": "caddy_default",
+            "unhealthy_latency_ms": null,
+            "unhealthy_status": []
+          }
+        },
+        "sha256": "cb989d8cefdc3f10386174003e742170e03209e08a6d5a5bc129baab263f32aa"
+      },
+      "repeat": {
+        "pool": {
+          "targets": [
+            "http://127.0.0.1:9101",
+            "http://127.0.0.1:9102"
+          ],
+          "fail_duration_ms": 5000,
+          "max_fails": 1,
+          "balance": "random",
+          "passive_health": false,
+          "retries": 0
+        },
+        "trace": {
+          "balance": "random",
+          "balance_source": "caddy_default",
+          "health_counting": null,
+          "health_path": null,
+          "line": 21,
+          "name": "pool_206793034187307334073618256346135881531",
+          "passive_health": false,
+          "random_ties": false,
+          "retries": 0,
+          "targets": [
+            "http://127.0.0.1:9101",
+            "http://127.0.0.1:9102"
+          ],
+          "window": {
+            "fail_duration_ms": 5000,
+            "max_fails": 1,
+            "max_fails_source": "caddy_default",
+            "unhealthy_latency_ms": null,
+            "unhealthy_status": []
+          }
+        },
+        "sha256": "cb989d8cefdc3f10386174003e742170e03209e08a6d5a5bc129baab263f32aa"
+      },
+      "old": "check_rejected",
+      "without_session": [
+        {
+          "line": 15,
+          "column": 9,
+          "code": "session_input"
+        }
+      ]
+    },
+    "status": {
+      "sha256": "8151d92baee670a53e68b02ce3ae3c1ff320ea807bd4f53fcd806decf0b1f104",
+      "M30": [
+        {
+          "line": 21,
+          "column": 9,
+          "code": "blocked_pool"
+        },
+        {
+          "line": 22,
+          "column": 2,
+          "code": "passive"
+        }
+      ],
+      "M31": [
+        {
+          "line": 21,
+          "column": 9,
+          "code": "blocked_pool"
+        },
+        {
+          "line": 22,
+          "column": 2,
+          "code": "passive_window_required"
+        }
+      ]
+    },
+    "capacity": {
+      "sha256": "217b966ce9c1f272d8f6e2b8a33d6206517bd3f14d36204bf910f75a84a9c03f",
+      "M30": [
+        {
+          "line": 21,
+          "column": 9,
+          "code": "blocked_pool"
+        },
+        {
+          "line": 22,
+          "column": 2,
+          "code": "capacity"
+        }
+      ],
+      "M31": [
+        {
+          "line": 21,
+          "column": 9,
+          "code": "blocked_pool"
+        },
+        {
+          "line": 22,
+          "column": 2,
+          "code": "capacity"
+        }
+      ]
+    },
+    "unknown": {
+      "sha256": "b523a79096a13d51a3319e843d3146f4d96597cf45c7df73140d57f69843e4f5",
+      "M30": [
+        {
+          "line": 21,
+          "column": 9,
+          "code": "blocked_pool"
+        },
+        {
+          "line": 22,
+          "column": 2,
+          "code": "balance"
+        }
+      ],
+      "M31": [
+        {
+          "line": 21,
+          "column": 9,
+          "code": "blocked_pool"
+        },
+        {
+          "line": 22,
+          "column": 2,
+          "code": "balance"
+        }
+      ]
+    },
+    "duplicate": {
+      "sha256": "c70e7d95f0bacf53e9f3e1c6f78e20cbe05cd0d37169000ad0cfb87011718be3",
+      "M30": [
+        {
+          "line": 21,
+          "column": 9,
+          "code": "blocked_pool"
+        },
+        {
+          "line": 23,
+          "column": 2,
+          "code": "duplicate_option"
+        }
+      ],
+      "M31": [
+        {
+          "line": 21,
+          "column": 9,
+          "code": "blocked_pool"
+        },
+        {
+          "line": 23,
+          "column": 2,
+          "code": "duplicate_option"
+        }
+      ]
+    },
+    "timeout-only": {
+      "sha256": "f6d31a2cb04ee9f838986ca1d3deee261ae35afd3f279d6512efd2f457de958e",
+      "M30": [
+        {
+          "line": 21,
+          "column": 9,
+          "code": "blocked_pool"
+        },
+        {
+          "line": 22,
+          "column": 2,
+          "code": "probe_path_required"
+        }
+      ],
+      "M31": [
+        {
+          "line": 21,
+          "column": 9,
+          "code": "blocked_pool"
+        },
+        {
+          "line": 22,
+          "column": 2,
+          "code": "probe_path_required"
+        }
+      ]
+    },
+    "health-secret": {
+      "sha256": "8b223799f4042d2d3f62593cb07579ab39871a1104677e0ae50c62a0f6907556",
+      "M30": [
+        {
+          "line": 21,
+          "column": 9,
+          "code": "blocked_pool"
+        },
+        {
+          "line": 23,
+          "column": 2,
+          "code": "probe_headers"
+        },
+        {
+          "line": 24,
+          "column": 2,
+          "code": "probe_header_name"
+        }
+      ],
+      "M31": [
+        {
+          "line": 21,
+          "column": 9,
+          "code": "blocked_pool"
+        },
+        {
+          "line": 23,
+          "column": 2,
+          "code": "probe_headers"
+        },
+        {
+          "line": 24,
+          "column": 2,
+          "code": "probe_header_name"
+        }
+      ]
+    },
+    "redirect": {
+      "sha256": "ff2f22af7d6ca964f6202af127ef8e54a3fb44d6ac9a63dd87742d46d6363b1b",
+      "M30": [
+        {
+          "line": 21,
+          "column": 9,
+          "code": "blocked_pool"
+        },
+        {
+          "line": 23,
+          "column": 2,
+          "code": "probe_policy"
+        }
+      ],
+      "M31": [
+        {
+          "line": 21,
+          "column": 9,
+          "code": "blocked_pool"
+        },
+        {
+          "line": 23,
+          "column": 2,
+          "code": "probe_policy"
+        }
+      ]
+    },
+    "trust": {
+      "sha256": "d68cf9a9a92ccc0634e4561d64c50aba48e0bb7bb0c1ae3a97bab676a01223bb",
+      "M30": [
+        {
+          "line": 21,
+          "column": 9,
+          "code": "blocked_pool"
+        },
+        {
+          "line": 22,
+          "column": 2,
+          "code": "unknown_directive"
+        },
+        {
+          "line": 23,
+          "column": 2,
+          "code": "tls"
+        }
+      ],
+      "M31": [
+        {
+          "line": 21,
+          "column": 9,
+          "code": "blocked_pool"
+        },
+        {
+          "line": 22,
+          "column": 2,
+          "code": "unknown_directive"
+        },
+        {
+          "line": 23,
+          "column": 2,
+          "code": "tls"
+        }
+      ]
+    },
+    "unit-shared": {
+      "sha256": "5bfb8b65a800eeedd9ff9c38a3d3cd2925d3376276a77b855d2f008b2893d44b",
+      "M30": [
+        {
+          "line": 30,
+          "column": 1,
+          "code": "blocked_pool"
+        },
+        {
+          "line": 31,
+          "column": 1,
+          "code": "passive"
+        }
+      ],
+      "M31": [
+        {
+          "line": 30,
+          "column": 15,
+          "code": "shared_passive"
+        }
+      ]
+    },
+    "both": {
+      "sha256": "49b7b433c1cc23c50e47a93551b7dc5d69e7d87ee42dd4724efbd195f7f868f7",
+      "M30": [
+        {
+          "line": 21,
+          "column": 9,
+          "code": "blocked_pool"
+        },
+        {
+          "line": 23,
+          "column": 2,
+          "code": "passive"
+        },
+        {
+          "line": 24,
+          "column": 2,
+          "code": "passive"
+        },
+        {
+          "line": 25,
+          "column": 2,
+          "code": "passive"
+        },
+        {
+          "line": 26,
+          "column": 2,
+          "code": "passive"
+        }
+      ],
+      "M31": {
+        "pool": {
+          "targets": [
+            "http://127.0.0.1:9101",
+            "http://127.0.0.1:9102"
+          ],
+          "balance": "first",
+          "health_path": "/ready",
+          "health_interval_ms": 30000,
+          "health_timeout_ms": 5000,
+          "health_counting": "caddy_2_11_9",
+          "health_passes": 3,
+          "health_fails": 2,
+          "fail_duration_ms": 2000,
+          "max_fails": 3,
+          "unhealthy_status": [
+            "503",
+            "5xx",
+            "503"
+          ],
+          "unhealthy_latency_ms": 250,
+          "passive_health": false,
+          "retries": 0
+        },
+        "trace": {
+          "balance": "first",
+          "balance_source": "explicit",
+          "health_counting": "caddy_2_11_9",
+          "health_path": "/ready",
+          "line": 21,
+          "name": "pool_206793034187307334073618256346135881531",
+          "passive_health": false,
+          "random_ties": false,
+          "retries": 0,
+          "targets": [
+            "http://127.0.0.1:9101",
+            "http://127.0.0.1:9102"
+          ],
+          "window": {
+            "fail_duration_ms": 2000,
+            "max_fails": 3,
+            "max_fails_source": "explicit",
+            "unhealthy_latency_ms": 250,
+            "unhealthy_status": [
+              "503",
+              "5xx",
+              "503"
+            ]
+          }
+        },
+        "sha256": "1f47f22269b24fc198dec8f4cc79d241a2fd2d08c2470be0e30af4b0a7448e98"
+      },
+      "repeat": {
+        "pool": {
+          "targets": [
+            "http://127.0.0.1:9101",
+            "http://127.0.0.1:9102"
+          ],
+          "balance": "first",
+          "health_path": "/ready",
+          "health_interval_ms": 30000,
+          "health_timeout_ms": 5000,
+          "health_counting": "caddy_2_11_9",
+          "health_passes": 3,
+          "health_fails": 2,
+          "fail_duration_ms": 2000,
+          "max_fails": 3,
+          "unhealthy_status": [
+            "503",
+            "5xx",
+            "503"
+          ],
+          "unhealthy_latency_ms": 250,
+          "passive_health": false,
+          "retries": 0
+        },
+        "trace": {
+          "balance": "first",
+          "balance_source": "explicit",
+          "health_counting": "caddy_2_11_9",
+          "health_path": "/ready",
+          "line": 21,
+          "name": "pool_206793034187307334073618256346135881531",
+          "passive_health": false,
+          "random_ties": false,
+          "retries": 0,
+          "targets": [
+            "http://127.0.0.1:9101",
+            "http://127.0.0.1:9102"
+          ],
+          "window": {
+            "fail_duration_ms": 2000,
+            "max_fails": 3,
+            "max_fails_source": "explicit",
+            "unhealthy_latency_ms": 250,
+            "unhealthy_status": [
+              "503",
+              "5xx",
+              "503"
+            ]
+          }
+        },
+        "sha256": "1f47f22269b24fc198dec8f4cc79d241a2fd2d08c2470be0e30af4b0a7448e98"
+      },
+      "old": "check_rejected",
+      "without_session": [
+        {
+          "line": 15,
+          "column": 9,
+          "code": "session_input"
+        }
+      ],
+      "without_count": [
+        {
+          "line": 28,
+          "column": 15,
+          "code": "probe_fails_semantics"
+        },
+        {
+          "line": 29,
+          "column": 16,
+          "code": "probe_passes_semantics"
+        }
+      ],
+      "preview": {
+        "intervals": [
+          [
+            6,
+            7
+          ]
+        ],
+        "window": {
+          "auth": "session",
+          "fail_duration_ms": 2000,
+          "max_fails": 3,
+          "max_fails_source": "explicit",
+          "origins": [
+            "http://127.0.0.1:9101",
+            "http://127.0.0.1:9102"
+          ],
+          "rank": 1,
+          "unhealthy_latency_ms": 250,
+          "unhealthy_status": [
+            "503",
+            "5xx",
+            "503"
+          ]
+        },
+        "pool": "pool_206793034187307334073618256346135881531"
+      }
+    }
+  },
+  "plan_sha256": "8640503844b736c468a25596fc2465bdea3082d46f94c528b1b988a49f76f75f"
+}

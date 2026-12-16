@@ -1,0 +1,1306 @@
+{
+  "schema": "m31-windows-1",
+  "tools": {
+    "kubio": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.jwrNIaNu/new/release/kubio",
+      "sha256": "2b3380913861f520ced184e31b9490122be96cda03be7413a6ad7247874a32e9"
+    },
+    "cli": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.jwrNIaNu/kubio-migrate",
+      "sha256": "a9dc43922ebba630a9e69e92b3b546dee2f0946c070f4bec99ee1d11b7617d8b"
+    },
+    "caddy": {
+      "path": "/usr/bin/caddy",
+      "sha256": "a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf"
+    }
+  },
+  "walkthrough": false,
+  "cap_s": 58,
+  "estimate_s": {
+    "configuration": 8,
+    "setup_cleanup": 4,
+    "waits_and_orders": 32
+  },
+  "sources": {
+    "demo.py": "1e94a74164684f55b3a768e6b879ff5e8a60d39ba07991a5ec18982ae16ac9d8",
+    "scenarios.py": "b548c2c4bdb3ef6b29d91bdf72281f57f1ffde2ebac960d2da33e9f3a0ae2f06",
+    "Caddyfile.in": "c019efbc9f3af3851f117bb1dff72ff15cb0780a6e75fe9edceed47d5e938d92",
+    "replay.py": "e97aed570ffc9d3873c0e65a2d3e7defb13f0100fee234d45769b510e7b6a4fa",
+    "lab.py": "2cb870cc891cc74fcac6d041a6c26bee085f302711a2a7ba2873da2a9d78c87d",
+    "tls.py": "d4eef8b89bda38abd6adf4b395c7532b28ce25468ee53ca15d43cbf8d960baeb",
+    "m27_reference.py": "b48665c55c6b7dc722542ee4cc31338395f7c92f3570ce7d0a4c0f10ea20d8d5"
+  },
+  "cases": {
+    "off": {
+      "fail_duration_ms": null,
+      "max_fails": null,
+      "unhealthy_status": [],
+      "unhealthy_latency_ms": null,
+      "interval_ms": 250,
+      "balance": "first",
+      "groups": {
+        "omitted": [
+          {
+            "target": "A",
+            "code": 503,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "A",
+            "code": 200,
+            "at_ms": 300,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "A",
+            "code": 503,
+            "at_ms": 800,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "A",
+            "code": 200,
+            "at_ms": 1200,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "A",
+            "code": 200,
+            "at_ms": 2400,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "A",
+            "code": 200,
+            "at_ms": 3200,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ]
+      }
+    },
+    "orders": {
+      "fail_duration_ms": 2000,
+      "max_fails": 2,
+      "unhealthy_status": [
+        "503"
+      ],
+      "unhealthy_latency_ms": null,
+      "interval_ms": 250,
+      "balance": "first",
+      "groups": {
+        "success-between-failures": [
+          {
+            "target": "A",
+            "code": 503,
+            "at_ms": 0,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "A",
+            "code": 200,
+            "at_ms": 300,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ],
+        "second-failure": [
+          {
+            "target": "A",
+            "code": 503,
+            "at_ms": 800,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ],
+        "healthy-probes-while-blocked": [
+          {
+            "target": "B",
+            "code": 200,
+            "at_ms": 1200,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ],
+        "first-expiry": [
+          {
+            "target": "A",
+            "code": 200,
+            "at_ms": 2400,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ],
+        "last-expiry": [
+          {
+            "target": "A",
+            "code": 200,
+            "at_ms": 3200,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ]
+      }
+    },
+    "refail": {
+      "fail_duration_ms": 2000,
+      "max_fails": 2,
+      "unhealthy_status": [
+        "503"
+      ],
+      "unhealthy_latency_ms": null,
+      "interval_ms": 250,
+      "balance": "first",
+      "groups": {
+        "retained-failure-after-readmission": [
+          {
+            "target": "A",
+            "code": 503,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "A",
+            "code": 200,
+            "at_ms": 300,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "A",
+            "code": 503,
+            "at_ms": 800,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "B",
+            "code": 200,
+            "at_ms": 1200,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "A",
+            "code": 503,
+            "at_ms": 2400,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "B",
+            "code": 200,
+            "at_ms": 2550,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ]
+      }
+    },
+    "all": {
+      "fail_duration_ms": 750,
+      "max_fails": null,
+      "unhealthy_status": [
+        "503"
+      ],
+      "unhealthy_latency_ms": null,
+      "interval_ms": null,
+      "balance": "first",
+      "groups": {
+        "secondary-failure": [
+          {
+            "target": "A",
+            "code": 503,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "B",
+            "code": 503,
+            "at_ms": 320,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ],
+        "local-503": [
+          {
+            "target": "-",
+            "code": 503,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ],
+        "denied-when-down": [
+          {
+            "target": "-",
+            "code": 403,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": true
+          }
+        ],
+        "recover-first-only": [
+          {
+            "target": "A",
+            "code": 200,
+            "at_ms": 920,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ],
+        "recover-both": [
+          {
+            "target": "A",
+            "code": 200,
+            "at_ms": 1350,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "A",
+            "code": 503,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "B",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ]
+      }
+    },
+    "exact": {
+      "fail_duration_ms": 2000,
+      "max_fails": null,
+      "unhealthy_status": [
+        "503"
+      ],
+      "unhealthy_latency_ms": null,
+      "interval_ms": null,
+      "balance": "first",
+      "groups": {
+        "unspecified-500": [
+          {
+            "target": "A",
+            "code": 500,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "A",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ],
+        "unspecified-429": [
+          {
+            "target": "A",
+            "code": 429,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "A",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ],
+        "implicit-threshold-one": [
+          {
+            "target": "A",
+            "code": 503,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "B",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ]
+      }
+    },
+    "class": {
+      "fail_duration_ms": 2000,
+      "max_fails": 2,
+      "unhealthy_status": [
+        "5xx"
+      ],
+      "unhealthy_latency_ms": null,
+      "interval_ms": null,
+      "balance": "first",
+      "groups": {
+        "class-excludes-499": [
+          {
+            "target": "A",
+            "code": 499,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "A",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ],
+        "class-lower": [
+          {
+            "target": "A",
+            "code": 500,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "A",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ],
+        "class-upper": [
+          {
+            "target": "A",
+            "code": 599,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "B",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ]
+      }
+    },
+    "disjoint": {
+      "fail_duration_ms": 2000,
+      "max_fails": 2,
+      "unhealthy_status": [
+        "429",
+        "503"
+      ],
+      "unhealthy_latency_ms": null,
+      "interval_ms": null,
+      "balance": "first",
+      "groups": {
+        "disjoint-unlisted": [
+          {
+            "target": "A",
+            "code": 502,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "A",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ],
+        "disjoint-429": [
+          {
+            "target": "A",
+            "code": 429,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "A",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ],
+        "disjoint-503": [
+          {
+            "target": "A",
+            "code": 503,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "B",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ]
+      }
+    },
+    "three": {
+      "fail_duration_ms": 2000,
+      "max_fails": 3,
+      "unhealthy_status": [
+        "503"
+      ],
+      "unhealthy_latency_ms": null,
+      "interval_ms": null,
+      "balance": "first",
+      "groups": {
+        "three-spaced": [
+          {
+            "target": "A",
+            "code": 503,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "A",
+            "code": 503,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "A",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "A",
+            "code": 503,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "B",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ]
+      }
+    },
+    "outside": {
+      "fail_duration_ms": 300,
+      "max_fails": 2,
+      "unhealthy_status": [
+        "503"
+      ],
+      "unhealthy_latency_ms": null,
+      "interval_ms": null,
+      "balance": "first",
+      "groups": {
+        "separated-failures": [
+          {
+            "target": "A",
+            "code": 503,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "A",
+            "code": 503,
+            "at_ms": 500,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "A",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ]
+      }
+    },
+    "latency": {
+      "fail_duration_ms": 2000,
+      "max_fails": null,
+      "unhealthy_status": [],
+      "unhealthy_latency_ms": 110,
+      "interval_ms": null,
+      "balance": "first",
+      "groups": {
+        "auth-wait": [
+          {
+            "target": "A",
+            "code": 200,
+            "at_ms": null,
+            "delay": "auth",
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "A",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ],
+        "slow-body": [
+          {
+            "target": "A",
+            "code": 200,
+            "at_ms": null,
+            "delay": "body",
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "A",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ],
+        "fast-503": [
+          {
+            "target": "A",
+            "code": 503,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "A",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ],
+        "slow-headers": [
+          {
+            "target": "A",
+            "code": 200,
+            "at_ms": null,
+            "delay": "header",
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "B",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ]
+      }
+    },
+    "combined": {
+      "fail_duration_ms": 780,
+      "max_fails": null,
+      "unhealthy_status": [
+        "503"
+      ],
+      "unhealthy_latency_ms": null,
+      "interval_ms": 80,
+      "balance": "first",
+      "groups": {
+        "active-only": [
+          {
+            "target": "B",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": "A",
+            "deny": false
+          },
+          {
+            "target": "A",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": "",
+            "deny": false
+          }
+        ],
+        "both-constraints": [
+          {
+            "target": "A",
+            "code": 503,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "B",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": "A",
+            "deny": false
+          }
+        ],
+        "active-returns-first": [
+          {
+            "target": "B",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": "",
+            "deny": false
+          }
+        ],
+        "passive-returns-last": [
+          {
+            "target": "A",
+            "code": 200,
+            "at_ms": 1300,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ],
+        "passive-returns-first": [
+          {
+            "target": "A",
+            "code": 503,
+            "at_ms": 1400,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "B",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": "A",
+            "deny": false
+          },
+          {
+            "target": "B",
+            "code": 200,
+            "at_ms": 2450,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ],
+        "active-returns-last": [
+          {
+            "target": "A",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": "",
+            "deny": false
+          }
+        ]
+      }
+    },
+    "repeat-threshold-2": {
+      "fail_duration_ms": 2000,
+      "max_fails": 2,
+      "unhealthy_status": [
+        "503",
+        "503"
+      ],
+      "unhealthy_latency_ms": null,
+      "interval_ms": null,
+      "balance": "first",
+      "groups": {
+        "repeat-threshold-2": [
+          {
+            "target": "A",
+            "code": 503,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "B",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ]
+      }
+    },
+    "repeat-threshold-3": {
+      "fail_duration_ms": 2000,
+      "max_fails": 3,
+      "unhealthy_status": [
+        "503",
+        "503"
+      ],
+      "unhealthy_latency_ms": null,
+      "interval_ms": null,
+      "balance": "first",
+      "groups": {
+        "repeat-threshold-3": [
+          {
+            "target": "A",
+            "code": 503,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "A",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ]
+      }
+    },
+    "overlap-threshold-2": {
+      "fail_duration_ms": 2000,
+      "max_fails": 2,
+      "unhealthy_status": [
+        "503",
+        "5xx"
+      ],
+      "unhealthy_latency_ms": null,
+      "interval_ms": null,
+      "balance": "first",
+      "groups": {
+        "overlap-threshold-2": [
+          {
+            "target": "A",
+            "code": 503,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "B",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ]
+      }
+    },
+    "overlap-threshold-3": {
+      "fail_duration_ms": 2000,
+      "max_fails": 3,
+      "unhealthy_status": [
+        "503",
+        "5xx"
+      ],
+      "unhealthy_latency_ms": null,
+      "interval_ms": null,
+      "balance": "first",
+      "groups": {
+        "overlap-threshold-3": [
+          {
+            "target": "A",
+            "code": 503,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "A",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ]
+      }
+    },
+    "latency-status-threshold-2": {
+      "fail_duration_ms": 2000,
+      "max_fails": 2,
+      "unhealthy_status": [
+        "503"
+      ],
+      "unhealthy_latency_ms": 110,
+      "interval_ms": null,
+      "balance": "first",
+      "groups": {
+        "latency-status-threshold-2": [
+          {
+            "target": "A",
+            "code": 503,
+            "at_ms": null,
+            "delay": "header",
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "B",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ]
+      }
+    },
+    "latency-status-threshold-3": {
+      "fail_duration_ms": 2000,
+      "max_fails": 3,
+      "unhealthy_status": [
+        "503"
+      ],
+      "unhealthy_latency_ms": 110,
+      "interval_ms": null,
+      "balance": "first",
+      "groups": {
+        "latency-status-threshold-3": [
+          {
+            "target": "A",
+            "code": 503,
+            "at_ms": null,
+            "delay": "header",
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "A",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ]
+      }
+    },
+    "triple-threshold-3": {
+      "fail_duration_ms": 2000,
+      "max_fails": 3,
+      "unhealthy_status": [
+        "503",
+        "5xx"
+      ],
+      "unhealthy_latency_ms": 110,
+      "interval_ms": null,
+      "balance": "first",
+      "groups": {
+        "triple-threshold-3": [
+          {
+            "target": "A",
+            "code": 503,
+            "at_ms": null,
+            "delay": "header",
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "B",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ]
+      }
+    },
+    "triple-threshold-4": {
+      "fail_duration_ms": 2000,
+      "max_fails": 4,
+      "unhealthy_status": [
+        "503",
+        "5xx"
+      ],
+      "unhealthy_latency_ms": 110,
+      "interval_ms": null,
+      "balance": "first",
+      "groups": {
+        "triple-threshold-4": [
+          {
+            "target": "A",
+            "code": 503,
+            "at_ms": null,
+            "delay": "header",
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "A",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ]
+      }
+    },
+    "round_robin": {
+      "fail_duration_ms": 2000,
+      "max_fails": null,
+      "unhealthy_status": [
+        "503"
+      ],
+      "unhealthy_latency_ms": null,
+      "interval_ms": null,
+      "balance": "round_robin",
+      "groups": {
+        "round_robin-survivor": [
+          {
+            "target": "either",
+            "code": 503,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "other",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "other",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ]
+      }
+    },
+    "random": {
+      "fail_duration_ms": 2000,
+      "max_fails": null,
+      "unhealthy_status": [
+        "503"
+      ],
+      "unhealthy_latency_ms": null,
+      "interval_ms": null,
+      "balance": "random",
+      "groups": {
+        "random-survivor": [
+          {
+            "target": "either",
+            "code": 503,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "other",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "other",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ]
+      }
+    },
+    "least_conn": {
+      "fail_duration_ms": 2000,
+      "max_fails": null,
+      "unhealthy_status": [
+        "503"
+      ],
+      "unhealthy_latency_ms": null,
+      "interval_ms": null,
+      "balance": "least_conn",
+      "groups": {
+        "least_conn-survivor": [
+          {
+            "target": "either",
+            "code": 503,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "other",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          },
+          {
+            "target": "other",
+            "code": 200,
+            "at_ms": null,
+            "delay": null,
+            "probes_down": null,
+            "deny": false
+          }
+        ]
+      }
+    }
+  },
+  "case_numbers": {
+    "W01": "omitted",
+    "W02": "success-between-failures",
+    "W03": "second-failure",
+    "W04": "healthy-probes-while-blocked",
+    "W05": "first-expiry",
+    "W06": "last-expiry",
+    "W07": "retained-failure-after-readmission",
+    "W08": "secondary-failure",
+    "W09": "local-503",
+    "W10": "denied-when-down",
+    "W11": "recover-first-only",
+    "W12": "recover-both",
+    "W13": "unspecified-500",
+    "W14": "unspecified-429",
+    "W15": "implicit-threshold-one",
+    "W16": "class-excludes-499",
+    "W17": "class-lower",
+    "W18": "class-upper",
+    "W19": "disjoint-unlisted",
+    "W20": "disjoint-429",
+    "W21": "disjoint-503",
+    "W22": "three-spaced",
+    "W23": "separated-failures",
+    "W24": "auth-wait",
+    "W25": "slow-body",
+    "W26": "fast-503",
+    "W27": "slow-headers",
+    "W28": "active-only",
+    "W29": "both-constraints",
+    "W30": "active-returns-first",
+    "W31": "passive-returns-last",
+    "W32": "passive-returns-first",
+    "W33": "active-returns-last",
+    "W34": "repeat-threshold-2",
+    "W35": "repeat-threshold-3",
+    "W36": "overlap-threshold-2",
+    "W37": "overlap-threshold-3",
+    "W38": "latency-status-threshold-2",
+    "W39": "latency-status-threshold-3",
+    "W40": "triple-threshold-3",
+    "W41": "triple-threshold-4",
+    "W42": "round_robin-survivor",
+    "W43": "random-survivor",
+    "W44": "least_conn-survivor"
+  },
+  "K_reload_only": [
+    {
+      "apply": [
+        {
+          "target": "A",
+          "code": 503,
+          "at_ms": null,
+          "delay": null,
+          "probes_down": null,
+          "deny": false
+        },
+        {
+          "target": "A",
+          "code": 503,
+          "at_ms": null,
+          "delay": null,
+          "probes_down": null,
+          "deny": false
+        },
+        {
+          "target": "B",
+          "code": 200,
+          "at_ms": null,
+          "delay": null,
+          "probes_down": null,
+          "deny": false
+        },
+        {
+          "target": "B",
+          "code": 503,
+          "at_ms": null,
+          "delay": null,
+          "probes_down": null,
+          "deny": false
+        },
+        {
+          "target": "B",
+          "code": 503,
+          "at_ms": null,
+          "delay": null,
+          "probes_down": null,
+          "deny": false
+        },
+        {
+          "target": "-",
+          "code": 503,
+          "at_ms": null,
+          "delay": null,
+          "probes_down": null,
+          "deny": false
+        },
+        {
+          "target": "-",
+          "code": 403,
+          "at_ms": null,
+          "delay": null,
+          "probes_down": null,
+          "deny": true
+        }
+      ],
+      "fully-expired": [
+        {
+          "target": "A",
+          "code": 200,
+          "at_ms": 2360,
+          "delay": null,
+          "probes_down": null,
+          "deny": false
+        }
+      ]
+    },
+    {
+      "rollback": [
+        {
+          "target": "A",
+          "code": 503,
+          "at_ms": null,
+          "delay": null,
+          "probes_down": null,
+          "deny": false
+        },
+        {
+          "target": "A",
+          "code": 503,
+          "at_ms": null,
+          "delay": null,
+          "probes_down": null,
+          "deny": false
+        },
+        {
+          "target": "A",
+          "code": 200,
+          "at_ms": null,
+          "delay": null,
+          "probes_down": null,
+          "deny": false
+        }
+      ]
+    }
+  ],
+  "margin_ms": 45,
+  "max_lateness_ms": 110,
+  "delay_ms": 205,
+  "criteria": [
+    "Serial POSTs on one TLS connection per profile, alternating synthetic credentials. Exactly one empty GET /verify with original URI, no unauthorized business receipt, no retries or incorrect identity. Stop adoption on violation.",
+    "Every step defines the business reply for the selected server, or the proxy result when no peer may receive it. 'either' chooses A or B and 'other' must use only its complement. No destination means 403 if denied or 503 if approved. All-down body differs by design.",
+    "Time in monotonic microseconds relative to each lab start. at_ms relative to each generation, null dispatches after previous step or probe barrier. Bracket every failure with peer headers and client response headers. Count per matching status entry plus latency at header receipt. Use auth response to client headers as upper bound, business service time as lower bound for latency. C counts are predictions only. Compare capped K count and lifetime contributions.",
+    "Wait for both health receipts and EOF plus 12ms when changing active state. Confirm selection by actual receipts and K status. No inference of exact internal commit times. A probe success must intervene after the second failure before the fourth main order.",
+    "Preserve timing uncertainty when dispatch is late or a boundary lies within the margin. No adoption from uncertain evidence. Keep policy-only cases, expected differences and native-only operations separate."
+  ]
+}

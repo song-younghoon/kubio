@@ -1,0 +1,52 @@
+2026-12-16 KST | Linux x86_64 | M31
+Start main tracking origin/main 205202f60c035a0764fbac1a37a07a33e83e6ae7. Clean, 0/0. ls-remote equal.
+Before edits M30 manifest + decision cmp (pipefail) OK. No old records rewritten.
+Rust 1.100.1 LLVM 23.1.5, cargo --locked offline. Default (HTTP/3) and --no-default-features in separate new / lean targets warmed from the M30 archive. No PGO. See build.json for paths, flags, pins, SHA-256.
+cargo fmt --all -- --check OK
+cargo clippy --locked --workspace --all-targets -- -D warnings both OK (11.63/10.75s)
+cargo test --locked --workspace --no-run both OK (5.65/6.03s)
+proxy::passive targeted tests 6 passed per feature set, virtual time. Full regression in smoke + regression below.
+cargo build --locked --release incremental both OK (6.48/6.00s)
+No changes to Cargo.toml, Cargo.lock, supported features or third-party sources.
+Python 3.13.14, Ruff 0.17.7 format and check 33 files OK after formatting and lint corrections. bash -n OK.
+CLI unittest discovery 111 OK (6.735s). Rules 169 features, 51 scoped. Zipapp twice identical. Installed pair matches new build.
+tests/docs.py 11 TOML, 5 Caddyfile OK. Go 1.26.8 vet and 3 test groups (29).
+Local Caddy 2.11.9 + Kubio. Plan before execution, each phase measured from setup through cleanup. Count offline publication and demo repeat in total. No failed live attempts or retries. Static/offline development checks and builds excluded.
+admin                  0.20s
+boundary               0.23s
+contracts              3.07s
+demo                  24.33s
+distribution          24.15s
+faults                 3.33s
+go                     7.53s
+guards                 3.82s
+http                   2.10s
+https                 10.75s
+life                  11.75s
+native                 2.62s
+negative              18.66s
+passive               14.37s
+preflight              6.61s
+publication            9.00s
+reference              0.61s
+regression            16.48s
+routes                11.28s
+scope                  0.25s
+selection              5.50s
+serial                31.51s
+sessions               7.85s
+shared                 1.20s
+smoke                  5.89s
+transport             12.91s
+variants               7.81s
+walkthrough            8.99s
+windows               45.71s
+Sum 298.51s + reserve 5s = 303.51s (cap 330s)
+Reference files from github.com/caddyserver/caddy v2.11.9 modules/caddyhttp/reverseproxy
+8f68f8202b6c59f987d845ab422d265a59408fbf36ba12106677dddf3c2393b9  hosts.go
+b51ae0fc271c6409a286c15782e756d023629e9b8e406719891c7a6ce70c359c  caddyfile.go
+c1e88a92d76359711dad08ee98e362b940c98d50a568f82656f94ce059815e25  healthchecks.go
+aa3b70813e9bd764ff65d744b1ac2ffdf07e74fc2f35362a77fb4472b6c53e06  reverseproxy.go
+smoke/checks.log confirms Rust default and lean 61 + 1 each. Separate trial ledgers independently audited.
+M30 archived base checksums + decision cmp OK after implementation. M31 build inventory cmp + decision cmp OK.
+Credential scan of repository changes, records and decompressed receipt file: 0 findings. In-memory synthetic marker checks are separate.

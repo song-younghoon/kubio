@@ -183,6 +183,12 @@ users = [
 - `[upstream.<이름>]`의 `balance`는 `round_robin`(기본), `random`, `first`, `least_conn` 중 하나다. `random_ties`는 기본 false이며 true를 쓰려면 `least_conn`이 필요하다. `passive_health`는 기본 true다. 두 항목 모두 부울이며 재로드할 수 있다. [선택과 장애 처리](proxy.md#부하-분산과-수동-제외)
 - `preserve_host=true`는 인증된 업무 요청에서 수신 Host를 보존한다. 점검은 접속 원점의 Host와 점검 전용 필드를 사용한다. 이식 도구가 생성한 [예제](../examples/m30/README.md)에서 승인 후 URI, 설정 이름과 수신표를 대조한다. 직접 쓴 TOML에서도 인증 주소와 업무 원점, 신원 신뢰 범위가 다른 원점은 분리한다.
 
+## 업무 응답을 이용한 제외
+
+기존 설정은 그대로 쓸 수 있다. 각 원점에서 실패가 발생한 시각부터 별도로 기간을 적용하려면 풀에 `passive_health=false`와 `fail_duration_ms`를 함께 지정한다. 기존 `fail_timeout_ms`는 빼야 한다. 기간과 `unhealthy_latency_ms`는 1~3,600,000ms, `max_fails`는 1~1,024회다. 상태 문자열 목록 `unhealthy_status`는 항목 순서와 중복을 보존한다. 기간이 없으면 나머지 세 키를 지정할 수 없다. [전체 예제와 경계값](proxy.md#업무-실패-기간과-재선택) · [설정 교체와 복구](operations.md#업무-실패에-따른-제외-확인)
+
+재로드 전에 `kubio check -c site.toml`로 검사한다. 명시한 값이 잘못되면 설정 전체를 거절하고 실행 중인 세대를 유지한다. `fail_duration_ms`를 생략한 채 `passive_health=false`만 지정하면 업무 실패에 의한 제외가 꺼진다.
+
 ## 풀별 상태 점검
 
 `[upstream.<이름>]`의 `health_path`가 능동 점검을 켠다. 생략하면 능동 점검을 보내지 않는다. [설정표와 전체 예제](proxy.md#능동-점검-정책)에서 유효 범위와 제외·복귀 순서를 확인한다. 아래 설정을 쓰려면 `health_path`가 필요하다.

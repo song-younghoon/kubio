@@ -1,11 +1,22 @@
 # Kubio 장애 대응과 설정 복구
 
+## 업무 실패에 따른 제외 확인
+
+[두 원점 주문 실습](../examples/m31/README.md) · [상태·지연 조건](proxy.md#업무-실패-기간과-재선택)
+
+1. `kubio status -c site.toml`의 `generation`과 `targets[p][t]`를 확인한다. `passive_policies[p]`가 `null`이면 M31 실패 기록 기간이 없는 풀이다. 기존 즉시 제외 여부는 설정에서 확인한다.
+2. `passive_policies[p].targets[t]`의 `active_up`은 능동 점검이 허용하는지, `excluded`는 업무 실패가 새 선택을 막는지 나타낸다. 능동 점검이 없으면 `active_up`은 참이다. 두 상태가 정상이어도 허가가 소진되면 요청을 거절할 수 있다.
+3. `failures`가 풀의 `max_fails`와 같으면 **그 이상**일 수 있다. `remaining_ms`는 조회 시점에 추가 실패가 없을 때 수동 제외가 풀릴 때까지 남은 시간을 올림한 값이다. 0도 기록이 남아 있을 수 있다. `contributions`는 이 세대의 총 기여 수이고 `exclusions`와 `expirations`는 수동 조건의 전환 수다. 인계 시 세대별 계수는 0부터 센다.
+4. `transition`은 가장 최근 수동 제외·해제 사유다. `window_transport`, `window_status`, `window_latency`, `window_status_latency`, `expired`, `inherited`, `initial` 중 하나다. 능동 상태 변화는 `probe_policies`에서 따로 확인한다. 실제 가용성이 변할 때만 `health_down_total`·`health_up_total`이 증가한다. 만료는 다음 선택·상태 조회·점검 전환 등에서 처리하므로 로그가 실제 만료 시각보다 늦을 수 있다.
+5. `kubio metrics -c site.toml`에서 `kubio_target_passive_failures`, `kubio_target_passive_max_fails`, `kubio_target_passive_excluded`, `kubio_target_passive_remaining_ms`와 `kubio_target_active_up`을 같은 풀·대상 번호로 대조한다. 프로세스 합계는 `kubio_passive_transport_total`, `kubio_passive_status_total`, `kubio_passive_latency_total`, `kubio_passive_exclusions_total`, `kubio_passive_expirations_total`이다. 기존 `upstream_5xx_total`은 실제 응답당 한 번만 증가한다.
+6. 같은 평문 풀 재로드는 잔여 기간을 인계한다. 이름·주소·순서·정책 변경으로 기록이 사라지면 주 원점에 즉시 업무가 갈 수 있다. 원복 전에 각 원점에서 실제 업무 경로를 점검하고 직전 설정과 검사기를 함께 보관한다. 잘못된 설정으로 교체가 거절되면 디스크에도 검증된 파일을 돌려놓는다. 강제 재로드로 장애를 해제하는 절차에 의존하지 않는다.
+
 ## 인증된 주문의 장애 대응
 
 [로컬 장애와 롤백 실습](../examples/m30/README.md)에서 사용하는 순서다. 먼저 요청의 추적 번호, 처리 세대, 인증 판정, 모든 원점의 수신 건수를 연결한다. 오류 출력에도 민감한 신원이 담길 수 있다. M30의 응답 절단 시험에서 Caddy 2.11.9의 오류 출력에 합성 사용자·그룹이 나타났다. 원문 헤더와 본문을 저장하거나 지원 요청에 첨부하지 않는다.
 
 1. `status`의 `generation`과 `targets`를 해당 세대 설정의 풀·대상 순서와 대조한다. 승인 실패라면 업무 수신은 0건이어야 한다. 인증 호출도 `attempts_total`에 들어가므로 업무 수신 건수를 이 지표 하나로 계산하지 않는다.
-2. 503이 늘면 가용 원점 수와 `upstream_no_healthy_total`, `upstream_limit_total`, `upstream_5xx_total`을 나눠 확인한다. 포화는 대기와 응답 본문·터널 수명을, 점검 제외는 대상별 실패·복귀 진행을 확인한다. `passive_health=false`인 풀에서는 5xx가 이어져도 점검이 정상이면 그 원점에 주문이 계속 간다.
+2. 503이 늘면 가용 원점 수와 `upstream_no_healthy_total`, `upstream_limit_total`, `upstream_5xx_total`을 나눠 확인한다. 포화는 대기와 응답 본문·터널 수명을, 점검 제외는 대상별 실패·복귀 진행을 확인한다. `passive_health=false`이며 실패 기간을 생략한 풀에서는 5xx가 이어져도 점검이 정상이면 그 원점에 주문이 계속 간다.
 3. 응답 헤더 전 연결 종료나 부분 응답은 처리 결과가 미정일 수 있다. 주문 식별자와 업무 저장소에서 실제 반영을 확인한다. 프록시가 재전송하지 않았더라도 자동으로 같은 주문을 다시 제출하지 않는다.
 4. 교체 전 승인·거절과 각 원점의 정상 처리를 검증한다. 교체 중 이전 SSE·WebSocket과 인증 대기 요청은 이전 세대에서 완료될 수 있다. 동일 연결의 새 요청을 별도 검사한다. `retired_generations`, `active_probes`, `upstream_in_use`와 FD가 정지점으로 돌아오는지 확인한다.
 5. 실패하면 아래 [설정 교체와 철회](#설정-교체와-철회) 순서로 검증된 파일을 복원한다. 생성한 TOML과 같이 쓰던 실행 파일·인증 정책까지 맞춘다. 재로드 거절 후 디스크의 잘못된 설정으로 재시작하지 않는다.
@@ -135,7 +146,7 @@ wait "$pid"
 1. `kubio status -c "$cfg"`의 `generation`과 `targets[p][t]`를 확인한다. 풀 번호 `p`와 대상 번호 `t`는 0부터 시작한다. `true`면 새 요청의 선택 후보에 들어간다. 실제 선택은 분산 정책과 허가 여유에 달려 있다.
 2. `probe_policies[p]`가 `null`이면 능동 점검이 꺼져 있다. 켜져 있으면 `health_counting`은 적용 중인 정책이고 `passes`와 `fails`는 복귀·제외 임계값이다.
 3. `probe_policies[p].targets[t]`에서 `successes`·`failures`는 정책에 관계없이 실제 연속 성공·실패 횟수다. `progress`는 다음 전환에 쓸 수 있는 횟수다. 제외 중에는 `passes`와, 가용 중에는 `fails`와 비교한다. 반대 결과가 끼면 `consecutive`는 진행 횟수를 지우고 `caddy_2_11_9`는 유지한다. 전환 직후에는 둘 다 0이다.
-4. `transition`은 최초 가용 상태(`initial`), 제외 인계(`inherited`), 점검으로 복귀(`probe_success`)·제외(`probe_failure`), 일반 요청 장애로 제외(`passive_failure`)를 구분한다. 수동 제외가 켜져 있고 이미 제외된 상태에서 새 업무 장애가 생기면 마지막 전환 사유는 유지하고 진행 횟수만 무효화한다. 접근 로그와 원점 수신 기록으로 원인을 좁힌다.
+4. `transition`은 최초 가용 상태(`initial`), 제외 인계(`inherited`), 점검으로 복귀(`probe_success`)·제외(`probe_failure`), 일반 요청 장애로 제외(`passive_failure`)를 구분한다. 기존 `passive_health=true`이고 이미 제외된 상태에서 새 업무 장애가 생기면 마지막 전환 사유는 유지하고 진행 횟수만 무효화한다. 접근 로그와 원점 수신 기록으로 원인을 좁힌다.
 
 예를 들어 `passes=3`인 원점을 제외한 뒤 성공·실패·성공으로 끝나면 두 정책 모두 `successes=1`이다. 연속 정책은 `progress=1`, 누적 정책은 `progress=2`다. 다음 점검도 성공하면 누적 정책에서만 다시 선택할 수 있다. [M26의 라우팅 비교](../bench/M26.md)처럼 실제 요청의 원점 도달 여부도 확인한다.
 

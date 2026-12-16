@@ -1,0 +1,870 @@
+{
+  "schema": "m27-https-1",
+  "cap_s": 80,
+  "estimate_s": {
+    "setup": 9,
+    "conversion": 8,
+    "interaction": 23,
+    "cleanup": 4
+  },
+  "executables": {
+    "C": "/usr/bin/caddy",
+    "X": "/home/andrew/.codex/tmp/storage/kubio.jwrNIaNu/new/release/kubio",
+    "cli": "/home/andrew/.codex/tmp/storage/kubio.jwrNIaNu/kubio-migrate"
+  },
+  "sha256": {
+    "C": "a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf",
+    "X": "2b3380913861f520ced184e31b9490122be96cda03be7413a6ad7247874a32e9",
+    "cli": "a9dc43922ebba630a9e69e92b3b546dee2f0946c070f4bec99ee1d11b7617d8b"
+  },
+  "source_sha256": {
+    "m27_https.py": "eb99e70f99effe911a273f4992c38478aa1857c462f3c225ee0827135d21a7bc",
+    "m27_reference.py": "b48665c55c6b7dc722542ee4cc31338395f7c92f3570ce7d0a4c0f10ea20d8d5",
+    "tls.py": "d4eef8b89bda38abd6adf4b395c7532b28ce25468ee53ca15d43cbf8d960baeb"
+  },
+  "profiles": {
+    "default": {
+      "algorithm": "bcrypt",
+      "realm": "restricted",
+      "directive": "basic_auth",
+      "identity": false,
+      "generations": [
+        [
+          "1"
+        ]
+      ]
+    },
+    "legacy": {
+      "algorithm": "argon2id",
+      "realm": "kubio",
+      "directive": "basic_auth argon2id kubio",
+      "identity": false,
+      "generations": [
+        [
+          "1"
+        ]
+      ]
+    },
+    "mixed": {
+      "algorithm": "argon2id",
+      "realm": "restricted",
+      "directive": "basic_auth argon2id",
+      "identity": true,
+      "generations": [
+        [
+          "1",
+          "2"
+        ]
+      ]
+    },
+    "exact": {
+      "algorithm": "bcrypt",
+      "realm": "staff",
+      "directive": "basic_auth bcrypt staff",
+      "identity": true,
+      "generations": [
+        [
+          "1"
+        ]
+      ]
+    },
+    "variants": {
+      "algorithm": "bcrypt",
+      "realm": "restricted",
+      "directive": "basic_auth bcrypt",
+      "identity": true,
+      "generations": [
+        [
+          "1",
+          "2",
+          "3"
+        ]
+      ]
+    },
+    "team": {
+      "algorithm": "bcrypt",
+      "realm": "team",
+      "directive": "basic_auth bcrypt team",
+      "identity": true,
+      "generations": [
+        [
+          "1",
+          "2"
+        ],
+        [
+          "1r",
+          "3"
+        ]
+      ]
+    }
+  },
+  "cases": {
+    "default-challenge": {
+      "profile": "default",
+      "credential": null,
+      "status": {
+        "C": 401,
+        "X": 401
+      },
+      "account": null,
+      "path": "/gateway?q=a%20b",
+      "public": false,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "ascii-71-prefix": {
+      "profile": "default",
+      "credential": "short",
+      "status": {
+        "C": 401,
+        "X": 401
+      },
+      "account": null,
+      "path": "/gateway?q=a%20b",
+      "public": false,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "ascii-72-no-id": {
+      "profile": "default",
+      "credential": "1",
+      "status": {
+        "C": 200,
+        "X": 200
+      },
+      "account": null,
+      "path": "/gateway?q=a%20b",
+      "public": false,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "ascii-73-prefix-limit": {
+      "profile": "default",
+      "credential": "long",
+      "status": {
+        "C": 200,
+        "X": 401
+      },
+      "account": null,
+      "path": "/gateway?q=a%20b",
+      "public": false,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "legacy-challenge": {
+      "profile": "legacy",
+      "credential": null,
+      "status": {
+        "C": 401,
+        "X": 401
+      },
+      "account": null,
+      "path": "/gateway?q=a%20b",
+      "public": false,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "legacy-long-password": {
+      "profile": "legacy",
+      "credential": "1",
+      "status": {
+        "C": 200,
+        "X": 200
+      },
+      "account": null,
+      "path": "/gateway?q=a%20b",
+      "public": false,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "legacy-wrong": {
+      "profile": "legacy",
+      "credential": "wrong",
+      "status": {
+        "C": 401,
+        "X": 401
+      },
+      "account": null,
+      "path": "/gateway?q=a%20b",
+      "public": false,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "public-exact": {
+      "profile": "mixed",
+      "credential": null,
+      "status": {
+        "C": 200,
+        "X": 200
+      },
+      "account": null,
+      "path": "/private",
+      "public": true,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "public-sibling": {
+      "profile": "mixed",
+      "credential": "1",
+      "status": {
+        "C": 200,
+        "X": 200
+      },
+      "account": null,
+      "path": "/privately",
+      "public": true,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "public-fallback": {
+      "profile": "mixed",
+      "credential": null,
+      "status": {
+        "C": 200,
+        "X": 200
+      },
+      "account": null,
+      "path": "/",
+      "public": true,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "protected-slash": {
+      "profile": "mixed",
+      "credential": null,
+      "status": {
+        "C": 401,
+        "X": 401
+      },
+      "account": null,
+      "path": "/private/",
+      "public": false,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "protected-uppercase": {
+      "profile": "mixed",
+      "credential": null,
+      "status": {
+        "C": 401,
+        "X": 401
+      },
+      "account": null,
+      "path": "/PRIVATE/x",
+      "public": false,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "protected-query": {
+      "profile": "mixed",
+      "credential": "1",
+      "status": {
+        "C": 200,
+        "X": 200
+      },
+      "account": 1,
+      "path": "/private/x?x=1&y=2",
+      "public": false,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "protected-post": {
+      "profile": "mixed",
+      "credential": "2",
+      "status": {
+        "C": 200,
+        "X": 200
+      },
+      "account": 2,
+      "path": "/PRIVATE/X",
+      "public": false,
+      "method": "POST",
+      "channel": "fresh",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "protected-mismatch": {
+      "profile": "mixed",
+      "credential": "cross",
+      "status": {
+        "C": 401,
+        "X": 401
+      },
+      "account": null,
+      "path": "/private/x",
+      "public": false,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "protected-unknown": {
+      "profile": "mixed",
+      "credential": "unknown",
+      "status": {
+        "C": 401,
+        "X": 401
+      },
+      "account": null,
+      "path": "/private/x",
+      "public": false,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "unknown-host": {
+      "profile": "mixed",
+      "credential": "1",
+      "status": {
+        "C": 200,
+        "X": 404
+      },
+      "account": null,
+      "path": "/private/x",
+      "public": false,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 1,
+      "other_host": true,
+      "hop": false
+    },
+    "exact-deny": {
+      "profile": "exact",
+      "credential": null,
+      "status": {
+        "C": 401,
+        "X": 401
+      },
+      "account": null,
+      "path": "/private",
+      "public": false,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "exact-case-deny": {
+      "profile": "exact",
+      "credential": null,
+      "status": {
+        "C": 401,
+        "X": 401
+      },
+      "account": null,
+      "path": "/pRiVaTe",
+      "public": false,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "exact-query-allow": {
+      "profile": "exact",
+      "credential": "1",
+      "status": {
+        "C": 200,
+        "X": 200
+      },
+      "account": 1,
+      "path": "/private?list=1",
+      "public": false,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "exact-trailing-slash": {
+      "profile": "exact",
+      "credential": null,
+      "status": {
+        "C": 200,
+        "X": 200
+      },
+      "account": null,
+      "path": "/private/",
+      "public": true,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "exact-descendant": {
+      "profile": "exact",
+      "credential": "1",
+      "status": {
+        "C": 200,
+        "X": 200
+      },
+      "account": null,
+      "path": "/private/x",
+      "public": true,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "cost14": {
+      "profile": "variants",
+      "credential": "1",
+      "status": {
+        "C": 200,
+        "X": 200
+      },
+      "account": 1,
+      "path": "/gateway?q=a%20b",
+      "public": false,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "variant-2b": {
+      "profile": "variants",
+      "credential": "2",
+      "status": {
+        "C": 200,
+        "X": 200
+      },
+      "account": 2,
+      "path": "/gateway?q=a%20b",
+      "public": false,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "variant-2y": {
+      "profile": "variants",
+      "credential": "3",
+      "status": {
+        "C": 200,
+        "X": 200
+      },
+      "account": 3,
+      "path": "/gateway?q=a%20b",
+      "public": false,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "explicit-bcrypt-default-realm": {
+      "profile": "variants",
+      "credential": null,
+      "status": {
+        "C": 401,
+        "X": 401
+      },
+      "account": null,
+      "path": "/gateway?q=a%20b",
+      "public": false,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "team-challenge": {
+      "profile": "team",
+      "credential": null,
+      "status": {
+        "C": 401,
+        "X": 401
+      },
+      "account": null,
+      "path": "/gateway?q=a%20b",
+      "public": false,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "invalid-password": {
+      "profile": "team",
+      "credential": "wrong",
+      "status": {
+        "C": 401,
+        "X": 401
+      },
+      "account": null,
+      "path": "/gateway?q=a%20b",
+      "public": false,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "unknown-account": {
+      "profile": "team",
+      "credential": "unknown",
+      "status": {
+        "C": 401,
+        "X": 401
+      },
+      "account": null,
+      "path": "/gateway?q=a%20b",
+      "public": false,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "cross-account": {
+      "profile": "team",
+      "credential": "cross",
+      "status": {
+        "C": 401,
+        "X": 401
+      },
+      "account": null,
+      "path": "/gateway?q=a%20b",
+      "public": false,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "utf8-71-prefix": {
+      "profile": "team",
+      "credential": "short",
+      "status": {
+        "C": 401,
+        "X": 401
+      },
+      "account": null,
+      "path": "/gateway?q=a%20b",
+      "public": false,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "utf8-73-prefix-limit": {
+      "profile": "team",
+      "credential": "long",
+      "status": {
+        "C": 200,
+        "X": 401
+      },
+      "account": 1,
+      "path": "/gateway?q=a%20b",
+      "public": false,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "hop-by-hop": {
+      "profile": "team",
+      "credential": "2",
+      "status": {
+        "C": 200,
+        "X": 200
+      },
+      "account": 2,
+      "path": "/gateway?q=a%20b",
+      "public": false,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 1,
+      "other_host": false,
+      "hop": true
+    },
+    "utf8-72-first": {
+      "profile": "team",
+      "credential": "1",
+      "status": {
+        "C": 200,
+        "X": 200
+      },
+      "account": 1,
+      "path": "/gateway?q=a%20b",
+      "public": false,
+      "method": "GET",
+      "channel": "h1",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "alternate-post": {
+      "profile": "team",
+      "credential": "2",
+      "status": {
+        "C": 200,
+        "X": 200
+      },
+      "account": 2,
+      "path": "/gateway?q=a%20b",
+      "public": false,
+      "method": "POST",
+      "channel": "h1",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "alternate-return": {
+      "profile": "team",
+      "credential": "1",
+      "status": {
+        "C": 200,
+        "X": 200
+      },
+      "account": 1,
+      "path": "/gateway?q=a%20b",
+      "public": false,
+      "method": "GET",
+      "channel": "h1",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "h2-1": {
+      "profile": "team",
+      "credential": "1",
+      "status": {
+        "C": 200,
+        "X": 200
+      },
+      "account": 1,
+      "path": "/gateway?q=a%20b",
+      "public": false,
+      "method": "GET",
+      "channel": "h2",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "h2-2": {
+      "profile": "team",
+      "credential": "2",
+      "status": {
+        "C": 200,
+        "X": 200
+      },
+      "account": 2,
+      "path": "/gateway?q=a%20b",
+      "public": false,
+      "method": "GET",
+      "channel": "h2",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "sse-v1-after-v2": {
+      "profile": "team",
+      "credential": "2",
+      "status": {
+        "C": 200,
+        "X": 200
+      },
+      "account": 2,
+      "path": "/events",
+      "public": false,
+      "method": "GET",
+      "channel": "sse",
+      "generation": 1,
+      "other_host": false,
+      "hop": false
+    },
+    "reuse-h1-deleted": {
+      "profile": "team",
+      "credential": "2",
+      "status": {
+        "C": "closed_or_401",
+        "X": 401
+      },
+      "account": null,
+      "path": "/gateway?q=a%20b",
+      "public": false,
+      "method": "GET",
+      "channel": "h1",
+      "generation": 2,
+      "other_host": false,
+      "hop": false
+    },
+    "reuse-h2-rotated": {
+      "profile": "team",
+      "credential": "1",
+      "status": {
+        "C": "closed_or_401",
+        "X": 401
+      },
+      "account": null,
+      "path": "/gateway?q=a%20b",
+      "public": false,
+      "method": "GET",
+      "channel": "h2",
+      "generation": 2,
+      "other_host": false,
+      "hop": false
+    },
+    "fresh-deleted": {
+      "profile": "team",
+      "credential": "2",
+      "status": {
+        "C": 401,
+        "X": 401
+      },
+      "account": null,
+      "path": "/gateway?q=a%20b",
+      "public": false,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 2,
+      "other_host": false,
+      "hop": false
+    },
+    "fresh-rotated-old": {
+      "profile": "team",
+      "credential": "1",
+      "status": {
+        "C": 401,
+        "X": 401
+      },
+      "account": null,
+      "path": "/gateway?q=a%20b",
+      "public": false,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 2,
+      "other_host": false,
+      "hop": false
+    },
+    "fresh-rotated-new": {
+      "profile": "team",
+      "credential": "1r",
+      "status": {
+        "C": 200,
+        "X": 200
+      },
+      "account": 1,
+      "path": "/gateway?q=a%20b",
+      "public": false,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 2,
+      "other_host": false,
+      "hop": false
+    },
+    "fresh-added": {
+      "profile": "team",
+      "credential": "3",
+      "status": {
+        "C": 200,
+        "X": 200
+      },
+      "account": 3,
+      "path": "/gateway?q=a%20b",
+      "public": false,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 2,
+      "other_host": false,
+      "hop": false
+    },
+    "invalid-keeps-denial": {
+      "profile": "team",
+      "credential": "2",
+      "status": {
+        "C": 401,
+        "X": 401
+      },
+      "account": null,
+      "path": "/gateway?q=a%20b",
+      "public": false,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 3,
+      "other_host": false,
+      "hop": false
+    },
+    "invalid-keeps-login": {
+      "profile": "team",
+      "credential": "1r",
+      "status": {
+        "C": 200,
+        "X": 200
+      },
+      "account": 1,
+      "path": "/gateway?q=a%20b",
+      "public": false,
+      "method": "GET",
+      "channel": "fresh",
+      "generation": 3,
+      "other_host": false,
+      "hop": false
+    }
+  },
+  "conditions": [
+    "One account ID per protected dispatch when enabled. All other requests carry no ID. Duplicate forged client IDs in every case.",
+    "Extra Kubio-only header hardening probe on every request: all three underscore variants sent simultaneously; none allowed at origin. Caddy requests receive only duplicate standard ID fields.",
+    "No Authorization at either origin, no ID or credentials returned to clients.",
+    "401 with exact challenge and no receipt. 200 has exactly one matching receipt, except unmatched Host on Caddy.",
+    "One TLS h1 connection alternates accounts. Parallel h2 stream 1 and 3 receipts must overlap on one TLS connection.",
+    "SSE of deleted account starts before v2 and finishes afterwards. Subsequent requests see v2. Invalid v3 must not replace it.",
+    "Private files only, no secret leakage to logs, CLI outputs, report or ledger. Check, regeneration and activation bytes equal."
+  ],
+  "limitations": [
+    "Count <=72 bcrypt byte semantics as migration scope. Longer input with a matching 72-byte prefix expected to pass Caddy but fail Kubio.",
+    "Unmatched Host has empty 200 at Caddy and 404 at Kubio. Neither may dispatch.",
+    "Caddy may drain held connections. No client retries. Date, server, transport framing, socket ports, timing and request IDs excluded.",
+    "New v3 is a separate invalid candidate. No hand edits to either converted v1 or v2."
+  ]
+}

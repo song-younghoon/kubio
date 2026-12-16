@@ -1,0 +1,445 @@
+{
+  "schema": "m30-distribution-1",
+  "cap_s": 45,
+  "estimate_s": {
+    "configuration": 5,
+    "setup_cleanup": 3,
+    "active": 17,
+    "distribution": 9
+  },
+  "tools": {
+    "kubio": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.jwrNIaNu/new/release/kubio",
+      "sha256": "2b3380913861f520ced184e31b9490122be96cda03be7413a6ad7247874a32e9"
+    },
+    "cli": {
+      "path": "/home/andrew/.codex/tmp/storage/kubio.jwrNIaNu/kubio-migrate",
+      "sha256": "a9dc43922ebba630a9e69e92b3b546dee2f0946c070f4bec99ee1d11b7617d8b"
+    },
+    "caddy": {
+      "path": "/usr/bin/caddy",
+      "sha256": "a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf"
+    }
+  },
+  "sources": {
+    "demo.py": "07a6490703475392e6a166e5d3220b588b289a300355a1bd7848fe6d7bb64077",
+    "lab.py": "2cb870cc891cc74fcac6d041a6c26bee085f302711a2a7ba2873da2a9d78c87d",
+    "check.py": "8de5d739ad7ce60b33446b87cad37b21087313cd6ec4bf948ba6571543703035",
+    "cases.py": "e1de6c9ee9fc75d1e765513ade2bbecda1b197ed2559cdd64a5771e824ab70ce",
+    "m27_reference.py": "b48665c55c6b7dc722542ee4cc31338395f7c92f3570ce7d0a4c0f10ea20d8d5",
+    "tls.py": "d4eef8b89bda38abd6adf4b395c7532b28ce25468ee53ca15d43cbf8d960baeb",
+    "Caddyfile.in": "8bc914fb1559bd64a4780bfffd7b5c450d984355078cc767dd0847cc702f86f1"
+  },
+  "cases": {
+    "rr3": [
+      {
+        "label": "healthy",
+        "down": "",
+        "eligible": "ABC",
+        "samples": 12,
+        "rule": "cycle",
+        "path": "/api/orders?view=full",
+        "deny": [],
+        "watch": null
+      },
+      {
+        "label": "deny-interleaved",
+        "down": "",
+        "eligible": "ABC",
+        "samples": 9,
+        "rule": "cycle",
+        "path": "/api/orders?view=full",
+        "deny": [
+          2,
+          4,
+          6
+        ],
+        "watch": null
+      },
+      {
+        "label": "exclude-B",
+        "down": "B",
+        "eligible": "AC",
+        "samples": 12,
+        "rule": "cycle",
+        "path": "/api/orders?view=full",
+        "deny": [],
+        "watch": null
+      },
+      {
+        "label": "all-down",
+        "down": "ABC",
+        "eligible": "",
+        "samples": 1,
+        "rule": "cycle",
+        "path": "/api/orders?view=full",
+        "deny": [],
+        "watch": null
+      },
+      {
+        "label": "all-down-denied",
+        "down": "ABC",
+        "eligible": "",
+        "samples": 1,
+        "rule": "cycle",
+        "path": "/api/orders?view=full",
+        "deny": [
+          1
+        ],
+        "watch": null
+      },
+      {
+        "label": "B-only",
+        "down": "AC",
+        "eligible": "B",
+        "samples": 3,
+        "rule": "cycle",
+        "path": "/api/orders?view=full",
+        "deny": [],
+        "watch": null
+      },
+      {
+        "label": "return",
+        "down": "",
+        "eligible": "ABC",
+        "samples": 12,
+        "rule": "cycle",
+        "path": "/api/orders?view=full",
+        "deny": [],
+        "watch": null
+      },
+      {
+        "label": "exclude-A",
+        "down": "A",
+        "eligible": "BC",
+        "samples": 12,
+        "rule": "cycle",
+        "path": "/api/orders?view=full",
+        "deny": [],
+        "watch": null
+      },
+      {
+        "label": "exclude-C",
+        "down": "C",
+        "eligible": "AB",
+        "samples": 12,
+        "rule": "cycle",
+        "path": "/api/orders?view=full",
+        "deny": [],
+        "watch": null
+      },
+      {
+        "label": "restored",
+        "down": "",
+        "eligible": "ABC",
+        "samples": 12,
+        "rule": "cycle",
+        "path": "/api/orders?view=full",
+        "deny": [],
+        "watch": null
+      }
+    ],
+    "rr2": [
+      {
+        "label": "two-healthy",
+        "down": "",
+        "eligible": "AB",
+        "samples": 8,
+        "rule": "cycle",
+        "path": "/api/orders?view=full",
+        "deny": [
+          2,
+          5
+        ],
+        "watch": null
+      },
+      {
+        "label": "only-A",
+        "down": "B",
+        "eligible": "A",
+        "samples": 4,
+        "rule": "cycle",
+        "path": "/api/orders?view=full",
+        "deny": [],
+        "watch": null
+      },
+      {
+        "label": "two-restored",
+        "down": "",
+        "eligible": "AB",
+        "samples": 6,
+        "rule": "cycle",
+        "path": "/api/orders?view=full",
+        "deny": [],
+        "watch": null
+      }
+    ],
+    "implicit": [
+      {
+        "label": "default",
+        "down": "",
+        "eligible": "ABC",
+        "samples": 576,
+        "rule": "uniform",
+        "path": "/api/orders?view=full",
+        "deny": [],
+        "watch": null
+      },
+      {
+        "label": "default-exclude-B",
+        "down": "B",
+        "eligible": "AC",
+        "samples": 576,
+        "rule": "uniform",
+        "path": "/api/orders?view=full",
+        "deny": [],
+        "watch": null
+      }
+    ],
+    "random": [
+      {
+        "label": "random",
+        "down": "",
+        "eligible": "ABC",
+        "samples": 576,
+        "rule": "uniform",
+        "path": "/api/orders?view=full",
+        "deny": [],
+        "watch": null
+      },
+      {
+        "label": "random-exclude-B",
+        "down": "B",
+        "eligible": "AC",
+        "samples": 576,
+        "rule": "uniform",
+        "path": "/api/orders?view=full",
+        "deny": [],
+        "watch": null
+      }
+    ],
+    "bare": [
+      {
+        "label": "two-default-no-probe",
+        "down": "",
+        "eligible": "AB",
+        "samples": 576,
+        "rule": "uniform",
+        "path": "/api/orders?view=full",
+        "deny": [],
+        "watch": null
+      }
+    ],
+    "first": [
+      {
+        "label": "primary",
+        "down": "",
+        "eligible": "ABC",
+        "samples": 6,
+        "rule": "first",
+        "path": "/api/orders?view=full",
+        "deny": [],
+        "watch": null
+      },
+      {
+        "label": "standby",
+        "down": "A",
+        "eligible": "BC",
+        "samples": 6,
+        "rule": "first",
+        "path": "/api/orders?view=full",
+        "deny": [],
+        "watch": null
+      },
+      {
+        "label": "tertiary",
+        "down": "AB",
+        "eligible": "C",
+        "samples": 6,
+        "rule": "first",
+        "path": "/api/orders?view=full",
+        "deny": [],
+        "watch": null
+      },
+      {
+        "label": "failback",
+        "down": "",
+        "eligible": "ABC",
+        "samples": 6,
+        "rule": "first",
+        "path": "/api/orders?view=full",
+        "deny": [],
+        "watch": null
+      }
+    ],
+    "least_conn": [
+      {
+        "label": "equal",
+        "down": "",
+        "eligible": "AB",
+        "samples": 576,
+        "rule": "uniform",
+        "path": "/api/orders?view=full",
+        "deny": [],
+        "watch": null
+      },
+      {
+        "label": "held-body",
+        "down": "",
+        "eligible": "AB",
+        "samples": 9,
+        "rule": "least",
+        "path": "/api/orders?view=full",
+        "deny": [],
+        "watch": null
+      },
+      {
+        "label": "after-release",
+        "down": "",
+        "eligible": "AB",
+        "samples": 576,
+        "rule": "uniform",
+        "path": "/api/orders?view=full",
+        "deny": [],
+        "watch": null
+      }
+    ],
+    "threshold": [
+      {
+        "label": "start-down",
+        "down": "A",
+        "eligible": "B",
+        "samples": 4,
+        "rule": "cycle",
+        "path": "/api/orders?view=full",
+        "deny": [],
+        "watch": "A"
+      },
+      {
+        "label": "pass-one",
+        "down": "",
+        "eligible": "B",
+        "samples": 4,
+        "rule": "cycle",
+        "path": "/api/orders?view=full",
+        "deny": [],
+        "watch": "A"
+      },
+      {
+        "label": "interrupted",
+        "down": "A",
+        "eligible": "B",
+        "samples": 4,
+        "rule": "cycle",
+        "path": "/api/orders?view=full",
+        "deny": [],
+        "watch": "A"
+      },
+      {
+        "label": "pass-two",
+        "down": "",
+        "eligible": "AB",
+        "samples": 4,
+        "rule": "cycle",
+        "path": "/api/orders?view=full",
+        "deny": [],
+        "watch": "A"
+      }
+    ],
+    "mixed": [
+      {
+        "label": "session-primary",
+        "down": "B",
+        "eligible": "A",
+        "samples": 4,
+        "rule": "cycle",
+        "path": "/api/orders?view=full",
+        "deny": [],
+        "watch": null
+      },
+      {
+        "label": "independent",
+        "down": "B",
+        "eligible": "AB",
+        "samples": 6,
+        "rule": "cycle",
+        "path": "/mirror?view=full",
+        "deny": [],
+        "watch": null
+      },
+      {
+        "label": "public",
+        "down": "B",
+        "eligible": "A",
+        "samples": 2,
+        "rule": "cycle",
+        "path": "/public?view=full",
+        "deny": [],
+        "watch": null
+      },
+      {
+        "label": "basic",
+        "down": "B",
+        "eligible": "CD",
+        "samples": 4,
+        "rule": "cycle",
+        "path": "/staff?view=full",
+        "deny": [],
+        "watch": null
+      },
+      {
+        "label": "basic-denied",
+        "down": "B",
+        "eligible": "",
+        "samples": 1,
+        "rule": "cycle",
+        "path": "/staff?view=full",
+        "deny": [
+          1
+        ],
+        "watch": null
+      }
+    ]
+  },
+  "kubio_rr3_reload": [
+    {
+      "label": "switch-first",
+      "down": "",
+      "eligible": "AB",
+      "samples": 4,
+      "rule": "first",
+      "path": "/api/orders?view=full",
+      "deny": [],
+      "watch": null
+    },
+    {
+      "label": "rollback",
+      "down": "",
+      "eligible": "ABC",
+      "samples": 6,
+      "rule": "cycle",
+      "path": "/api/orders?view=full",
+      "deny": [],
+      "watch": null
+    }
+  ],
+  "profiles": {
+    "rr3": "ABC",
+    "rr2": "AB",
+    "implicit": "ABC",
+    "random": "ABC",
+    "bare": "AB",
+    "first": "ABC",
+    "least_conn": "AB",
+    "threshold": "AB",
+    "mixed": "AB"
+  },
+  "uniform_tolerance_fraction": 0.09,
+  "criteria": [
+    "Each sample is an independent synthetic POST with session tokens alternating over one verified H1 connection per profile. Verification GET has no body and preserves the query. Exactly one POST for a 200 response. No POST on denied or unavailable.",
+    "Wait for probe response and peer EOF in new state, then settle 12 ms. Verify Kubio status separately. No claim that EOF coincides with commit. Observe health through real routing for Caddy. F S F S (passes=2) requires no extra A result between controlled successes.",
+    "Serial cyclic order modulo rotation. First eligible in declared order for first. Each random or equal minimum recipient within tolerance of 1/N, N eligible. Least busy excludes the target with an open response body until release. No assertion about completion order for concurrent requests.",
+    "No targets means 503 with no origin receipt. Caddy empty body, Kubio upstream unavailable. Denial still 403. No active checks on bare or mirror. Only the AB orders pool excludes B in mixed.",
+    "Stop and withhold on failed checks, invalid identity, credentials forwarded, missing or duplicate receipts, release or policy mismatch. No production input."
+  ]
+}

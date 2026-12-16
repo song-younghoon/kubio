@@ -1,0 +1,46 @@
+{
+  "schema": "m29-native-overflow-1",
+  "kubio": "/home/andrew/.codex/tmp/storage/kubio.jwrNIaNu/new/release/kubio",
+  "sha256": "2b3380913861f520ced184e31b9490122be96cda03be7413a6ad7247874a32e9",
+  "sources": {
+    "m29_boundary.py": "e6dcdb303fcab733834d9d9d53d17e13667fe771c09ec8e8295f422d928ff32c",
+    "m27_reference.py": "b48665c55c6b7dc722542ee4cc31338395f7c92f3570ce7d0a4c0f10ea20d8d5",
+    "tls.py": "d4eef8b89bda38abd6adf4b395c7532b28ce25468ee53ca15d43cbf8d960baeb"
+  },
+  "estimate_s": {
+    "setup": 2,
+    "requests": 1,
+    "cleanup": 1
+  },
+  "cap_s": 10,
+  "path_bytes": 65520,
+  "retained_bytes": 63,
+  "limit": 65534,
+  "cases": {
+    "before": [
+      "/before",
+      414,
+      []
+    ],
+    "after": [
+      "/after",
+      414,
+      [
+        204
+      ]
+    ],
+    "denied": [
+      "/after",
+      403,
+      [
+        403
+      ]
+    ],
+    "control": [
+      "/public",
+      200,
+      []
+    ]
+  },
+  "expect": "No business receipts. Only the public control returns the fixed fallback body."
+}
