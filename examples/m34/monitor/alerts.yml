@@ -1,0 +1,32 @@
+groups:
+  - name: kubio-history
+    rules:
+      - record: kubio:history_fresh
+        expr: |
+          (up{job="kubio"} == 1)
+          and on (job,instance) (kubio_history_success{job="kubio"} == 1)
+          and on (job,instance) (time() - kubio_history_last_success_seconds{job="kubio"} <= 30)
+          and on (job,instance) (time() >= kubio_history_last_success_seconds{job="kubio"})
+          unless on (job,instance) (node_textfile_scrape_error{job="kubio"} != 0)
+      - alert: KubioHistoryConsumerMissing
+        expr: |
+          (up{job="kubio"} unless on (job,instance) kubio:history_fresh)
+          or absent(up{job="kubio"})
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Check the owner history consumer, socket and textfile publication'
+      - alert: KubioCertificateRecentEntry
+        expr: |
+          ((time() - (kubio_history_entries_observed_seconds{job="kubio"} > 0) < 300) >= 0)
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Recent {{ $labels.kind }} entry, possibly cleared. Review kubio cert events -c site.toml'
+      - alert: KubioCertificateHistoryGap
+        expr: |
+          ((time() - (kubio_history_gaps_observed_seconds{job="kubio"} > 0) < 300) >= 0)
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Incomplete history ({{ $labels.kind }}). Review kubio cert events -c site.toml --json'

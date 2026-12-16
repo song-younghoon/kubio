@@ -1,0 +1,63 @@
+rule_files: [alerts.yml]
+evaluation_interval: 5s
+tests:
+  - name: previous entries and gaps automatically expire
+    interval: 5s
+    input_series:
+      - series: 'up{job="kubio",instance="loop"}'
+        values: '1x63'
+      - series: 'kubio_history_success{job="kubio",instance="loop"}'
+        values: '1x63'
+      - series: 'kubio_history_last_success_seconds{job="kubio",instance="loop"}'
+        values: '0+5x63'
+      - series: 'kubio_history_entries_observed_seconds{job="kubio",instance="loop",kind="critical"}'
+        values: '0 5x62'
+      - series: 'kubio_history_entries_observed_seconds{job="kubio",instance="loop",kind="unavailable"}'
+        values: '0 0 10x61'
+      - series: 'kubio_history_gaps_observed_seconds{job="kubio",instance="loop",kind="restart"}'
+        values: '0 5x62'
+      - series: 'kubio_history_gaps_observed_seconds{job="kubio",instance="loop",kind="overwritten"}'
+        values: '0 0 10x61'
+    alert_rule_test:
+      - {alertname: KubioCertificateRecentEntry, eval_time: 0s, exp_alerts: []}
+      - {alertname: KubioCertificateHistoryGap, eval_time: 0s, exp_alerts: []}
+      - {alertname: KubioHistoryConsumerMissing, eval_time: 0s, exp_alerts: []}
+      - alertname: KubioCertificateRecentEntry
+        eval_time: 10s
+        exp_alerts:
+          - exp_labels: {job: kubio, instance: loop, severity: warning, kind: critical}
+            exp_annotations:
+              summary: 'Recent critical entry, possibly cleared. Review kubio cert events -c site.toml'
+          - exp_labels: {job: kubio, instance: loop, severity: warning, kind: unavailable}
+            exp_annotations:
+              summary: 'Recent unavailable entry, possibly cleared. Review kubio cert events -c site.toml'
+      - alertname: KubioCertificateHistoryGap
+        eval_time: 10s
+        exp_alerts:
+          - exp_labels: {job: kubio, instance: loop, severity: warning, kind: restart}
+            exp_annotations:
+              summary: 'Incomplete history (restart). Review kubio cert events -c site.toml --json'
+          - exp_labels: {job: kubio, instance: loop, severity: warning, kind: overwritten}
+            exp_annotations:
+              summary: 'Incomplete history (overwritten). Review kubio cert events -c site.toml --json'
+      - {alertname: KubioCertificateRecentEntry, eval_time: 310s, exp_alerts: []}
+      - {alertname: KubioCertificateHistoryGap, eval_time: 310s, exp_alerts: []}
+  - name: stale, error and recovery
+    interval: 5s
+    input_series:
+      - series: 'up{job="kubio",instance="loop"}'
+        values: '1x10'
+      - series: 'kubio_history_success{job="kubio",instance="loop"}'
+        values: '1x7 0 1'
+      - series: 'kubio_history_last_success_seconds{job="kubio",instance="loop"}'
+        values: '0x8 45'
+    alert_rule_test:
+      - {alertname: KubioHistoryConsumerMissing, eval_time: 30s, exp_alerts: []}
+      - alertname: KubioHistoryConsumerMissing
+        eval_time: 35s
+        exp_alerts: &fault
+          - exp_labels: {job: kubio, instance: loop, severity: critical}
+            exp_annotations:
+              summary: 'Check the owner history consumer, socket and textfile publication'
+      - {alertname: KubioHistoryConsumerMissing, eval_time: 40s, exp_alerts: *fault}
+      - {alertname: KubioHistoryConsumerMissing, eval_time: 45s, exp_alerts: []}
