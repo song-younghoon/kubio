@@ -1,0 +1,226 @@
+--- a/src/proxy.rs
++++ b/src/proxy.rs
+@@ -190,15 +190,14 @@
+             target.index = i;
+             targets.push(Arc::new(target));
+         }
+-        if self.ca_file.is_some()
+-            && !targets
+-                .iter()
+-                .any(|t| t.origin.scheme_str() == Some("https"))
+-        {
++        let has_https = targets
++            .iter()
++            .any(|t| t.origin.scheme_str() == Some("https"));
++        if self.ca_file.is_some() && !has_https {
+             return Err("ca_file: requires an https:// target".into());
+         }
+         let observer = Arc::new(OnceLock::new());
+-        let clients = Clients::new(&self, base, observer.clone())?;
++        let clients = Clients::new(&self, base, has_https, observer.clone())?;
+         Ok(Pool {
+             observer,
+             clients,
+--- a/src/proxy/transport.rs
++++ b/src/proxy/transport.rs
+@@ -18,7 +18,7 @@
+     body::{Body as HttpBody, Frame, Incoming, SizeHint},
+     upgrade::OnUpgrade,
+ };
+-use hyper_rustls::{HttpsConnector, HttpsConnectorBuilder};
++use hyper_rustls::{HttpsConnector, HttpsConnectorBuilder, MaybeHttpsStream};
+ use hyper_util::{
+     client::legacy::{Client, connect::HttpConnector},
+     rt::{TokioExecutor, TokioIo, TokioTimer},
+@@ -51,13 +51,51 @@
+     CHECKOUT.try_with(|_| ()).is_ok()
+ }
+
++// Select once from validated targets, before the generation is published.
++// Cleartext pools need neither a trust store nor a TLS session cache.
++// Keep a single Hyper client type so the distinction only affects new dials.
++#[derive(Clone)]
++enum Transport {
++    Plain(HttpConnector),
++    Mixed(HttpsConnector<HttpConnector>),
++}
++
++impl Transport {
++    fn new(tls: Option<&ClientConfig>, force_http1: bool) -> Self {
++        let mut tcp = HttpConnector::new();
++        tcp.set_nodelay(true);
++        let Some(tls) = tls else {
++            // Keep HttpConnector's scheme check for http://, including
++            // the normalized h2c targets. Never downgrade an HTTPS URI.
++            tcp.enforce_http(true);
++            return Self::Plain(tcp);
++        };
++        tcp.enforce_http(false);
++        let builder = HttpsConnectorBuilder::new()
++            .with_tls_config(tls.clone())
++            .https_or_http()
++            .enable_http1();
++        Self::Mixed(if force_http1 {
++            builder.wrap_connector(tcp)
++        } else {
++            builder.enable_http2().wrap_connector(tcp)
++        })
++    }
++
++    fn dial(&mut self, uri: Uri) -> <HttpsConnector<HttpConnector> as Service<Uri>>::Future {
++        match self {
++            Self::Mixed(tls) => tls.call(uri),
++            Self::Plain(tcp) => {
++                let pending = tcp.call(uri);
++                Box::pin(async move { Ok(MaybeHttpsStream::Http(pending.await?)) })
++            }
++        }
++    }
++}
++
+ // Bound even speculative pool dials (including DNS and the TLS handshake).
+ #[derive(Clone)]
+-struct Connector(
+-    HttpsConnector<HttpConnector>,
+-    Duration,
+-    Arc<OnceLock<Observer>>,
+-);
++struct Connector(Transport, Duration, Arc<OnceLock<Observer>>);
+
+ impl Service<Uri> for Connector {
+     type Response = super::wire::Wire;
+@@ -65,12 +103,15 @@
+     type Future = Pin<Box<dyn Future<Output = Result<Self::Response, BoxError>> + Send>>;
+
+     fn poll_ready(&mut self, cx: &mut Context<'_>) -> Poll<Result<(), Self::Error>> {
+-        self.0.poll_ready(cx)
++        match &mut self.0 {
++            Transport::Plain(tcp) => tcp.poll_ready(cx).map_err(Into::into),
++            Transport::Mixed(tls) => tls.poll_ready(cx),
++        }
+     }
+
+     fn call(&mut self, uri: Uri) -> Self::Future {
+         let defer = CHECKOUT.try_with(|_| ()).is_ok();
+-        let pending = self.0.call(uri);
++        let pending = self.0.dial(uri);
+         let counters = self.2.get().expect("observed pool").counters.clone();
+         let bounded = timeout(self.1, async move {
+             if defer && !still_needed().await {
+@@ -99,41 +140,12 @@
+     pub(super) fn new(
+         cfg: &Config,
+         base: &Path,
++        has_https: bool,
+         observer: Arc<OnceLock<Observer>>,
+     ) -> Result<Self, String> {
+-        let mut roots = RootCertStore::empty();
+-        if let Some(path) = &cfg.ca_file {
+-            let error = "ca_file: expected a readable PEM CA bundle, e.g. ./ca.pem";
+-            for cert in CertificateDer::pem_file_iter(base.join(path)).map_err(|_| error)? {
+-                roots.add(cert.map_err(|_| error)?).map_err(|_| error)?;
+-            }
+-            if roots.is_empty() {
+-                return Err(error.into());
+-            }
+-        } else {
+-            roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
+-        }
+-        // Use the original ring client policy, independent of inbound groups.
+-        #[allow(deprecated)]
+-        let tls =
+-            ClientConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
+-                .with_safe_default_protocol_versions()
+-                .map_err(|_| "upstream TLS protocol mismatch")?
+-                .with_root_certificates(roots)
+-                .with_no_client_auth();
++        let tls = has_https.then(|| Self::tls_config(cfg, base)).transpose()?;
+         let build = |h2c: bool, force_http1: bool| {
+-            let mut tcp = HttpConnector::new();
+-            tcp.enforce_http(false);
+-            tcp.set_nodelay(true);
+-            let builder = HttpsConnectorBuilder::new()
+-                .with_tls_config(tls.clone())
+-                .https_or_http()
+-                .enable_http1();
+-            let transport = if force_http1 {
+-                builder.wrap_connector(tcp)
+-            } else {
+-                builder.enable_http2().wrap_connector(tcp)
+-            };
++            let transport = Transport::new(tls.as_ref(), force_http1);
+             Client::builder(TokioExecutor::new())
+                 .pool_timer(TokioTimer::new())
+                 // Target::route supplies Host for every plaintext H1 exchange,
+@@ -164,6 +176,30 @@
+         })
+     }
+
++    fn tls_config(cfg: &Config, base: &Path) -> Result<ClientConfig, String> {
++        let mut roots = RootCertStore::empty();
++        if let Some(path) = &cfg.ca_file {
++            let error = "ca_file: expected a readable PEM CA bundle, e.g. ./ca.pem";
++            for cert in CertificateDer::pem_file_iter(base.join(path)).map_err(|_| error)? {
++                roots.add(cert.map_err(|_| error)?).map_err(|_| error)?;
++            }
++            if roots.is_empty() {
++                return Err(error.into());
++            }
++        } else {
++            roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
++        }
++        // Use the original ring client policy, independent of inbound groups.
++        #[allow(deprecated)]
++        Ok(
++            ClientConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
++                .with_safe_default_protocol_versions()
++                .map_err(|_| "upstream TLS protocol mismatch")?
++                .with_root_certificates(roots)
++                .with_no_client_auth(),
++        )
++    }
++
+     pub(super) async fn request(
+         &self,
+         request: Request<Body>,
+@@ -439,6 +475,40 @@
+ mod tests {
+     use super::*;
+
++    #[tokio::test]
++    async fn cleartext_dial_rejects_https_before_connecting() {
++        for websocket in [false, true] {
++            let mut transport = Transport::new(None, websocket);
++            assert!(matches!(transport, Transport::Plain(_)));
++            let error = transport
++                .dial(Uri::from_static("https://127.0.0.1:1/"))
++                .await
++                .unwrap_err();
++            assert!(error.to_string().contains("scheme"));
++        }
++    }
++
++    #[test]
++    fn invalid_trust_never_reaches_request_dispatch() {
++        for origins in [
++            vec!["http://a"],
++            vec!["h2c://a"],
++            vec!["http://a", "https://b"],
++        ] {
++            let cfg = Config {
++                targets: origins.iter().map(|s| s.to_string()).collect(),
++                ca_file: Some("missing-test-bundle".into()),
++                ..Config::default()
++            };
++            let error = cfg.prepare(Path::new(".")).err().unwrap();
++            assert!(error.contains(if origins.len() == 1 {
++                "requires an https"
++            } else {
++                "readable PEM"
++            }));
++        }
++    }
++
+     #[test]
+     fn probe_header_boundary_is_exclusive() {
+         let end = Instant::now();
