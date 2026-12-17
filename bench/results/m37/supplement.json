@@ -1,0 +1,9 @@
+{
+  "after_main":true,
+  "phase":"grpc",
+  "cap_s":15,
+  "source":"retry_cleanup",
+  "scope":"single TLS H2 connection, synthetic RPC frames, no throughput scoring",
+  "expected":"one admitted stream/one debit, A limited 429 then B admitted and C denied 403, verify origin receipts, access log HTTP vs gRPC code, no raw address",
+  "offline_table":"copy N bucket, inject virtual time, four full tables of 65536, live-debt saturation then exact one-second reclaim; one eviction per insertion"
+}

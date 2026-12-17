@@ -1,0 +1,48 @@
+{
+  "budget_s": {
+    "cleanup": 4,
+    "fixture": 4,
+    "four_calls": 7
+  },
+  "cap_s": 15,
+  "cases": [
+    [
+      "A",
+      200,
+      "OK",
+      "forwarded",
+      2
+    ],
+    [
+      "A",
+      429,
+      "UNAVAILABLE",
+      "limited",
+      0
+    ],
+    [
+      "C",
+      403,
+      "PERMISSION_DENIED",
+      "acl_denied",
+      0
+    ],
+    [
+      "B",
+      200,
+      "OK",
+      "forwarded",
+      2
+    ]
+  ],
+  "columns": "client,http,grpc,policy,echoes",
+  "config_template": "3f57916266c22fdfbaeec696d4117d73548233a0b067e16e1ee528eb9c52c49e",
+  "fixtures": {
+    "proxy.py": "5fa9c779bdae6c899b15cf58cf20e110e2bd119a8a12cffa791feec9032cabfa",
+    "proxy_grpc.py": "9dd4c3212098f376f12944f53c57a5e78223a1908d676fd02ea29579d4fabe29",
+    "tls.py": "d4eef8b89bda38abd6adf4b395c7532b28ce25468ee53ca15d43cbf8d960baeb"
+  },
+  "retries": 0,
+  "schema": "m37.grpc.1",
+  "tls": "verified h2 to manual.test, local h2c origin"
+}
