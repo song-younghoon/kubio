@@ -1,0 +1,92 @@
+{
+  "allocation_s": {
+    "cleanup": 4,
+    "cold": 12,
+    "parallel_regression": 15,
+    "setup": 2
+  },
+  "arms": "KBBKBKKB",
+  "builds": {
+    "B": "04d3aadcfafebf66ce14a9f53ed0e8068219f9e98c11e551649804dfbd632093",
+    "K": "dfb8bfc8af80c6a2a521b3c273b6daa892d0fd1ba59ccde81433e466378e467f",
+    "default": "ee81274288cfba3d889228ed40424d1e2d7317fdf46a5c351869008251092acc",
+    "default_debug": "fa4695b3d89a7fe5e5885634373b52c909ef8d95754dc1926c9156ef7fbeafff",
+    "lean": "97bccce75661a6df687484b804433f60c49c24f4b30a316e320e8faa03e3bbbe",
+    "lean_debug": "bfb2272cd6baa669d9257abbb3fe486b1261cdc0957bcceb8b11409629778148"
+  },
+  "cap_s": 33,
+  "config_template": "[server]\nhttp_listen=\"127.0.0.1:1\"\n[upstream.plain]\ntargets=[\"http://127.0.0.1:2\"]\npassive_health=false\n[upstream.secure]\ntargets=[\"https://127.0.0.1:3\"]\npassive_health=false\nca_file=\"a/ca.pem\"\n[upstream.mixed]\ntargets=[\"http://127.0.0.1:2\", \"https://127.0.0.1:3\"]\npassive_health=false\nca_file=\"a/ca.pem\"\n[upstream.rotating]\ntargets=[\"https://127.0.0.1:3\"]\npassive_health=false\nca_file=\"bundle.pem\"\n[upstream.wrong]\ntargets=[\"https://127.0.0.1:3\"]\npassive_health=false\nca_file=\"b/ca.pem\"\n[upstream.other]\ntargets=[\"https://127.0.0.1:4\"]\npassive_health=false\nca_file=\"b/ca.pem\"\n[upstream.publicroots]\ntargets=[\"https://127.0.0.1:3\"]\npassive_health=false\n[upstream.parallel]\ntargets=[\"http://127.0.0.1:2\"]\npassive_health=false\n[upstream.parallelsecure]\ntargets=[\"https://127.0.0.1:3\"]\npassive_health=false\nca_file=\"a/ca.pem\"\n[upstream.health]\ntargets=[\"http://127.0.0.1:2\"]\npassive_health=false\nhealth_path=\"/probe\"\nhealth_interval_ms=60000\nhealth_headers={X-Probe=\"test\"}\n[upstream.cancel]\ntargets=[\"http://127.0.0.1:2\"]\npassive_health=false\n[[site]]\nhost=\"cold.test\"\ntls=\"off\"\n[[site.route]]\npath_prefix=\"/plain\"\nupstream=\"plain\"\n[[site.route]]\npath_prefix=\"/secure\"\nupstream=\"secure\"\n[[site.route]]\npath_prefix=\"/mixed\"\nupstream=\"mixed\"\n[[site.route]]\npath_prefix=\"/rotating\"\nupstream=\"rotating\"\n[[site.route]]\npath_prefix=\"/wrong\"\nupstream=\"wrong\"\n[[site.route]]\npath_prefix=\"/other\"\nupstream=\"other\"\n[[site.route]]\npath_prefix=\"/publicroots\"\nupstream=\"publicroots\"\n[[site.route]]\npath_prefix=\"/parallel\"\nupstream=\"parallel\"\n[[site.route]]\npath_prefix=\"/parallelsecure\"\nupstream=\"parallelsecure\"\n[[site.route]]\npath_prefix=\"/health\"\nupstream=\"health\"\n[[site.route]]\npath_prefix=\"/cancel\"\nupstream=\"cancel\"\n",
+  "expected": {
+    "cancel": "reload while first response is open, abort and observe peer close and recovery",
+    "check": "invalid bundle and HTTP-only ca_file rejected before serving",
+    "http": "HTTP origin receives a cold GET and the correct authority",
+    "isolation": "correct CA and alternate CA on distinct pools, no public-root fallback",
+    "mixed": "round-robin alternates clear and verified TLS targets",
+    "parallel": "two pools, four initial requests each, all backends receive before release",
+    "probe": "one successful probe at the origin per generation",
+    "quiet": "no queue, old generation, failed probe, abort by retirement or permit left",
+    "reload": "invalid reload preserves the previous generation",
+    "replace": "same bundle path A to B rejects leaf A then B to A recovers",
+    "tls": "TLS origin receives a non-resumed ALPN HTTP/1.1 exchange",
+    "websocket": "HTTP and HTTPS origins upgrade and echo a masked frame"
+  },
+  "markers": {
+    "default": [
+      "M1 OK",
+      "M2 OK",
+      "Limits and control OK",
+      "1 passed; 0 failed"
+    ],
+    "files": [
+      "validators, range, gzip, zstd, isolation OK"
+    ],
+    "http3": [
+      "verified ALPN h3",
+      "UDP off"
+    ],
+    "lean": [
+      "M1 OK",
+      "M2 OK",
+      "Limits and control OK",
+      "1 passed; 0 failed"
+    ],
+    "m21_edges": [
+      "POST once",
+      "128 slots",
+      "TLS rollback",
+      "shutdown race OK"
+    ],
+    "proxy": [
+      "M3 exact B",
+      "POST count 1",
+      "WebSocket OK",
+      "slow download"
+    ],
+    "proxy_grpc": [
+      "gRPC streams",
+      "unknown CA and mismatched SAN rejected"
+    ],
+    "reload": [
+      "failures=0 poison=0",
+      "old response completed"
+    ],
+    "tls": [
+      "verified local CA",
+      "+ H2 reload"
+    ]
+  },
+  "schema": "kubio.transport.1",
+  "sources": {
+    "bench/m35_first.py": "b5da4091534055b453ed35e6922517ee38343a38dae8025ad4d1f4947cadfd56",
+    "bench/m36_contract.py": "c59dea916dfbf6f2d1d7bb42612426b44a244358a137b6f5046de66f21cfaeb3",
+    "tests/core.py": "46b7e4e6e9cc225d542f24246f0266d7ea7dc22ea920a5a0abbf451f05c582e4",
+    "tests/files.py": "2e6bb93179d161e197639ecd509e12a2de70827b674d69f8bbab6d581e145a1f",
+    "tests/http3.py": "1e5ef172a6467b407463147d5586a14e76fd755c1a576ebf2536a701b76580d0",
+    "tests/integration.rs": "0d7317b11a7b6a355b49779f726a777ba1fefe637648f8a91c66da81a4f3c493",
+    "tests/m21_edges.py": "e6478fbe10bbe231b961165a9714e531ac42a349d3f3a962178731137249ca2f",
+    "tests/proxy.py": "5fa9c779bdae6c899b15cf58cf20e110e2bd119a8a12cffa791feec9032cabfa",
+    "tests/proxy_grpc.py": "9dd4c3212098f376f12944f53c57a5e78223a1908d676fd02ea29579d4fabe29",
+    "tests/reload.py": "ce241ae69af1a28e89286f254a4a891ef6df5e65f29b47dc51415e5073493db1",
+    "tests/tls.py": "d4eef8b89bda38abd6adf4b395c7532b28ce25468ee53ca15d43cbf8d960baeb"
+  }
+}
