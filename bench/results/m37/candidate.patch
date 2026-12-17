@@ -1,0 +1,1343 @@
+diff --git a/src/client.rs b/src/client.rs
+new file mode 100644
+index 0000000..d8c9d4a
+--- /dev/null
++++ b/src/client.rs
+@@ -0,0 +1,547 @@
++//! Site-local trust boundary. The transport peer remains on the connection.
++//! Only the IP selected for this request crosses the upstream boundary.
++mod bucket;
++use bucket::Limit;
++pub use bucket::Spec;
++use http::{
++    HeaderMap, Response,
++    header::{CACHE_CONTROL, CONNECTION, RETRY_AFTER},
++};
++use serde::{Deserialize, Serialize};
++use serde_json::Value;
++use std::{
++    collections::BTreeMap,
++    net::IpAddr,
++    sync::{
++        Arc,
++        atomic::{AtomicU64, Ordering::Relaxed},
++    },
++};
++
++#[derive(Default, Deserialize)]
++#[serde(default, deny_unknown_fields)]
++pub struct Trust {
++    trusted_proxies: Vec<String>,
++    require_proxy: bool,
++}
++
++#[derive(PartialEq, Eq, PartialOrd, Ord)]
++struct Network(IpAddr, u8);
++
++impl Network {
++    fn parse(raw: &str) -> Option<Self> {
++        let (addr, width) = raw.split_once('/')?;
++        let addr = addr.parse::<IpAddr>().ok()?;
++        let mut prefix = width.parse::<u8>().ok()?;
++        if prefix.to_string() != width {
++            return None;
++        }
++        let ip = addr.to_canonical();
++        if ip != addr {
++            prefix = prefix.checked_sub(96)?
++        }
++        let net = Self(ip, prefix);
++        let truncated = match ip {
++            IpAddr::V4(v) if prefix <= 32 => IpAddr::V4((u32::from(v) & mask4(prefix)).into()),
++            IpAddr::V6(v) if prefix <= 128 => IpAddr::V6((u128::from(v) & mask6(prefix)).into()),
++            _ => return None,
++        };
++        (ip == truncated).then_some(net)
++    }
++    fn contains(&self, ip: IpAddr) -> bool {
++        match (self.0, ip) {
++            (IpAddr::V4(a), IpAddr::V4(b)) => u32::from(a) == u32::from(b) & mask4(self.1),
++            (IpAddr::V6(a), IpAddr::V6(b)) => u128::from(a) == u128::from(b) & mask6(self.1),
++            _ => false,
++        }
++    }
++}
++
++fn mask4(prefix: u8) -> u32 {
++    u32::MAX.checked_shl(32 - u32::from(prefix)).unwrap_or(0)
++}
++fn mask6(prefix: u8) -> u128 {
++    u128::MAX.checked_shl(128 - u32::from(prefix)).unwrap_or(0)
++}
++
++fn networks(raw: Vec<String>, trust: bool) -> Result<Vec<Network>, &'static str> {
++    if raw.len() > 64 || (!trust && raw.is_empty()) {
++        return Err("expected 1..64 CIDRs");
++    }
++    let mut nets = raw
++        .iter()
++        .map(|s| Network::parse(s).ok_or("expected CIDR network address/prefix without host bits"))
++        .collect::<Result<Vec<_>, _>>()?;
++    nets.sort_unstable();
++    if nets.windows(2).any(|pair| pair[0] == pair[1]) {
++        return Err("duplicate CIDR");
++    }
++    if trust && nets.iter().any(|net| net.1 == 0) {
++        return Err("trusted_proxies cannot trust /0");
++    }
++    Ok(nets)
++}
++
++pub struct Rule {
++    allow: Vec<Network>,
++    deny: Vec<Network>,
++    limit: Option<String>,
++}
++
++impl Rule {
++    pub fn compile(
++        allow: Option<Vec<String>>,
++        deny: Option<Vec<String>>,
++        limit: Option<String>,
++    ) -> Result<Option<Box<Self>>, String> {
++        if allow.is_none() && deny.is_none() && limit.is_none() {
++            return Ok(None);
++        }
++        let parse = |name: &str, list: Option<Vec<String>>| {
++            list.map(|v| networks(v, false))
++                .transpose()
++                .map(Option::unwrap_or_default)
++                .map_err(|e| format!("{name}: {e}"))
++        };
++        Ok(Some(Box::new(Self {
++            allow: parse("allow_cidrs", allow)?,
++            deny: parse("deny_cidrs", deny)?,
++            limit,
++        })))
++    }
++}
++
++#[derive(Default, Serialize)]
++struct Stats {
++    direct: AtomicU64,
++    forwarded: AtomicU64,
++    invalid: AtomicU64,
++    oversize: AtomicU64,
++    proxy_denied: AtomicU64,
++    acl_denied: AtomicU64,
++    auth_denied: AtomicU64,
++    auth_error: AtomicU64,
++    origin_429: AtomicU64,
++    origin_503: AtomicU64,
++}
++
++#[derive(Default)]
++pub struct Budget {
++    policies: usize,
++    clients: usize,
++}
++
++pub struct Policy {
++    trusted: Vec<Network>,
++    required: bool,
++    limits: BTreeMap<String, Arc<Limit>>,
++    stats: Arc<Stats>,
++}
++
++#[derive(Debug, PartialEq, Eq)]
++pub enum Reject {
++    Invalid,
++    Oversize,
++    Direct,
++    Acl,
++    Limited(u32),
++    Saturated,
++}
++
++#[derive(Clone, Copy, Serialize)]
++pub enum Outcome {
++    #[serde(rename = "direct")]
++    Direct,
++    #[serde(rename = "forwarded")]
++    Forwarded,
++    #[serde(rename = "invalid")]
++    Invalid,
++    #[serde(rename = "oversize")]
++    Oversize,
++    #[serde(rename = "proxy_denied")]
++    ProxyDenied,
++    #[serde(rename = "acl_denied")]
++    AclDenied,
++    #[serde(rename = "limited")]
++    Limited,
++    #[serde(rename = "saturated")]
++    Saturated,
++    #[serde(rename = "auth_error")]
++    AuthError,
++    #[serde(rename = "auth_denied")]
++    AuthDenied,
++    #[serde(rename = "origin_429")]
++    Origin429,
++    #[serde(rename = "origin_503")]
++    Origin503,
++}
++fn log(reason: Outcome) {
++    crate::proxy::Trace::update(|t| t.policy = Some(reason));
++}
++
++impl Reject {
++    pub fn response(self, site: &crate::config::Site) -> Response<crate::Body> {
++        let (code, reason) = match self {
++            Self::Invalid => (400, Outcome::Invalid),
++            Self::Oversize => (431, Outcome::Oversize),
++            Self::Direct => (403, Outcome::ProxyDenied),
++            Self::Acl => (403, Outcome::AclDenied),
++            Self::Limited(_) => (429, Outcome::Limited),
++            Self::Saturated => (503, Outcome::Saturated),
++        };
++        log(reason);
++        let mut res = crate::reply(code, site.errors.get(&code).cloned().unwrap_or_default());
++        res.headers_mut()
++            .insert(CACHE_CONTROL, http::HeaderValue::from_static("no-store"));
++        if let Self::Limited(seconds) = self {
++            res.headers_mut().insert(RETRY_AFTER, seconds.into());
++        }
++        res
++    }
++}
++
++impl Policy {
++    pub fn prepare(
++        trust: Option<Trust>,
++        specs: BTreeMap<String, Spec>,
++        rules: &[crate::route::Route],
++        budget: &mut Budget,
++    ) -> Result<Option<Box<Self>>, &'static str> {
++        if trust.is_none() && specs.is_empty() && rules.iter().all(|r| r.guard.is_none()) {
++            return Ok(None);
++        }
++        let trust = trust.unwrap_or_default();
++        let trusted = networks(trust.trusted_proxies, true)?;
++        if trust.require_proxy && trusted.is_empty() {
++            return Err("require_proxy needs trusted_proxies");
++        }
++        let mut limits = BTreeMap::new();
++        for (name, spec) in specs {
++            if name.is_empty()
++                || name.len() > 32
++                || !name
++                    .bytes()
++                    .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
++            {
++                return Err("rate_limit name: 1..32 ASCII letters, digits, _ or -");
++            }
++            budget.policies += 1;
++            budget.clients += spec.validate()?;
++            if budget.policies > 256 || budget.clients > 262144 {
++                return Err("rate_limit exceeds 256 policies or 262144 total max_clients");
++            }
++            limits.insert(name, Arc::new(Limit::new(spec)));
++        }
++        for route in rules {
++            route.check_address_fields()?;
++            if let Some(name) = route.guard.as_ref().and_then(|g| g.limit.as_ref())
++                && !limits.contains_key(name)
++            {
++                return Err("unknown route.rate_limit policy in site");
++            }
++        }
++        Ok(Some(Box::new(Self {
++            trusted,
++            required: trust.require_proxy,
++            limits,
++            stats: Arc::default(),
++        })))
++    }
++
++    pub fn inherit(&mut self, old: &Self) {
++        if self.required != old.required || self.trusted != old.trusted {
++            return;
++        }
++        self.stats = old.stats.clone();
++        for (name, l) in &mut self.limits {
++            if let Some(prev) = old.limits.get(name)
++                && prev.spec == l.spec
++            {
++                *l = prev.clone();
++            }
++        }
++    }
++
++    fn trusts(&self, ip: IpAddr) -> bool {
++        self.trusted.iter().any(|n| n.contains(ip))
++    }
++
++    fn forwarded(&self, h: &HeaderMap) -> Result<IpAddr, Reject> {
++        let mut fields = [&[][..]; 16];
++        let mut count = 0;
++        let mut bytes = 0;
++        for value in h.get_all("x-forwarded-for") {
++            bytes += value.as_bytes().len() + usize::from(count > 0);
++            if bytes > 2048 {
++                return Err(Reject::Oversize);
++            }
++            for item in value.as_bytes().split(|b| *b == b',') {
++                *fields.get_mut(count).ok_or(Reject::Oversize)? = item;
++                count += 1;
++            }
++        }
++        if h.get_all(CONNECTION).iter().any(|v| {
++            v.as_bytes()
++                .split(|b| *b == b',')
++                .any(|f| f.trim_ascii().eq_ignore_ascii_case(b"x-forwarded-for"))
++        }) {
++            return Err(Reject::Invalid);
++        }
++        for field in fields[..count].iter().rev() {
++            let ip = std::str::from_utf8(field)
++                .ok()
++                .and_then(|raw| raw.trim_matches([' ', '\t']).parse::<IpAddr>().ok())
++                .ok_or(Reject::Invalid)?
++                .to_canonical();
++            if !self.trusts(ip) {
++                return Ok(ip);
++            }
++        }
++        Err(Reject::Invalid)
++    }
++
++    pub fn resolve(&self, peer: IpAddr, h: &mut HeaderMap) -> Result<IpAddr, Reject> {
++        let peer = peer.to_canonical();
++        let ip = if self.trusts(peer) {
++            let ip = self.forwarded(h).inspect_err(|r| {
++                let counter = if *r == Reject::Oversize {
++                    &self.stats.oversize
++                } else {
++                    &self.stats.invalid
++                };
++                counter.fetch_add(1, Relaxed);
++            })?;
++            self.stats.forwarded.fetch_add(1, Relaxed);
++            log(Outcome::Forwarded);
++            ip
++        } else {
++            if self.required {
++                self.stats.proxy_denied.fetch_add(1, Relaxed);
++                return Err(Reject::Direct);
++            }
++            self.stats.direct.fetch_add(1, Relaxed);
++            log(Outcome::Direct);
++            peer
++        };
++        scrub(h);
++        Ok(ip)
++    }
++
++    pub fn admit(&self, rule: &Rule, ip: IpAddr) -> Result<(), Reject> {
++        if rule.deny.iter().any(|n| n.contains(ip))
++            || (!rule.allow.is_empty() && !rule.allow.iter().any(|n| n.contains(ip)))
++        {
++            self.stats.acl_denied.fetch_add(1, Relaxed);
++            return Err(Reject::Acl);
++        }
++        if let Some(name) = &rule.limit {
++            self.limits[name].consume(ip)?;
++        }
++        Ok(())
++    }
++
++    pub fn auth_failure(&self, status: http::StatusCode) {
++        let (counter, reason) = if status.is_server_error() {
++            (&self.stats.auth_error, Outcome::AuthError)
++        } else {
++            (&self.stats.auth_denied, Outcome::AuthDenied)
++        };
++        counter.fetch_add(1, Relaxed);
++        log(reason);
++    }
++    pub fn origin(&self, status: u16) {
++        let (counter, reason) = if status == 429 {
++            (&self.stats.origin_429, Outcome::Origin429)
++        } else {
++            (&self.stats.origin_503, Outcome::Origin503)
++        };
++        counter.fetch_add(1, Relaxed);
++        log(reason);
++    }
++
++    pub fn snapshot(&self, site: usize) -> Value {
++        let mut row = serde_json::to_value(&*self.stats).unwrap();
++        row["site"] = site.into();
++        row["limits"] = Value::Array(self.limits.iter().map(|(k, l)| l.snapshot(k)).collect());
++        row
++    }
++}
++
++pub fn metrics(out: &mut String, sites: &[Value]) {
++    use std::fmt::Write;
++    let mut families = BTreeMap::<String, (&str, String)>::new();
++    let mut sample = |prefix: &str, labels: &str, row: &Value| {
++        for (name, v) in row.as_object().unwrap() {
++            if name == "site" || !v.is_number() {
++                continue;
++            }
++            let (suffix, ty) = if matches!(name.as_str(), "entries" | "max_clients") {
++                ("", "gauge")
++            } else {
++                ("_total", "counter")
++            };
++            let key = format!("kubio_{prefix}_{name}{suffix}");
++            let sample = format!("{key}{{{labels}}} {v}\n");
++            families
++                .entry(key)
++                .or_insert((ty, String::new()))
++                .1
++                .push_str(&sample);
++        }
++    };
++    for site in sites {
++        let labels = format!("site=\"{}\"", site["site"]);
++        sample("client", &labels, site);
++        for limit in site["limits"].as_array().unwrap() {
++            sample("rate", &format!("{labels},policy={}", limit["name"]), limit)
++        }
++    }
++    for (key, (ty, values)) in families {
++        let _ = writeln!(out, "# TYPE {key} {ty}");
++        out.push_str(&values)
++    }
++}
++
++// HeaderMap stores lower-case names. Treat '_' and '-' identically even
++// when only some separators have been rewritten by an intermediary.
++pub fn reserved(name: &str) -> bool {
++    let canonical = |s: &str| {
++        s.starts_with("x-forwarded-")
++            || matches!(
++                s,
++                "forwarded" | "x-real-ip" | "cf-connecting-ip" | "true-client-ip"
++            )
++    };
++    canonical(name) || (name.contains('_') && canonical(&name.replace('_', "-")))
++}
++pub fn scrub(headers: &mut HeaderMap) {
++    let fields: Vec<_> = headers
++        .keys()
++        .filter(|k| reserved(k.as_str()))
++        .cloned()
++        .collect();
++    for k in fields {
++        headers.remove(k);
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    fn sample(proxies: &[&str], burst: u32) -> Box<Policy> {
++        let trust = Trust {
++            trusted_proxies: proxies.iter().map(|s| s.to_string()).collect(),
++            require_proxy: true,
++        };
++        let spec = toml::from_str(&format!(
++            "requests=1\nperiod_ms=60000\nburst={burst}\nmax_clients=1"
++        ))
++        .unwrap();
++        Policy::prepare(
++            Some(trust),
++            BTreeMap::from([("p".into(), spec)]),
++            &[],
++            &mut Budget::default(),
++        )
++        .unwrap()
++        .unwrap()
++    }
++
++    #[test]
++    fn cidr_boundaries() {
++        for s in [
++            "127.0.0.1",
++            "10.1.0.0/8",
++            "::1/0",
++            "192.0.2.0/33",
++            "192.0.2.0/024",
++            "::/129",
++            "::/",
++            "0.0.0.0/0",
++            "::/0",
++            "::ffff:0.0.0.0/96",
++        ] {
++            assert!(networks(vec![s.into()], true).is_err(), "{s}");
++        }
++        for (net, inside, outside) in [
++            ("0.0.0.0/0", "255.255.255.255", "::1"),
++            ("::ffff:192.0.2.0/120", "192.0.2.255", "192.0.3.0"),
++            ("2001:db8:42::/48", "2001:db8:42:ffff::1", "2001:db8:43::"),
++            ("::1/128", "::1", "::2"),
++        ] {
++            let n = Network::parse(net).unwrap();
++            assert!(n.contains(inside.parse().unwrap()));
++            assert!(!n.contains(outside.parse().unwrap()));
++        }
++    }
++    #[test]
++    fn suffix_only_with_global_bounds() {
++        let p = sample(&["127.0.0.0/24"], 1);
++        let mut h = HeaderMap::new();
++        h.append(
++            "x-forwarded-for",
++            http::HeaderValue::from_bytes(b"\xff, 192.0.2.1").unwrap(),
++        );
++        h.append("x-forwarded-for", "::ffff:127.0.0.2".parse().unwrap());
++        assert_eq!(p.forwarded(&h).unwrap().to_string(), "192.0.2.1");
++        h.append("x-forwarded-for", "127.0.0.2, ,127.0.0.1".parse().unwrap());
++        assert_eq!(p.forwarded(&h), Err(Reject::Invalid));
++        h.append("x-forwarded-for", "a".repeat(2048).parse().unwrap());
++        assert_eq!(p.forwarded(&h), Err(Reject::Oversize));
++        assert_eq!(
++            p.resolve("127.0.1.0".parse().unwrap(), &mut h),
++            Err(Reject::Direct)
++        );
++    }
++
++    #[test]
++    fn inherit_only_equivalent_boundaries_and_policy() {
++        let trust = ["127.0.0.3/32", "127.0.0.2/32"];
++        let p = sample(&trust, 1);
++        let mut next = sample(&[trust[1], trust[0]], 1);
++        let mut changed = sample(&trust, 2);
++        let mut narrowed = sample(&trust[..1], 1);
++        let ip = "192.0.2.10".parse().unwrap();
++        let rule = Rule::compile(None, None, Some("p".into()))
++            .unwrap()
++            .unwrap();
++        let blocked = Rule::compile(None, Some(vec!["0.0.0.0/0".into()]), Some("p".into()))
++            .unwrap()
++            .unwrap();
++        assert_eq!(p.admit(&blocked, ip), Err(Reject::Acl));
++        assert_eq!(p.snapshot(0)["limits"][0]["entries"], 0);
++        next.inherit(&p);
++        changed.inherit(&p);
++        narrowed.inherit(&p);
++        p.admit(&rule, ip).unwrap();
++        assert!(matches!(next.admit(&rule, ip), Err(Reject::Limited(_))));
++        changed.admit(&rule, ip).unwrap();
++        narrowed.admit(&rule, ip).unwrap();
++    }
++
++    #[test]
++    fn global_budget_and_unknown_keys() {
++        let spec = "requests=1000000\nperiod_ms=86400000\nburst=1000000\nmax_clients=65536";
++        assert!(toml::from_str::<Spec>(&format!("{spec}\nother=1")).is_err());
++        for (n, clients, ok) in [
++            (4, 65536, true),
++            (5, 65536, false),
++            (256, 1, true),
++            (257, 1, false),
++        ] {
++            let limits = (0..n)
++                .map(|i| {
++                    (
++                        i.to_string(),
++                        toml::from_str(&spec.replace("65536", &clients.to_string())).unwrap(),
++                    )
++                })
++                .collect();
++            assert_eq!(
++                Policy::prepare(None, limits, &[], &mut Budget::default()).is_ok(),
++                ok
++            );
++        }
++    }
++}
+diff --git a/src/client/bucket.rs b/src/client/bucket.rs
+new file mode 100644
+index 0000000..1008c8f
+--- /dev/null
++++ b/src/client/bucket.rs
+@@ -0,0 +1,190 @@
++//! One scheduler-free token bucket table per site and named policy.
++use serde::{Deserialize, Serialize};
++use std::{
++    collections::{BTreeMap, BTreeSet},
++    net::IpAddr,
++    sync::Mutex,
++    time::Instant,
++};
++
++#[derive(Deserialize, PartialEq, Eq)]
++#[serde(deny_unknown_fields)]
++pub struct Spec {
++    requests: u32,
++    period_ms: u32,
++    burst: u32,
++    max_clients: usize,
++}
++
++impl Spec {
++    pub fn validate(&self) -> Result<usize, &'static str> {
++        if !(1..=1_000_000).contains(&self.requests)
++            || !(1..=86_400_000).contains(&self.period_ms)
++            || !(1..=1_000_000).contains(&self.burst)
++            || !(1..=65_536).contains(&self.max_clients)
++        {
++            return Err(
++                "rate_limit: requests/burst 1..1000000, period_ms 1..86400000, max_clients 1..65536",
++            );
++        }
++        Ok(self.max_clients)
++    }
++}
++
++pub struct Limit {
++    pub spec: Spec,
++    start: Instant,
++    state: Mutex<Table>,
++}
++
++#[derive(Default, Clone, Copy, Serialize)]
++struct Totals {
++    allowed: u64,
++    limited: u64,
++    saturated: u64,
++    reclaimed: u64,
++}
++
++#[derive(Default)]
++struct Table {
++    due: BTreeMap<IpAddr, u128>,
++    expiry: BTreeSet<(u128, IpAddr)>,
++    totals: Totals,
++}
++
++impl Limit {
++    pub fn new(spec: Spec) -> Self {
++        Self {
++            spec,
++            start: Instant::now(),
++            state: Mutex::default(),
++        }
++    }
++
++    pub fn consume(&self, ip: IpAddr) -> Result<(), super::Reject> {
++        let mut state = self.state.lock().unwrap();
++        // Sample under the lock so that concurrent calls cannot rewind the clock.
++        state.take(&self.spec, ip, self.start.elapsed().as_nanos())
++    }
++
++    pub fn snapshot(&self, name: &str) -> serde_json::Value {
++        let (entries, totals) = {
++            let state = self.state.lock().unwrap();
++            (state.due.len(), state.totals)
++        };
++        let mut row = serde_json::to_value(totals).unwrap();
++        row["entries"] = entries.into();
++        row["name"] = name.into();
++        row["max_clients"] = self.spec.max_clients.into();
++        row
++    }
++}
++
++impl Table {
++    // Store time until *full*, in ns scaled by requests. One debit adds
++    // exactly period_ns. No rounding until Retry-After. Even Duration::MAX
++    // scaled by 10^6 plus max debt fits in u128.
++    fn take(&mut self, spec: &Spec, ip: IpAddr, ns: u128) -> Result<(), super::Reject> {
++        let rate = u128::from(spec.requests);
++        let now = ns * rate;
++        let one = u128::from(spec.period_ms) * 1_000_000;
++        let ceiling = now + u128::from(spec.burst) * one;
++        let old = self.due.get(&ip).copied();
++        let next = now.max(old.unwrap_or(0)) + one;
++        if next > ceiling {
++            self.totals.limited += 1;
++            let seconds = (next - ceiling).div_ceil(rate * 1_000_000_000);
++            return Err(super::Reject::Limited(seconds as u32));
++        }
++        if let Some(t) = old {
++            self.expiry.remove(&(t, ip));
++        } else if self.due.len() == spec.max_clients {
++            let &(t, victim) = self.expiry.first().unwrap();
++            if t > now {
++                self.totals.saturated += 1;
++                return Err(super::Reject::Saturated);
++            }
++            self.expiry.pop_first();
++            self.due.remove(&victim);
++            self.totals.reclaimed += 1;
++        }
++        self.due.insert(ip, next);
++        self.expiry.insert((next, ip));
++        self.totals.allowed += 1;
++        Ok(())
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::client::Reject::{Limited, Saturated};
++
++    fn spec() -> Spec {
++        Spec {
++            requests: 2,
++            period_ms: 1000,
++            burst: 3,
++            max_clients: 2,
++        }
++    }
++    #[test]
++    fn fractional_and_idle() {
++        let mut t = Table::default();
++        let a = "192.0.2.1".parse().unwrap();
++        let mut take = |ms: u128| t.take(&spec(), a, ms * 1_000_000);
++        for _ in 0..3 {
++            take(0).unwrap()
++        }
++        for ms in 0..500 {
++            assert_eq!(take(ms), Err(Limited(1)))
++        }
++        take(500).unwrap();
++        assert_eq!(take(500), Err(Limited(1)));
++        for _ in 0..3 {
++            take(999_999).unwrap()
++        }
++        assert_eq!(take(999_999), Err(Limited(1)));
++        assert_eq!((t.due.len(), t.expiry.len()), (1, 1));
++    }
++    #[test]
++    fn saturation_never_evicts_active_debt() {
++        let spec = Spec {
++            period_ms: 4001,
++            ..spec()
++        };
++        let mut t = Table::default();
++        let [a, b, c] = ["::1", "::2", "::3"].map(|s| s.parse().unwrap());
++        t.take(&spec, a, 0).unwrap();
++        for _ in 0..3 {
++            t.take(&spec, b, 0).unwrap()
++        }
++        assert_eq!(t.take(&spec, b, 0), Err(Limited(3)));
++        assert_eq!(t.take(&spec, b, 500_000), Err(Limited(2)));
++        assert_eq!(t.take(&spec, c, 2_000_499_999), Err(Saturated));
++        t.take(&spec, c, 2_000_500_000).unwrap();
++        assert_eq!(t.take(&spec, a, 2_000_500_000), Err(Saturated));
++        t.take(&spec, b, 2_000_500_000).unwrap();
++        assert_eq!((t.due.len(), t.expiry.len(), t.totals.reclaimed), (2, 2, 1));
++    }
++
++    #[test]
++    fn competing_threads_share_one_debit_order() {
++        let l = Limit::new(Spec {
++            burst: 8,
++            period_ms: 86400000,
++            ..spec()
++        });
++        let barrier = std::sync::Barrier::new(32);
++        std::thread::scope(|s| {
++            for _ in 0..32 {
++                s.spawn(|| {
++                    barrier.wait();
++                    let _ = l.consume("::1".parse().unwrap());
++                });
++            }
++        });
++        let t = l.state.lock().unwrap();
++        assert_eq!((t.totals.allowed, t.totals.limited), (8, 24));
++    }
++}
+diff --git a/src/config.rs b/src/config.rs
+index 6555150..808f3f5 100644
+--- a/src/config.rs
++++ b/src/config.rs
+@@ -95,6 +95,9 @@ impl Limits {
+ #[derive(Deserialize)]
+ #[serde(deny_unknown_fields)]
+ struct SiteConfig {
++    client_ip: Option<crate::client::Trust>,
++    #[serde(default)]
++    rate_limit: std::collections::BTreeMap<String, crate::client::Spec>,
+     host: String,
+     #[serde(default)]
+     tls: tls::Policy,
+@@ -110,6 +113,7 @@ struct SiteConfig {
+ }
+
+ pub struct Site {
++    pub policy: Option<Box<crate::client::Policy>>,
+     pub tls: bool,
+     pub exceptions: Vec<String>,
+     pub compress: bool,
+@@ -147,6 +151,23 @@ pub fn domain(host: &str) -> bool {
+ }
+
+ impl Config {
++    pub fn inherit_clients(&mut self, old: &Self) {
++        for (name, site) in &mut self.sites {
++            if let Some(next) = &mut site.policy
++                && let Some(previous) = old.sites.get(name).and_then(|s| s.policy.as_ref())
++            {
++                next.inherit(previous);
++            }
++        }
++    }
++    pub fn client_reports(&self) -> Vec<serde_json::Value> {
++        self.site_names
++            .iter()
++            .enumerate()
++            .filter_map(|(index, name)| self.sites[name].policy.as_ref().map(|p| p.snapshot(index)))
++            .collect()
++    }
++
+     // Only exact, validated, lowercase DNS or IPv4 keys prove the request
+     // is already canonical. Wildcards and bare IPv6 are not valid Host forms.
+     pub fn canonical_site(&self, host: &str) -> Option<(&str, &Site)> {
+@@ -207,6 +228,16 @@ pub fn load(file: &Path) -> Result<Config, String> {
+                         | "users"
+                         | "user"
+                         | "hash"
++                        | "client_ip"
++                        | "trusted_proxies"
++                        | "require_proxy"
++                        | "rate_limit"
++                        | "allow_cidrs"
++                        | "deny_cidrs"
++                        | "requests"
++                        | "burst"
++                        | "period_ms"
++                        | "max_clients"
+                         | "health_path"
+                         | "health_timeout_ms"
+                         | "health_interval_ms"
+@@ -285,6 +316,7 @@ pub fn load(file: &Path) -> Result<Config, String> {
+     let mut sites = HashMap::new();
+     let mut policies = Vec::new();
+     let mut roots = Vec::new();
++    let mut client_budget = crate::client::Budget::default();
+     let mut listed_accounts = 0usize;
+     for site in raw.site {
+         let pos = site.span().start;
+@@ -385,9 +417,17 @@ pub fn load(file: &Path) -> Result<Config, String> {
+             }
+             routes.push(route);
+         }
++        let policy = crate::client::Policy::prepare(
++            site.client_ip,
++            site.rate_limit,
++            &routes,
++            &mut client_budget,
++        )
++        .map_err(|e| err(pos, &format!("site.client_ip or rate_limit: {e}")))?;
+         sites.insert(
+             host,
+             Site {
++                policy,
+                 tls,
+                 compress: site.compress,
+                 exceptions: site.http_exceptions,
+diff --git a/src/main.rs b/src/main.rs
+index c4363a9..e9c9c40 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -1,6 +1,7 @@
+ #![forbid(unsafe_code)]
+ mod cert_events;
+ mod cert_status;
++mod client;
+ mod config;
+ mod files;
+ mod lifetime;
+diff --git a/src/proxy.rs b/src/proxy.rs
+index e5d8767..d1d53ff 100644
+--- a/src/proxy.rs
++++ b/src/proxy.rs
+@@ -7,7 +7,7 @@ mod wire;
+
+ use std::{
+     fmt::Write,
+-    net::SocketAddr,
++    net::IpAddr,
+     path::{Path, PathBuf},
+     sync::{
+         Arc, OnceLock,
+@@ -688,7 +688,7 @@ impl Pool {
+     pub async fn send(
+         &self,
+         req: Request<Body>,
+-        peer: SocketAddr,
++        peer: IpAddr,
+         tls: bool,
+         preserve_host: bool,
+     ) -> Response<Body> {
+@@ -699,7 +699,7 @@ impl Pool {
+     pub fn send_auth(
+         &self,
+         req: Request<Body>,
+-        peer: SocketAddr,
++        peer: IpAddr,
+         tls: bool,
+         session: bool,
+     ) -> impl Future<Output = Response<Body>> {
+@@ -714,7 +714,7 @@ impl Pool {
+     async fn forward(
+         &self,
+         mut req: Request<Body>,
+-        peer: SocketAddr,
++        peer: IpAddr,
+         tls: bool,
+         pass: Pass,
+     ) -> Response<Body> {
+@@ -834,6 +834,9 @@ impl Pool {
+             };
+             match result {
+                 Ok((mut res, lease)) => {
++                    if !auth && matches!(res.status().as_u16(), 429 | 503) {
++                        res.extensions_mut().insert(OriginRejection);
++                    }
+                     let idle = Duration::from_millis(self.config.idle_timeout_ms);
+                     let switching = res.status() == StatusCode::SWITCHING_PROTOCOLS;
+                     if switching {
+@@ -896,6 +899,10 @@ impl Pool {
+     }
+ }
+
++// Distinguish an actual origin response from a local 503.
++#[derive(Clone, Copy)]
++pub struct OriginRejection;
++
+ fn empty() -> Body {
+     Empty::new().map_err(|never| match never {}).boxed_unsync()
+ }
+@@ -986,7 +993,7 @@ impl Fields {
+     }
+ }
+
+-fn forward_headers(req: &mut Request<Body>, peer: SocketAddr, tls: bool, ws: bool, auth: bool) {
++fn forward_headers(req: &mut Request<Body>, peer: IpAddr, tls: bool, ws: bool, auth: bool) {
+     const FORWARDED_HOST: HeaderName = HeaderName::from_static("x-forwarded-host");
+     const FORWARDED_FOR: HeaderName = HeaderName::from_static("x-forwarded-for");
+     const FORWARDED_PROTO: HeaderName = HeaderName::from_static("x-forwarded-proto");
+@@ -1007,7 +1014,7 @@ fn forward_headers(req: &mut Request<Body>, peer: SocketAddr, tls: bool, ws: boo
+     }
+     // The request owns its IP string. Give that same storage to HeaderValue.
+     let mut ip = String::with_capacity(if peer.is_ipv4() { 15 } else { 39 });
+-    write!(ip, "{}", peer.ip()).unwrap();
++    write!(ip, "{peer}").unwrap();
+     headers.insert(FORWARDED_FOR, HeaderValue::try_from(ip).unwrap());
+     headers.insert(
+         FORWARDED_PROTO,
+@@ -1032,7 +1039,7 @@ mod tests {
+         let mut cfg = Config::single(format!("http://{addr}"));
+         cfg.max_in_flight = 1;
+         let pool = cfg.prepare(Path::new(".")).unwrap();
+-        let mut request = Box::pin(pool.send(Request::new(empty()), addr, false, false));
++        let mut request = Box::pin(pool.send(Request::new(empty()), addr.ip(), false, false));
+         std::future::poll_fn(|cx| {
+             assert!(request.as_mut().poll(cx).is_pending());
+             std::task::Poll::Ready(())
+@@ -1153,13 +1160,7 @@ mod tests {
+             .header("TE", "trailers")
+             .body(empty())
+             .unwrap();
+-        forward_headers(
+-            &mut req,
+-            "127.0.0.1:5000".parse().unwrap(),
+-            true,
+-            false,
+-            false,
+-        );
++        forward_headers(&mut req, "127.0.0.1".parse().unwrap(), true, false, false);
+         let headers = req.headers();
+         assert!(!headers.contains_key("foo"));
+         assert!(!headers.contains_key("bar"));
+@@ -1229,7 +1230,7 @@ mod tests {
+             "[::ffff:192.0.2.5]:443",
+             "192.0.2.33:8000",
+         ] {
+-            let peer = addr.parse::<SocketAddr>().unwrap();
++            let peer = addr.parse::<std::net::SocketAddr>().unwrap();
+             let mut req = Request::builder()
+                 .uri("https://example.test:8443/abc?x=2")
+                 .header("host", "example.test:8443")
+@@ -1237,7 +1238,7 @@ mod tests {
+                 .header("x-forwarded-for", "untrusted")
+                 .body(empty())
+                 .unwrap();
+-            forward_headers(&mut req, peer, true, false, false);
++            forward_headers(&mut req, peer.ip(), true, false, false);
+             assert_eq!(req.headers()["x-forwarded-host"], "example.test:8443");
+             assert_eq!(req.headers()["x-forwarded-for"], peer.ip().to_string());
+             assert!(!req.headers().contains_key(HOST));
+@@ -1532,7 +1533,7 @@ mod tests {
+             assert_eq!((pool.waiting(), pool.in_use()), (1, 1));
+         }
+         assert_eq!(pool.waiting(), 0);
+-        let peer = "127.0.0.1:1234".parse().unwrap();
++        let peer = "127.0.0.1".parse().unwrap();
+         assert_eq!(
+             pool.send(Request::new(empty()), peer, false, false)
+                 .await
+@@ -1589,7 +1590,7 @@ mod tests {
+             let req = Request::builder().method(method).body(body).unwrap();
+             let (status, trace) = crate::server::TRACE
+                 .scope(Default::default(), async {
+-                    let status = pool.send(req, peer, false, false).await.status();
++                    let status = pool.send(req, peer.ip(), false, false).await.status();
+                     (status, crate::server::TRACE.with(std::cell::Cell::get))
+                 })
+                 .await;
+@@ -1622,7 +1623,7 @@ mod tests {
+             .method(Method::POST)
+             .body(upload)
+             .unwrap();
+-        assert_eq!(pool.send(req, peer, false, false).await.status(), 504);
++        assert_eq!(pool.send(req, peer.ip(), false, false).await.status(), 504);
+         let c = &pool.observation().counters;
+         assert_eq!(c.upstream_upload_timeout_total.load(Relaxed), 1);
+         assert_eq!(c.upstream_header_timeout_total.load(Relaxed), 0);
+diff --git a/src/proxy/observe.rs b/src/proxy/observe.rs
+index e0229e0..f0ec779 100644
+--- a/src/proxy/observe.rs
++++ b/src/proxy/observe.rs
+@@ -11,6 +11,7 @@ use std::{
+
+ #[derive(Clone, Copy, Default)]
+ pub struct Trace {
++    pub policy: Option<crate::client::Outcome>,
+     pub pool: Option<usize>,
+     pub target: Option<usize>,
+     pub retries: usize,
+@@ -18,7 +19,7 @@ pub struct Trace {
+ }
+
+ impl Trace {
+-    pub(super) fn update(f: impl FnOnce(&mut Self)) {
++    pub(crate) fn update(f: impl FnOnce(&mut Self)) {
+         let _ = crate::server::TRACE.try_with(|cell| {
+             let mut trace = cell.get();
+             f(&mut trace);
+diff --git a/src/quic.rs b/src/quic.rs
+index 778c6ca..65e8bd0 100644
+--- a/src/quic.rs
++++ b/src/quic.rs
+@@ -16,6 +16,11 @@ use std::{net::SocketAddr, sync::Arc, time::Duration};
+ use tokio::time::timeout;
+ use tokio_util::sync::CancellationToken;
+
++// Quinn exposes the latest path, even before its challenge completes.
++// A new IP never acquires a trusted role on the original connection.
++#[derive(Clone, Copy)]
++pub(crate) struct ChangedPath;
++
+ pub struct Listener {
+     addr: SocketAddr,
+     endpoint: Endpoint,
+@@ -107,8 +112,8 @@ async fn serve(
+     let lim = state.limits;
+     let headers = Duration::from_secs(lim.header_timeout_s);
+     let idle = Duration::from_secs(lim.body_idle_s);
++    let initial_ip = incoming.remote_address().ip().to_canonical();
+     let connection = tokio::select! { _=stop.cancelled()=>return Ok(()), result=timeout(headers,incoming)=>result?? };
+-    let peer = connection.remote_address();
+     let tls = connection
+         .handshake_data()
+         .and_then(|d| d.downcast::<HandshakeData>().ok())
+@@ -138,6 +143,9 @@ async fn serve(
+             }
+             next=session.accept()=>match next?{Some(r)=>r,None=>break}
+         };
++        // QUIC can migrate. Sample the current peer at stream acceptance.
++        let peer = connection.remote_address();
++        let path = connection.clone();
+         let server = state.clone();
+         let name = sni.clone();
+         state.spawn_stream(async move {
+@@ -186,7 +194,13 @@ async fn serve(
+                     .await?
+                     .map(|h| (Frame::trailers(h), None)))
+             });
+-            let req = request.map(|_| StreamBody::new(frames).boxed_unsync());
++            let mut req = request.map(|_| StreamBody::new(frames).boxed_unsync());
++            if peer.ip().to_canonical() != initial_ip
++                || path.remote_address().ip().to_canonical() != initial_ip
++            {
++                req.extensions_mut().insert(ChangedPath);
++            }
++            drop(path);
+             let (parts, mut body) = server.process(req, peer, Some(&name)).await.into_parts();
+             timeout(idle, tx.send_response(Response::from_parts(parts, ()))).await??;
+             while let Some(frame) = body.frame().await {
+diff --git a/src/route.rs b/src/route.rs
+index 54ccd9a..aaeb536 100644
+--- a/src/route.rs
++++ b/src/route.rs
+@@ -36,6 +36,9 @@ struct Fixed {
+ #[derive(Deserialize, Default)]
+ #[serde(default, deny_unknown_fields)]
+ pub struct RawRoute {
++    allow_cidrs: Option<Vec<String>>,
++    deny_cidrs: Option<Vec<String>>,
++    rate_limit: Option<String>,
+     path: Option<String>,
+     path_prefix: Option<String>,
+     descendants_only: bool,
+@@ -211,6 +214,7 @@ enum Rewrite {
+ }
+
+ pub struct Route {
++    pub(crate) guard: Option<Box<crate::client::Rule>>,
+     path: Option<String>,
+     prefix: Option<String>,
+     descendants_only: bool,
+@@ -516,6 +520,11 @@ impl RawRoute {
+             && before.is_empty()
+             && after.is_empty();
+         Ok(Route {
++            guard: crate::client::Rule::compile(
++                self.allow_cidrs,
++                self.deny_cidrs,
++                self.rate_limit,
++            )?,
+             path: self.path,
+             prefix: self.path_prefix,
+             descendants_only: self.descendants_only,
+@@ -664,10 +673,11 @@ impl Route {
+         &self,
+         mut req: Parts,
+         body: Body,
+-        peer: SocketAddr,
++        peer: std::net::IpAddr,
+         tls: bool,
+-        compress: bool,
++        site: &Site,
+     ) -> Response<Body> {
++        let compress = site.compress;
+         if self.before.conflicts(&req.headers) {
+             return reply(400, "");
+         }
+@@ -679,6 +689,9 @@ impl Route {
+         if let Some(auth) = &self.auth
+             && let Err(res) = auth.verify(&mut req, peer, tls).await
+         {
++            if let Some(p) = &site.policy {
++                p.auth_failure(res.status());
++            }
+             return res;
+         }
+         self.before.apply(&mut req.headers);
+@@ -751,7 +764,7 @@ impl Auth {
+     async fn verify(
+         &self,
+         req: &mut Parts,
+-        peer: SocketAddr,
++        peer: std::net::IpAddr,
+         tls: bool,
+     ) -> Result<(), Response<Body>> {
+         match self {
+@@ -772,6 +785,19 @@ impl Auth {
+ }
+
+ impl Route {
++    pub fn check_address_fields(&self) -> Result<(), &'static str> {
++        if self
++            .headers
++            .iter()
++            .chain(&self.before.set)
++            .map(|(k, _)| k)
++            .chain(&self.before.remove)
++            .any(|k| crate::client::reserved(k.as_str()))
++        {
++            return Err("forwarding fields are reserved on all branches of a client policy site");
++        }
++        Ok(())
++    }
+     pub fn check_identity_edits(&self) -> Result<(), &'static str> {
+         if self
+             .headers
+@@ -795,10 +821,22 @@ pub async fn dispatch(
+     peer: SocketAddr,
+     tls: bool,
+ ) -> Response<Body> {
+-    let req = if site.session {
+-        let mut req = req;
++    let mut req = req;
++    let ip = if let Some(policy) = &site.policy {
++        match policy.resolve(peer.ip(), req.headers_mut()) {
++            Ok(ip) => ip,
++            Err(e) => return e.response(site),
++        }
++    } else {
++        peer.ip()
++    };
++    if site.session {
+         forward::scrub(req.headers_mut());
+-        req.map(|body| forward::Scoped(body).boxed_unsync())
++    }
++    let req = if site.session
++        || (site.policy.is_some() && !hyper::body::Body::is_end_stream(req.body()))
++    {
++        req.map(|body| forward::Scoped(body, site.session, site.policy.is_some()).boxed_unsync())
+     } else {
+         req
+     };
+@@ -810,18 +848,28 @@ pub async fn dispatch(
+     let mut res = match route {
+         None => reply(404, ""),
+         Some(r) => {
++            if let Some(rule) = &r.guard
++                && let Err(e) = site.policy.as_ref().unwrap().admit(rule, ip)
++            {
++                return e.response(site);
++            }
+             if let Action::Proxy(pool) = &r.action
+                 && r.plain_proxy
+                 && !site.compress
+             {
+-                pool.send(req, peer, tls, false).await
++                pool.send(req, ip, tls, false).await
+             } else {
+                 let (parts, body) = req.into_parts();
+-                r.handle(parts, body, peer, tls, site.compress).await
++                r.handle(parts, body, ip, tls, site).await
+             }
+         }
+     };
+     let status = res.status().as_u16();
++    if let Some(policy) = &site.policy
++        && res.extensions().get::<proxy::OriginRejection>().is_some()
++    {
++        policy.origin(status);
++    }
+     if let Some(page) = site.errors.get(&status)
+         && res.extensions().get::<FileError>().is_none()
+     {
+@@ -829,7 +877,7 @@ pub async fn dispatch(
+     }
+     if site.session {
+         forward::scrub(res.headers_mut());
+-        res.map(|body| forward::Scoped(body).boxed_unsync())
++        res.map(|body| forward::Scoped(body, true, false).boxed_unsync())
+     } else {
+         res
+     }
+diff --git a/src/route/forward.rs b/src/route/forward.rs
+index 536a327..a0a2ecc 100644
+--- a/src/route/forward.rs
++++ b/src/route/forward.rs
+@@ -12,7 +12,7 @@ use http_body_util::BodyExt;
+ use hyper::body::{Body as HttpBody, Frame, SizeHint};
+ use serde::Deserialize;
+ use std::{
+-    net::SocketAddr,
++    net::IpAddr,
+     path::Path,
+     pin::Pin,
+     sync::Arc,
+@@ -93,7 +93,7 @@ pub(super) fn scrub(headers: &mut HeaderMap) {
+
+ // Preserve Content-Length, flow control, and upgrade eligibility while filtering
+ // both trailer directions, including public branches sharing the same origin.
+-pub(super) struct Scoped(pub(super) Body);
++pub(super) struct Scoped(pub(super) Body, pub(super) bool, pub(super) bool);
+ impl HttpBody for Scoped {
+     type Data = Bytes;
+     type Error = BoxError;
+@@ -105,7 +105,12 @@ impl HttpBody for Scoped {
+         if let Poll::Ready(Some(Ok(frame))) = &mut next
+             && let Some(headers) = frame.trailers_mut()
+         {
+-            scrub(headers);
++            if self.1 {
++                scrub(headers);
++            }
++            if self.2 {
++                crate::client::scrub(headers);
++            }
+         }
+         next
+     }
+@@ -241,7 +246,7 @@ impl Policy {
+     pub(super) async fn verify(
+         &self,
+         req: &mut Parts,
+-        peer: SocketAddr,
++        peer: IpAddr,
+         tls: bool,
+     ) -> Result<(), Response<Body>> {
+         if !tls
+@@ -278,7 +283,7 @@ impl Policy {
+     async fn decide(
+         &self,
+         auth: Request<Body>,
+-        peer: SocketAddr,
++        peer: IpAddr,
+         tls: bool,
+     ) -> Result<Verified, Response<Body>> {
+         let res = self.pool.send_auth(auth, peer, tls, true).await;
+diff --git a/src/server/admin.rs b/src/server/admin.rs
+index 3b826d7..97e5afc 100644
+--- a/src/server/admin.rs
++++ b/src/server/admin.rs
+@@ -162,6 +162,7 @@ impl Listeners {
+         };
+         let mut next = Generation::prepare(cfg).await?;
+         next.id = old.id + 1;
++        next.config.inherit_clients(&old.config);
+         let next = Arc::new(next);
+         #[cfg(feature = "http3")]
+         let udp = crate::quic::prepare(&next, self.quic.as_ref())?;
+@@ -387,6 +388,7 @@ impl State {
+             tls::metrics(&mut out, &certificates);
+             tls::assignments(&mut out, &certificates, ids.as_deref().unwrap());
+             self.certificates.metrics(&mut out);
++            crate::client::metrics(&mut out, &g.config.client_reports());
+             let h = "kubio_request_duration_microseconds";
+             let _ = writeln!(out, "# TYPE {h} histogram");
+             let mut n = 0;
+@@ -494,6 +496,10 @@ impl State {
+                 .into_iter()
+                 .map(|(k, v)| (k, serde_json::json!(v)))
+                 .collect();
++            let clients = g.config.client_reports();
++            if !clients.is_empty() {
++                map.insert("client_policies".into(), serde_json::Value::Array(clients));
++            }
+             map.insert("certificates".into(), serde_json::json!(certificates));
+             map.insert("state".into(), serde_json::json!(state));
+             map.insert("targets".into(), serde_json::json!(targets));
+diff --git a/src/server/data.rs b/src/server/data.rs
+index be87011..7c6e0fc 100644
+--- a/src/server/data.rs
++++ b/src/server/data.rs
+@@ -25,6 +25,8 @@ pub(super) enum Log {
+         target: Option<usize>,
+         retries: usize,
+         failure: Option<&'static str>,
++        #[serde(skip_serializing_if = "Option::is_none")]
++        policy: Option<crate::client::Outcome>,
+         outcome: &'static str,
+     },
+     Event(serde_json::Value),
+@@ -138,6 +140,7 @@ impl Drop for Access {
+                     target: self.trace.target,
+                     retries: self.trace.retries,
+                     failure: self.error.or(self.trace.failure),
++                    policy: self.trace.policy,
+                     outcome,
+                 })
+                 .is_err()
+@@ -351,6 +354,13 @@ impl Generation {
+                 return res;
+             }
+         }
++        #[cfg(feature = "http3")]
++        if site.policy.is_some()
++            && req.version() == http::Version::HTTP_3
++            && req.extensions().get::<crate::quic::ChangedPath>().is_some()
++        {
++            return reply(421, "reconnect after QUIC address change");
++        }
+         route::dispatch(site, req, peer, sni.is_some()).await
+     }
+ }

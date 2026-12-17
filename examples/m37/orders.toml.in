@@ -1,0 +1,77 @@
+[server]
+http_listen = "@HTTP@"
+https_listen = "@HTTPS@"
+
+[upstream.orders]
+targets = ["http://@FIRST@", "http://@SECOND@"]
+balance = "first"
+health_path = "/ready"
+health_interval_ms = 200
+health_timeout_ms = 500
+passive_health = false
+fail_duration_ms = 1500
+max_fails = 2
+unhealthy_status = ["503"]
+retries = 0
+
+[[site]]
+host = "orders.test"
+tls = { cert = "orders.pem", key = "orders.key" }
+[site.client_ip]
+trusted_proxies = ["127.0.0.2/32", "127.0.0.3/32"]
+require_proxy = true
+
+[site.rate_limit.orders]
+requests = 1
+period_ms = 6000
+burst = 3
+max_clients = 4
+
+[[site.route]]
+path = "/api/orders"
+rate_limit = "orders"
+rewrite = "/internal/orders"
+upstream = "orders"
+preserve_host = true
+request_headers = { X-Revision = "v1" }
+[site.route.forward_auth]
+url = "http://@AUTH@/verify"
+strip_credentials = true
+copy_headers = { Remote-User = "X-Authenticated-User", Remote-Groups = "X-Authenticated-Groups" }
+
+[[site.route]]
+path_prefix = "/admin"
+allow_cidrs = ["192.0.2.0/24", "2001:db8:42::/48"]
+deny_cidrs = ["192.0.2.99/32"]
+rate_limit = "orders"
+respond = { status = 200, body = "admin" }
+
+[[site.route]]
+respond = { status = 404, body = "unknown" }
+
+[[site]]
+host = "other.test"
+tls = { cert = "other.pem", key = "other.key" }
+[site.client_ip]
+trusted_proxies = ["127.0.0.2/32"]
+require_proxy = false
+[site.rate_limit.orders]
+requests = 1
+period_ms = 6000
+burst = 3
+max_clients = 4
+
+[[site.route]]
+path = "/api/orders"
+rate_limit = "orders"
+rewrite = "/internal/orders"
+upstream = "orders"
+preserve_host = true
+request_headers = { X-Revision = "v1" }
+[site.route.forward_auth]
+url = "http://@AUTH@/verify"
+strip_credentials = true
+copy_headers = { Remote-User = "X-Authenticated-User", Remote-Groups = "X-Authenticated-Groups" }
+
+[[site.route]]
+respond = { status = 404, body = "unknown" }
