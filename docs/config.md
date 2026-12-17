@@ -64,6 +64,8 @@ respond = { status = 200, body = "ok" }
 
 ## 사이트
 
+**전단 주소 정책** · 현행 K에는 `site.client_ip`, `site.rate_limit`, `route.allow_cidrs`, `route.deny_cidrs`, `route.rate_limit`이 없다. [M37 후보 전용 설정](m37-client.md)은 [기본 경로 지연 판정](../bench/M37.md)으로 보류했다. 운영 설정에 이 키를 넣거나 자동 이식 결과에 임의로 추가하지 않는다.
+
 `[[site]]`를 한 개 이상 적는다. 각 사이트에는 `host`가 필요하다. DNS 이름은 ASCII로 적고 국제화 이름은 A-label로 바꾼다. 대소문자와 마지막 점은 무시한다. 포트는 포함하지 않는다. 정확한 이름이 우선하고 `*.example.com`은 한 레이블에만 일치한다. 중복 이름은 거절한다. 미등록 이름은 404, 유효하지 않은 호스트는 400, TLS의 SNI와 다른 등록 호스트는 421이다.
 
 | 키 | 기본값 | 의미 |

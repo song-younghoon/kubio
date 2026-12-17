@@ -18,6 +18,8 @@
 
 ## 성능 검증과 재개
 
+- [M37 전단 주소와 주문 한도](bench/M37.md) · [검산 환경](bench/results/m37/reproduce.md) · [후보 실습](examples/m37/README.md). 준비한 시험 환경에서 `set -euo pipefail`, `sha256sum --quiet -c bench/results/m37/SHA256SUMS`, `python3 -B bench/m37_verify.py | cmp - bench/results/m37/decision.json` 순으로 확인한다. M36은 `f0a8b3a59d5a13a096a9b9c2ba0ebe22ee5dd9df`의 독립 복사본을 쓴다. 현재 제품은 K다. N은 기능 계약을 통과했으나 기본 경로 F p99가 2/4쌍에서 두 배를 넘어 보류했다. 후보는 별도 복사본에서만 복원한다. M36 B와 섞지 않는다. 다음 우선순위는 승인된 독립 장비의 F·W 검증이다. 운영 전환은 보류하고 추가 지시 없이 이전 부하·외부 부하·L3·L4·PGO·공인 발급·배포를 실행하지 않는다. 아래는 이전 기록이다.
+
 - [M36 메모리와 지연](bench/M36.md) · [재현 환경](bench/results/m36/reproduce.md) · [운영 안내](docs/operations.md#상주-메모리-확인). 시험 환경을 준비해 `set -euo pipefail`, `sha256sum --quiet -c bench/results/m36/SHA256SUMS`, `python3 -B bench/m36_verify.py | cmp - bench/results/m36/decision.json`, `python3 -B bench/m36_present.py --check`로 먼저 검산한다. M35는 `59c9e2f7168e0210aaf2cb3be0132d14ba29216a`의 독립 복사본에서 확인한다. 제품은 K다. B는 다중 HTTP 풀 절감 효과가 있었으나 F의 상대 지연 경보로 보류했다. 실험 패치를 자동 적용하지 않는다. 다음 우선순위는 승인된 독립 호스트의 F·W 검증이다. 운영 전환은 보류하고 이전 부하·외부 부하·L3·L4·PGO·공인 발급·배포는 별도 지시 전 진행하지 않는다. 아래는 이전 기록이다.
 
 - [M35 종합 평가](bench/M35.md) · [사용 사례](bench/M35-features.md) · [재현 환경](bench/results/m35/reproduce.md) · [주문 실습](examples/m35/README.md). 시험 환경을 준비한 뒤 `set -o pipefail`, `sha256sum --quiet -c bench/results/m35/SHA256SUMS`, `python3 -B bench/m35_verify.py | cmp - bench/results/m35/decision.json`, `python3 -B bench/m35_present.py --check`로 시작한다. M34 검산은 `14793b836ff8036c233762d366525988ef97bb4a`의 독립 복사본을 쓴다. [분리 호스트 준비](docs/m35-hosts.md)와 물리 장비 실측을 구분한다. 다음 후보는 별도 승인을 받은 독립 장비의 F·W 검증이다. 운영 전환은 보류하며 새 승인 전에는 이전 단기 부하·외부 부하·L3·L4·PGO·공인 발급·배포를 자동 실행하지 않는다. 아래는 과거 기록이다.
